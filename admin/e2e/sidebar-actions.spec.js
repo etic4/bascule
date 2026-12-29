@@ -1,5 +1,5 @@
 // sidebar-actions.spec.js — Réordonner, redimensionner, petits écrans
-import { test, expect, resetContent, loginViaUI, clickSection, clickPage, readSiteFile, writeSiteFile, openSpa, waitForEditor } from './helpers.js';
+import { test, expect, resetContent, loginViaUI, clickSection, clickPage, readSiteFile, writeSiteFile, openEditor, waitForEditor } from './helpers.js';
 
 const weight = (path) => Number(readSiteFile(path).match(/^weight = (\d+)$/m)[1]);
 const titles = (page, selector) => page.locator(selector).evaluateAll((els) =>
@@ -7,8 +7,7 @@ const titles = (page, selector) => page.locator(selector).evaluateAll((els) =>
 
 const drag = (page, from, to, y) => from.dragTo(to, { targetPosition: { x: 40, y } });
 
-// La barre latérale est écrite deux fois tant que l'éditeur est dans la SPA.
-for (const [name, open] of [['pages du serveur', () => {}], ['éditeur', openSpa]]) {
+for (const [name, open] of [['tableau de bord', () => {}], ['éditeur', openEditor]]) {
   test.describe(`Réordonner — ${name}`, () => {
     test.beforeEach(async ({ page }) => {
       resetContent();
@@ -31,7 +30,7 @@ for (const [name, open] of [['pages du serveur', () => {}], ['éditeur', openSpa
       await page.reload();
       await clickSection(page, 'Articles');
       await waitForEditor(page);
-      if (name === 'pages du serveur') await page.goto('/admin/');
+      if (name === 'tableau de bord') await page.goto('/admin/');
       const item = (title) => page.locator('.sidebar-page', { hasText: title });
       await drag(page, item('Deuxième article'), item('Premier article'), 2);
       await expect.poll(() => titles(page, '.sidebar-section .sidebar-page')).toEqual(['Deuxième article', 'Premier article']);
@@ -53,7 +52,7 @@ test.describe('Barre latérale de l\'éditeur', () => {
   test.beforeEach(async ({ page }) => {
     resetContent();
     await loginViaUI(page);
-    await openSpa(page);
+    await openEditor(page);
   });
 
   test('la largeur choisie est conservée après rechargement', async ({ page }) => {
@@ -75,17 +74,17 @@ test.describe('Barre latérale de l\'éditeur', () => {
     await page.setViewportSize({ width: 390, height: 800 });
     const overlay = page.locator('.sidebar-overlay');
     const toggle = page.locator('.sidebar-toggle');
-    await expect(overlay).toHaveCount(0);
+    await expect(overlay).toBeHidden();
     await toggle.click();
     await expect(overlay).toBeVisible();
     await clickSection(page, 'Articles');
-    await expect(overlay).toHaveCount(0);
+    await expect(overlay).toBeHidden();
     await toggle.click();
     await clickPage(page, 'Premier article');
-    await expect(overlay).toHaveCount(0);
+    await expect(overlay).toBeHidden();
     await expect(page.locator('.editor-column .ProseMirror')).toContainText('Contenu du premier article.');
     await toggle.click();
     await overlay.click({ position: { x: 380, y: 400 } });
-    await expect(overlay).toHaveCount(0);
+    await expect(overlay).toBeHidden();
   });
 });

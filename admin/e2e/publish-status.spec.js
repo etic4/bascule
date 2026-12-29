@@ -123,10 +123,10 @@ test.describe('Sidebar — pastille et compteur d\'éléments non publiés', () 
 
     // Attendre que les indicateurs disparaissent (refresh event-driven ou polling)
     await expect.poll(async () =>
-      page.locator('[data-testid="sidebar-page-dot"]').count(),
+      page.locator('.sidebar-page-dot').count(),
       { timeout: 15000 }
     ).toBe(0);
-    await expect(page.locator('[data-testid="sidebar-pending-badge"]')).toHaveCount(0);
+    await expect(page.locator('.sidebar-pending-badge')).toHaveCount(0);
   });
 
   test('modifier une page fait apparaître pastille sur la page et badge sur la section', async ({ page }) => {
@@ -138,7 +138,7 @@ test.describe('Sidebar — pastille et compteur d\'éléments non publiés', () 
     await page.locator('[data-testid="publish-btn"]').click();
     await waitForStatus(page, 'Site publié');
     await expect.poll(async () =>
-      page.locator('[data-testid="sidebar-pending-badge"]').count(),
+      page.locator('.sidebar-pending-badge').count(),
       { timeout: 15000 }
     ).toBe(0);
 
@@ -153,12 +153,12 @@ test.describe('Sidebar — pastille et compteur d\'éléments non publiés', () 
     // Pastille sur la page modifiée — la page a un titre différent maintenant.
     // Cible la pastille par son voisinage dans la sidebar.
     await expect.poll(async () =>
-      page.locator('[data-testid="sidebar-page-dot"]').count(),
+      page.locator('.sidebar-page-dot').count(),
       { timeout: 15000 }
     ).toBeGreaterThanOrEqual(1);
 
     // Badge avec "1" sur la section Articles
-    const sectionBadge = page.locator('.sidebar-section-title:has-text("Articles") [data-testid="sidebar-pending-badge"]');
+    const sectionBadge = page.locator('.sidebar-section-title:has-text("Articles") .sidebar-pending-badge');
     await expect(sectionBadge).toBeVisible();
     await expect(sectionBadge).toHaveText('1');
   });
@@ -172,7 +172,7 @@ test.describe('Sidebar — pastille et compteur d\'éléments non publiés', () 
     await page.locator('[data-testid="publish-btn"]').click();
     await waitForStatus(page, 'Site publié');
     await expect.poll(async () =>
-      page.locator('[data-testid="sidebar-pending-badge"]').count(),
+      page.locator('.sidebar-pending-badge').count(),
       { timeout: 15000 }
     ).toBe(0);
 
@@ -195,13 +195,13 @@ test.describe('Sidebar — pastille et compteur d\'éléments non publiés', () 
     await waitForStatus(page, 'Sauvegardé');
 
     // Le badge de la section Articles doit afficher 2
-    const sectionBadge = page.locator('.sidebar-section-title:has-text("Articles") [data-testid="sidebar-pending-badge"]');
+    const sectionBadge = page.locator('.sidebar-section-title:has-text("Articles") .sidebar-pending-badge');
     await expect.poll(async () => (await sectionBadge.textContent())?.trim(), { timeout: 15000 })
       .toBe('2');
 
     // Et il doit y avoir au moins deux pastilles
     await expect.poll(async () =>
-      page.locator('[data-testid="sidebar-page-dot"]').count(),
+      page.locator('.sidebar-page-dot').count(),
       { timeout: 15000 }
     ).toBeGreaterThanOrEqual(2);
   });
@@ -220,7 +220,7 @@ test.describe('Sidebar — pastille et compteur d\'éléments non publiés', () 
     await waitForStatus(page, 'Sauvegardé');
 
     await expect.poll(async () =>
-      page.locator('[data-testid="sidebar-pending-badge"]').count(),
+      page.locator('.sidebar-pending-badge').count(),
       { timeout: 15000 }
     ).toBeGreaterThanOrEqual(1);
 
@@ -228,10 +228,10 @@ test.describe('Sidebar — pastille et compteur d\'éléments non publiés', () 
     await page.locator('[data-testid="publish-btn"]').click();
     await waitForStatus(page, 'Site publié');
     await expect.poll(async () =>
-      page.locator('[data-testid="sidebar-pending-badge"]').count(),
+      page.locator('.sidebar-pending-badge').count(),
       { timeout: 15000 }
     ).toBe(0);
-    await expect(page.locator('[data-testid="sidebar-page-dot"]')).toHaveCount(0);
+    await expect(page.locator('.sidebar-page-dot')).toHaveCount(0);
   });
 });
 

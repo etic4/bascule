@@ -1,0 +1,149 @@
+package server
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"bascule/pkg/schema"
+)
+
+func TestEditPage(t *testing.T) {
+	c := newAPIClient(t)
+	c.writePage("blog/titre.md", "+++\ntitle = \"</script><script>alert(1)</script>\"\nlayout = \"large\"\n+++\n</script><b>texte</b>\n")
+	html := c.get("/admin/edit?path=blog%2Ftitre.md", "", 200).Body.String()
+	contains(t, html, `id="toolbar"`, "large")
+	if strings.Contains(html, "<script>alert") || strings.Contains(html, "</script><b>") {
+		t.Error("le contenu de la page doit être échappé")
+	}
+
+	c.get("/admin/edit", "", 200)
+	c.get("/admin/edit?path=blog%2Fabsente.md", "", 404)
+	if html := c.get("/admin/edit?path=..%2Fsite.toml", "", 500).Body.String(); strings.Contains(html, "test.fr") {
+		t.Error("un fichier hors de content/ ne doit pas être lu")
+	}
+	if html := c.get("/admin/edit?path=blog%2Ftitre.md&ok=n%27importe+quoi", "", 200).Body.String(); strings.Contains(html, "importe quoi") {
+		t.Error("l'adresse ne choisit pas le texte du message")
+	}
+
+	anonymous := *c
+	anonymous.token = "invalide"
+	anonymous.get("/admin/edit?path=blog%2Farticle.md", "", 303)
+	for _, part := range []string{"links", "source?of=blog/article", "state?path=blog/article.md"} {
+		anonymous.get("/admin/edit/"+part, "", 401)
+	}
+}
+
+func TestEditForm(t *testing.T) {
+	c := newAPIClient(t)
+	c.srv.Schema = &schema.SiteSchema{Sections: map[string]schema.SectionSchema{"blog": {
+		PageFields: []schema.FieldDef{
+			{Name: "title", Type: "text", Label: "Nom"},
+			{Name: "draft", Type: "bool"},
+			{Name: "layout", Type: "text", Hidden: true},
+			{Name: "content_source", Type: "select", Options: []schema.SelectOption{{Value: "blog/article"}, {Value: "blog/autre"}}},
+		},
+		SectionFields: []schema.FieldDef{{Name: "sort_by", Type: "text"}},
+	}}}
+
+	form := c.srv.editForm("blog/article.md", nil)
+	if form.TitleLabel != "Nom" || !form.HasDraft || len(form.Fields) != 1 {
+		t.Fatalf("champs de la page : %+v", form)
+	}
+	if options := form.Fields[0].Options; len(options) != 1 || options[0].Value != "blog/autre" {
+		t.Errorf("une page ne reprend pas son propre texte : %+v", options)
+	}
+	if again := c.srv.editForm("blog/autre.md", nil).Fields[0].Options; len(again) != 1 || again[0].Value != "blog/article" {
+		t.Errorf("le schéma ne doit pas être modifié : %+v", again)
+	}
+	if form := c.srv.editForm("blog/_index.md", nil); form.HasDraft || len(form.Fields) != 1 || form.Fields[0].Name != "sort_by" {
+		t.Errorf("champs de la section : %+v", form)
+	}
+	if form := c.srv.editForm("_index.md", nil); len(form.Fields) != 0 {
+		t.Errorf("champs de l'accueil : %+v", form)
+	}
+	if form := c.srv.editForm("neuve/_index.md", map[string]any{"sort_by": "date"}); len(form.Fields) != 1 {
+		t.Errorf("champs d'une nouvelle section : %+v", form)
+	}
+}
+
+func TestContentSource(t *testing.T) {
+	c := newAPIClient(t)
+	source := decode[map[string]string](t, c.call("GET", "/admin/edit/source?of=blog/article", "", 200))
+	if source["title"] != "Article" || source["url"] != "/admin/edit?path=blog%2Farticle.md" || strings.TrimSpace(source["body"]) != "Contenu" {
+		t.Errorf("page : %v", source)
+	}
+	if section := decode[map[string]string](t, c.call("GET", "/admin/edit/source?of=blog", "", 200)); section["title"] != "Blog" {
+		t.Errorf("section : %v", section)
+	}
+	c.call("GET", "/admin/edit/source?of=blog/absente", "", 404)
+}
+
+func TestEditState(t *testing.T) {
+	c := newAPIClient(t)
+	state := func() string { return c.srv.publishState("blog/article.md").Page }
+	if got := state(); got != "never" {
+		t.Errorf("avant la première publication : %q", got)
+	}
+	c.call("POST", "/api/build", "", 200)
+	if got := state(); got != "published" {
+		t.Errorf("après la publication : %q", got)
+	}
+	future := time.Now().Add(time.Hour)
+	if err := os.Chtimes(filepath.Join(c.dir, "content", "blog", "article.md"), future, future); err != nil {
+		t.Fatal(err)
+	}
+	if got := state(); got != "modified" {
+		t.Errorf("après une modification : %q", got)
+	}
+	if got := c.srv.publishState("blog/_index.md").Page; got != "published" {
+		t.Errorf("les autres pages ne changent pas : %q", got)
+	}
+	html := string(c.call("GET", "/admin/edit/state?path=blog/article.md&saved=1", "", 200))
+	contains(t, html, "sidebar-page-dot")
+	if strings.Contains(html, "<html") {
+		t.Error("seule une partie de la page est attendue")
+	}
+}
+
+func TestLinkTargets(t *testing.T) {
+	c := newAPIClient(t)
+	c.writePage("_index.md", "+++\ntitle = \"Accueil\"\n+++\n")
+	contains(t, string(c.call("GET", "/admin/edit/links", "", 200)), `"@/blog"`, `"@/blog/article"`, "Article")
+	for path, want := range map[string]string{"_index.md": "@/", "blog/_index.md": "@/blog", "blog/a.md": "@/blog/a"} {
+		if got := (treeNode{Path: path}).LinkTarget(); got != want {
+			t.Errorf("%s : %q, attendu %q", path, got, want)
+		}
+	}
+}
+
+func TestVersions(t *testing.T) {
+	c := newSnapshotClient(t, manualTiming)
+	c.save("ancien <b>texte</b>")
+	old := c.snapshot("avant", 201)
+	c.save("nouveau")
+	c.snapshot("", 201)
+
+	editor := c.asEditor()
+	html := string(editor.call("GET", "/admin/history/versions?path=content/blog/article.md", "", 200))
+	contains(t, html, fmt.Sprintf(`data-id="%d"`, old.ID), "avant", "data-confirm=")
+	contains(t, string(editor.call("GET", "/admin/history/versions?path=content/absente.md", "", 200)), "history-empty")
+
+	settings := "/admin/history/versions?path=site.toml"
+	contains(t, string(c.call("GET", settings, "", 200)), "data-confirm=")
+	if strings.Contains(string(editor.call("GET", settings, "", 200)), "data-confirm=") {
+		t.Error("un éditeur ne restaure pas les réglages")
+	}
+
+	version := fmt.Sprintf("/admin/snapshots/%d/version?path=", old.ID)
+	contains(t, string(editor.call("GET", version+"content/blog/article.md", "", 200)), "Article", "ancien &lt;b&gt;texte")
+	if html := string(editor.call("GET", version+"site.toml", "", 200)); strings.Contains(html, "test.fr") {
+		t.Error("les réglages ne sont pas affichés")
+	}
+	c.call("GET", version+"content/absente.md", "", 404)
+	c.call("GET", "/admin/snapshots/999/version?path=content/blog/article.md", "", 404)
+	newAPIClient(t).call("GET", settings, "", 503)
+}

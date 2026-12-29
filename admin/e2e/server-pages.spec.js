@@ -36,7 +36,7 @@ test.describe('Pages du serveur', () => {
     await page.locator('.sidebar-nav-item', { hasText: 'Contenu' }).click();
     await page.locator('.sidebar-section-title', { hasText: 'Articles' }).click();
     await expect(page.locator('.frontmatter-form input[type="text"]')).toHaveValue('Articles');
-    await expect(page).toHaveURL('/');
+    await expect(page).toHaveURL('/admin/edit?path=articles%2F_index.md');
     await page.goto('/admin/');
     await expect(fold(page, 'articles')).toBeVisible();
   });
@@ -79,6 +79,7 @@ test.describe('Pages du serveur', () => {
   });
 
   test('l\'historique suit les snapshots sans refermer ce qui est ouvert', async ({ page }) => {
+    await apiPost('/snapshots', {}); // ce qu'a laissé le test précédent
     await createPage('articles', 'Neuve');
     await apiPost('/snapshots', {});
     await openAdminPage(page, 'Historique');

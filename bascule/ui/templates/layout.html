@@ -8,7 +8,7 @@
     <div class="main-content">
       <div class="status-bar">
         <button type="button" class="sidebar-toggle" title="{{t "tooltip_toggle_sidebar"}}">{{icon "menu" 18}}</button>
-        <div class="spacer"></div>
+        {{block "status-bar" .}}<div class="spacer"></div>{{end}}
         <div class="user-menu-container">
           <button type="button" class="btn user-menu-btn" title="{{.Username}}" popovertarget="user-menu">
             {{icon "user" 16}}

@@ -7,7 +7,9 @@ import { slugify } from './slugify.js';
 const sidebar = document.querySelector('.sidebar');
 
 async function change(url, params) {
-  const tree = await send(url, new URLSearchParams(params));
+  const body = new URLSearchParams(params);
+  body.append('current', document.getElementById('edit')?.dataset.path ?? ''); // page ouverte dans l'éditeur
+  const tree = await send(url, body);
   sidebar.querySelector('.content-tree').innerHTML = tree;
   document.dispatchEvent(new Event('bascule:tree'));
 }

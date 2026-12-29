@@ -40,7 +40,7 @@ test.describe('CRUD — Cycle complet', () => {
 
     // 6. Supprimer la page via le ConfirmDialog
     await page.locator('.frontmatter-form .btn-icon-danger').click();
-    await page.locator('.confirm-dialog .btn-danger').click();
+    await page.locator('.confirm-dialog:visible .btn-danger').click();
 
     // Attendre que la sidebar se rafraîchisse
     await page.waitForTimeout(1000);
@@ -59,7 +59,7 @@ test.describe('CRUD — Cycle complet', () => {
 
     // Confirmer la suppression via le ConfirmDialog
     await page.locator('.frontmatter-form .btn-icon-danger').click();
-    await page.locator('.confirm-dialog .btn-danger').click();
+    await page.locator('.confirm-dialog:visible .btn-danger').click();
 
     // Attendre le rafraîchissement et le message
     await expect(page.locator('.status-bar')).toContainText('Supprimé', { timeout: 3000 });
@@ -79,7 +79,7 @@ test.describe('CRUD — Cycle complet', () => {
 
     // Refuser la suppression via le ConfirmDialog
     await page.locator('.frontmatter-form .btn-icon-danger').click();
-    await page.locator('.confirm-dialog button:has-text("Annuler")').click();
+    await page.locator('.confirm-dialog:visible button:has-text("Annuler")').click();
 
     await page.waitForTimeout(300);
 

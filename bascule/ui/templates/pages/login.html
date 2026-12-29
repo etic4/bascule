@@ -2,6 +2,7 @@
 
 {{define "content" -}}
 <form class="login-form" method="post" action="/admin/login">
+  <input type="hidden" name="edit" value="{{.Edit}}">
   <h1 class="login-title">{{t "login_title"}}</h1>
   {{if .Error}}
   <div class="login-error">

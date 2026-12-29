@@ -1,0 +1,135 @@
+{{/*
+Toolbar of the editor (toolbar.js), in two forms: the second one replaces the
+first when it does not fit.
+  data-command  command run by the button, active when it applies to the selection
+  data-menu     opens the element with the same data-dropdown
+*/}}
+{{define "toolbar" -}}
+<div class="toolbar" id="toolbar">
+  <div class="toolbar-group">
+    <button type="button" class="heading-btn h1" data-command="heading1" title="{{t "heading_1"}}">H1</button>
+    <button type="button" class="heading-btn h2" data-command="heading2" title="{{t "heading_2"}}">H2</button>
+    <button type="button" class="heading-btn h3" data-command="heading3" title="{{t "heading_3"}}">H3</button>
+    <button type="button" class="heading-btn h4" data-command="heading4" title="{{t "heading_4"}}">H4</button>
+    <button type="button" data-command="paragraph" title="{{t "paragraph"}}">{{icon "paragraph" 18}}</button>
+  </div>
+  <div class="toolbar-group">
+    <button type="button" data-command="bold" title="{{t "bold"}}">{{icon "bold" 18}}</button>
+    <button type="button" data-command="italic" title="{{t "italic"}}">{{icon "italic" 18}}</button>
+    <button type="button" data-command="underline" title="{{t "underline"}}">{{icon "underline" 18}}</button>
+    <div class="toolbar-dropdown-wrap">
+      <button type="button" data-command="highlight" data-menu="highlight" title="{{t "highlight"}}">{{icon "mark-pen-line" 18}}</button>
+      <div class="toolbar-dropdown toolbar-dropdown-colors" data-dropdown="highlight" hidden>{{template "highlight-colors"}}</div>
+    </div>
+  </div>
+  <div class="toolbar-group">
+    <button type="button" data-command="bulletList" title="{{t "bullet_list"}}">{{icon "list-unordered" 18}}</button>
+    <button type="button" data-command="orderedList" title="{{t "ordered_list"}}">{{icon "list-ordered" 18}}</button>
+  </div>
+  <div class="toolbar-group">
+    <button type="button" data-command="alignLeft" title="{{t "align_left"}}">{{icon "align-left" 18}}</button>
+    <button type="button" data-command="alignCenter" title="{{t "align_center"}}">{{icon "align-center" 18}}</button>
+    <button type="button" data-command="alignRight" title="{{t "align_right"}}">{{icon "align-right" 18}}</button>
+  </div>
+  <div class="toolbar-group">
+    <button type="button" data-command="blockquote" title="{{t "blockquote"}}">{{icon "double-quotes-l" 18}}</button>
+    <button type="button" data-command="code" title="{{t "code"}}">{{icon "code" 18}}</button>
+    <button type="button" data-command="rule" title="{{t "horizontal_rule"}}">{{icon "separator" 18}}</button>
+    <button type="button" data-command="callout" title="{{t "callout"}}">{{icon "text-block" 18}}</button>
+  </div>
+  <div class="toolbar-group">
+    <button type="button" data-command="link" title="{{t "link"}}">{{icon "link" 18}}</button>
+  </div>
+  <div class="toolbar-group">
+    <button type="button" data-command="image" title="{{t "toolbar_image"}}">{{icon "image" 18}}</button>
+  </div>
+  <div class="toolbar-group">
+    <button type="button" data-command="undo" title="{{t "undo"}}">{{icon "arrow-go-back-line" 18}}</button>
+    <button type="button" data-command="redo" title="{{t "redo"}}">{{icon "arrow-go-forward-line" 18}}</button>
+  </div>
+</div>
+
+<div class="toolbar toolbar-compact" id="toolbar-compact" hidden>
+  <div class="toolbar-menu">
+    <button type="button" class="toolbar-menu-trigger" data-menu="headings">
+      {{icon "font-size" 16}} <span class="toolbar-menu-label">{{t "toolbar_headings"}}</span> {{icon "arrow-down-s" 14}}
+    </button>
+    <div class="toolbar-dropdown" data-dropdown="headings" hidden>
+      <button type="button" data-command="heading1"><span class="heading-btn h1">H1</span> {{t "heading_1"}}</button>
+      <button type="button" data-command="heading2"><span class="heading-btn h2">H2</span> {{t "heading_2"}}</button>
+      <button type="button" data-command="heading3"><span class="heading-btn h3">H3</span> {{t "heading_3"}}</button>
+      <button type="button" data-command="heading4"><span class="heading-btn h4">H4</span> {{t "heading_4"}}</button>
+      <button type="button" data-command="paragraph">{{icon "paragraph" 16}} {{t "paragraph"}}</button>
+    </div>
+  </div>
+  <div class="toolbar-menu">
+    <button type="button" class="toolbar-menu-trigger" data-menu="style">
+      {{icon "text-formatting" 16}} <span class="toolbar-menu-label">{{t "toolbar_style"}}</span> {{icon "arrow-down-s" 14}}
+    </button>
+    <div class="toolbar-dropdown" data-dropdown="style" hidden>
+      <button type="button" data-command="bold">{{icon "bold" 16}} {{t "bold"}}</button>
+      <button type="button" data-command="italic">{{icon "italic" 16}} {{t "italic"}}</button>
+      <button type="button" data-command="underline">{{icon "underline" 16}} {{t "underline"}}</button>
+      <button type="button" data-command="highlight" data-menu="highlight-compact">{{icon "mark-pen-line" 16}} {{t "highlight"}}</button>
+    </div>
+    <div class="toolbar-dropdown" data-dropdown="highlight-compact" hidden>{{template "highlight-colors"}}</div>
+  </div>
+  <div class="toolbar-menu">
+    <button type="button" class="toolbar-menu-trigger" data-menu="lists">
+      {{icon "list-unordered" 16}} <span class="toolbar-menu-label">{{t "toolbar_lists"}}</span> {{icon "arrow-down-s" 14}}
+    </button>
+    <div class="toolbar-dropdown" data-dropdown="lists" hidden>
+      <button type="button" data-command="bulletList">{{icon "list-unordered" 16}} {{t "bullet_list"}}</button>
+      <button type="button" data-command="orderedList">{{icon "list-ordered" 16}} {{t "ordered_list"}}</button>
+    </div>
+  </div>
+  <div class="toolbar-menu">
+    <button type="button" class="toolbar-menu-trigger" data-menu="align">
+      {{icon "align-left" 16}} <span class="toolbar-menu-label">{{t "toolbar_alignment"}}</span> {{icon "arrow-down-s" 14}}
+    </button>
+    <div class="toolbar-dropdown" data-dropdown="align" hidden>
+      <button type="button" data-command="alignLeft">{{icon "align-left" 16}} {{t "align_left"}}</button>
+      <button type="button" data-command="alignCenter">{{icon "align-center" 16}} {{t "align_center"}}</button>
+      <button type="button" data-command="alignRight">{{icon "align-right" 16}} {{t "align_right"}}</button>
+    </div>
+  </div>
+  <div class="toolbar-menu">
+    <button type="button" class="toolbar-menu-trigger" data-menu="blocks">
+      {{icon "double-quotes-l" 16}} <span class="toolbar-menu-label">{{t "toolbar_blocks"}}</span> {{icon "arrow-down-s" 14}}
+    </button>
+    <div class="toolbar-dropdown" data-dropdown="blocks" hidden>
+      <button type="button" data-command="blockquote">{{icon "double-quotes-l" 16}} {{t "blockquote"}}</button>
+      <button type="button" data-command="code">{{icon "code" 16}} {{t "code"}}</button>
+      <button type="button" data-command="rule">{{icon "separator" 16}} {{t "horizontal_rule"}}</button>
+      <button type="button" data-command="callout">{{icon "text-block" 16}} {{t "callout"}}</button>
+    </div>
+  </div>
+  <div class="toolbar-menu">
+    <button type="button" class="toolbar-menu-trigger" data-command="link">{{icon "link" 16}} <span class="toolbar-menu-label">{{t "toolbar_link"}}</span></button>
+  </div>
+  <div class="toolbar-menu">
+    <button type="button" class="toolbar-menu-trigger" data-command="image">{{icon "image" 16}} <span class="toolbar-menu-label">{{t "toolbar_image"}}</span></button>
+  </div>
+  <div class="toolbar-menu">
+    <button type="button" class="toolbar-menu-trigger" data-command="undo" title="{{t "undo"}}">{{icon "arrow-go-back-line" 16}}</button>
+  </div>
+  <div class="toolbar-menu">
+    <button type="button" class="toolbar-menu-trigger" data-command="redo" title="{{t "redo"}}">{{icon "arrow-go-forward-line" 16}}</button>
+  </div>
+</div>
+{{- end}}
+
+{{define "highlight-colors" -}}
+<div class="color-picker-inline">
+  {{template "color-presets" "#fef08a #bbf7d0 #bfdbfe #fecaca #fed7aa #e2e8f0"}}
+  {{template "color-remove"}}
+</div>
+{{- end}}
+
+{{/* Colors to choose from (color-picker.js), separated by spaces */}}
+{{define "color-presets" -}}
+{{range words .}}<button type="button" class="color-preset" style="background: {{.}}" title="{{.}}"></button>{{end}}
+<label class="color-custom" title="{{t "theme_accent_custom"}}"><input type="color" value="#fef08a"> {{icon "font-size" 14}}</label>
+{{- end}}
+
+{{define "color-remove"}}<button type="button" class="color-remove" title="{{t "highlight_remove"}}">{{icon "close" 14}}</button>{{end}}

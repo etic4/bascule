@@ -232,11 +232,10 @@ func rejectCrossOrigin(next echo.HandlerFunc) echo.HandlerFunc {
 	}
 }
 
-// redirectHome sends to the pages of the server, unless the address is that of a
-// screen still in the SPA: /?edit=…, /?history=….
+// redirectHome sends to the pages of the server.
 func (s *Server) redirectHome(next echo.HandlerFunc) echo.HandlerFunc {
 	return func(c echo.Context) error {
-		if url := c.Request().URL; url.Path == "/" && (url.RawQuery == "" || !s.Users.HasUsers()) {
+		if c.Request().URL.Path == "/" {
 			return c.Redirect(http.StatusSeeOther, "/admin/")
 		}
 		return next(c)

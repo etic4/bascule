@@ -52,4 +52,6 @@ L'aperçu n'est pas disponible sur les petits écrans.
 
 ## Sauvegarde
 
-Le bouton « Enregistrer » écrit le fichier Markdown (front matter + corps) dans `content/`. L'[historique](snapshots.md) en garde les versions successives.
+Le bouton « Enregistrer » écrit le fichier Markdown (front matter + corps) dans `content/`. L'[historique](snapshots.md) en garde les versions successives. Les champs que le formulaire n'affiche pas restent tels quels.
+
+Si le fichier a changé entre-temps, rien n'est écrit : un message le signale et le bouton « Recharger » ouvre la nouvelle version. En quittant une page modifiée, Bascule propose de l'enregistrer. Si la session se ferme avant que le texte ait pu être enregistré, il est rendu après la connexion.

@@ -37,13 +37,13 @@ test.describe('Blocs', () => {
   test('surligner puis retirer le surlignage', async ({ page }) => {
     await selectText(page, 'premier');
     await toolbarButton(page, 'Surligner').click();
-    await page.locator('.color-preset[title="#bfdbfe"]').click();
+    await page.locator('.color-preset[title="#bfdbfe"]:visible').click();
     await expect(editor(page).locator('mark')).toHaveCSS('background-color', 'rgb(191, 219, 254)');
     await save(page);
     expect(readBody(FILE)).toContain('#bfdbfe');
     await selectText(page, 'premier');
     await toolbarButton(page, 'Surligner').click();
-    await page.getByTitle('Supprimer le surlignage').click();
+    await page.locator('.color-remove:visible').click();
     await save(page);
     await expectBody(FILE, 'Contenu du premier article.');
   });
@@ -116,7 +116,7 @@ test.describe('Blocs', () => {
     await image.click();
     await page.locator('.pm-image-edit-btn').click();
     await dialog.getByRole('button', { name: 'Modifier l\'image' }).click();
-    await dialog.getByLabel('Largeur').fill('100');
+    await dialog.getByRole('spinbutton', { name: 'Largeur' }).fill('100');
     await dialog.getByRole('button', { name: 'Copie' }).click();
     await expect(image).toHaveAttribute('src', '/medias/photo-edit.png');
     expect(siteFileExists('medias/photo-edit.png')).toBe(true);
@@ -158,14 +158,14 @@ test.describe('Blocs', () => {
   });
 
   test('la barre d\'outils devient compacte quand la place manque', async ({ page }) => {
-    await expect(page.locator('.toolbar-compact')).toHaveCount(0);
+    await expect(page.locator('.toolbar-compact')).toBeHidden();
     await page.setViewportSize({ width: 800, height: 700 });
     const toolbar = page.locator('.toolbar-compact');
     await expect(toolbar).toBeVisible();
     await selectText(page, 'premier');
     await toolbar.getByRole('button', { name: 'Style' }).click();
-    await toolbar.locator('.toolbar-dropdown').getByText('Gras').click();
-    await expect(toolbar.locator('.toolbar-dropdown')).toHaveCount(0);
+    await toolbar.locator('.toolbar-dropdown:visible').getByText('Gras').click();
+    await expect(toolbar.locator('.toolbar-dropdown:visible')).toBeHidden();
     await save(page);
     await expectBody(FILE, 'Contenu du **premier** article.');
   });

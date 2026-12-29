@@ -38,12 +38,12 @@ test.describe('Historique', () => {
 
     // Annuler ne restaure pas.
     await dialog.getByRole('button', { name: 'Restaurer cette version' }).click();
-    await page.locator('.confirm-dialog').getByRole('button', { name: 'Annuler' }).click();
+    await page.locator('.confirm-dialog:visible').getByRole('button', { name: 'Annuler' }).click();
     expect((await apiGet(`/content/read?path=${PAGE}`)).body).toContain('Texte récent');
 
     await dialog.getByRole('button', { name: 'Restaurer cette version' }).click();
-    await page.locator('.confirm-dialog').getByRole('button', { name: 'Restaurer' }).click();
-    await expect(dialog).toHaveCount(0);
+    await page.locator('.confirm-dialog:visible').getByRole('button', { name: 'Restaurer' }).click();
+    await expect(dialog).toBeHidden();
     await expect(page.locator('.editor-column .ProseMirror')).toContainText('Texte ancien');
     await expect(page.locator('.status-text')).toContainText('Page restaurée');
     await expect(page.locator('.sidebar-page', { hasText: 'Ancien titre' })).toBeVisible();
@@ -62,9 +62,9 @@ test.describe('Historique', () => {
     await expect(page.locator('.confirm-message')).toContainText('modifications non enregistrées seront perdues');
     // Échap ferme la confirmation, puis l'historique ; le texte en cours reste là.
     await page.keyboard.press('Escape');
-    await expect(page.locator('.confirm-dialog')).toHaveCount(0);
+    await expect(page.locator('.confirm-dialog:visible')).toHaveCount(0);
     await page.keyboard.press('Escape');
-    await expect(page.locator('.history-dialog')).toHaveCount(0);
+    await expect(page.locator('.history-dialog')).toBeHidden();
     await expect(page.locator('.editor-column .ProseMirror')).toContainText('brouillon');
   });
 
@@ -79,7 +79,7 @@ test.describe('Historique', () => {
     await entry.locator('.change-path').click();
     await expect(page.locator('.history-dialog .ProseMirror')).toHaveText('Texte récent');
     await page.getByRole('button', { name: 'Restaurer cette version' }).click();
-    await page.locator('.confirm-dialog').getByRole('button', { name: 'Restaurer' }).click();
+    await page.locator('.confirm-dialog:visible').getByRole('button', { name: 'Restaurer' }).click();
     await expect(page.locator('.snapshot-message')).toContainText('restauré');
     expect((await apiGet(`/content/read?path=${PAGE}`)).body).toContain('Texte récent');
   });
@@ -94,7 +94,7 @@ test.describe('Historique', () => {
 
     await createPage('articles', 'En trop');
     await entry.locator('.snapshot-restore').click();
-    await page.locator('.confirm-dialog').getByRole('button', { name: 'Restaurer' }).click();
+    await page.locator('.confirm-dialog:visible').getByRole('button', { name: 'Restaurer' }).click();
     await expect(page.locator('.snapshot-message')).toContainText('Site remis dans');
     await expect(page.locator('.snapshot-entry').first().locator('.snapshot-label')).toHaveText('Restauration');
     const articles = (await apiGet('/content')).find((n) => n.name === 'articles');

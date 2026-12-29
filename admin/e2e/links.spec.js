@@ -25,7 +25,7 @@ test.describe('Liens', () => {
     await dialog.getByPlaceholder('https://...').fill('https://example.org/');
     await dialog.getByPlaceholder('Infobulle (optionnel)').fill('Un site');
     await dialog.getByRole('button', { name: 'OK' }).click();
-    await expect(dialog).toHaveCount(0);
+    await expect(dialog).toBeHidden();
     await save(page);
     await expectBody(FILE, '## Un titre\n\nVoir [la suite](https://example.org/ "Un site") ici.');
   });
@@ -69,7 +69,7 @@ test.describe('Liens', () => {
     await page.waitForTimeout(600); // sinon l'éditeur y voit un double-clic
     await link.click();
     await tooltip.getByTitle('Supprimer le lien').click();
-    await expect(tooltip).toHaveCount(0);
+    await expect(tooltip).toBeHidden();
     await save(page);
     await expectBody(FILE, '## Un titre\n\nVoir la suite ici.');
   });

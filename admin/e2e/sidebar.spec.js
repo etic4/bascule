@@ -62,10 +62,10 @@ test.describe('Sidebar — Navigation', () => {
     // Déplier
     await clickSection(page, 'Articles');
     const articleSection = page.locator('.sidebar-section:has(.sidebar-section-title:has-text("Articles"))');
-    await expect(articleSection.locator('.sidebar-page')).not.toHaveCount(0);
+    await expect(articleSection.locator('.sidebar-page:visible')).not.toHaveCount(0);
     // Replier (re-cliquer sur le titre)
     await clickSection(page, 'Articles');
-    await expect(articleSection.locator('.sidebar-page')).toHaveCount(0);
+    await expect(articleSection.locator('.sidebar-page:visible')).toHaveCount(0);
   });
 
   test('chaque section a un bouton + visible au hover', async ({ page }) => {

@@ -1,7 +1,9 @@
 package editor
 
 import (
+	"bytes"
 	"crypto/sha256"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -272,15 +274,29 @@ func ComputeFileHash(root, relPath string) (string, error) {
 
 // WriteFileChecked writes a markdown file only if its current hash matches expectedHash.
 // Returns ErrConflict on mismatch.
+//
+// The browser sends the whole front matter back in JSON, where a date is a text.
+// The fields that did not change keep the value they have in the file.
 func WriteFileChecked(root, relPath, expectedHash string, fm map[string]any, body string) error {
-	currentHash, err := ComputeFileHash(root, relPath)
+	current, err := ReadFile(root, relPath)
 	if err != nil {
 		return err
 	}
-	if currentHash != expectedHash {
+	if current.Hash != expectedHash {
 		return ErrConflict
 	}
+	for name, value := range fm {
+		if before, ok := current.FrontMatter[name]; ok && sameJSON(before, value) {
+			fm[name] = before
+		}
+	}
 	return WriteFile(root, relPath, fm, body)
+}
+
+func sameJSON(a, b any) bool {
+	x, errX := json.Marshal(a)
+	y, errY := json.Marshal(b)
+	return errX == nil && errY == nil && bytes.Equal(x, y)
 }
 
 // WriteFile writes a markdown file with front matter and body.

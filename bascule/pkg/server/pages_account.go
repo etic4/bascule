@@ -17,6 +17,7 @@ import (
 // loginForm is the data of the "login" page.
 type loginForm struct {
 	Username    string
+	Edit        string // page to open next, in content/
 	Error       string // key of a text
 	LockedBy    string // who already has a session
 	LockedSince time.Time
@@ -30,12 +31,12 @@ func (s *Server) pageLogin(c echo.Context) error {
 	if s.Sessions.Validate(auth.SessionToken(c)) != nil {
 		return c.Redirect(http.StatusSeeOther, "/admin/")
 	}
-	return s.UI.Render(c.Response(), c.Request(), http.StatusOK, "login", loginForm{})
+	return s.UI.Render(c.Response(), c.Request(), http.StatusOK, "login", loginForm{Edit: c.QueryParam("edit")})
 }
 
 // login — POST /admin/login
 func (s *Server) login(c echo.Context) error {
-	form := loginForm{Username: c.FormValue("username"), Error: "login_error"}
+	form := loginForm{Username: c.FormValue("username"), Edit: c.FormValue("edit"), Error: "login_error"}
 	status := http.StatusUnauthorized
 	if !s.RateLimiter.Allow(c.RealIP()) {
 		status = http.StatusTooManyRequests
@@ -46,7 +47,11 @@ func (s *Server) login(c echo.Context) error {
 		defer s.loginMu.Unlock()
 		other, since, locked := s.Sessions.HasAnyActiveSession()
 		if !locked {
-			return s.openSession(c, user.Username, user.Role)
+			next := "/admin/"
+			if form.Edit != "" {
+				next = editURL(form.Edit)
+			}
+			return s.openSession(c, user.Username, user.Role, next)
 		}
 		status = http.StatusLocked
 		form.LockedBy, form.LockedSince = other, since
@@ -54,13 +59,13 @@ func (s *Server) login(c echo.Context) error {
 	return s.UI.Render(c.Response(), c.Request(), status, "login", form)
 }
 
-func (s *Server) openSession(c echo.Context, username, role string) error {
+func (s *Server) openSession(c echo.Context, username, role, next string) error {
 	token, err := s.Sessions.Create(username, role)
 	if err != nil {
 		return err
 	}
 	auth.SetSessionCookie(c, token)
-	return c.Redirect(http.StatusSeeOther, "/admin/")
+	return c.Redirect(http.StatusSeeOther, next)
 }
 
 // logout — POST /admin/logout
@@ -110,7 +115,7 @@ func (s *Server) setup(c echo.Context) error {
 		if err := s.Users.CreateUser(form.Username, password, "admin"); err != nil {
 			return err
 		}
-		return s.openSession(c, form.Username, "admin")
+		return s.openSession(c, form.Username, "admin", "/admin/")
 	}
 	return s.UI.Render(c.Response(), c.Request(), status, "setup", form)
 }

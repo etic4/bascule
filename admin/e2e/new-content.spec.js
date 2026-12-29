@@ -1,6 +1,6 @@
 // new-content.spec.js — Tests E2E de la création de contenu (menu contextuel + dialogue)
 import { test, expect } from './helpers.js';
-import { resetContent, loginViaUI, waitForSidebar, clickSection, apiGet, addContent, readSiteFile, openSpa, fillNewContentDialog } from './helpers.js';
+import { resetContent, loginViaUI, waitForSidebar, clickSection, apiGet, addContent, readSiteFile, openEditor, fillNewContentDialog } from './helpers.js';
 
 test.describe('Création de contenu — Menu contextuel et dialogue', () => {
   test.beforeEach(async ({ page }) => {
@@ -186,7 +186,7 @@ test.describe('Création de contenu — Menu contextuel et dialogue', () => {
   });
 
   test('créer une page depuis l\'éditeur garde le texte en cours', async ({ page }) => {
-    await openSpa(page);
+    await openEditor(page);
     await page.locator('.ProseMirror').click();
     await page.keyboard.type('Pas encore enregistré');
     await addContent(page, 'Articles', 'Nouvelle page');

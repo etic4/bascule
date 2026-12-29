@@ -3,9 +3,16 @@ import './content.js';
 import { showError } from './forms.js';
 import { startHeartbeat } from './heartbeat.js';
 
+/** `beforeLeaving` est appelé avant de quitter la page ; il rend l'adresse de la connexion. */
+export const session = { beforeLeaving: async () => '/admin/login' };
+let left = false;
+
 async function leave() {
+  if (left) return;
+  left = true;
+  const login = await session.beforeLeaving();
   await fetch('/admin/logout', { method: 'POST' }).catch(() => {});
-  location.href = '/admin/login';
+  location.href = login;
 }
 
 startHeartbeat({ ping: async () => (await fetch('/api/ping', { method: 'POST' })).status, leave });
@@ -81,7 +88,7 @@ async function updateSnapshots(url, options) {
 }
 
 // Sans réponse, l'ancien état reste affiché.
-const refreshSnapshots = () => updateSnapshots('/admin/snapshot-status').catch(() => {});
+export const refreshSnapshots = () => updateSnapshots('/admin/snapshot-status').catch(() => {});
 
 document.querySelector('.sidebar').addEventListener('click', async (e) => {
   const button = e.target.closest('.sidebar-snapshot button');

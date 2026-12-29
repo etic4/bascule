@@ -24,10 +24,9 @@ Contenu du premier article.
   });
 
   test('« × » ne retire que le tag voulu', async ({ page }) => {
-    test.fail(true, 'défaut connu, voir DEFAUTS.md');
     await openContent(page, 'Articles', 'Premier article');
     await page.locator('.btn-preferences').click();
-    const chips = page.locator('.dialog .tag-chip');
+    const chips = page.locator('.dialog:visible .tag-chip');
     await expect(chips).toHaveCount(2);
     await chips.filter({ hasText: 'potager' }).locator('.tag-remove').click();
     await page.waitForTimeout(100);
@@ -37,7 +36,7 @@ Contenu du premier article.
   test('ajouter et retirer des tags au clavier', async ({ page }) => {
     await openContent(page, 'Articles', 'Premier article');
     await page.locator('.btn-preferences').click();
-    const dialog = page.locator('.dialog');
+    const dialog = page.locator('.dialog:visible');
     await expect(dialog.locator('.tag-chip')).toHaveCount(2);
     await dialog.locator('.tag-input').click();
     await page.keyboard.press('Backspace');
@@ -65,17 +64,17 @@ Contenu du premier article.
   test('une page liée affiche le contenu de sa source, sans éditeur', async ({ page }) => {
     await openContent(page, 'Articles', 'Premier article');
     await page.locator('.btn-preferences').click();
-    const dialog = page.locator('.dialog');
+    const dialog = page.locator('.dialog:visible');
     await dialog.locator('select').selectOption('a-propos');
     await dialog.getByRole('button', { name: 'Enregistrer' }).click();
     await expect(page.locator('.content-source-banner')).toContainText('Contenu lié à À propos');
-    await expect(page.locator('.toolbar')).toHaveCount(0);
+    await expect(page.locator('.toolbar:visible')).toHaveCount(0);
     await expect(page.locator('.editor-column .ProseMirror')).toHaveText('Page à propos.');
     await expect(page.locator('.editor-column .ProseMirror')).toHaveAttribute('contenteditable', 'false');
     await save(page);
     expect(readSiteFile(FILE)).toContain('content_source = "a-propos"');
 
-    await page.getByRole('button', { name: 'Voir la source' }).click();
+    await page.getByRole('link', { name: 'Voir la source' }).click();
     await expect(page.locator('.frontmatter-form input[type="text"]')).toHaveValue('À propos');
   });
 });

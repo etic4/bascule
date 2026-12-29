@@ -13,7 +13,7 @@ test.describe('Toolbar — Formatage', () => {
   });
 
   test('la toolbar est visible avec tous les boutons', async ({ page }) => {
-    const toolbar = page.locator('.toolbar:not(.toolbar-measure)');
+    const toolbar = page.locator('#toolbar');
     await expect(toolbar).toBeVisible();
 
     // Vérifier les boutons principaux

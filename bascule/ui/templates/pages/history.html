@@ -42,6 +42,7 @@
     {{end}}
   </div>
 </div>
+{{template "history-dialog"}}
 <script type="module" src="/admin/static/history.js"></script>
 {{end}}
 {{- end}}
@@ -51,10 +52,40 @@
   {{range .}}
   <li>
     <span class="change-status">{{t (print "change_" .Status)}}</span>
-    <a class="change-path" title="{{t "history_see_versions"}}" href="/?history={{.Path}}&amp;snapshot={{.SnapshotID}}">{{.Path}}</a>
+    <button type="button" class="change-path" title="{{t "history_see_versions"}}" data-versions="{{.Path}}" data-snapshot="{{.SnapshotID}}">{{.Path}}</button>
   </li>
   {{else}}
   <li>{{t "history_no_change"}}</li>
   {{end}}
 </ul>
+{{- end}}
+
+{{/* Versions of a file, in the dialog opened by page-history.js. The second
+question is asked when the page being edited has unsaved changes. */}}
+{{define "versions" -}}
+{{$canRestore := .CanRestore}}
+{{range .Versions}}
+<button type="button" class="history-version" data-id="{{.ID}}"
+  {{- if $canRestore}} data-confirm="{{t "history_restore_confirm" "date" (dateTime .CreatedAt)}}" data-confirm-dirty="{{t "history_restore_confirm_dirty" "date" (dateTime .CreatedAt)}}"{{end}}>
+  <span class="history-version-date">{{dateTime .CreatedAt}}</span>
+  <span class="history-version-meta">{{if .Name}}{{.Name}}{{else}}{{t (print "snapshot_kind_" .Kind)}}{{end}}{{if .Author}} · {{.Author}}{{end}}</span>
+</button>
+{{else}}
+<p class="history-empty">{{t "history_no_version"}}</p>
+{{end}}
+{{- end}}
+
+{{define "version" -}}
+{{if .IsPage}}
+<dl class="history-fields">
+  {{range $name, $value := .Page.FrontMatter}}<dt>{{fieldName $name}}</dt><dd>{{value $value}}</dd>{{end}}
+</dl>
+{{if .Page.Body}}
+<div class="editor-container readonly" data-body="{{.Page.Body}}"></div>
+{{else}}
+<p class="history-empty">{{t "history_empty_page"}}</p>
+{{end}}
+{{else}}
+<p class="history-empty">{{t "history_no_preview"}}</p>
+{{end}}
 {{- end}}

@@ -59,7 +59,7 @@ func TestSnapshotAPI(t *testing.T) {
 		t.Errorf("liste inattendue : %+v", list)
 	}
 	html := string(c.call("GET", fmt.Sprintf("/admin/snapshots/%d/changes", first.ID), "", 200))
-	contains(t, html, "modifié", fmt.Sprintf(`href="/?history=content%%2fblog%%2farticle.md&amp;snapshot=%d"`, first.ID))
+	contains(t, html, "modifié", fmt.Sprintf(`data-versions="content/blog/article.md" data-snapshot="%d"`, first.ID))
 	history := decode[[]snapshot.Snapshot](t, c.call("GET", "/api/snapshots?path=content/blog/article.md", "", 200))
 	if len(history) != 2 || history[0].ID != first.ID {
 		t.Errorf("historique du fichier inattendu : %+v", history)

@@ -136,9 +136,9 @@ export const EDITOR = {
   'image-affichage': async (p) => { await image(p); await p.locator('.pm-image-edit-btn').click(); await expect(p.locator('.image-editor-dialog')).toBeVisible(); },
   'choisir-image': async (p) => { await semis(p); await tool(p, 'Image').click(); await p.locator('.media-picker-item').first().click(); },
   'apercu': async (p) => { await semis(p); await p.locator('.status-bar .btn').first().click(); await expect(p.frameLocator('iframe').locator('h1')).toBeVisible(); },
-  'modifications-non-enregistrees': async (p) => { await semis(p); await type(p, 'x'); await p.locator('.sidebar-page', { hasText: 'récolte' }).click(); await expect(p.locator('.confirm-dialog')).toBeVisible(); },
-  'publier-sans-enregistrer': async (p) => { await semis(p); await type(p, 'x'); await p.getByTestId('publish-btn').click(); await expect(p.locator('.confirm-dialog')).toBeVisible(); },
-  'supprimer-page': async (p) => { await semis(p); await p.locator('.frontmatter-form .btn-icon-danger').click(); await expect(p.locator('.confirm-dialog')).toBeVisible(); },
+  'modifications-non-enregistrees': async (p) => { await semis(p); await type(p, 'x'); await p.locator('.sidebar-page', { hasText: 'récolte' }).click(); await expect(p.locator('.confirm-dialog:visible')).toBeVisible(); },
+  'publier-sans-enregistrer': async (p) => { await semis(p); await type(p, 'x'); await p.getByTestId('publish-btn').click(); await expect(p.locator('.confirm-dialog:visible')).toBeVisible(); },
+  'supprimer-page': async (p) => { await semis(p); await p.locator('.frontmatter-form .btn-icon-danger').click(); await expect(p.locator('.confirm-dialog:visible')).toBeVisible(); },
   'contenu-lie': async (p) => { await open(p, 'Informations', 'Accès'); await expect(editor(p)).toContainText('radis'); },
   'brouillon': (p) => open(p, 'Journal', 'Idées pour l’automne'),
 };

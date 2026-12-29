@@ -34,7 +34,7 @@ test.describe('Front Matter — Formulaire', () => {
 
     // sort_by (libellé "Tri") est dans la modale de préférences
     await page.locator('.frontmatter-form .btn-preferences').click();
-    const dialog = page.locator('.dialog');
+    const dialog = page.locator('.dialog:visible');
     await expect(dialog).toBeVisible();
     await expect(dialog.locator('label:has-text("Tri") input[type="text"]')).toBeVisible();
   });
@@ -63,13 +63,13 @@ test.describe('Front Matter — Formulaire', () => {
 
     // Ouvrir la modale, modifier sort_by, sauvegarder la modale
     await page.locator('.frontmatter-form .btn-preferences').click();
-    const dialog = page.locator('.dialog');
+    const dialog = page.locator('.dialog:visible');
     const sortByInput = dialog.locator('label:has-text("Tri") input[type="text"]');
     await sortByInput.click();
     await sortByInput.press('Control+a');
     await sortByInput.type('weight');
     await dialog.locator('.btn-primary').click();
-    await expect(page.locator('.dialog-overlay')).toHaveCount(0);
+    await expect(page.locator('.dialog-overlay:visible')).toHaveCount(0);
 
     await expect(page.locator('.frontmatter-form .btn-save')).toBeEnabled({ timeout: 3000 });
   });

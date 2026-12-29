@@ -30,6 +30,7 @@ func (s *Server) registerPages(e *echo.Echo) {
 
 	pages := g.Group("", s.requireLogin)
 	pages.GET("/", s.pageDashboard)
+	pages.GET("/edit", s.pageEdit)
 	pages.GET("/activity", s.pageActivity)
 	pages.GET("/history", s.pageHistory)
 	pages.POST("/history", s.takeNamedSnapshot)
@@ -47,12 +48,17 @@ func (s *Server) registerPages(e *echo.Echo) {
 	parts := g.Group("", auth.RequireAuth(s.Sessions))
 	parts.POST("/content", s.createContent)
 	parts.POST("/content/reorder", s.reorderContent)
+	parts.GET("/edit/links", s.partLinkTargets)
+	parts.GET("/edit/source", s.contentSource)
+	parts.GET("/edit/state", s.partEditState)
 	parts.GET("/medias/list", s.partMedias)
 	parts.POST("/medias", s.uploadMedias)
 	parts.POST("/medias/delete", s.deleteMedia)
 	parts.GET("/snapshot-status", s.partSnapshotStatus)
 	parts.POST("/snapshots", s.partTakeSnapshot)
 	parts.GET("/snapshots/:id/changes", s.partSnapshotChanges, s.requireHistory)
+	parts.GET("/snapshots/:id/version", s.partVersion, s.requireHistory)
+	parts.GET("/history/versions", s.partVersions, s.requireHistory)
 }
 
 // requireLogin sends visitors without a session to the login screen. Asking
@@ -85,7 +91,11 @@ func (s *Server) renderPage(c echo.Context, status int, name string, data any) e
 	username, _ := c.Get("username").(string)
 	role, _ := c.Get("role").(string)
 	p := page{Active: name, Username: username, IsAdmin: role == "admin", Snapshot: s.snapshotStatus(), Data: data}
-	p.Tree, p.TreeErr = s.contentTree("")
+	current := ""
+	if name == "editor" {
+		current = c.QueryParam("path")
+	}
+	p.Tree, p.TreeErr = s.contentTree(current)
 	return s.UI.Render(c.Response(), c.Request(), status, name, p)
 }
 
@@ -108,7 +118,7 @@ type treeNode struct {
 // EditURL is the address of the editor for this page.
 func (n treeNode) EditURL() string { return editURL(n.Path) }
 
-func editURL(path string) string { return "/?edit=" + url.QueryEscape(path) }
+func editURL(path string) string { return "/admin/edit?path=" + url.QueryEscape(path) }
 
 // contentTree returns the content of the site; current is the file being edited.
 func (s *Server) contentTree(current string) ([]treeNode, error) {

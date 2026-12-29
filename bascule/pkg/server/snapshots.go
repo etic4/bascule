@@ -34,10 +34,15 @@ func (s *Server) requireHistory(next echo.HandlerFunc) echo.HandlerFunc {
 	}
 }
 
+var errUnreadablePage = errors.New("page illisible")
+
 func snapshotError(c echo.Context, err error) error {
 	status := http.StatusInternalServerError
-	if errors.Is(err, snapshot.ErrNotFound) {
+	switch {
+	case errors.Is(err, snapshot.ErrNotFound):
 		status = http.StatusNotFound
+	case errors.Is(err, errUnreadablePage):
+		status = http.StatusUnprocessableEntity
 	}
 	return c.JSON(status, map[string]string{"error": err.Error()})
 }
@@ -121,26 +126,43 @@ func (s *Server) HandleCreateSnapshot(c echo.Context) error {
 // HandleSnapshotPage — GET /api/snapshots/:id/page?path=content/X.md
 // Reads a page as it was in a snapshot, without restoring it.
 func (s *Server) HandleSnapshotPage(c echo.Context) error {
-	id, err := snapshotID(c)
-	if err != nil {
-		return snapshotError(c, err)
-	}
 	// Any user may read this: only pages, not the templates or the settings.
-	path := c.QueryParam("path")
-	if !strings.HasPrefix(path, "content/") || !strings.HasSuffix(path, ".md") {
+	if !isPage(c.QueryParam("path")) {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "le chemin doit désigner une page de content/"})
 	}
-	data, err := s.snapshots.store.ReadFile(id, path)
+	page, err := s.snapshotPage(c)
 	if err != nil {
 		return snapshotError(c, err)
+	}
+	return c.JSON(http.StatusOK, page)
+}
+
+// isPage tells if a file of the site is a page.
+func isPage(path string) bool {
+	return strings.HasPrefix(path, "content/") && strings.HasSuffix(path, ".md")
+}
+
+// snapshotPage returns the page "path" as it was in the snapshot :id.
+func (s *Server) snapshotPage(c echo.Context) (editor.FileContent, error) {
+	id, err := snapshotID(c)
+	if err != nil {
+		return editor.FileContent{}, err
+	}
+	data, err := s.snapshots.store.ReadFile(id, c.QueryParam("path"))
+	if err != nil {
+		return editor.FileContent{}, err
 	}
 	fm, body, err := ssg.ParseFrontMatter(string(data))
 	if err != nil {
-		return c.JSON(http.StatusUnprocessableEntity, map[string]string{"error": err.Error()})
+		return editor.FileContent{}, fmt.Errorf("%w : %w", errUnreadablePage, err)
 	}
-	return c.JSON(http.StatusOK, editor.FileContent{
-		FrontMatter: fm, Body: body, Hash: fmt.Sprintf("%x", sha256.Sum256(data)),
-	})
+	return editor.FileContent{FrontMatter: fm, Body: body, Hash: fmt.Sprintf("%x", sha256.Sum256(data))}, nil
+}
+
+// mayRestore tells who can restore a file: editors restore what they can edit,
+// not the templates or the settings.
+func mayRestore(role, path string) bool {
+	return role == "admin" || strings.HasPrefix(path, "content/") || strings.HasPrefix(path, "medias/")
 }
 
 // HandleRestoreFile — POST /api/snapshots/:id/restore-file
@@ -154,9 +176,8 @@ func (s *Server) HandleRestoreFile(c echo.Context) error {
 	if req.Path == "" {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "chemin requis"})
 	}
-	// Editors restore what they can edit, not the templates or the settings.
 	role, _ := c.Get("role").(string)
-	if role != "admin" && !strings.HasPrefix(req.Path, "content/") && !strings.HasPrefix(req.Path, "medias/") {
+	if !mayRestore(role, req.Path) {
 		return c.JSON(http.StatusForbidden, map[string]string{"error": "accès interdit"})
 	}
 	id, err := snapshotID(c)

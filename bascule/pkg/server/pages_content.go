@@ -14,11 +14,12 @@ import (
 )
 
 // The changes made from the sidebar are sent by a script, so that the page
-// stays open. The answer is the updated tree, or the text of the error.
+// stays open. The answer is the updated tree, or the text of the error. "current"
+// is the file being edited, if there is one.
 
 func (s *Server) partContentTree(c echo.Context) error {
 	var p page
-	p.Tree, p.TreeErr = s.contentTree("")
+	p.Tree, p.TreeErr = s.contentTree(c.FormValue("current"))
 	return s.UI.RenderPart(c.Response(), c.Request(), http.StatusOK, "dashboard", "content-tree", p)
 }
 

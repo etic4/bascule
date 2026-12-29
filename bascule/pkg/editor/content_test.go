@@ -1,9 +1,11 @@
 package editor
 
 import (
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"testing"
 )
 
@@ -364,5 +366,32 @@ func TestWriteFileChecked_Conflict(t *testing.T) {
 	fc, _ := ReadFile(dir, "blog/article.md")
 	if fc.FrontMatter["title"] != "Autre" {
 		t.Errorf("file should not have been overwritten, title = %v", fc.FrontMatter["title"])
+	}
+}
+
+// The browser sends JSON: a date comes back as a text, an integer as a float.
+func TestWriteFileChecked_KeepsTypes(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "content", "page.md")
+	os.MkdirAll(filepath.Dir(path), 0755)
+	os.WriteFile(path, []byte("+++\ntitle = \"Page\"\ndate = 2026-03-01T10:00:00Z\nweight = 10\nprice = 2.0\n[extra]\nday = 2026-04-02\ncount = 3\n+++\nTexte\n"), 0644)
+	before, err := ReadFile(dir, "page.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, _ := json.Marshal(before.FrontMatter)
+	var sent map[string]any
+	json.Unmarshal(data, &sent)
+	sent["title"] = "Autre"
+	if err := WriteFileChecked(dir, "page.md", before.Hash, sent, "Texte"); err != nil {
+		t.Fatal(err)
+	}
+	after, err := ReadFile(dir, "page.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	before.FrontMatter["title"] = "Autre"
+	if !reflect.DeepEqual(after.FrontMatter, before.FrontMatter) {
+		t.Errorf("champs modifiés :\n%#v\nattendu :\n%#v", after.FrontMatter, before.FrontMatter)
 	}
 }

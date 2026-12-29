@@ -61,6 +61,39 @@ func (l texts) t(key string, params ...any) string {
 	return text
 }
 
+// fieldName returns the name of a front matter field, as it is if it is unknown.
+func (l texts) fieldName(name string) string {
+	if text, ok := l["fields."+name]; ok {
+		return text
+	}
+	return name
+}
+
+// value writes the value of a front matter field.
+func (l texts) value(value any) string {
+	switch value := value.(type) {
+	case string:
+		return value
+	case bool:
+		if value {
+			return l.t("yes")
+		}
+		return l.t("no")
+	case []any:
+		items := make([]string, len(value))
+		for i, item := range value {
+			items[i] = l.value(item)
+		}
+		return strings.Join(items, ", ")
+	default:
+		data, err := json.Marshal(value)
+		if err != nil {
+			return fmt.Sprint(value)
+		}
+		return strings.Trim(string(data), `"`) // date
+	}
+}
+
 // ago tells how long ago something happened: "il y a 5 min".
 func (l texts) ago(then, now time.Time) string {
 	switch d := max(0, now.Sub(then)); {

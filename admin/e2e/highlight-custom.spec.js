@@ -75,6 +75,6 @@ test.describe('ColorPickerInline — dropdown reste monté pendant le clic custo
 
     // Le dropdown DEVRAIT toujours être monté pour que les events du picker
     // natif atteignent l'input. Dans l'état buggé, il disparaît.
-    await expect(dropdown).toHaveCount(1);
+    await expect(dropdown).toBeVisible();
   });
 });

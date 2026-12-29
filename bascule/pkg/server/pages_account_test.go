@@ -33,6 +33,18 @@ func TestLogin(t *testing.T) {
 	}
 }
 
+// A session that expired while a page was being edited: back to that page.
+func TestLoginReturnsToTheEditedPage(t *testing.T) {
+	srv, _ := createServerWithAdmin(t)
+	c := &apiClient{t: t, e: srv.NewEcho("", nil), srv: srv}
+	contains(t, c.get("/admin/login?edit=blog%2Farticle.md", "", 200).Body.String(), `name="edit" value="blog/article.md"`)
+	contains(t, string(c.call("POST", "/admin/login", "username=admin&password=faux&edit=blog%2Farticle.md", 401)), `name="edit" value="blog/article.md"`)
+	rec := c.record(authedRequest("POST", "/admin/login", loginBody+"&edit=//exemple.fr/", ""), 303)
+	if to := rec.Header().Get("Location"); to != "/admin/edit?path=%2F%2Fexemple.fr%2F" {
+		t.Errorf("redirection vers %q", to)
+	}
+}
+
 func TestLoginOpensOneSession(t *testing.T) {
 	c := newAPIClient(t)
 	if to := c.location("/admin/login"); to != "/admin/" {

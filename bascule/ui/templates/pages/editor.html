@@ -1,0 +1,191 @@
+{{define "status-bar" -}}
+{{$publish := .Data.Publish}}
+<button type="button" class="btn" id="preview-toggle" title="{{t "tooltip_preview_page"}}"{{if not .Data.Path}} disabled{{end}}>
+  {{icon "layout-right-2" 16}} <span class="btn-label">{{t "preview_page"}}</span>
+</button>
+<button type="button" class="btn" id="history-toggle" title="{{t "tooltip_page_history"}}" data-testid="history-btn"{{if not .Data.Path}} disabled{{end}}>
+  {{icon "history" 16}} <span class="btn-label">{{t "page_history"}}</span>
+</button>
+<button type="button" class="btn btn-publish" id="publish" title="{{t "tooltip_publish"}}" data-testid="publish-btn">
+  {{icon "send-plane" 16}} <span class="btn-label">{{t "publish"}}</span>
+  <span data-live="pending">{{template "publish-pending" $publish}}</span>
+</button>
+<div class="spacer"></div>
+<span class="publish-timestamps" data-testid="publish-timestamps" data-live="times">{{template "publish-times" $publish}}</span>
+<span class="status-text{{if .Data.Error}} error{{end}}" role="status"{{if not (or .Data.Message .Data.Error)}} hidden{{end}}
+  data-publishing="{{t "publishing"}}" data-published="{{t "publish_built"}}" data-publish-error="{{t "publish_error"}}"
+  data-saved="{{t "saved"}}" data-save-error="{{t "error_save"}}" data-conflict="{{t "error_conflict"}}"
+  data-delete-error="{{t "error_delete"}}">
+  {{- if .Data.Error}}{{t "error_prefix" "msg" .Data.Error}}{{else if .Data.Message}}{{t .Data.Message}}{{end -}}
+</span>
+<button type="button" class="btn btn-reload" hidden>{{t "reload"}}</button>
+{{- end}}
+
+{{define "content" -}}
+{{with .Data}}
+<div class="editor-and-preview" id="edit" data-path="{{.Path}}">
+  <div class="editor-column">
+    {{if .Path}}
+    {{template "page-fields" .}}
+    <div id="source-notice" class="content-source-notice" hidden>
+      {{icon "link" 24}}
+      <p>{{t "content_source_notice"}}</p>
+    </div>
+    <div id="source-empty" class="content-source-notice" hidden><p>{{t "content_source_empty"}}</p></div>
+    <div id="source" class="editor-container readonly" hidden></div>
+    {{template "toolbar"}}
+    <div id="editor" class="editor-container"><div></div></div>
+    {{else}}
+    <div class="editor-container"><div class="empty-state">{{t "select_file"}}</div></div>
+    {{end}}
+  </div>
+  {{if .Path}}
+  <div class="preview-panel" data-error="{{t "preview_error"}}" data-title="{{t "preview_page"}}" hidden>
+    <div class="preview-resize-handle"></div>
+    <div class="preview-error" role="alert" hidden></div>
+    <div class="preview-loading"><div class="loading-spinner"></div></div>
+  </div>
+  {{end}}
+</div>
+{{if .Path}}
+{{template "settings-dialog" .Form.Fields}}
+{{template "unsaved-dialogs"}}
+{{template "link-tooltip"}}
+{{template "link-dialog"}}
+{{template "callout-dialog"}}
+{{template "image-editor" "display"}}
+{{template "media-picker"}}
+{{template "history-dialog"}}
+{{/* The file as it was read, for the scripts */}}
+<script type="application/json" id="page-file">{{.File}}</script>
+<script type="module" src="/admin/static/edit.js"></script>
+{{else}}
+<script type="module" src="/admin/static/status-bar.js"></script>
+{{end}}
+{{end}}
+{{- end}}
+
+{{define "page-fields" -}}
+<div class="frontmatter-form">
+  <label>
+    {{if .Form.TitleLabel}}{{.Form.TitleLabel}}{{else}}{{t "fm_title"}}{{end}}
+    <input type="text" id="page-title" value="{{with index .File.FrontMatter "title"}}{{.}}{{end}}" autocomplete="off">
+  </label>
+  {{if .Form.HasDraft}}
+  <label class="draft-toggle" title="{{t "draft_hide_help"}}">
+    <input type="checkbox" id="page-draft"{{if index .File.FrontMatter "draft"}} checked{{end}} autocomplete="off">
+    {{fieldName "draft"}}
+  </label>
+  {{end}}
+  <span data-live="badge">{{template "publish-badge" .Publish}}</span>
+  <div class="content-source-banner" id="source-banner" data-text="{{t "content_linked_to"}}" hidden>
+    {{icon "link" 14}} <span></span>
+    <a class="btn-link">{{t "go_to_source"}}</a>
+  </div>
+  {{if .Form.Fields}}
+  <button type="button" class="btn-preferences" title="{{t "fm_preferences"}}">{{icon "settings-3" 18}}</button>
+  {{end}}
+  <button type="button" class="btn-save" title="{{t "tooltip_save"}}" disabled>{{icon "save" 18}} {{t "save"}}</button>
+  <form id="delete-page" data-confirm="{{t "confirm_delete" "path" .Path}}" data-confirm-label="{{t "delete"}}">
+    <button class="btn-icon btn-icon-danger" title="{{t "tooltip_delete"}}">{{icon "delete-bin" 24}}</button>
+  </form>
+</div>
+{{- end}}
+
+{{/* --- State of the publication, asked again by status-bar.js --- */}}
+
+{{define "edit-state" -}}
+<div data-live="tree">{{template "content-tree" .}}</div>
+{{with .Data}}
+<div data-live="pending">{{template "publish-pending" .}}</div>
+<div data-live="times">{{template "publish-times" .}}</div>
+<div data-live="badge">{{template "publish-badge" .}}</div>
+{{end}}
+{{- end}}
+
+{{define "publish-pending" -}}
+{{with .Pending -}}
+<span class="publish-pending-count" data-testid="publish-pending-count" title="{{if eq . 1}}{{t "publish_pending_count" "count" .}}{{else}}{{t "publish_pending_count_plural" "count" .}}{{end}}">{{.}}</span>
+{{- end}}
+{{- end}}
+
+{{define "publish-times" -}}
+{{if not .Saved.IsZero}}<span class="pt-saved" data-testid="pt-saved">{{t "saved_ago" "when" (ago .Saved)}}</span> <span class="pt-sep" aria-hidden="true">·</span>{{end}}
+<span class="pt-published" data-testid="pt-published">{{if .Last.IsZero}}{{t "never_published"}}{{else}}{{t "published_ago" "when" (ago .Last)}}{{end}}</span>
+{{- end}}
+
+{{define "publish-badge" -}}
+<span class="publish-badge publish-badge-{{.Page}}" title="{{t (print "publish_state_" .Page "_tooltip")}}" data-testid="publish-badge" data-state="{{.Page}}">
+  <span class="publish-badge-dot" aria-hidden="true"></span> <span>{{t (print "publish_state_" .Page)}}</span>
+</span>
+{{- end}}
+
+{{/* --- Other fields of the page (page-fields.js) --- */}}
+
+{{define "settings-dialog" -}}
+<dialog class="dialog-overlay" id="settings-dialog">
+  <div class="dialog" tabindex="-1" autofocus>
+    <h2>{{t "fm_preferences"}}</h2>
+    {{range .}}
+    {{$label := .Label}}{{if not $label}}{{$label = fieldName .Name}}{{end}}
+    <div class="form-group">
+      {{if eq .Type "tags"}}
+      <label for="field-{{.Name}}">{{$label}}</label>
+      <div class="tags-field" data-tags="{{.Name}}">
+        <div class="tags-chips">
+          <template><span class="tag-chip"><button type="button" class="tag-remove">&times;</button></span></template>
+          <input type="text" class="tag-input" id="field-{{.Name}}" placeholder="{{t "tags_placeholder"}}" autocomplete="off">
+        </div>
+        <ul class="tags-suggestions" hidden>
+          {{range .Options}}<li data-tag="{{.Value}}"><button type="button">{{.Label}}</button></li>{{end}}
+        </ul>
+      </div>
+      {{else}}
+      <label>
+        {{$label}}
+        {{if eq .Type "boolean"}}
+        <input type="checkbox" data-field="{{.Name}}">
+        {{else if eq .Type "number"}}
+        <input type="number" data-field="{{.Name}}">
+        {{else if eq .Type "select"}}
+        <select data-field="{{.Name}}">
+          <option value="">—</option>
+          {{range .Options}}<option value="{{.Value}}">{{.Label}}</option>{{end}}
+        </select>
+        {{else}}
+        <input type="text" data-field="{{.Name}}">
+        {{end}}
+      </label>
+      {{end}}
+    </div>
+    {{end}}
+    <div class="dialog-actions">
+      <button type="button" class="btn" data-close>{{t "cancel"}}</button>
+      <button type="button" class="btn btn-primary" data-save>{{t "save"}}</button>
+    </div>
+  </div>
+</dialog>
+{{- end}}
+
+{{/* data-choice closes the dialog with this answer (edit.js). */}}
+{{define "unsaved-dialogs" -}}
+<dialog class="dialog-overlay" id="leave-dialog">
+  <div class="dialog confirm-dialog">
+    <p>{{t "unsaved_changes_message"}}</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-danger" data-choice="discard">{{t "unsaved_discard"}}</button>
+      <button type="button" class="btn" data-close>{{t "unsaved_stay"}}</button>
+      <button type="button" class="btn btn-primary" data-choice="save">{{t "unsaved_save_and_navigate"}}</button>
+    </div>
+  </div>
+</dialog>
+<dialog class="dialog-overlay" id="publish-dialog">
+  <div class="dialog confirm-dialog">
+    <p>{{t "unsaved_changes_message"}}</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn" data-close>{{t "cancel"}}</button>
+      <button type="button" class="btn btn-primary" data-choice="save">{{t "unsaved_save_and_publish"}}</button>
+    </div>
+  </div>
+</dialog>
+{{- end}}

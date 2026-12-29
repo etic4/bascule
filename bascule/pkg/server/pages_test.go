@@ -83,7 +83,7 @@ func TestDashboard(t *testing.T) {
 	c.snapshot("", 201)
 	html := c.get("/admin/", "", 200).Body.String()
 	contains(t, html, `&lt;script&gt;alert(1)`, `class="activity-message"`, "par admin · ", "Dernier snapshot : à l&#39;instant",
-		`href="/?edit=blog%2Farticle.md"`)
+		`href="/admin/edit?path=blog%2Farticle.md"`)
 	if strings.Contains(html, "<script>alert") {
 		t.Error("le titre d'une page doit être échappé")
 	}

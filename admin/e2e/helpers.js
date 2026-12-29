@@ -153,9 +153,9 @@ export async function waitForEditor(page) {
   await page.waitForSelector('.ProseMirror', { timeout: 5000 });
 }
 
-/** Ouvre l'éditeur, encore dans la SPA, sur la page d'accueil du site */
-export async function openSpa(page) {
-  await page.goto('/?edit=_index.md');
+/** Ouvre l'éditeur, sur la page d'accueil du site */
+export async function openEditor(page) {
+  await page.goto('/admin/edit?path=_index.md');
   await waitForSidebar(page);
   await waitForEditor(page);
 }

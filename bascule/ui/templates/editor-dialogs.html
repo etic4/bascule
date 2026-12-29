@@ -1,0 +1,181 @@
+{{/* Dialogs of the editor. The scripts open them and return the answer. */}}
+
+{{/* --- Links (links.js) --- */}}
+
+{{define "link-tooltip" -}}
+<div class="link-tooltip" hidden>
+  <a class="link-tooltip-url" target="_blank" rel="noopener noreferrer"></a>
+  <button type="button" class="link-tooltip-btn" title="{{t "link_edit"}}" data-edit>{{icon "pencil-line" 16}}</button>
+  <button type="button" class="link-tooltip-btn" title="{{t "link_remove"}}" data-remove>{{icon "link-unlink" 16}}</button>
+</div>
+{{- end}}
+
+{{define "link-dialog" -}}
+<dialog class="dialog-overlay" id="link-dialog">
+  <form class="dialog link-dialog" autocomplete="off">
+    <h2>{{t "link"}}</h2>
+    <div class="link-mode-toggle">
+      <button type="button" class="link-mode-btn" data-mode="external">{{icon "globe" 14}} {{t "link_type_external"}}</button>
+      <button type="button" class="link-mode-btn" data-mode="internal">{{icon "link" 14}} {{t "link_type_internal"}}</button>
+      <button type="button" class="link-mode-btn" data-mode="anchor">{{icon "anchor" 14}} {{t "link_type_anchor"}}</button>
+    </div>
+    <div class="form-group" data-panel="external">
+      <label for="link-href">{{t "link_url"}}</label>
+      <input type="text" id="link-href" name="href" placeholder="{{t "link_placeholder"}}">
+    </div>
+    <div class="form-group" data-panel="internal" hidden>
+      <label>{{t "link_select_page"}}</label>
+      <div class="link-page-list"></div>
+    </div>
+    <div class="form-group" data-panel="anchor" hidden>
+      <label>{{t "link_select_heading"}}</label>
+      <div class="link-page-list" data-empty="{{t "link_no_headings"}}"></div>
+      <template>
+        <button type="button" class="link-page-item link-anchor-item">
+          <span class="anchor-level"></span>
+          <span class="anchor-content"><span class="anchor-text"></span> <span class="anchor-slug"></span></span>
+        </button>
+      </template>
+    </div>
+    <div class="form-group">
+      <label for="link-text">{{t "link_text"}}</label>
+      <input type="text" id="link-text" name="text" placeholder="{{t "link_text_placeholder"}}">
+    </div>
+    <div class="form-group">
+      <label for="link-title">{{t "link_title"}}</label>
+      <input type="text" id="link-title" name="title" placeholder="{{t "link_tooltip"}}">
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn" data-close>{{t "cancel"}}</button>
+      <button type="submit" class="btn btn-primary">{{t "ok"}}</button>
+    </div>
+  </form>
+</dialog>
+{{- end}}
+
+{{/* Pages of the site. data-section opens or closes the pages with the same data-parent. */}}
+{{define "link-targets" -}}
+{{range .}}
+  {{if .Home}}
+  <button type="button" class="link-page-item" data-target="{{.LinkTarget}}">{{icon "home" 14}} {{.Title}}</button>
+  {{else}}
+  {{$section := .Key}}
+  <button type="button" class="link-page-item link-section-item" data-target="{{.LinkTarget}}" data-section="{{.Key}}">
+    {{if or .Pages .Sections}}<span class="link-chevron">›</span>{{end}} {{.Title}}
+  </button>
+  {{range .Pages}}<button type="button" class="link-page-item link-child-item" data-target="{{.LinkTarget}}" data-parent="{{$section}}" hidden>{{.Title}}</button>{{end}}
+  {{range .Sections}}<button type="button" class="link-page-item link-child-item" data-target="{{.LinkTarget}}" data-parent="{{$section}}" hidden>{{.Title}}</button>{{end}}
+  {{end}}
+{{end}}
+{{- end}}
+
+{{/* --- Callout (callout-dialog.js) --- */}}
+
+{{define "callout-dialog" -}}
+<dialog class="dialog-overlay" id="callout-dialog">
+  <div class="dialog callout-editor-dialog" tabindex="-1" autofocus>
+    <h2>{{t "callout_edit"}}</h2>
+    <div class="callout-preview"><p>{{t "callout"}}</p></div>
+    <div class="callout-editor-section">
+      <div class="callout-color-row">
+        <span class="callout-color-label">{{t "callout_bg"}}</span>
+        <div class="color-picker-inline" data-color="bgColor">{{template "color-presets" "#f0f4f8 #fef3c7 #dcfce7 #dbeafe #fce7f3 #f3e8ff"}}</div>
+      </div>
+      <div class="callout-color-row">
+        <span class="callout-color-label">{{t "callout_text_color"}}</span>
+        <div class="color-picker-inline" data-color="textColor">{{template "color-presets" "#1e293b #991b1b #166534 #1e40af #7c2d12 #6b21a8"}} {{template "color-remove"}}</div>
+      </div>
+      <div class="callout-color-row">
+        <span class="callout-color-label">{{t "callout_border"}}</span>
+        <div class="color-picker-inline" data-color="borderColor">{{template "color-presets" "#94a3b8 #f59e0b #22c55e #3b82f6 #ec4899 #a855f7"}} {{template "color-remove"}}</div>
+      </div>
+    </div>
+    <div class="callout-editor-section">
+      <h3>{{t "callout_bg_image"}}</h3>
+      <div class="callout-bgimage-preview">
+        <img alt="">
+        <button type="button" class="btn btn-small" data-remove-image>{{icon "close" 14}} {{t "delete"}}</button>
+      </div>
+      <button type="button" class="btn btn-small" data-choose-image>{{icon "image" 14}} {{t "callout_choose_image"}}</button>
+    </div>
+    <div class="callout-editor-section">
+      <h3><label class="callout-toggle"><input type="checkbox" name="gradient"> {{t "callout_gradient"}}</label></h3>
+      <div class="callout-gradient-controls">
+        <div class="callout-color-row">
+          <span class="callout-color-label">{{t "callout_gradient_start"}}</span>
+          <input type="color" name="color1">
+        </div>
+        <div class="callout-color-row">
+          <span class="callout-color-label">{{t "callout_gradient_end"}}</span>
+          <input type="color" name="color2">
+        </div>
+        <div class="callout-color-row">
+          <span class="callout-color-label">{{t "callout_gradient_direction"}}</span>
+          <div class="callout-direction-btns">
+            <button type="button" class="direction-btn" title="to right">→</button>
+            <button type="button" class="direction-btn" title="to bottom">↓</button>
+            <button type="button" class="direction-btn" title="to bottom right">↘</button>
+            <button type="button" class="direction-btn" title="to top right">↗</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-danger-ghost" data-remove>{{icon "close" 14}} {{t "callout"}}</button>
+      <div class="spacer"></div>
+      <button type="button" class="btn" data-close>{{t "cancel"}}</button>
+      <button type="button" class="btn btn-primary" data-save>{{t "save"}}</button>
+    </div>
+  </div>
+</dialog>
+{{- end}}
+
+{{/* --- Image to insert (media-picker.js) --- */}}
+
+{{define "media-picker" -}}
+<dialog class="dialog-overlay" id="media-picker" data-loading="{{t "loading"}}" data-empty="{{t "media_empty"}}">
+  <div class="dialog media-picker-dialog">
+    <h2>{{t "media_insert"}}</h2>
+    <div class="media-picker-actions">
+      <button type="button" class="btn btn-small" data-upload>{{t "media_import"}}</button>
+      <input type="file" accept="image/*" multiple hidden>
+    </div>
+    <div class="form-error" hidden></div>
+    <p class="media-picker-empty"></p>
+    <div class="media-picker-grid" hidden></div>
+    <template>
+      <button type="button" class="media-picker-item"><img loading="lazy"> <span class="media-picker-name"></span></button>
+    </template>
+    <div class="form-group">
+      <label for="media-alt">{{t "media_alt_text"}}</label>
+      <input type="text" id="media-alt" placeholder="{{t "media_alt_text"}}" autocomplete="off">
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn" data-close>{{t "cancel"}}</button>
+      <button type="button" class="btn btn-primary" data-insert>{{t "media_insert_btn"}}</button>
+    </div>
+  </div>
+</dialog>
+{{- end}}
+
+{{/* --- Versions of a file (page-history.js), also opened by the "history" page --- */}}
+
+{{define "history-dialog" -}}
+<dialog class="dialog-overlay" id="history-dialog" data-title="{{t "history_of"}}" data-loading="{{t "loading"}}">
+  <div class="dialog history-dialog">
+    <h2></h2>
+    <div class="form-error" hidden></div>
+    <p class="history-empty"></p>
+    <div class="history-body" hidden>
+      <div class="history-versions"></div>
+      <div class="history-preview"></div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn" data-close>{{t "close"}}</button>
+      <form data-confirm-label="{{t "restore"}}" hidden>
+        <button class="btn btn-primary">{{icon "arrow-go-back-line" 16}} {{t "history_restore"}}</button>
+      </form>
+    </div>
+  </div>
+</dialog>
+{{- end}}
