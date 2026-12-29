@@ -21,6 +21,7 @@ type TextAlign struct {
 	Tag      string // "p" or "h1"-"h6"
 	Align    string // "center", "right", "left"
 	complete bool   // true when the closing tag was on the same line as the opening tag
+	inline   bool   // true when the content starts right after the opening tag
 }
 
 func (n *TextAlign) Kind() ast.NodeKind { return KindTextAlign }
@@ -40,9 +41,11 @@ const maxTextAlignLines = 50
 // Parser — block parser that recognizes aligned p/h HTML blocks.
 //
 // Architecture: follows the same pattern as FencedDiv.
-// Supports two formats produced by ProseMirror:
+// Supports three formats:
 //   - Single-line: <tag style="text-align: ...">content</tag>
 //     Content is added as Lines() for goldmark to inline-parse.
+//   - Line breaks: <tag style="text-align: ...">line\⏎line</tag>
+//     Same, with one entry in Lines() per line, added by Continue().
 //   - Multi-line:  <tag style="text-align: ...">\ncontent\n</tag>
 //     Content is fed via Continue() + HasChildren (like FencedDiv).
 type textAlignParser struct{}
@@ -73,8 +76,8 @@ func (p *textAlignParser) Open(parent ast.Node, reader text.Reader, pc parser.Co
 		if contentEnd > contentStart {
 			node.Lines().Append(text.NewSegment(seg.Start+contentStart, seg.Start+contentEnd))
 		}
-		reader.Advance(len(line))
-		return node, parser.HasChildren
+		advanceToLineEnd(reader, line)
+		return node, parser.NoChildren
 	}
 
 	// Multi-line: verify closing tag exists within maxTextAlignLines.
@@ -102,8 +105,21 @@ func (p *textAlignParser) Open(parent ast.Node, reader text.Reader, pc parser.Co
 		return nil, parser.NoChildren
 	}
 
-	reader.Advance(len(line))
-	return &TextAlign{Tag: tag, Align: align}, parser.HasChildren
+	node := &TextAlign{Tag: tag, Align: align}
+	if strings.TrimSpace(afterOpen) != "" {
+		node.inline = true
+		node.Lines().Append(seg.WithStart(seg.Start + loc[1]))
+		advanceToLineEnd(reader, line)
+		return node, parser.NoChildren
+	}
+	advanceToLineEnd(reader, line)
+	return node, parser.HasChildren
+}
+
+// advanceToLineEnd consumes a line but not its line feed: goldmark moves to the
+// next line by itself, and would otherwise skip one.
+func advanceToLineEnd(reader text.Reader, line []byte) {
+	reader.Advance(len(bytes.TrimRight(line, "\r\n")))
 }
 
 func (p *textAlignParser) Continue(node ast.Node, reader text.Reader, pc parser.Context) parser.State {
@@ -114,12 +130,23 @@ func (p *textAlignParser) Continue(node ast.Node, reader text.Reader, pc parser.
 		return parser.Close
 	}
 
-	line, _ := reader.PeekLine()
-	closeTag := []byte("</" + ta.Tag + ">")
+	line, seg := reader.PeekLine()
+	closeIdx := bytes.Index(line, []byte("</"+ta.Tag+">"))
 
-	if bytes.Contains(line, closeTag) {
-		reader.Advance(len(line))
+	if ta.inline {
+		if closeIdx >= 0 {
+			seg = seg.WithStop(seg.Start + closeIdx)
+		}
+		if seg = seg.TrimLeftSpace(reader.Source()); !seg.IsEmpty() {
+			ta.Lines().Append(seg)
+		}
+	}
+	if closeIdx >= 0 {
+		advanceToLineEnd(reader, line)
 		return parser.Close
+	}
+	if ta.inline {
+		return parser.Continue | parser.NoChildren
 	}
 
 	return parser.Continue | parser.HasChildren

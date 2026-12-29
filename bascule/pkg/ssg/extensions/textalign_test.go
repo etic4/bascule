@@ -77,6 +77,40 @@ func TestTextAlign(t *testing.T) {
 				`<p>Paragraphe normal</p>`,
 			},
 		},
+		// --- Line breaks inside the block (Shift+Enter in the editor) ---
+		{
+			name:  "line break",
+			input: "<p style=\"text-align: center\">un\\\ndeux **trois**</p>\n\nfin\n",
+			contains: []string{
+				"<p style=\"text-align: center\">un<br>\ndeux <strong>trois</strong></p>\n<p>fin</p>",
+			},
+		},
+		{
+			name:     "several line breaks",
+			input:    "<h2 style=\"text-align: right\">un\\\n\\\ndeux\\\ntrois</h2>\n",
+			contains: []string{"<h2 style=\"text-align: right\">un<br>\n<br>\ndeux<br>\ntrois</h2>"},
+		},
+		{
+			name:     "emphasis across lines",
+			input:    "<p style=\"text-align: center\">*un\\\ndeux*</p>\n",
+			contains: []string{"<em>un<br>\ndeux</em></p>"},
+		},
+		{
+			name:     "closing tag on its own line",
+			input:    "<p style=\"text-align: center\">un\ndeux\n</p>\n\nfin\n",
+			contains: []string{"un\ndeux", "</p>\n<p>fin</p>"},
+		},
+		// --- No blank line after the block ---
+		{
+			name:     "text right after a single-line block",
+			input:    "<p style=\"text-align: center\">centré</p>\nsuite\n\nfin\n",
+			contains: []string{"centré</p>\n<p>suite</p>\n<p>fin</p>"},
+		},
+		{
+			name:     "text right after a multi-line block",
+			input:    "<p style=\"text-align: center\">\ncentré\n</p>\nsuite\n",
+			contains: []string{"centré</p>\n<p>suite</p>"},
+		},
 		// --- Consecutive blocks of same type ---
 		{
 			name:  "two consecutive p blocks",

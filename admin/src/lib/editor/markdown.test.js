@@ -241,6 +241,7 @@ describe('blocs alignés', () => {
     '<p style="text-align: center">**À VENIR** et *Mony Elkaïm*</p>',
     '<p style="text-align: right">[++Lien++](https://exemple.be) ==important=={#fed7aa}</p>',
     '<p style="text-align: center">un <br> deux</p>',
+    '<p style="text-align: center">un\\\ndeux **trois**</p>',
     '<p style="text-align: center"></p>',
     '<h2 style="text-align: center">**Titre** *important*</h2>',
   ])('reste identique après enregistrement : %s', (md) => {
