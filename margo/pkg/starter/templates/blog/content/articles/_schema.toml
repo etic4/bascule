@@ -1,0 +1,14 @@
+[fields.title]
+label = "Titre de l'article"
+required = true
+
+[fields.date]
+label = "Date de publication"
+type = "date"
+required = true
+
+[fields.author]
+label = "Auteur"
+
+[fields.weight]
+hidden = true

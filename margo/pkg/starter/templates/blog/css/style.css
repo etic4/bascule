@@ -1,0 +1,10 @@
+body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; max-width: 700px; margin: 0 auto; padding: 1rem; line-height: 1.7; color: #333; }
+nav { display: flex; align-items: center; gap: 2rem; padding: 1rem 0; border-bottom: 1px solid #eee; margin-bottom: 2rem; }
+nav .site-name { font-weight: bold; text-decoration: none; color: #333; }
+nav ul { display: flex; list-style: none; gap: 1.5rem; }
+nav a { color: #555; text-decoration: none; }
+h1 { margin-bottom: 1rem; }
+a { color: #2563eb; }
+article { margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 1px solid #eee; }
+.meta, time { color: #666; font-size: 0.9rem; }
+footer { margin-top: 3rem; padding: 1rem 0; border-top: 1px solid #eee; color: #999; }

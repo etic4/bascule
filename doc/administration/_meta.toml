@@ -1,0 +1,11 @@
+title = "Administration"
+description = "L'interface d'administration : editeur, medias, utilisateurs et integration Git."
+
+pages = [
+    "presentation",
+    "editeur",
+    "gestion-medias",
+    "utilisateurs",
+    "parametres",
+    "git",
+]

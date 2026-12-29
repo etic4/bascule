@@ -1,0 +1,10 @@
+title = "Premiers pas"
+description = "Guides pour installer Margo, comprendre la structure d'un site et le configurer."
+
+pages = [
+    "presentation",
+    "installation",
+    "cli",
+    "structure-repertoires",
+    "configuration",
+]

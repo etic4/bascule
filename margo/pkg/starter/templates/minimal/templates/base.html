@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="{{ site.language }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{{ site.title }}{% endblock %}</title>
+    <link rel="stylesheet" href="{{ "css/style.css" | static_url }}">
+</head>
+<body>
+    <main>{% block content %}{% endblock %}</main>
+</body>
+</html>

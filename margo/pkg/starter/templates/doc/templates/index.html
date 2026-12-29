@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ site.title }}</h1>
+<p>{{ site.description }}</p>
+{% for s in nav.sections %}
+<h2><a href="{{ s.url }}">{{ s.title }}</a></h2>
+{% if s.pages %}
+<ul>
+    {% for p in s.pages %}
+    <li><a href="{{ p.url }}">{{ p.title }}</a></li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% endfor %}
+{% endblock %}

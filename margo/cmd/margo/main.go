@@ -1,0 +1,142 @@
+package main
+
+import (
+	"bufio"
+	"flag"
+	"fmt"
+	"os"
+	"strings"
+
+	"io/fs"
+
+	margofe "margo/frontend"
+	"margo/pkg/auth"
+	"margo/pkg/server"
+	"margo/pkg/ssg"
+	"margo/pkg/starter"
+)
+
+func main() {
+	if len(os.Args) < 2 {
+		printUsage()
+		os.Exit(1)
+	}
+
+	switch os.Args[1] {
+	case "build":
+		cmdBuild(os.Args[2:])
+	case "serve":
+		cmdServe(os.Args[2:])
+	case "init":
+		cmdInit(os.Args[2:])
+	case "create-admin":
+		cmdCreateAdmin(os.Args[2:])
+	case "help", "--help", "-h":
+		printUsage()
+	default:
+		fmt.Fprintf(os.Stderr, "commande inconnue : %s\n", os.Args[1])
+		printUsage()
+		os.Exit(1)
+	}
+}
+
+func cmdBuild(args []string) {
+	fs := flag.NewFlagSet("build", flag.ExitOnError)
+	root := fs.String("root", ".", "racine du projet")
+	fs.Parse(args)
+
+	if err := ssg.Build(*root); err != nil {
+		fmt.Fprintf(os.Stderr, "Erreur : %v\n", err)
+		os.Exit(1)
+	}
+}
+
+func cmdServe(args []string) {
+	fset := flag.NewFlagSet("serve", flag.ExitOnError)
+	root := fset.String("root", ".", "racine du projet")
+	port := fset.String("port", "8090", "port d'écoute")
+	frontend := fset.String("frontend", "", "répertoire du frontend SPA (optionnel)")
+	fset.Parse(args)
+
+	srv := server.NewServer(*root)
+	if err := srv.InitSchema(); err != nil {
+		fmt.Fprintf(os.Stderr, "Erreur initialisation : %v\n", err)
+		os.Exit(1)
+	}
+
+	// Use embedded SPA if no frontend directory specified
+	var embeddedFS fs.FS
+	if *frontend == "" {
+		sub, err := fs.Sub(margofe.Dist, "dist")
+		if err == nil {
+			embeddedFS = sub
+		}
+	}
+
+	e := srv.NewEcho(*frontend, embeddedFS)
+	fmt.Printf("Margo serve sur http://localhost:%s/\n", *port)
+	if err := e.Start("localhost:" + *port); err != nil {
+		fmt.Fprintf(os.Stderr, "Erreur serveur : %v\n", err)
+		os.Exit(1)
+	}
+}
+
+func cmdInit(args []string) {
+	fs := flag.NewFlagSet("init", flag.ExitOnError)
+	template := fs.String("template", "minimal", "template de démarrage (minimal, blog, doc)")
+	fs.Parse(args)
+
+	if fs.NArg() < 1 {
+		fmt.Fprintln(os.Stderr, "Usage : margo init [--template <nom>] <dossier>")
+		fmt.Fprintf(os.Stderr, "Templates disponibles : %s\n", strings.Join(starter.AvailableTemplates(), ", "))
+		os.Exit(1)
+	}
+	targetDir := fs.Arg(0)
+
+	if err := starter.InitProject(*template, targetDir); err != nil {
+		fmt.Fprintf(os.Stderr, "Erreur : %v\n", err)
+		os.Exit(1)
+	}
+	fmt.Printf("Projet créé dans %s/ (template : %s)\n", targetDir, *template)
+	fmt.Println("Prochaines étapes :")
+	fmt.Printf("  margo build --root %s\n", targetDir)
+	fmt.Printf("  margo serve --root %s\n", targetDir)
+}
+
+func cmdCreateAdmin(args []string) {
+	fs := flag.NewFlagSet("create-admin", flag.ExitOnError)
+	root := fs.String("root", ".", "racine du projet")
+	fs.Parse(args)
+
+	reader := bufio.NewReader(os.Stdin)
+	fmt.Print("Nom d'utilisateur : ")
+	username, _ := reader.ReadString('\n')
+	username = strings.TrimSpace(username)
+
+	fmt.Print("Mot de passe : ")
+	password, _ := reader.ReadString('\n')
+	password = strings.TrimSpace(password)
+
+	if username == "" || password == "" {
+		fmt.Fprintln(os.Stderr, "Nom d'utilisateur et mot de passe requis")
+		os.Exit(1)
+	}
+
+	store := auth.NewUserStore(*root)
+	store.Load()
+	if err := store.CreateUser(username, password, "admin"); err != nil {
+		fmt.Fprintf(os.Stderr, "Erreur : %v\n", err)
+		os.Exit(1)
+	}
+	fmt.Printf("Admin '%s' créé.\n", username)
+}
+
+func printUsage() {
+	fmt.Println("Usage : margo <commande> [options]")
+	fmt.Println()
+	fmt.Println("Commandes :")
+	fmt.Println("  build          Générer le site statique")
+	fmt.Println("  serve          Démarrer le serveur d'administration")
+	fmt.Println("  init           Créer un nouveau site depuis un template")
+	fmt.Println("  create-admin   Créer un compte administrateur")
+}

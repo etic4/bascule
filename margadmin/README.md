@@ -1,0 +1,61 @@
+# Margadmin — Frontend SPA
+
+Interface d'administration pour Margo, construite avec Svelte 5 et ProseMirror.
+
+## Quick start
+
+```bash
+npm install
+npm run dev      # Vite sur :1420, proxy /api → :8090
+```
+
+Le backend Margo doit tourner sur le port 8090.
+
+## Structure
+
+```
+src/
+├── App.svelte                    # Composant racine (layout, routing état)
+├── components/
+│   ├── Sidebar.svelte            # Arbre de navigation (sections/pages)
+│   ├── Editor.svelte             # Éditeur WYSIWYG ProseMirror
+│   ├── Toolbar.svelte            # Barre d'outils de mise en forme
+│   ├── FrontMatterForm.svelte    # Formulaire title/weight
+│   ├── BuildPanel.svelte         # Lancement build + affichage résultat
+│   ├── PreviewPanel.svelte       # Prévisualisation
+│   ├── DeployPanel.svelte        # Panel déploiement
+│   ├── NewContentDialog.svelte   # Dialog création section/page
+│   ├── ConfirmDialog.svelte      # Dialog de confirmation
+│   └── InputDialog.svelte        # Dialog saisie texte
+├── lib/
+│   ├── api.js                    # Appels fetch vers le backend Go
+│   ├── api.test.js               # Tests unitaires API (14 tests)
+│   ├── editor/
+│   │   ├── setup.js              # Configuration ProseMirror (schema, plugins)
+│   │   ├── markdown.js           # Sérialisation/parsing Markdown
+│   │   └── markdown.test.js      # Tests unitaires Markdown (10 tests)
+│   └── stores/
+│       ├── content.svelte.js     # Store contenu (arbre, fichier courant)
+│       ├── editor.svelte.js      # Store éditeur (dirty, panels)
+│       └── settings.svelte.js    # Store paramètres (localStorage)
+└── styles/
+    └── app.css                   # CSS unique — custom properties, pas de framework
+```
+
+## Commandes
+
+```bash
+npm install        # Installer les dépendances
+npm run dev        # Serveur de développement Vite (:1420, proxy /api → :8090)
+npm run build      # Build production dans dist/
+npm test           # Tests unitaires vitest (24 tests)
+npm run test:e2e   # Tests E2E Playwright (60 tests)
+```
+
+## Stack
+
+- **Svelte 5** — framework UI avec runes ($state, $effect, $bindable)
+- **Vite 6** — bundler et serveur de développement
+- **ProseMirror** — éditeur WYSIWYG (prosemirror-markdown, prosemirror-commands, etc.)
+- **vitest** — tests unitaires
+- **Playwright** — tests E2E

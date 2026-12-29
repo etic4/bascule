@@ -1,0 +1,13 @@
+title = "Contenu"
+description = "Tout sur l'organisation du contenu : sections, pages, schemas, Markdown et medias."
+
+pages = [
+    "presentation",
+    "sections",
+    "pages",
+    "frontmatter",
+    "schemas",
+    "markdown",
+    "liens",
+    "medias",
+]
