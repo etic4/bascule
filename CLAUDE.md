@@ -20,4 +20,4 @@ Générateur de sites statiques avec interface d'administration, en un seul bina
 3. Remplacer git par des snapshots dans une base SQLite (différés après modification, ou sur demande).
 4. Supprimer l'aperçu du site entier ; garder et améliorer l'aperçu par page.
 
-Reporté à un projet ultérieur : remplacer la SPA par du HTML généré par le serveur.
+Reporté à un projet ultérieur : remplacer la SPA par du HTML généré par le serveur. À faire à cette occasion : ne plus laisser l'administration ouverte à tous tant qu'aucun compte n'existe.
