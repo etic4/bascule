@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 
 	"github.com/BurntSushi/toml"
+
+	"bascule/pkg/media"
 )
 
 // ReadSiteConfig reads and parses site.toml from the project root.
@@ -31,4 +33,22 @@ func ReadSiteConfig(root string) (*SiteConfig, error) {
 		config.Build.ExternalLinksTargetBlank = &t
 	}
 	return &config, nil
+}
+
+// MediaConfig returns the media settings, with defaults for those not set.
+func (c *SiteConfig) MediaConfig() media.Config {
+	mc := media.DefaultConfig()
+	if len(c.Medias.Widths) > 0 {
+		mc.Widths = c.Medias.Widths
+	}
+	if c.Medias.MaxOriginalWidth > 0 {
+		mc.MaxOriginalWidth = c.Medias.MaxOriginalWidth
+	}
+	if c.Medias.ThumbnailWidth > 0 {
+		mc.ThumbnailWidth = c.Medias.ThumbnailWidth
+	}
+	if c.Medias.JPEGQuality > 0 {
+		mc.JPEGQuality = c.Medias.JPEGQuality
+	}
+	return mc
 }

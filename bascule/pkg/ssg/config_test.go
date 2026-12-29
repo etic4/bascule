@@ -3,7 +3,10 @@ package ssg
 import (
 	"os"
 	"path/filepath"
+	"reflect"
 	"testing"
+
+	"bascule/pkg/media"
 )
 
 func TestReadSiteConfig(t *testing.T) {
@@ -74,5 +77,13 @@ func TestReadSiteConfigNotFound(t *testing.T) {
 	_, err := ReadSiteConfig("/nonexistent")
 	if err == nil {
 		t.Error("expected error for missing site.toml")
+	}
+}
+
+func TestMediaConfigDefaultsPerField(t *testing.T) {
+	config := &SiteConfig{Medias: MediasConfig{JPEGQuality: 60, MaxOriginalWidth: 2000}}
+	want := media.Config{Widths: []int{320, 640, 1024}, MaxOriginalWidth: 2000, ThumbnailWidth: 150, JPEGQuality: 60}
+	if got := config.MediaConfig(); !reflect.DeepEqual(got, want) {
+		t.Errorf("MediaConfig() = %+v, attendu %+v", got, want)
 	}
 }

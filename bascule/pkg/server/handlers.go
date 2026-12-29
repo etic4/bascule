@@ -708,16 +708,7 @@ func (s *Server) loadMediaConfig() (media.Config, error) {
 	if err != nil {
 		return media.Config{}, err
 	}
-	mc := media.Config{
-		Widths:           config.Medias.Widths,
-		MaxOriginalWidth: config.Medias.MaxOriginalWidth,
-		ThumbnailWidth:   config.Medias.ThumbnailWidth,
-		JPEGQuality:      config.Medias.JPEGQuality,
-	}
-	if len(mc.Widths) == 0 {
-		mc = media.DefaultConfig()
-	}
-	return mc, nil
+	return config.MediaConfig(), nil
 }
 
 // gitDo wraps a write operation with git commit. If GitOps is nil, just runs writeFn.
