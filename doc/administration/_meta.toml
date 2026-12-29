@@ -7,5 +7,6 @@ pages = [
     "gestion-medias",
     "utilisateurs",
     "parametres",
+    "snapshots",
     "git",
 ]

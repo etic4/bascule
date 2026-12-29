@@ -45,6 +45,7 @@ L'interface d'administration : editeur, medias, utilisateurs et integration Git.
 - [Gestion des médias](administration/gestion-medias.md)
 - [Gestion des utilisateurs](administration/utilisateurs.md)
 - [Paramètres](administration/parametres.md)
+- [Historique du site](administration/snapshots.md)
 - [Intégration Git](administration/git.md)
 
 ### [Publication](publication.md)

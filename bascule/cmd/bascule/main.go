@@ -36,6 +36,12 @@ func main() {
 		cmdInit(os.Args[2:])
 	case "create-admin":
 		cmdCreateAdmin(os.Args[2:])
+	case "snapshot":
+		exitOnError(cmdSnapshot(os.Args[2:], os.Stdout))
+	case "restore":
+		exitOnError(cmdRestore(os.Args[2:], os.Stdout))
+	case "backup":
+		exitOnError(cmdBackup(os.Args[2:], os.Stdout))
 	case "help", "--help", "-h":
 		printUsage()
 	default:
@@ -173,4 +179,7 @@ func printUsage() {
 	fmt.Println("  serve          Démarrer le serveur d'administration")
 	fmt.Println("  init           Créer un nouveau site depuis un template")
 	fmt.Println("  create-admin   Créer un compte administrateur")
+	fmt.Println("  snapshot       Enregistrer l'état du site, ou lister les snapshots (snapshot list)")
+	fmt.Println("  restore        Remettre le site, ou un fichier, dans l'état d'un snapshot")
+	fmt.Println("  backup         Copier l'historique du site dans un fichier")
 }

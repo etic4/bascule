@@ -1,6 +1,6 @@
 # Interface en ligne de commande
 
-Bascule s'utilise via quatre commandes : `build`, `serve`, `init` et `create-admin`.
+Bascule s'utilise via sept commandes : `build`, `serve`, `init`, `create-admin`, `snapshot`, `restore` et `backup`.
 
 ## build
 
@@ -78,6 +78,62 @@ bascule create-admin --root mon-site
 ```
 
 La commande demande un nom d'utilisateur et un mot de passe de manière interactive. Le mot de passe est hashé avec bcrypt (coût 12).
+
+**Options :**
+
+| Option | Défaut | Description |
+|--------|--------|-------------|
+| `--root` | `.` | Racine du projet |
+
+## snapshot
+
+Enregistre l'état actuel du site dans son [historique](../administration/snapshots.md), ou liste les snapshots existants.
+
+```bash
+bascule snapshot --root mon-site --name "Avant refonte"
+bascule snapshot list --root mon-site
+```
+
+**Options :**
+
+| Option | Défaut | Description |
+|--------|--------|-------------|
+| `--root` | `.` | Racine du projet |
+| `--name` | _(vide)_ | Nom du snapshot, qui sera alors toujours conservé |
+
+**Options de `snapshot list` :**
+
+| Option | Défaut | Description |
+|--------|--------|-------------|
+| `--root` | `.` | Racine du projet |
+| `--limit` | `20` | Nombre de snapshots affichés |
+| `--file` | _(vide)_ | Seulement les snapshots où ce fichier a changé |
+
+## restore
+
+Remet le site, ou un seul fichier, dans l'état d'un snapshot. Les options se placent avant le numéro.
+
+```bash
+bascule restore --root mon-site 12
+bascule restore --root mon-site --file content/blog/article.md 12
+```
+
+**Options :**
+
+| Option | Défaut | Description |
+|--------|--------|-------------|
+| `--root` | `.` | Racine du projet |
+| `--file` | _(vide)_ | Restaurer seulement ce fichier |
+
+L'état remplacé est lui-même enregistré : une restauration peut être annulée.
+
+## backup
+
+Copie l'historique du site, état actuel compris, dans un nouveau fichier.
+
+```bash
+bascule backup --root mon-site copie.db
+```
 
 **Options :**
 
