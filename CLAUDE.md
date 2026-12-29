@@ -23,3 +23,7 @@ Générateur de sites statiques avec interface d'administration, en un seul bina
 ## Feuille de route
 
 1. Migrer les sites `www-nllp` et `www-MdC`, encore sous margo.
+2. Permettre d'ajouter depuis l'administration une section à la racine, donc une entrée du menu principal. Empêcher de supprimer la dernière, et d'en ajouter plus que le menu du site ne peut en afficher.
+3. Refaire tous les sites d'exemple créés par `bascule init` : ils sont laids et trop basiques.
+4. Réécrire la documentation (`doc/`) dans le style d'une explication technique entre pairs, pas de la présentation d'un produit.
+5. Créer avec Bascule, dans un autre dépôt, un site qui présente Bascule et contient sa documentation.
