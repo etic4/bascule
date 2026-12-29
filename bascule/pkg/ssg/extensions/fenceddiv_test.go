@@ -263,3 +263,22 @@ func TestFencedDivNilStyleMap(t *testing.T) {
 		t.Errorf("expected div with name as class, got: %s", buf.String())
 	}
 }
+
+func TestFencedDivWithoutBlankLines(t *testing.T) {
+	md := goldmark.New(goldmark.WithExtensions(NewFencedDivExtension(nil), NewTextAlignExtension()))
+	for input, want := range map[string]string{
+		":::note\na\n:::\nsuite\n\nfin\n":                              "<div class=\"note\">\n<p>a</p>\n</div>\n<p>suite</p>\n<p>fin</p>\n",
+		":::note\n:::\nsuite\n":                                        "<div class=\"note\">\n</div>\n<p>suite</p>\n",
+		":::note\na\n:::\n:::note\nb\n:::\n":                           "<div class=\"note\">\n<p>a</p>\n</div>\n<div class=\"note\">\n<p>b</p>\n</div>\n",
+		":::note\r\na\r\n:::\r\nsuite\r\n":                             "<div class=\"note\">\n<p>a</p>\n</div>\n<p>suite</p>\n",
+		":::note\n<p style=\"text-align: center\">a</p>\n:::\nsuite\n": "<div class=\"note\">\n<p style=\"text-align: center\">a</p>\n</div>\n<p>suite</p>\n",
+	} {
+		var buf bytes.Buffer
+		if err := md.Convert([]byte(input), &buf); err != nil {
+			t.Fatal(err)
+		}
+		if buf.String() != want {
+			t.Errorf("%q :\n%s\nattendu :\n%s", input, buf.String(), want)
+		}
+	}
+}

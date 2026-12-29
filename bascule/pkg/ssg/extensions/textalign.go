@@ -119,7 +119,7 @@ func (p *textAlignParser) Open(parent ast.Node, reader text.Reader, pc parser.Co
 // advanceToLineEnd consumes a line but not its line feed: goldmark moves to the
 // next line by itself, and would otherwise skip one.
 func advanceToLineEnd(reader text.Reader, line []byte) {
-	reader.Advance(len(bytes.TrimRight(line, "\r\n")))
+	reader.Advance(len(bytes.TrimSuffix(line, []byte("\n"))))
 }
 
 func (p *textAlignParser) Continue(node ast.Node, reader text.Reader, pc parser.Context) parser.State {

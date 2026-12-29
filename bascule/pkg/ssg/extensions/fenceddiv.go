@@ -51,7 +51,7 @@ func (p *fencedDivParser) Open(parent ast.Node, reader text.Reader, pc parser.Co
 	}
 	// Paren-aware tokenizer: `bg=rgb(r, g, b)` stays a single value even with spaces.
 	name, attrs := parseContainerHeader(rest)
-	reader.Advance(len(line))
+	advanceToLineEnd(reader, line)
 	return &FencedDiv{Name: name, Attrs: attrs}, parser.HasChildren
 }
 
@@ -59,7 +59,7 @@ func (p *fencedDivParser) Continue(node ast.Node, reader text.Reader, pc parser.
 	line, _ := reader.PeekLine()
 	trimmed := strings.TrimSpace(string(line))
 	if trimmed == ":::" {
-		reader.Advance(len(line))
+		advanceToLineEnd(reader, line)
 		return parser.Close
 	}
 	return parser.Continue | parser.HasChildren
