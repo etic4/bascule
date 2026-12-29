@@ -14,6 +14,6 @@ Ces informations sont issues de l'introspection automatique et des éventuels `_
 
 ## Publication
 
-Margo n'inclut plus de mécanisme de déploiement distant. La publication se résume à un rebuild local via le bouton **Publier** de la barre d'outils (ou `margo build` en ligne de commande). Le contenu de `public/` est ensuite à déposer sur l'hébergement de votre choix.
+Bascule n'inclut plus de mécanisme de déploiement distant. La publication se résume à un rebuild local via le bouton **Publier** de la barre d'outils (ou `bascule build` en ligne de commande). Le contenu de `public/` est ensuite à déposer sur l'hébergement de votre choix.
 
 Voir [Publication](../publication.md) pour les recettes de déploiement recommandées.

@@ -1,6 +1,6 @@
 # Structure des répertoires
 
-Un site Margo suit une structure de répertoires simple et prévisible.
+Un site Bascule suit une structure de répertoires simple et prévisible.
 
 ## Vue d'ensemble
 
@@ -25,9 +25,9 @@ mon-site/
 ├── static/                # Fichiers statiques (copiés tels quels)
 ├── medias/                # Images uploadées via l'admin
 ├── public/                # Site généré (sortie du build)
-├── .margo/                # Données internes
+├── .bascule/                # Données internes
 │   └── users.json         # Comptes utilisateurs (hashés)
-└── margo.defaults.toml    # Schéma détecté automatiquement
+└── bascule.defaults.toml    # Schéma détecté automatiquement
 ```
 
 ## Détail des répertoires
@@ -63,23 +63,23 @@ Fichiers statiques copiés tels quels dans `public/static/` lors du build. Utile
 
 ### `medias/`
 
-Images uploadées via l'interface d'administration. Lors du build, Margo copie ces fichiers dans `public/medias/` et génère des variantes redimensionnées et des miniatures.
+Images uploadées via l'interface d'administration. Lors du build, Bascule copie ces fichiers dans `public/medias/` et génère des variantes redimensionnées et des miniatures.
 
 ### `public/`
 
 Répertoire de sortie du build. Contient le site statique prêt à être déployé. Regénéré intégralement à chaque build.
 
-### `.margo/`
+### `.bascule/`
 
-Répertoire interne de Margo, créé automatiquement. Contient les comptes utilisateurs (`users.json`). Les mots de passe sont stockés sous forme de hash bcrypt.
+Répertoire interne de Bascule, créé automatiquement. Contient les comptes utilisateurs (`users.json`). Les mots de passe sont stockés sous forme de hash bcrypt.
 
 ### `.gitignore`
 
-Margo crée et maintient automatiquement un `.gitignore` pour exclure les fichiers générés et sensibles :
+Bascule crée et maintient automatiquement un `.gitignore` pour exclure les fichiers générés et sensibles :
 
 ```
 public/
 .preview/
-.margo/
-margo.defaults.toml
+.bascule/
+bascule.defaults.toml
 ```

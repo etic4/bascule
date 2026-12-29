@@ -1,6 +1,6 @@
 # Présentation du contenu
 
-Le contenu d'un site Margo est organisé en **sections** et **pages**, écrites en Markdown avec un front matter TOML.
+Le contenu d'un site Bascule est organisé en **sections** et **pages**, écrites en Markdown avec un front matter TOML.
 
 ## Modèle de contenu
 
@@ -39,7 +39,7 @@ Le front matter utilise la syntaxe TOML. Tous les champs sont au même niveau �
 
 ## Champs standards
 
-Trois champs ont un comportement spécial dans Margo :
+Trois champs ont un comportement spécial dans Bascule :
 
 | Champ | Type | Description |
 |-------|------|-------------|

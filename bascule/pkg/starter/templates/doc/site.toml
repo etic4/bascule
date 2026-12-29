@@ -1,0 +1,17 @@
+title = "Ma Documentation"
+base_url = "https://example.com"
+description = "Documentation créée avec Bascule"
+language = "fr"
+
+[build]
+output_dir = "public"
+
+[[block_styles]]
+name = "note"
+label = "Note"
+class = "bloc-note"
+
+[[block_styles]]
+name = "avertissement"
+label = "Avertissement"
+class = "bloc-avertissement"

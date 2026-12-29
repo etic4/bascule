@@ -1,6 +1,6 @@
 # Présentation de l'API
 
-Margo expose une API REST sous `/api/` pour toutes les opérations d'administration. C'est cette API que l'interface d'administration utilise en interne.
+Bascule expose une API REST sous `/api/` pour toutes les opérations d'administration. C'est cette API que l'interface d'administration utilise en interne.
 
 ## Format
 
@@ -11,7 +11,7 @@ Toutes les réponses sont au format JSON. Les requêtes qui envoient des donnée
 Les routes protégées nécessitent un token de session, transmis de deux manières :
 
 - **En-tête HTTP** : `Authorization: Bearer <token>`
-- **Cookie** : `margo_session=<token>`
+- **Cookie** : `bascule_session=<token>`
 
 Le token est obtenu via `POST /api/login`.
 

@@ -1,19 +1,19 @@
 # Intégration Git
 
-Margo s'intègre avec Git pour versionner le contenu et synchroniser les modifications avec un dépôt distant.
+Bascule s'intègre avec Git pour versionner le contenu et synchroniser les modifications avec un dépôt distant.
 
 ## Fonctionnement
 
-Si le projet est un dépôt Git, Margo effectue automatiquement :
+Si le projet est un dépôt Git, Bascule effectue automatiquement :
 
-- **Pull au login** — À chaque connexion d'un utilisateur, Margo exécute `git pull --rebase --autostash` pour récupérer les modifications distantes (sans effet si aucun remote n'est configuré). Les modifications locales non commitées sont mises de côté puis réappliquées automatiquement. En cas de conflit de rebase ou de réapplication du stash, Margo conserve l'état laissé par Git et signale qu'une intervention manuelle est requise ; il ne résout pas les fichiers et ne supprime pas le stash restant. Tant que le conflit ou le rebase n'est pas terminé manuellement, les sauvegardes et les builds/previews sont refusés afin de protéger le contenu et la publication existante.
-- **Commit et push à la sauvegarde** — À chaque écriture (contenu ou média), Margo stage uniquement les fichiers concernés dans `content/` ou `medias/`, commit avec un message généré (par exemple `Modification blog/article.md par alice`), et pousse vers le dépôt distant
+- **Pull au login** — À chaque connexion d'un utilisateur, Bascule exécute `git pull --rebase --autostash` pour récupérer les modifications distantes (sans effet si aucun remote n'est configuré). Les modifications locales non commitées sont mises de côté puis réappliquées automatiquement. En cas de conflit de rebase ou de réapplication du stash, Bascule conserve l'état laissé par Git et signale qu'une intervention manuelle est requise ; il ne résout pas les fichiers et ne supprime pas le stash restant. Tant que le conflit ou le rebase n'est pas terminé manuellement, les sauvegardes et les builds/previews sont refusés afin de protéger le contenu et la publication existante.
+- **Commit et push à la sauvegarde** — À chaque écriture (contenu ou média), Bascule stage uniquement les fichiers concernés dans `content/` ou `medias/`, commit avec un message généré (par exemple `Modification blog/article.md par alice`), et pousse vers le dépôt distant
 
 Le push est exécuté de manière asynchrone pour ne pas bloquer l'utilisateur.
 
 ## Observabilité
 
-Pour rendre la synchronisation distante visible, Margo expose l'état git sur l'endpoint `GET /api/git/status` (authentifié). La réponse contient :
+Pour rendre la synchronisation distante visible, Bascule expose l'état git sur l'endpoint `GET /api/git/status` (authentifié). La réponse contient :
 
 | Champ | Description |
 |-------|-------------|
@@ -23,12 +23,12 @@ Pour rendre la synchronisation distante visible, Margo expose l'état git sur l'
 | `lastCommitAt` | Horodatage du dernier commit local (RFC3339) |
 | `lastPushAt` | Horodatage du dernier commit présent sur l'upstream |
 | `ahead` | Commits locaux non poussés |
-| `lastPushError`, `lastPushErrorAt` | Erreur de la dernière tentative de push Margo (message court catégorisé) |
+| `lastPushError`, `lastPushErrorAt` | Erreur de la dernière tentative de push Bascule (message court catégorisé) |
 | `lastFetchError`, `lastFetchErrorAt` | Erreur du dernier `pull --rebase --autostash` exécuté au login |
 
-Tous les champs dérivés de git sont calculés à la demande : **aucune perte au redémarrage**. Seules les erreurs push/fetch sont persistées dans `.margo/last-push-error.json` et `.margo/last-fetch-error.json` pour survivre à un redémarrage. Ces sidecars décrivent la dernière tentative effectuée par Margo : une commande Git manuelle réussie ne les efface pas. Un push Margo réussi efface l'erreur de push ; seule une déconnexion/reconnexion relance le pull et permet d'effacer l'erreur de pull après une réussite. Le stderr brut de `git` reste dans les logs serveur ; seul un message court sanitisé (ex. « Erreur réseau — remote injoignable ») est exposé à l'API.
+Tous les champs dérivés de git sont calculés à la demande : **aucune perte au redémarrage**. Seules les erreurs push/fetch sont persistées dans `.bascule/last-push-error.json` et `.bascule/last-fetch-error.json` pour survivre à un redémarrage. Ces sidecars décrivent la dernière tentative effectuée par Bascule : une commande Git manuelle réussie ne les efface pas. Un push Bascule réussi efface l'erreur de push ; seule une déconnexion/reconnexion relance le pull et permet d'effacer l'erreur de pull après une réussite. Le stderr brut de `git` reste dans les logs serveur ; seul un message court sanitisé (ex. « Erreur réseau — remote injoignable ») est exposé à l'API.
 
-Côté UI, la sidebar de margadmin affiche en bas :
+Côté UI, la sidebar de l'administration affiche en bas :
 - « Sauvegardé le JJ/MM/YY à HH:MM » (timestamp du dernier commit local).
 - « Synchro distante à jour / N modifs en cours » selon l'état lorsqu'il n'y a aucune erreur.
 - Des blocs distincts pour une erreur de push et une erreur du pull au login, avec le message sanitisé réel. Le bloc de pull rappelle de se reconnecter pour réessayer ; les deux erreurs peuvent être visibles simultanément.
@@ -37,7 +37,7 @@ Ces lignes sont rafraîchies immédiatement après chaque mutation via un refres
 
 ## Détection automatique
 
-Margo détecte automatiquement si le répertoire du projet est un dépôt Git. Si ce n'est pas le cas, toutes les opérations Git sont silencieusement ignorées. Aucune configuration n'est nécessaire.
+Bascule détecte automatiquement si le répertoire du projet est un dépôt Git. Si ce n'est pas le cas, toutes les opérations Git sont silencieusement ignorées. Aucune configuration n'est nécessaire.
 
 ## Journal d'activité
 
@@ -55,25 +55,25 @@ Chaque entrée affiche :
 
 ## .gitignore
 
-Margo crée et maintient automatiquement un `.gitignore` pour exclure les fichiers générés et sensibles :
+Bascule crée et maintient automatiquement un `.gitignore` pour exclure les fichiers générés et sensibles :
 
 ```
 public/
 .preview/
-.margo/
-margo.defaults.toml
+.bascule/
+bascule.defaults.toml
 ```
 
-Si le `.gitignore` existe déjà, Margo ajoute les entrées manquantes sans modifier les entrées existantes.
+Si le `.gitignore` existe déjà, Bascule ajoute les entrées manquantes sans modifier les entrées existantes.
 
 ## Authentification SSH
 
 Pour le push automatique vers un dépôt distant, une authentification SSH est recommandée (clé de déploiement). Cela évite de devoir saisir des identifiants à chaque push.
 
-Configurer une clé SSH pour l'utilisateur système qui exécute Margo :
+Configurer une clé SSH pour l'utilisateur système qui exécute Bascule :
 
 ```bash
-ssh-keygen -t ed25519 -f ~/.ssh/margo_deploy
+ssh-keygen -t ed25519 -f ~/.ssh/bascule_deploy
 ```
 
 Ajouter la clé publique comme clé de déploiement dans les paramètres du dépôt (GitHub, GitLab, Forgejo).

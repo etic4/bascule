@@ -1,6 +1,6 @@
 # Flux RSS
 
-Margo peut générer un flux Atom (`feed.xml`) contenant les derniers contenus publiés.
+Bascule peut générer un flux Atom (`feed.xml`) contenant les derniers contenus publiés.
 
 ## Activer la génération
 
@@ -34,4 +34,4 @@ Les lecteurs RSS et les navigateurs détecteront automatiquement le flux.
 
 ## Sitemap
 
-Indépendamment du flux RSS, Margo génère toujours un fichier `sitemap.xml` contenant toutes les URLs du site (accueil, sections, pages, pages de pagination). Ce fichier est utile pour le référencement (SEO).
+Indépendamment du flux RSS, Bascule génère toujours un fichier `sitemap.xml` contenant toutes les URLs du site (accueil, sections, pages, pages de pagination). Ce fichier est utile pour le référencement (SEO).

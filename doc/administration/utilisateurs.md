@@ -1,6 +1,6 @@
 # Gestion des utilisateurs
 
-Margo gère l'authentification et les autorisations via un système de comptes utilisateurs avec deux rôles.
+Bascule gère l'authentification et les autorisations via un système de comptes utilisateurs avec deux rôles.
 
 ## Rôles
 
@@ -16,7 +16,7 @@ Deux méthodes sont disponibles :
 ### Via la ligne de commande
 
 ```bash
-margo create-admin --root mon-site
+bascule create-admin --root mon-site
 ```
 
 La commande demande un nom d'utilisateur et un mot de passe de manière interactive.
@@ -35,9 +35,9 @@ Les administrateurs peuvent gérer les comptes depuis l'interface :
 
 ## Stockage
 
-Les comptes sont stockés dans `.margo/users.json`. Les mots de passe sont hashés avec bcrypt (coût 12) — aucun mot de passe en clair n'est stocké.
+Les comptes sont stockés dans `.bascule/users.json`. Les mots de passe sont hashés avec bcrypt (coût 12) — aucun mot de passe en clair n'est stocké.
 
-Le fichier `.margo/` est exclu du dépôt Git via `.gitignore` pour ne pas exposer les hash.
+Le fichier `.bascule/` est exclu du dépôt Git via `.gitignore` pour ne pas exposer les hash.
 
 ## Authentification
 
@@ -45,7 +45,7 @@ L'authentification utilise des sessions en mémoire :
 
 - **Durée de session** — 5 minutes, prolongées tant que le client envoie un heartbeat (`POST /api/ping`, toutes les 60 s). Sans ping pendant 5 minutes, la session expire.
 - **Session unique** — une seule session active à la fois : une nouvelle connexion est refusée (`423 Locked`) tant qu'une session non expirée existe.
-- **Token** — Transmis via l'en-tête `Authorization: Bearer <token>` ou le cookie `margo_session`
+- **Token** — Transmis via l'en-tête `Authorization: Bearer <token>` ou le cookie `bascule_session`
 - **Rate limiting** — 5 tentatives de connexion par minute (par IP)
 
 La session est créée au login et invalidée au logout ou après expiration.

@@ -1,10 +1,10 @@
-# Documentation Margo
+# Documentation Bascule
 
-Documentation de Margo. Explorez les sections ci-dessous pour apprendre à installer, configurer et utiliser Margo.
+Documentation de Bascule. Explorez les sections ci-dessous pour apprendre à installer, configurer et utiliser Bascule.
 
 ### [Premiers pas](premiers-pas/)
 
-Guides pour installer Margo, comprendre la structure d'un site et le configurer.
+Guides pour installer Bascule, comprendre la structure d'un site et le configurer.
 
 - [Présentation](premiers-pas/presentation.md)
 - [Installation](premiers-pas/installation.md)

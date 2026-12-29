@@ -1,6 +1,6 @@
 # Installation
 
-Margo se compile depuis les sources. Il nécessite Go 1.24 ou supérieur et Node.js pour le build de l'interface d'administration.
+Bascule se compile depuis les sources. Il nécessite Go 1.24 ou supérieur et Node.js pour le build de l'interface d'administration.
 
 ## Prérequis
 
@@ -12,34 +12,34 @@ Margo se compile depuis les sources. Il nécessite Go 1.24 ou supérieur et Node
 Cloner le dépôt et compiler le frontend puis le backend :
 
 ```bash
-git clone https://github.com/margocms/margo.git
+git clone <url-du-depot> bascule
 ```
 
 Compiler l'interface d'administration :
 
 ```bash
-npm --prefix margadmin install
-npm --prefix margadmin run build
+npm --prefix admin install
+npm --prefix admin run build
 ```
 
 Compiler le binaire Go (le frontend compilé est embarqué automatiquement) :
 
 ```bash
-go -C margo build -o margo ./cmd/margo
+go -C bascule build -o bascule ./cmd/bascule
 ```
 
-L'exécutable `margo/margo` est prêt à l'emploi.
+L'exécutable `bascule/bascule` est prêt à l'emploi.
 
 ## Vérifier l'installation
 
 ```bash
-margo/margo help
+bascule/bascule help
 ```
 
 Affiche :
 
 ```
-Usage : margo <commande> [options]
+Usage : bascule <commande> [options]
 
 Commandes :
   build          Générer le site statique
@@ -50,21 +50,21 @@ Commandes :
 
 ## Installer dans le PATH
 
-Pour utiliser `margo` depuis n'importe quel répertoire :
+Pour utiliser `bascule` depuis n'importe quel répertoire :
 
 ```bash
-cp margo/margo /usr/local/bin/
+cp bascule/bascule /usr/local/bin/
 ```
 
 Ou dans un répertoire utilisateur :
 
 ```bash
 mkdir -p ~/.local/bin
-cp margo/margo ~/.local/bin/
+cp bascule/bascule ~/.local/bin/
 ```
 
 Vérifier que le répertoire est dans le `PATH`, puis tester :
 
 ```bash
-margo help
+bascule help
 ```

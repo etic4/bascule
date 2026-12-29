@@ -6,7 +6,7 @@ L'interface d'administration inclut un gestionnaire de médias pour uploader, mo
 
 Les images sont uploadées par glisser-déposer ou via un bouton de sélection. Elles sont sauvegardées dans le répertoire `medias/` du projet.
 
-À l'upload, Margo traite automatiquement chaque image :
+À l'upload, Bascule traite automatiquement chaque image :
 
 - Réduction de l'original si `max_original_width` est configuré
 - Génération des variantes aux largeurs définies dans `[medias].widths`

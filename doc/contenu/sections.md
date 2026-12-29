@@ -77,7 +77,7 @@ paginate_by = 10
 +++
 ```
 
-Margo génère alors des pages numérotées :
+Bascule génère alors des pages numérotées :
 
 - `/blog/` — première page (10 premiers articles)
 - `/blog/page/2/` — deuxième page

@@ -1,6 +1,6 @@
 # Premiers pas
 
-Guides pour installer Margo, comprendre la structure d'un site et le configurer.
+Guides pour installer Bascule, comprendre la structure d'un site et le configurer.
 
 ## Pages
 

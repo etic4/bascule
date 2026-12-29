@@ -23,7 +23,7 @@ Le template `base.html` définit la structure HTML commune et des **blocs** que 
         {% block content %}{% endblock %}
     </main>
     <footer>
-        <p>{{ site.title }} — Propulsé par Margo</p>
+        <p>{{ site.title }} — Propulsé par Bascule</p>
     </footer>
 </body>
 </html>
@@ -48,18 +48,18 @@ Le template `base.html` définit la structure HTML commune et des **blocs** que 
 
 ## Résolution des templates
 
-Margo choisit automatiquement le bon template pour chaque contenu, avec un mécanisme de fallback.
+Bascule choisit automatiquement le bon template pour chaque contenu, avec un mécanisme de fallback.
 
 ### Templates de section
 
-Pour rendre la section `blog/`, Margo cherche dans cet ordre :
+Pour rendre la section `blog/`, Bascule cherche dans cet ordre :
 
 1. `templates/blog.html` — template spécifique à la section
 2. `templates/section.html` — template par défaut
 
 ### Templates de page
 
-Pour rendre une page dans `blog/`, Margo cherche :
+Pour rendre une page dans `blog/`, Bascule cherche :
 
 1. `templates/blog-page.html` — template de page spécifique à la section
 2. `templates/page.html` — template par défaut

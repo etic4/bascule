@@ -1,6 +1,6 @@
 # Médias
 
-Margo gère les images du site : upload, redimensionnement automatique, génération de miniatures et de variantes pour le responsive.
+Bascule gère les images du site : upload, redimensionnement automatique, génération de miniatures et de variantes pour le responsive.
 
 ## Upload
 
@@ -10,7 +10,7 @@ L'upload écrit également l'original, ses variantes et sa miniature dans `publi
 
 ## Traitement automatique
 
-À l'upload (et après chaque édition d'image), Margo génère automatiquement :
+À l'upload (et après chaque édition d'image), Bascule génère automatiquement :
 
 - **Des variantes redimensionnées** — par défaut aux largeurs 320, 640 et 1024 pixels
 - **Une miniature carrée** — par défaut 150×150 pixels, recadrée au centre

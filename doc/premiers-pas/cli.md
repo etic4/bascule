@@ -1,13 +1,13 @@
 # Interface en ligne de commande
 
-Margo s'utilise via quatre commandes : `build`, `serve`, `init` et `create-admin`.
+Bascule s'utilise via quatre commandes : `build`, `serve`, `init` et `create-admin`.
 
 ## build
 
 Génère le site statique dans le répertoire `public/`.
 
 ```bash
-margo build --root mon-site
+bascule build --root mon-site
 ```
 
 **Options :**
@@ -23,7 +23,7 @@ Le build lit `site.toml`, convertit le contenu Markdown en HTML, applique les te
 Démarre le serveur d'administration. L'interface est accessible à `http://localhost:<port>/`.
 
 ```bash
-margo serve --root mon-site --port 8090
+bascule serve --root mon-site --port 8090
 ```
 
 **Options :**
@@ -46,7 +46,7 @@ Le serveur expose :
 Crée un nouveau site à partir d'un template de démarrage.
 
 ```bash
-margo init --template blog mon-site
+bascule init --template blog mon-site
 ```
 
 **Options :**
@@ -66,7 +66,7 @@ margo init --template blog mon-site
 Après création, lancer le serveur :
 
 ```bash
-margo serve --root mon-site
+bascule serve --root mon-site
 ```
 
 ## create-admin
@@ -74,7 +74,7 @@ margo serve --root mon-site
 Crée un compte administrateur en ligne de commande. Utile pour la configuration initiale sans passer par l'interface web.
 
 ```bash
-margo create-admin --root mon-site
+bascule create-admin --root mon-site
 ```
 
 La commande demande un nom d'utilisateur et un mot de passe de manière interactive. Le mot de passe est hashé avec bcrypt (coût 12).

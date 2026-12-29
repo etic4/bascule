@@ -4,7 +4,7 @@
 
 ## Symptôme
 
-Après un `margo build` (CLI) ou un clic sur **Publier** (`POST /api/build`), le site
+Après un `bascule build` (CLI) ou un clic sur **Publier** (`POST /api/build`), le site
 généré ne contient que les **images originales** dans `public/medias/`. Les variantes
 redimensionnées (`photo-320w.jpg`, `photo-640w.jpg`, `photo-1024w.jpg`) et les
 miniatures (`photo-thumb.jpg`) générées à l'upload **disparaissent**.
@@ -21,28 +21,28 @@ Conséquences :
 
 ### Preuves
 
-- Définition (code mort) : `margo/pkg/media/media.go:172` — `func ProcessAll(root string, config Config) ([]MediaInfo, error)`.
-  `rg -n "ProcessAll" margo` ne renvoie que `pkg/media/media.go` et `pkg/media/media_test.go` : **aucun appelant en production**.
+- Définition (code mort) : `bascule/pkg/media/media.go:172` — `func ProcessAll(root string, config Config) ([]MediaInfo, error)`.
+  `rg -n "ProcessAll" bascule` ne renvoie que `pkg/media/media.go` et `pkg/media/media_test.go` : **aucun appelant en production**.
 - Les variantes ne sont produites qu'à l'upload / à l'édition :
-  - `SaveUpload` → `ProcessImage` : `margo/pkg/media/media.go:88` ;
-  - `EditImage` → `ProcessImage` : `margo/pkg/media/media.go:337`.
+  - `SaveUpload` → `ProcessImage` : `bascule/pkg/media/media.go:88` ;
+  - `EditImage` → `ProcessImage` : `bascule/pkg/media/media.go:337`.
 - `ProcessImage` écrit l'original copié **et** les variantes dans `ProcessedDir` =
-  `public/medias` : `margo/pkg/media/media.go:53-55` et `margo/pkg/media/media.go:97-169`.
+  `public/medias` : `bascule/pkg/media/media.go:53-55` et `bascule/pkg/media/media.go:97-169`.
   Autrement dit, les variantes vivent dans `public/`, pas dans `medias/`.
 - `ssg.BuildWithOptions` :
-  - supprime tout le répertoire de sortie : `margo/pkg/ssg/build.go:57-63` (`os.RemoveAll(outputDir)`) ;
+  - supprime tout le répertoire de sortie : `bascule/pkg/ssg/build.go:57-63` (`os.RemoveAll(outputDir)`) ;
   - recopie `medias/` **tel quel** (originaux seuls) vers `public/medias/` :
-    `margo/pkg/ssg/build.go:109-119` (`copyDir(mediasDir, mediasDest)`) ;
+    `bascule/pkg/ssg/build.go:109-119` (`copyDir(mediasDir, mediasDest)`) ;
   - aucune étape de traitement d'image, aucun appel à `media.ProcessAll`.
 - Les points d'entrée du build n'appellent pas non plus de traitement média :
-  - CLI : `margo/cmd/margo/main.go:43-52` (`cmdBuild` → `ssg.Build`) ;
-  - Admin : `margo/pkg/server/handlers.go:386-393` (`HandleBuild` → `ssg.Build`).
+  - CLI : `bascule/cmd/bascule/main.go:43-52` (`cmdBuild` → `ssg.Build`) ;
+  - Admin : `bascule/pkg/server/handlers.go:386-393` (`HandleBuild` → `ssg.Build`).
 - Les paramètres `[medias]` de `site.toml` sont bien lus pour l'upload
-  (`loadMediaConfig`, `margo/pkg/server/handlers.go:701-717`) mais **jamais** pour le build.
+  (`loadMediaConfig`, `bascule/pkg/server/handlers.go:701-717`) mais **jamais** pour le build.
 
 ### Vérification empirique
 
-Projet `minimal` généré par `margo init`, avec un fichier `medias/photo.jpg` et des
+Projet `minimal` généré par `bascule init`, avec un fichier `medias/photo.jpg` et des
 variantes simulées dans `public/medias/` :
 
 ```bash
@@ -50,7 +50,7 @@ mkdir -p medias public/medias
 printf 'x' > medias/photo.jpg
 printf 'variant' > public/medias/photo-320w.jpg
 printf 'thumb'   > public/medias/photo-thumb.jpg
-margo build --root .
+bascule build --root .
 
 # Résultat :
 #   medias/          -> photo.jpg              (inchangé)
@@ -65,7 +65,7 @@ copie des médias et **après** le `RemoveAll` du répertoire de sortie.
 Option A (recommandée) — traiter dans le pipeline SSG :
 
 ```go
-// margo/pkg/ssg/build.go, après la copie de medias/ (étape 10)
+// bascule/pkg/ssg/build.go, après la copie de medias/ (étape 10)
 mc := media.Config{
     Widths:           config.Medias.Widths,
     MaxOriginalWidth: config.Medias.MaxOriginalWidth,
@@ -93,7 +93,7 @@ Option B — traiter à l'upload **et** rendre `medias/` autoritaire :
 
 ## Tests à ajouter
 
-- Test d'intégration dans `margo/pkg/ssg/build_test.go` : créer `medias/photo.jpg` (image
+- Test d'intégration dans `bascule/pkg/ssg/build_test.go` : créer `medias/photo.jpg` (image
   réelle > 320 px), lancer `Build`, vérifier la présence de `public/medias/photo-320w.jpg`
   et `public/medias/photo-thumb.jpg`.
 - Test de non-régression : un second build consécutif produit toujours les variantes

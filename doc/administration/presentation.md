@@ -1,25 +1,25 @@
 # Présentation de l'administration
 
-Margo inclut une interface d'administration web complète, embarquée dans le binaire. Elle permet de gérer le contenu, les médias et les utilisateurs depuis un navigateur.
+Bascule inclut une interface d'administration web complète, embarquée dans le binaire. Elle permet de gérer le contenu, les médias et les utilisateurs depuis un navigateur.
 
 ## Accès
 
 L'interface est accessible à `http://localhost:<port>/` après le lancement du serveur :
 
 ```bash
-margo serve --root mon-site --port 8090
+bascule serve --root mon-site --port 8090
 ```
 
 Ouvrir `http://localhost:8090/` dans un navigateur.
 
 ## Premier lancement
 
-Au premier lancement, si aucun utilisateur n'existe, Margo affiche un assistant de configuration qui permet de créer le premier compte administrateur directement depuis le navigateur.
+Au premier lancement, si aucun utilisateur n'existe, Bascule affiche un assistant de configuration qui permet de créer le premier compte administrateur directement depuis le navigateur.
 
 Alternativement, créer un admin en ligne de commande :
 
 ```bash
-margo create-admin --root mon-site
+bascule create-admin --root mon-site
 ```
 
 ## Architecture technique

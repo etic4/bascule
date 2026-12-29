@@ -1,6 +1,6 @@
 # Liens
 
-Margo offre deux fonctionnalités liées aux liens : la validation des liens internes et l'ouverture automatique des liens externes dans un nouvel onglet.
+Bascule offre deux fonctionnalités liées aux liens : la validation des liens internes et l'ouverture automatique des liens externes dans un nouvel onglet.
 
 ## Liens internes
 
@@ -13,7 +13,7 @@ Consultez la [section blog](@/blog).
 
 ### Validation au build
 
-Lors du build, Margo vérifie que chaque lien interne pointe vers un contenu existant. Si une cible est introuvable, un avertissement est affiché :
+Lors du build, Bascule vérifie que chaque lien interne pointe vers un contenu existant. Si une cible est introuvable, un avertissement est affiché :
 
 ```
 Warning: lien interne cassé : @/guide/instalation (dans guide/demarrage.md)

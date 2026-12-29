@@ -1,6 +1,6 @@
 # Filtres
 
-Margo enregistre des filtres pongo2 personnalisés en plus des filtres intégrés (comme `safe`, `length`, `default`).
+Bascule enregistre des filtres pongo2 personnalisés en plus des filtres intégrés (comme `safe`, `length`, `default`).
 
 ## `static_url`
 

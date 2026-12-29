@@ -1,6 +1,6 @@
-# Margo
+# Bascule
 
-Margo est un outil de creation et d'administration de sites statiques, distribue sous forme d'un binaire unique Go. Il integre un generateur de sites statiques (SSG), un serveur HTTP, une interface d'administration web (Margadmin), un systeme d'authentification et une synchronisation Git automatique.
+Bascule est un outil de creation et d'administration de sites statiques, distribue sous forme d'un binaire unique Go. Il integre un generateur de sites statiques (SSG), un serveur HTTP, une interface d'administration web (administration), un systeme d'authentification et une synchronisation Git automatique.
 
 ---
 
@@ -12,7 +12,7 @@ Margo est un outil de creation et d'administration de sites statiques, distribue
 
 ```bash
 # Creer un nouveau site a partir d'un template
-margo init --template blog mon-site
+bascule init --template blog mon-site
 
 # Editer le contenu manuellement (fichiers markdown, templates, CSS)
 cd mon-site
@@ -20,14 +20,14 @@ nano content/_index.md
 nano content/a-propos/_index.md
 
 # Generer le site statique
-margo build --root mon-site.
+bascule build --root mon-site.
 ```
 
 ### Ce qui se passe
 
-- `margo init` cree l'arborescence complete du site (content/, templates/, css/, static/, site.toml) a partir d'un template embarque dans le binaire (minimal, doc ou blog).
+- `bascule init` cree l'arborescence complete du site (content/, templates/, css/, static/, site.toml) a partir d'un template embarque dans le binaire (minimal, doc ou blog).
 - L'utilisateur edite les fichiers markdown (front matter TOML + contenu) et les templates (pongo2/Jinja2) avec son editeur de texte.
-- `margo build` lit site.toml et le contenu, rend les templates, copie les assets et genere le site dans `public/` (HTML, CSS, sitemap.xml, flux Atom).
+- `bascule build` lit site.toml et le contenu, rend les templates, copie les assets et genere le site dans `public/` (HTML, CSS, sitemap.xml, flux Atom).
 
 ### Templates disponibles
 
@@ -43,7 +43,7 @@ Le dossier `public/` peut etre deploye manuellement sur n'importe quel hebergeme
 
 ---
 
-## 2. Usage local avec Margadmin — Edition visuelle
+## 2. Usage local avec l'administration web — Edition visuelle
 
 **Contexte** : un utilisateur (developpeur, redacteur, client) veut editer le contenu de son site via une interface web avec editeur WYSIWYG, sans toucher aux fichiers markdown.
 
@@ -51,24 +51,24 @@ Le dossier `public/` peut etre deploye manuellement sur n'importe quel hebergeme
 
 ```bash
 # Creer un admin (une seule fois, interactif)
-margo create-admin --root mon-site
+bascule create-admin --root mon-site
 
 # Lancer le serveur
-margo serve --root mon-site --port 8090
+bascule serve --root mon-site --port 8090
 
 # Ouvrir http://localhost:8090 dans le navigateur
 ```
 
 ### Ce qui se passe
 
-- `margo create-admin` cree un compte admin (username + mot de passe bcrypt) stocke dans `.margo/users.json` (fichier local, ignore par git).
-- `margo serve` demarre un serveur HTTP qui expose :
-  - L'interface Margadmin (SPA Svelte 5, embarquee dans le binaire) sur `/`
+- `bascule create-admin` cree un compte admin (username + mot de passe bcrypt) stocke dans `.bascule/users.json` (fichier local, ignore par git).
+- `bascule serve` demarre un serveur HTTP qui expose :
+  - L'interface d'administration (SPA Svelte 5, embarquee dans le binaire) sur `/`
   - L'API REST sur `/api/`
 - L'utilisateur se connecte, edite les pages via l'editeur ProseMirror, gere les medias, et declenche les builds depuis l'interface.
 - Chaque sauvegarde ecrit le fichier markdown sur disque, cree un commit Git et pousse en arriere-plan (si un remote est configure).
 
-### Fonctionnalites de Margadmin
+### Fonctionnalites de l'administration web
 
 - Arborescence des sections et pages dans la barre laterale
 - Editeur WYSIWYG avec blocs stylises (configures dans site.toml)
@@ -90,7 +90,7 @@ python -m http.server
 
 ## 3. Installation distante simple sur VPS — Site unique
 
-**Contexte** : un utilisateur veut heberger un seul site Margo sur un VPS avec l'interface Margadmin accessible en ligne.
+**Contexte** : un utilisateur veut heberger un seul site Bascule sur un VPS avec l'interface d'administration accessible en ligne.
 
 ### Architecture
 
@@ -103,11 +103,11 @@ VPS
 │   ├── css/
 │   ├── static/
 │   ├── medias/
-│   ├── ./margo/users.json                    # Comptes locaux (hors git)
+│   ├── .bascule/users.json                    # Comptes locaux (hors git)
 │   └── public/                       # Site genere (hors git)
-|   └── margo                         # Binaire Margo
+|   └── bascule                         # Binaire Bascule
 ├── /etc/systemd/system/
-│   └── margo-monsite.service         # Service systemd
+│   └── bascule-monsite.service         # Service systemd
 └── /etc/caddy/sites/
     └── monsite.be.caddy              # Config reverse proxy
 ```
@@ -116,13 +116,13 @@ VPS
 
 ```ini
 [Unit]
-Description=Margo - monsite.be
+Description=Bascule - monsite.be
 After=network.target
 
 [Service]
 Type=simple
 WorkingDirectory=/opt/sites/monsite.be
-ExecStart=/opt/sites/monsite.be/margo serve --port 8090
+ExecStart=/opt/sites/monsite.be/bascule serve --port 8090
 Restart=always
 User=www-data
 
@@ -158,7 +158,7 @@ monsite.be {
 
 - Caddy gere le HTTPS automatiquement (Let's Encrypt).
 - Les fichiers statiques sont servis directement depuis `public/`.
-- Les routes `/api/*`, `/_preview/*` et `/admin`  sont redirigees vers le processus Margo.
+- Les routes `/api/*`, `/_preview/*` et `/admin`  sont redirigees vers le processus Bascule.
 
 ### Synchronisation Git
 
@@ -168,12 +168,27 @@ monsite.be {
 
 ---
 
+## Passer un site de Margo a Bascule
+
+Margo est l'ancien nom de Bascule. Pour un site existant :
+
+1. Arreter le service `margo` (les deux ne doivent pas tourner en meme temps).
+2. Sauvegarder le dossier du site, y compris `.margo/` (comptes, hors git).
+3. Installer le binaire `bascule` et adapter `ExecStart` dans le service systemd.
+4. Demarrer le service. Au premier lancement, `.margo/` devient `.bascule/` et `margo.defaults.toml` devient `bascule.defaults.toml`. Les comptes sont conserves ; il faut se reconnecter.
+
+Si la migration echoue, `bascule` affiche l'erreur et ne demarre pas. Pour revenir a Margo, renommer `.bascule/` en `.margo/`.
+
+La configuration Caddy ne change pas si le port reste le meme.
+
+---
+
 ## Pile technique
 
 | Composant | Technologie |
 |-----------|-------------|
 | Backend / SSG | Go, goldmark, pongo2, Echo v4 |
-| Frontend (Margadmin) | Svelte 5, ProseMirror, Vite |
+| Frontend (administration) | Svelte 5, ProseMirror, Vite |
 | Authentification | bcrypt, sessions en memoire, rate limiting |
 | Templates | pongo2 (compatible Jinja2) |
 | Front matter | TOML |

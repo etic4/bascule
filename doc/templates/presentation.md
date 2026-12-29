@@ -1,6 +1,6 @@
 # Présentation des templates
 
-Les templates Margo utilisent le moteur pongo2, compatible avec la syntaxe Jinja2/Django. Ils définissent la structure HTML du site généré.
+Les templates Bascule utilisent le moteur pongo2, compatible avec la syntaxe Jinja2/Django. Ils définissent la structure HTML du site généré.
 
 ## Moteur de templates
 
@@ -25,7 +25,7 @@ templates/
     └── footer.html
 ```
 
-Quatre templates sont attendus par Margo :
+Quatre templates sont attendus par Bascule :
 
 | Template | Rôle |
 |----------|------|

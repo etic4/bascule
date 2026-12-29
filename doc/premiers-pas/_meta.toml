@@ -1,5 +1,5 @@
 title = "Premiers pas"
-description = "Guides pour installer Margo, comprendre la structure d'un site et le configurer."
+description = "Guides pour installer Bascule, comprendre la structure d'un site et le configurer."
 
 pages = [
     "presentation",

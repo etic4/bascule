@@ -1,6 +1,6 @@
 # Configuration
 
-La configuration d'un site Margo se fait dans le fichier `site.toml` à la racine du projet.
+La configuration d'un site Bascule se fait dans le fichier `site.toml` à la racine du projet.
 
 ## Exemple complet
 

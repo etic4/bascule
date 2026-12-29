@@ -1,6 +1,6 @@
-# Comment publier et distribuer Margo
+# Comment publier et distribuer Bascule
 
-Ce document décrit les étapes pour rendre Margo disponible publiquement,
+Ce document décrit les étapes pour rendre Bascule disponible publiquement,
 du workflow local le plus simple jusqu'à une distribution complète avec
 binaires pré-compilés et site dédié.
 
@@ -26,26 +26,26 @@ pour partager le binaire manuellement.
 ### Builder le binaire
 
 ```bash
-# Depuis la racine du projet margocms/
+# Depuis la racine du projet bascule/
 make build
 ```
 
 Cela enchaîne :
-1. Build du frontend margadmin (`npm run build` dans `margadmin/`)
-2. Copie de la SPA dans `margo/frontend/dist/`
-3. Compilation Go avec `go build -o margo ./cmd/margo`
+1. Build du frontend admin (`npm run build` dans `admin/`)
+2. Copie de la SPA dans `bascule/frontend/dist/`
+3. Compilation Go avec `go build -o bascule ./cmd/bascule`
 
-Le binaire résultant `margo/margo` est autonome : l'interface
+Le binaire résultant `bascule/bascule` est autonome : l'interface
 d'administration est embarquée via `go:embed`.
 
 ### Créer un site
 
 ```bash
 # Copier le binaire où on veut
-cp margo/margo ~/mes-projets/
+cp bascule/bascule ~/mes-projets/
 
 # Créer un site à partir d'un template
-~/mes-projets/margo init --template blog mon-site
+~/mes-projets/bascule init --template blog mon-site
 ```
 
 Templates disponibles : `minimal`, `blog`,`doc`.
@@ -54,11 +54,11 @@ Templates disponibles : `minimal`, `blog`,`doc`.
 
 ```bash
 # Lancer l'interface d'administration
-~/mes-projets/margo serve --root ~/mes-projets/mon-site --port 8090
+~/mes-projets/bascule serve --root ~/mes-projets/mon-site --port 8090
 # → http://localhost:8090
 
 # Builder le site statique (HTML dans mon-site/public/)
-~/mes-projets/margo build --root ~/mes-projets/mon-site
+~/mes-projets/bascule build --root ~/mes-projets/mon-site
 
 ```
 
@@ -106,10 +106,10 @@ SOFTWARE.
 
 Le README est la vitrine du projet. Il devrait contenir :
 
-- **Titre + description courte** — ce que fait Margo en une phrase
+- **Titre + description courte** — ce que fait Bascule en une phrase
 - **Capture d'écran** de l'interface d'administration
 - **Installation** — lien vers les binaires ou commande d'installation
-- **Démarrage rapide** — `margo init` → `margo serve` en 3 commandes
+- **Démarrage rapide** — `bascule init` → `bascule serve` en 3 commandes
 - **Templates disponibles** — liste avec descriptions
 - **Documentation** — lien vers le site de doc ou le dossier `doc/`
 - **Contribution** — comment builder depuis les sources
@@ -121,17 +121,17 @@ Vérifier que le `.gitignore` exclut :
 
 ```gitignore
 # Binaire compilé
-margo/margo
-margo/margo-*
+bascule/bascule
+bascule/bascule-*
 
 # Frontend buildé (embarqué dans le binaire, pas dans le repo)
-margo/frontend/dist/
+bascule/frontend/dist/
 
 # Dépendances
-margadmin/node_modules/
+admin/node_modules/
 
 # Données de test/dev
-margo/testsite/public/
-margo/testsite/medias/
+bascule/testsite/public/
+bascule/testsite/medias/
 ```
 

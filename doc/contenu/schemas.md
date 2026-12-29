@@ -1,16 +1,16 @@
 # Schémas
 
-Le système de schémas contrôle comment les champs du front matter apparaissent dans l'interface d'administration. Margo détecte automatiquement les champs par introspection du contenu, et permet de les personnaliser via des fichiers `_schema.toml`.
+Le système de schémas contrôle comment les champs du front matter apparaissent dans l'interface d'administration. Bascule détecte automatiquement les champs par introspection du contenu, et permet de les personnaliser via des fichiers `_schema.toml`.
 
 ## Introspection automatique
 
-Au démarrage du serveur, Margo analyse tous les fichiers Markdown de `content/` et détecte les champs utilisés dans le front matter. Pour chaque section, il construit un schéma qui liste les champs et leur type inféré.
+Au démarrage du serveur, Bascule analyse tous les fichiers Markdown de `content/` et détecte les champs utilisés dans le front matter. Pour chaque section, il construit un schéma qui liste les champs et leur type inféré.
 
-Le résultat est écrit dans `margo.defaults.toml` (fichier généré, ne pas modifier manuellement).
+Le résultat est écrit dans `bascule.defaults.toml` (fichier généré, ne pas modifier manuellement).
 
 ### Inférence de type
 
-Margo déduit le type de chaque champ à partir de sa valeur :
+Bascule déduit le type de chaque champ à partir de sa valeur :
 
 | Valeur TOML | Type détecté |
 |-------------|-------------|
@@ -129,4 +129,4 @@ options = [
 
 ### Auto-complétion des tags
 
-Pour les champs de type `tags`, Margo collecte automatiquement toutes les valeurs utilisées dans les pages existantes et les propose en auto-complétion dans l'éditeur.
+Pour les champs de type `tags`, Bascule collecte automatiquement toutes les valeurs utilisées dans les pages existantes et les propose en auto-complétion dans l'éditeur.

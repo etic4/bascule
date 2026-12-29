@@ -1,6 +1,6 @@
 # Extensions Markdown
 
-Margo utilise goldmark comme processeur Markdown et ajoute plusieurs extensions pour enrichir le contenu.
+Bascule utilise goldmark comme processeur Markdown et ajoute plusieurs extensions pour enrichir le contenu.
 
 ## Blocs stylés (fenced divs)
 

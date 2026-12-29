@@ -25,7 +25,7 @@ Tous les champs sont au même niveau, il n'y a pas de section `[extra]` comme da
 générateurs. Une table TOML imbriquée est acceptée syntaxiquement mais est traitée comme un
 champ texte.
 
-## Champs reconnus par Margo
+## Champs reconnus par Bascule
 
 Ces champs ont un comportement spécial dans le moteur :
 
@@ -94,7 +94,7 @@ paginate_by = 10
 +++
 ```
 
-Margo génère alors `/blog/` (10 premiers articles), `/blog/page/2/`, `/blog/page/3/`, etc.
+Bascule génère alors `/blog/` (10 premiers articles), `/blog/page/2/`, `/blog/page/3/`, etc.
 Le template de section reçoit un objet `paginator` (voir [Variables de template](../templates/variables.md)).
 
 ## `content_source`
@@ -123,7 +123,7 @@ avertissement au build.
 ## `tags`
 
 Tout champ TOML dont la valeur est un tableau **entièrement composé de chaînes** est inféré
-comme de type `tags`. Margo collecte l'ensemble des valeurs rencontrées dans le contenu pour
+comme de type `tags`. Bascule collecte l'ensemble des valeurs rencontrées dans le contenu pour
 les proposer en auto-complétion ; la liste globale est également disponible dans les
 templates via `site.tags`.
 

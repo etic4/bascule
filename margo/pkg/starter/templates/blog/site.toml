@@ -1,7 +1,0 @@
-title = "Mon Blog"
-base_url = "https://example.com"
-description = "Un blog créé avec Margo"
-language = "fr"
-
-[build]
-output_dir = "public"

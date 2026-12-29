@@ -1,6 +1,6 @@
 # Pages
 
-Une page est un fichier Markdown (`.md`) dans un dossier de section. C'est l'unité de contenu de base d'un site Margo.
+Une page est un fichier Markdown (`.md`) dans un dossier de section. C'est l'unité de contenu de base d'un site Bascule.
 
 ## Créer une page
 
@@ -86,4 +86,4 @@ Ce contenu n'est pas encore publié.
 
 ## Contenu Markdown
 
-Le corps de la page (après le front matter) est du Markdown standard enrichi par les extensions Margo : blocs stylés, surlignage, soulignement, attributs d'image, liens internes. Voir la page [Markdown](markdown.md) pour le détail des extensions.
+Le corps de la page (après le front matter) est du Markdown standard enrichi par les extensions Bascule : blocs stylés, surlignage, soulignement, attributs d'image, liens internes. Voir la page [Markdown](markdown.md) pour le détail des extensions.

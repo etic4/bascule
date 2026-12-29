@@ -1,7 +1,0 @@
-title = "Mon Site"
-base_url = "https://example.com"
-description = "Un site créé avec Margo"
-language = "fr"
-
-[build]
-output_dir = "public"
