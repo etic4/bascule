@@ -60,13 +60,16 @@ func BuildWithOptions(root string, opts BuildOptions) error {
 	tmplSet.SetTags(tags)
 
 	// 4. Prepare output directory
-	outputDir := filepath.Join(root, outputDirName)
-	if err := os.RemoveAll(outputDir); err != nil {
-		return fmt.Errorf("nettoyage output : %w", err)
+	// Everything is rendered in a temporary directory, which replaces the
+	// published one only once the build has fully succeeded.
+	buildMu.Lock()
+	defer buildMu.Unlock()
+	output, err := newStagedOutput(root, outputDirName)
+	if err != nil {
+		return fmt.Errorf("préparation output : %w", err)
 	}
-	if err := os.MkdirAll(outputDir, 0755); err != nil {
-		return fmt.Errorf("création output : %w", err)
-	}
+	defer output.cleanup()
+	outputDir := output.tmp
 
 	// 5. Load home page (_index.md)
 	homePage := LoadHomePage(root, config, opts)
@@ -134,6 +137,10 @@ func BuildWithOptions(root string, opts BuildOptions) error {
 				return fmt.Errorf("feed : %w", err)
 			}
 		}
+	}
+
+	if err := output.publish(); err != nil {
+		return fmt.Errorf("mise en place output : %w", err)
 	}
 
 	fmt.Printf("Build terminé : %d sections, %d pages → %s/\n",
