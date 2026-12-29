@@ -49,8 +49,10 @@ npm install        # Installer les dépendances
 npm run dev        # Serveur de développement Vite (:1420, proxy /api → :8090)
 npm run build      # Build production dans dist/
 npm test           # Tests unitaires vitest (24 tests)
-npm run test:e2e   # Tests E2E Playwright (60 tests)
+npm run test:e2e   # Tests E2E Playwright
 ```
+
+Pour lancer plusieurs suites e2e à la fois, donner à chacune son port et son dossier : `BASCULE_E2E_PORT`, `BASCULE_E2E_DIR`.
 
 ## Stack
 

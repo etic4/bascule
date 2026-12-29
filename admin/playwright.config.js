@@ -1,5 +1,6 @@
 import { defineConfig } from '@playwright/test';
 import path from 'path';
+import { BASE_URL, PORT } from './e2e/env.js';
 
 const PROJECT_ROOT = path.resolve(import.meta.dirname, '..');
 
@@ -12,7 +13,7 @@ export default defineConfig({
   timeout: 15000,
 
   use: {
-    baseURL: 'http://localhost:3333',
+    baseURL: BASE_URL,
     trace: 'on-first-retry',
   },
 
@@ -20,7 +21,7 @@ export default defineConfig({
 
   webServer: {
     command: `node ${PROJECT_ROOT}/admin/e2e/start-server.js`,
-    port: 3333,
+    port: Number(PORT),
     reuseExistingServer: false,
     timeout: 30000,
   },

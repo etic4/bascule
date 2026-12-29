@@ -2,9 +2,9 @@
 import { execSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
+import { BASE_URL, TEST_DIR, removeTestDir } from './env.js';
 
 const PROJECT_ROOT = path.resolve(import.meta.dirname, '../..');
-const TEST_DIR = '/tmp/bascule-e2e-test';
 
 export default async function globalSetup() {
   console.log('[globalSetup] Démarrage...');
@@ -33,15 +33,13 @@ export default async function globalSetup() {
 
 export function resetTestContent() {
   // Supprimer et recréer
-  if (fs.existsSync(TEST_DIR)) {
-    fs.rmSync(TEST_DIR, { recursive: true });
-  }
+  removeTestDir();
   fs.mkdirSync(TEST_DIR, { recursive: true });
 
   // site.toml minimal
   fs.writeFileSync(path.join(TEST_DIR, 'site.toml'), `\
 title = "Site E2E Test"
-base_url = "http://localhost:3333"
+base_url = "${BASE_URL}"
 `);
 
   // content/

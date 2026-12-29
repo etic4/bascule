@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // start-server.js — Prépare le contenu test puis lance le serveur Bascule
 import { resetTestContent } from './global-setup.js';
+import { PORT, TEST_DIR } from './env.js';
 import { execSync, spawn } from 'child_process';
 import path from 'path';
 
 const PROJECT_ROOT = path.resolve(import.meta.dirname, '../..');
 const BINARY = path.join(PROJECT_ROOT, 'bascule', 'bascule');
 const FRONTEND = path.join(PROJECT_ROOT, 'admin', 'dist');
-const TEST_DIR = '/tmp/bascule-e2e-test';
 
 // Toujours rebuilder le binaire : la compilation incrémentale Go est quasi-instantanée
 // quand rien n'a changé, et on évite tout décalage entre sources et binaire qui
@@ -37,7 +37,7 @@ const server = spawn(BINARY, [
   'serve',
   '--root', TEST_DIR,
   '--frontend', FRONTEND,
-  '--port', '3333',
+  '--port', PORT,
 ], {
   stdio: 'inherit',
   env: { ...process.env, BASCULE_LOGIN_RATE_LIMIT: '1000' },

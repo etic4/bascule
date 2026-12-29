@@ -1,8 +1,9 @@
 // helpers.js — Fonctions utilitaires pour les tests E2E
 import { test as base, expect } from '@playwright/test';
 import { resetTestContent } from './global-setup.js';
+import { BASE_URL } from './env.js';
 
-const API = 'http://localhost:3333/api';
+const API = `${BASE_URL}/api`;
 
 // Fixture auto-logout : appelée pour chaque test (auto: true). Après le test,
 // récupère le token depuis localStorage et appelle POST /api/logout pour

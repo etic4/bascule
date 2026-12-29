@@ -1,9 +1,10 @@
 // build-preview.spec.js — Tests E2E du build Bascule et de la prévisualisation
 import { test, expect } from './helpers.js';
+import { TEST_DIR } from './env.js';
 import { resetContent, loginViaUI, clickSection, clickPage, waitForEditor, apiPost } from './helpers.js';
 import fs from 'fs';
 
-const TEMPLATES = '/tmp/bascule-e2e-test/templates';
+const TEMPLATES = `${TEST_DIR}/templates`;
 
 test.describe('Build & Preview', () => {
   test.beforeEach(async ({ page }) => {
@@ -16,8 +17,8 @@ test.describe('Build & Preview', () => {
     // explicite à /api/build qui produit public/. On teste cette chaîne
     // via l'API pour éviter de dépendre d'un comportement UI qui n'existe pas.
     await apiPost('/build', {});
-    expect(fs.existsSync('/tmp/bascule-e2e-test/public')).toBe(true);
-    expect(fs.existsSync('/tmp/bascule-e2e-test/public/index.html')).toBe(true);
+    expect(fs.existsSync(`${TEST_DIR}/public`)).toBe(true);
+    expect(fs.existsSync(`${TEST_DIR}/public/index.html`)).toBe(true);
   });
 
   test("l'aperçu suit la page, son template et les modifications non enregistrées", async ({ page }) => {
