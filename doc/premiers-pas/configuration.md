@@ -93,3 +93,13 @@ Configuration du traitement des images.
 | `jpeg_quality` | int | `85` | Qualité de compression JPEG (1-100) |
 
 Les variantes sont générées uniquement si l'image originale est plus large que la largeur cible (pas d'agrandissement).
+
+## Section `[snapshots]`
+
+Conservation de l'historique du site.
+
+| Champ | Type | Défaut | Description |
+|-------|------|--------|-------------|
+| `keep_days` | int | `30` | Durée de conservation des snapshots, en jours (`0` = tout garder) |
+
+Au-delà de cette durée, les snapshots nommés sont conservés, ainsi que le plus récent des anciens : on peut donc toujours retrouver ce qui a été remplacé pendant la période.

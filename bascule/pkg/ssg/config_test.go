@@ -87,3 +87,31 @@ func TestMediaConfigDefaultsPerField(t *testing.T) {
 		t.Errorf("MediaConfig() = %+v, attendu %+v", got, want)
 	}
 }
+
+func TestSnapshotsKeepDays(t *testing.T) {
+	for content, want := range map[string]int{
+		"":                            30,
+		"[snapshots]\nkeep_days = 90": 90,
+		"[snapshots]\nkeep_days = 0":  0,
+	} {
+		dir := t.TempDir()
+		if err := os.WriteFile(filepath.Join(dir, "site.toml"), []byte(content), 0644); err != nil {
+			t.Fatal(err)
+		}
+		config, err := ReadSiteConfig(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := *config.Snapshots.KeepDays; got != want {
+			t.Errorf("%q : keep_days = %d, attendu %d", content, got, want)
+		}
+	}
+
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "site.toml"), []byte("[snapshots]\nkeep_days = -1"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ReadSiteConfig(dir); err == nil {
+		t.Error("une durée négative doit être refusée")
+	}
+}

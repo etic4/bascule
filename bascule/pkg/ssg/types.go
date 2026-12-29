@@ -9,6 +9,7 @@ type SiteConfig struct {
 	Build       BuildConfig  `toml:"build"`
 	BlockStyles []BlockStyle `toml:"block_styles"`
 	Medias      MediasConfig `toml:"medias"`
+	Snapshots   SnapshotsConfig `toml:"snapshots"`
 }
 
 // MediasConfig holds media processing settings.
@@ -17,6 +18,11 @@ type MediasConfig struct {
 	MaxOriginalWidth int   `toml:"max_original_width"`
 	ThumbnailWidth   int   `toml:"thumbnail_width"`
 	JPEGQuality      int   `toml:"jpeg_quality"`
+}
+
+// SnapshotsConfig holds the history settings.
+type SnapshotsConfig struct {
+	KeepDays *int `toml:"keep_days"` // nil: default, 0: keep everything
 }
 
 // BuildConfig holds build-related settings.

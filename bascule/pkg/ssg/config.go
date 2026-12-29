@@ -32,6 +32,13 @@ func ReadSiteConfig(root string) (*SiteConfig, error) {
 		t := true
 		config.Build.ExternalLinksTargetBlank = &t
 	}
+	if config.Snapshots.KeepDays == nil {
+		days := 30
+		config.Snapshots.KeepDays = &days
+	}
+	if *config.Snapshots.KeepDays < 0 {
+		return nil, fmt.Errorf("site.toml : keep_days doit être positif, ou 0 pour tout garder")
+	}
 	return &config, nil
 }
 
