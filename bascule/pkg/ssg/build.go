@@ -256,13 +256,14 @@ type paginatorPage struct {
 }
 
 // buildPaginatorPages splits pages into chunks and builds paginator metadata.
+// Without pages, the result is one empty chunk: the section still has an address.
 func buildPaginatorPages(pages []map[string]any, paginateBy int, sectionURL string) []paginatorPage {
-	if paginateBy <= 0 || len(pages) == 0 {
+	if paginateBy <= 0 {
 		return nil
 	}
 
 	totalItems := len(pages)
-	totalPages := (totalItems + paginateBy - 1) / paginateBy
+	totalPages := max(1, (totalItems+paginateBy-1)/paginateBy)
 
 	var result []paginatorPage
 	for i := 0; i < totalPages; i++ {

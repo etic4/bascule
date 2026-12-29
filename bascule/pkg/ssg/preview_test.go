@@ -22,6 +22,8 @@ func createPreviewSite(t *testing.T) string {
 		"content/blog/secret.md":      "+++\ntitle = \"Secret\"\nweight = 3\ndraft = true\n+++\nCaché",
 		"content/blog/2026/_index.md": "+++\ntitle = \"2026\"\n+++\n",
 		"content/blog/2026/fin.md":    "+++\ntitle = \"Fin\"\n+++\nBilan",
+		"content/vide/_index.md":      "+++\ntitle = \"Vide\"\nweight = 3\npaginate_by = 5\n+++\n",
+		"templates/vide.html":         "VIDE {{ paginator.pages|length }} {{ paginator.current_index }}/{{ paginator.total_pages }}",
 		"content/perdu.md":            "+++\ntitle = \"Perdu\"\n+++\n",
 		"templates/index.html":        "INDEX {{ page.title }} {{ page.content|safe }}",
 		"templates/section.html":      "SECTION {{ section.title }} {{ section.content|safe }}",
@@ -46,6 +48,7 @@ func TestRenderPreview(t *testing.T) {
 		{"accueil", "_index.md", "+++\ntitle = \"Neuf\"\n+++\nSalut", "INDEX Neuf <p>Salut</p>"},
 		{"section", "a-propos/_index.md", "+++\ntitle = \"Nous\"\n+++\nIci", "SECTION Nous <p>Ici</p>"},
 		{"section paginée", "blog/_index.md", "+++\ntitle = \"Blog\"\npaginate_by = 1\n+++\n", "BLOG [Un] 1/2"},
+		{"section paginée vide", "vide/_index.md", "+++\ntitle = \"Vide\"\npaginate_by = 5\n+++\n", "VIDE 0 1/1"},
 		{"page", "blog/un.md", "+++\ntitle = \"Neuf\"\nweight = 1\ntags = [\"css\"]\n+++\nTexte",
 			"BLOGPAGE Neuf /blog/un/ 1 tags=css [Neuf][Deux] <p>Texte</p>"},
 		{"brouillon", "blog/secret.md", "+++\ntitle = \"Secret\"\nweight = 3\ndraft = true\n+++\nBientôt",
@@ -77,6 +80,7 @@ func TestRenderPreviewMatchesBuild(t *testing.T) {
 		"a-propos/_index.md": "a-propos/index.html",
 		"blog/_index.md":     "blog/index.html",
 		"blog/un.md":         "blog/un/index.html",
+		"vide/_index.md":     "vide/index.html",
 		"blog/2026/fin.md":   "blog/2026/fin/index.html",
 	} {
 		got, err := RenderPreview(dir, source, readFileStr(t, filepath.Join(dir, "content", source)))

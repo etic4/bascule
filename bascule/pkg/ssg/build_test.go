@@ -211,13 +211,18 @@ func TestBuildPaginatorPages(t *testing.T) {
 
 func TestBuildPaginatorPagesEmpty(t *testing.T) {
 	result := buildPaginatorPages(nil, 2, "/agenda/")
-	if result != nil {
-		t.Errorf("expected nil for empty pages, got %v", result)
+	if len(result) != 1 {
+		t.Fatalf("une section vide doit avoir une page de liste, obtenu %d", len(result))
+	}
+	p := result[0].Paginator
+	if result[0].OutputPath != "index.html" || p["current_index"] != 1 || p["total_pages"] != 1 ||
+		p["total_items"] != 0 || p["previous"] != "" || p["next"] != "" {
+		t.Errorf("page de liste inattendue : %+v", result[0])
 	}
 
 	result = buildPaginatorPages([]map[string]any{{"title": "A"}}, 0, "/agenda/")
 	if result != nil {
-		t.Errorf("expected nil for paginate_by=0, got %v", result)
+		t.Errorf("expected nil for paginateBy=0, got %v", result)
 	}
 }
 
