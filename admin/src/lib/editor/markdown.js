@@ -63,15 +63,20 @@ function highlightPlugin(md) {
     if (src[start] !== "=" || src[start + 1] !== "=") return false;
 
     // Find closing ==
-    let end = src.indexOf("==", start + 2);
-    if (end === -1) return false;
-
-    if (silent) return true;
+    const posMax = state.posMax;
+    const end = src.indexOf("==", start + 2);
+    if (end === -1 || end + 2 > posMax) return false;
 
     // Parse optional color attribute `{#hex}` or `{rgb(...)}` / `{rgba(...)}`
     // after the closing ==. Invalid values are ignored.
     const afterClose = end + 2;
-    const colorMatch = src.slice(afterClose).match(HIGHLIGHT_COLOR_ATTR_RE);
+    const colorMatch = src.slice(afterClose, posMax).match(HIGHLIGHT_COLOR_ATTR_RE);
+    const next = afterClose + (colorMatch ? colorMatch[0].length : 0);
+
+    if (silent) {
+      state.pos = next;
+      return true;
+    }
 
     const openToken = state.push("highlight_open", "mark", 1);
     openToken.meta = { color: colorMatch ? colorMatch[1] : null };
@@ -80,11 +85,11 @@ function highlightPlugin(md) {
     state.pos = start + 2;
     state.posMax = end;
     state.md.inline.tokenize(state);
-    state.posMax = state.src.length;
+    state.posMax = posMax;
 
     state.push("highlight_close", "mark", -1);
 
-    state.pos = afterClose + (colorMatch ? colorMatch[0].length : 0);
+    state.pos = next;
     return true;
   });
 }
@@ -96,17 +101,21 @@ function underlinePlugin(md) {
     const start = state.pos;
     if (src[start] !== "+" || src[start + 1] !== "+") return false;
 
-    let end = src.indexOf("++", start + 2);
-    if (end === -1) return false;
+    const posMax = state.posMax;
+    const end = src.indexOf("++", start + 2);
+    if (end === -1 || end + 2 > posMax) return false;
 
-    if (silent) return true;
+    if (silent) {
+      state.pos = end + 2;
+      return true;
+    }
 
     state.push("underline_open", "u", 1);
 
     state.pos = start + 2;
     state.posMax = end;
     state.md.inline.tokenize(state);
-    state.posMax = state.src.length;
+    state.posMax = posMax;
 
     state.push("underline_close", "u", -1);
 
@@ -253,6 +262,18 @@ customParser.tokenHandlers.underline_close = (state) => {
   state.closeMark(schema.marks.underline);
 };
 
+// Balise HTML dans le texte : gardée telle quelle, comme les blocs HTML inconnus.
+customParser.tokenHandlers.html_inline = (state, tok) => {
+  state.addText(tok.content);
+};
+
+// Le contenu d'un bloc aligné est du markdown. Le lire comme du texte brut
+// ferait échapper ses caractères spéciaux une fois de plus à chaque
+// enregistrement : * → \* → \\\*…
+function parseInline(state, text) {
+  for (const tok of md.parseInline(text.trim(), {})) state.parseTokens(tok.children);
+}
+
 // HTML block: only aligned paragraphs and headings (text-align)
 customParser.tokenHandlers.html_block = (state, tok) => {
   const html = tok.content.trim();
@@ -261,7 +282,7 @@ customParser.tokenHandlers.html_block = (state, tok) => {
   const hMatch = html.match(/^<h([1-6])(?:\s+style="text-align:\s*(center|right|left)")?\s*>([\s\S]*?)<\/h\1>$/);
   if (hMatch) {
     state.openNode(schema.nodes.heading, { level: parseInt(hMatch[1]), align: hMatch[2] || null });
-    if (hMatch[3]) state.addText(hMatch[3]);
+    parseInline(state, hMatch[3]);
     state.closeNode();
     return;
   }
@@ -270,7 +291,7 @@ customParser.tokenHandlers.html_block = (state, tok) => {
   const pMatch = html.match(/^<p(?:\s+style="text-align:\s*(center|right|left)")?\s*>([\s\S]*?)<\/p>$/);
   if (pMatch) {
     state.openNode(schema.nodes.paragraph, { align: pMatch[1] || null });
-    if (pMatch[2]) state.addText(pMatch[2]);
+    parseInline(state, pMatch[2]);
     state.closeNode();
     return;
   }

@@ -231,3 +231,45 @@ describe('edge cases', () => {
     expect(markNames).toContain('highlight');
   });
 });
+
+describe('blocs alignés', () => {
+  const roundTrip = (md) => serializeMarkdown(parseMarkdown(md));
+
+  it.each([
+    String.raw`<p style="text-align: center">\*</p>`,
+    String.raw`<p style="text-align: center">\\\\</p>`,
+    '<p style="text-align: center">**À VENIR** et *Mony Elkaïm*</p>',
+    '<p style="text-align: right">[++Lien++](https://exemple.be) ==important=={#fed7aa}</p>',
+    '<p style="text-align: center">un <br> deux</p>',
+    '<p style="text-align: center"></p>',
+    '<h2 style="text-align: center">**Titre** *important*</h2>',
+  ])('reste identique après enregistrement : %s', (md) => {
+    expect(roundTrip(md)).toBe(md);
+  });
+
+  it('lit la mise en forme et les caractères échappés', () => {
+    const p = parseMarkdown(String.raw`<p style="text-align: center">**gras** \*</p>`).firstChild;
+    expect(p.attrs.align).toBe('center');
+    expect(p.textContent).toBe('gras *');
+    expect(p.firstChild.marks[0].type.name).toBe('strong');
+  });
+
+  it("n'ajoute des barres obliques qu'une fois à ce qui est tapé", () => {
+    const once = roundTrip('<p style="text-align: center">2 * 3 *</p>');
+    expect(roundTrip(once)).toBe(once);
+  });
+});
+
+describe('soulignement et surlignage dans un lien', () => {
+  it.each([
+    '[++Boîte à outils++](https://exemple.be/a). Suite *du* texte',
+    '[==surligné=={#fed7aa}](https://exemple.be) puis ++souligné++',
+    'avant [un ++deux++ trois](https://exemple.be) après',
+  ])('reste identique : %s', (md) => {
+    expect(serializeMarkdown(parseMarkdown(md))).toBe(md);
+  });
+});
+
+it('garde les balises HTML au milieu du texte', () => {
+  expect(serializeMarkdown(parseMarkdown('un <br> deux'))).toBe('un <br> deux');
+});
