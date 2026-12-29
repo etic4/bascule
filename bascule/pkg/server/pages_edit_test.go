@@ -167,3 +167,21 @@ func TestDeleteButton(t *testing.T) {
 		contains(t, c.get("/admin/edit?path="+file, "", 200).Body.String(), want)
 	}
 }
+
+// A section may have no _index.md: it is opened anyway, and saving creates it.
+func TestSectionWithoutIndex(t *testing.T) {
+	c := newAPIClient(t)
+	index := filepath.Join(c.dir, "content", "blog", "_index.md")
+	if err := os.Remove(index); err != nil {
+		t.Fatal(err)
+	}
+	contains(t, c.get("/admin/edit?path=blog/_index.md", "", 200).Body.String(), `value="blog"`, `data-target="blog/"`)
+	if _, err := os.Stat(index); err == nil {
+		t.Error("ouvrir la section ne doit rien écrire")
+	}
+	c.call("POST", "/api/content/write", `{"path":"blog/_index.md","front_matter":{"title":"Journal"},"body":"","expected_hash":""}`, 200)
+	contains(t, c.readSite("content/blog/_index.md"), "Journal")
+
+	c.get("/admin/edit?path=inconnue/_index.md", "", 404)
+	c.get("/admin/edit?path=../medias/_index.md", "", 500)
+}

@@ -1,6 +1,6 @@
 // crud.spec.js — Tests E2E du CRUD complet (création, lecture, modification, suppression)
 import { test, expect } from './helpers.js';
-import { resetContent, loginViaUI, waitForSidebar, clickSection, clickPage, waitForEditor, addContent, fillNewContentDialog, readSiteFile, siteFileExists } from './helpers.js';
+import { resetContent, loginViaUI, waitForSidebar, clickSection, clickPage, waitForEditor, addContent, fillNewContentDialog, readSiteFile, siteFileExists, writeSiteFile } from './helpers.js';
 
 test.describe('CRUD — Cycle complet', () => {
   test.beforeEach(async ({ page }) => {
@@ -62,6 +62,22 @@ test.describe('CRUD — Cycle complet', () => {
     expect(siteFileExists('content/a-propos')).toBe(false);
     expect(siteFileExists('content/articles/premier-article.md')).toBe(true);
     await expect(page.locator('.sidebar-section-label')).toHaveText(['Articles']);
+  });
+
+  test('une section sans _index.md s\'ouvre, se renomme et se supprime', async ({ page }) => {
+    writeSiteFile('content/orpheline/page.md', '+++\ntitle = "Page"\n+++\n');
+    await page.reload();
+    await clickSection(page, 'orpheline');
+    await waitForEditor(page);
+    await expect(page.locator('#page-title')).toHaveValue('orpheline');
+    await page.fill('#page-title', 'Retrouvée');
+    await page.locator('.btn-save').click();
+    await expect(page.locator('.sidebar-section-label', { hasText: 'Retrouvée' })).toBeVisible();
+    expect(readSiteFile('content/orpheline/_index.md')).toContain('title = "Retrouvée"');
+
+    await page.locator('.frontmatter-form .btn-icon-danger').click();
+    await page.locator('.confirm-dialog:visible .btn-danger').click();
+    await expect.poll(() => siteFileExists('content/orpheline')).toBe(false);
   });
 
   test('refuser la suppression ne supprime pas', async ({ page }) => {

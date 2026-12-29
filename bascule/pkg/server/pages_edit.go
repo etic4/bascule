@@ -4,6 +4,7 @@ import (
 	"errors"
 	"io/fs"
 	"net/http"
+	"os"
 	"path"
 	"slices"
 	"strconv"
@@ -31,12 +32,22 @@ type editPage struct {
 // pageEdit — GET /admin/edit?path=blog/article.md
 func (s *Server) pageEdit(c echo.Context) error {
 	data, status := editPage{Path: c.QueryParam("path")}, http.StatusOK
+	if dir, name := path.Split(path.Clean(data.Path)); dir != "" && name == "_index.md" {
+		data.Section = dir
+	}
 	if key := c.QueryParam("ok"); key == "deleted" || key == "page_restored" {
 		data.Message = key
 	}
 	if data.Path != "" {
 		var err error
-		if data.File, err = editor.ReadFile(s.ProjectRoot, data.Path); err != nil {
+		data.File, err = editor.ReadFile(s.ProjectRoot, data.Path)
+		if errors.Is(err, fs.ErrNotExist) && s.isDirectory(data.Section) {
+			// The section is in the menu under the name of its directory. Saving
+			// will create its _index.md.
+			data.File = editor.FileContent{FrontMatter: map[string]any{"title": path.Base(data.Section)}}
+			err = nil
+		}
+		if err != nil {
 			status = http.StatusInternalServerError
 			if errors.Is(err, fs.ErrNotExist) {
 				status = http.StatusNotFound
@@ -44,12 +55,22 @@ func (s *Server) pageEdit(c echo.Context) error {
 			data = editPage{Error: err.Error()}
 		}
 	}
-	if dir, name := path.Split(path.Clean(data.Path)); dir != "" && name == "_index.md" {
-		data.Section = dir
-	}
 	data.Form = s.editForm(data.Path, data.File.FrontMatter)
 	data.Publish = s.publishState(data.Path)
 	return s.renderPage(c, status, "editor", data)
+}
+
+// isDirectory tells if a section exists in content/.
+func (s *Server) isDirectory(section string) bool {
+	if section == "" {
+		return false
+	}
+	dir, err := editor.SafePath(s.ProjectRoot, section)
+	if err != nil {
+		return false
+	}
+	info, err := os.Stat(dir)
+	return err == nil && info.IsDir()
 }
 
 // --- Front matter ---
