@@ -38,4 +38,5 @@ Le frontend est compilé et embarqué dans le binaire Go via `go:embed`. Aucune 
 | **Build et preview** | Génération du site et prévisualisation |
 | **Publication** | Bouton « Publier » qui relance le build et affiche le statut des pages |
 | **Journal d'activité** | Dernières modifications faites depuis l'administration |
+| **Historique** | [Versions précédentes](snapshots.md) des pages et du site, consultation et restauration |
 | **Paramètres** | Configuration du site |

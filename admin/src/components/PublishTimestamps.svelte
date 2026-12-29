@@ -2,6 +2,7 @@
   import { publishStatus } from "../lib/stores/publishStatus.svelte.js";
   import { getEditorState } from "../lib/stores/editor.svelte.js";
   import { t } from "../lib/stores/i18n.svelte.js";
+  import { formatRelative } from "../lib/utils/relativeTime.js";
 
   const editor = getEditorState();
 
@@ -12,30 +13,14 @@
     return () => clearInterval(id);
   });
 
-  function formatRelative(iso) {
-    if (!iso) return "";
-    const then = new Date(iso).getTime();
-    if (Number.isNaN(then)) return "";
-    const diff = Math.max(0, now - then);
-    const s = Math.floor(diff / 1000);
-    if (s < 10) return t("time_just_now");
-    if (s < 60) return t("time_seconds").replace("{n}", s);
-    const m = Math.floor(s / 60);
-    if (m < 60) return t("time_minutes").replace("{n}", m);
-    const h = Math.floor(m / 60);
-    if (h < 24) return t("time_hours").replace("{n}", h);
-    const d = Math.floor(h / 24);
-    return t("time_days").replace("{n}", d);
-  }
-
   let savedPart = $derived.by(() => {
     if (!editor.lastSavedAt) return "";
-    return t("saved_ago").replace("{when}", formatRelative(editor.lastSavedAt));
+    return t("saved_ago").replace("{when}", formatRelative(editor.lastSavedAt, now));
   });
 
   let publishedPart = $derived.by(() => {
     if (!publishStatus.lastPublishAt) return t("never_published");
-    return t("published_ago").replace("{when}", formatRelative(publishStatus.lastPublishAt));
+    return t("published_ago").replace("{when}", formatRelative(publishStatus.lastPublishAt, now));
   });
 </script>
 

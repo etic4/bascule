@@ -2,7 +2,7 @@
   import { getContentTree, refreshContent, reorderSections, reorderPages } from "../lib/stores/content.svelte.js";
   import { getEditorState } from "../lib/stores/editor.svelte.js";
   import { getAuthState } from "../lib/stores/auth.svelte.js";
-  import { gitStatus } from "../lib/stores/gitStatus.svelte.js";
+  import { snapshotStatus } from "../lib/stores/snapshotStatus.svelte.js";
   import { publishStatus } from "../lib/stores/publishStatus.svelte.js";
   import { t } from "../lib/stores/i18n.svelte.js";
 
@@ -11,6 +11,7 @@
     return t(key).replace("{count}", count);
   }
   import { formatDateTime } from "../lib/utils/format.js";
+  import { formatRelative } from "../lib/utils/relativeTime.js";
   import Icon from "./Icon.svelte";
 
   const { onSelect, onAdminSelect, onAdminNavigate, activeView = 'admin', onNewContent, open = true, onClose, isMobile = false } = $props();
@@ -31,6 +32,32 @@
 
   function toggleContentTree() {
     contentExpanded = !contentExpanded;
+  }
+
+  // --- Snapshots ---
+  let takingSnapshot = $state(false);
+  let snapshotMessage = $state('');
+  let now = $state(Date.now());
+
+  $effect(() => {
+    const id = setInterval(() => { now = Date.now(); }, 30_000);
+    return () => clearInterval(id);
+  });
+
+  async function takeSnapshot() {
+    takingSnapshot = true;
+    snapshotMessage = '';
+    try {
+      const created = await snapshotStatus.take();
+      snapshotMessage = t(created ? 'snapshot_taken' : 'snapshot_nothing_new');
+    } catch (e) {
+      // Un échec du snapshot lui-même est déjà signalé par snapshotStatus.
+      if (!snapshotStatus.error) snapshotMessage = t('error_prefix', { msg: e });
+    } finally {
+      now = Date.now();
+      takingSnapshot = false;
+      setTimeout(() => { snapshotMessage = ''; }, 4000);
+    }
   }
 
   // --- Context menu ---
@@ -228,6 +255,10 @@
         <Icon name="time" size={14} />
         {t('admin_activity')}
       </button>
+      <button class="sidebar-sub-item" class:active={activeView === 'admin:history'} onclick={() => onAdminNavigate?.('admin:history')}>
+        <Icon name="history" size={14} />
+        {t('admin_history')}
+      </button>
       <button class="sidebar-sub-item" class:active={activeView === 'admin:medias'} onclick={() => onAdminNavigate?.('admin:medias')}>
         <Icon name="image" size={14} />
         {t('admin_medias')}
@@ -388,44 +419,28 @@
       </div>
     {/if}
 
-    {#if gitStatus.enabled}
-      <div class="sidebar-sync">
-        {#if gitStatus.lastCommitAt}
-          <div class="sidebar-sync-save">
-            Sauvegardé le {formatDateTime(gitStatus.lastCommitAt)}
+    <div class="sidebar-snapshot">
+      {#if snapshotStatus.unavailable}
+        <div class="sidebar-snapshot-error">⚠ {t('snapshot_unavailable')}</div>
+      {:else}
+        <div class="sidebar-snapshot-last" title={snapshotStatus.last ? formatDateTime(snapshotStatus.last.created_at) : ''}>
+          {snapshotStatus.last
+            ? t('snapshot_last', { when: formatRelative(snapshotStatus.last.created_at, now) })
+            : t('snapshot_none')}
+        </div>
+        {#if snapshotStatus.error}
+          <div class="sidebar-snapshot-error" title={formatDateTime(snapshotStatus.errorAt)}>
+            ⚠ {t('snapshot_failed', { msg: snapshotStatus.error })}
           </div>
         {/if}
-        {#if gitStatus.hasRemote}
-          {#if gitStatus.lastPushError}
-            <div class="sidebar-sync-remote sidebar-sync-push-error has-error">
-              <span title="Erreur depuis le {formatDateTime(gitStatus.lastPushErrorAt)} : {gitStatus.lastPushError}">
-                ⚠ Dernière synchronisation distante en erreur — {gitStatus.lastPushError}
-              </span>
-            </div>
-          {/if}
-          {#if gitStatus.lastFetchError}
-            <div class="sidebar-sync-remote sidebar-sync-fetch-error has-error">
-              <span title="Erreur depuis le {formatDateTime(gitStatus.lastFetchErrorAt)} : {gitStatus.lastFetchError}">
-                ⚠ Dernière synchronisation au login impossible — {gitStatus.lastFetchError} — Reconnectez-vous pour réessayer.
-              </span>
-            </div>
-          {/if}
-          {#if !gitStatus.lastPushError && !gitStatus.lastFetchError}
-            <div class="sidebar-sync-remote">
-              {#if !gitStatus.hasUpstream}
-                Branche sans upstream — push manuel requis
-              {:else if gitStatus.ahead > 0}
-                {gitStatus.ahead} modif{gitStatus.ahead > 1 ? 's' : ''} en cours de synchro
-              {:else if gitStatus.lastPushAt}
-                Synchro distante à jour
-              {:else}
-                Jamais synchronisé
-              {/if}
-            </div>
-          {/if}
+        <button type="button" class="btn btn-small" disabled={takingSnapshot} onclick={takeSnapshot}>
+          {t('snapshot_take')}
+        </button>
+        {#if snapshotMessage}
+          <div class="sidebar-snapshot-message" role="status">{snapshotMessage}</div>
         {/if}
-      </div>
-    {/if}
+      {/if}
+    </div>
 
     <div class="sidebar-resize-handle" onmousedown={startResize}></div>
   </aside>

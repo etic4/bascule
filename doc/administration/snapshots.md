@@ -16,14 +16,25 @@ Bascule garde l'historique du site dans une base SQLite, `.bascule/snapshots.db`
 | Modification hors de l'administration (SSH, rsync) | Détectée toutes les 10 minutes, et au démarrage du serveur |
 | Avant une publication | L'état sur le point d'être publié |
 | Avant et après une restauration | Une restauration peut donc être annulée |
-| Sur demande | Par l'[API](../api/snapshots.md) ou la commande `bascule snapshot` |
+| Sur demande | Bouton « Prendre un snapshot », [API](../api/snapshots.md) ou commande `bascule snapshot` |
 
 Si rien n'a changé, aucun snapshot n'est ajouté, sauf si un nom est donné. La durée de conservation se règle dans [`site.toml`](../premiers-pas/configuration.md).
+
+La barre latérale indique l'âge du dernier snapshot. Elle signale aussi un snapshot qui a échoué, ou un historique qui n'a pas pu être ouvert.
+
+## Consulter
+
+- **Une page** : dans l'éditeur, le bouton « Historique » liste les versions de la page. Cliquez sur une version pour voir son contenu et ses champs ; rien n'est modifié tant que vous ne la restaurez pas.
+- **Le site** : « Administration > Historique » liste les snapshots. Ouvrez-en un pour voir les fichiers modifiés, puis cliquez sur un fichier pour voir ses versions. C'est aussi là que l'on retrouve une page supprimée.
+
+Seules les pages ont un aperçu. Les autres fichiers (médias, templates…) peuvent être restaurés, mais pas affichés.
 
 ## Restaurer
 
 - **Un fichier** : tout utilisateur peut restaurer un fichier de `content/` ou de `medias/`, un administrateur n'importe quel fichier.
 - **Tout le site** : réservé aux administrateurs. Les fichiers ajoutés depuis le snapshot sont supprimés.
+
+Une restauration remplace les modifications non enregistrées de l'éditeur ; une confirmation est demandée.
 
 En ligne de commande :
 

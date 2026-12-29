@@ -28,12 +28,7 @@ Pour rendre la synchronisation distante visible, Bascule expose l'état git sur 
 
 Tous les champs dérivés de git sont calculés à la demande : **aucune perte au redémarrage**. Seules les erreurs push/fetch sont persistées dans `.bascule/last-push-error.json` et `.bascule/last-fetch-error.json` pour survivre à un redémarrage. Ces sidecars décrivent la dernière tentative effectuée par Bascule : une commande Git manuelle réussie ne les efface pas. Un push Bascule réussi efface l'erreur de push ; seule une déconnexion/reconnexion relance le pull et permet d'effacer l'erreur de pull après une réussite. Le stderr brut de `git` reste dans les logs serveur ; seul un message court sanitisé (ex. « Erreur réseau — remote injoignable ») est exposé à l'API.
 
-Côté UI, la sidebar de l'administration affiche en bas :
-- « Sauvegardé le JJ/MM/YY à HH:MM » (timestamp du dernier commit local).
-- « Synchro distante à jour / N modifs en cours » selon l'état lorsqu'il n'y a aucune erreur.
-- Des blocs distincts pour une erreur de push et une erreur du pull au login, avec le message sanitisé réel. Le bloc de pull rappelle de se reconnecter pour réessayer ; les deux erreurs peuvent être visibles simultanément.
-
-Ces lignes sont rafraîchies immédiatement après chaque mutation via un refresh centralisé dans `api.js`. Si un push est en cours, l'état est ensuite re-sondé toutes les 2 s pendant 30 s maximum (15 relances), puis le polling toutes les 5 min demeure le filet de sécurité.
+L'interface n'affiche plus cet état : la barre latérale montre désormais celui des [snapshots](snapshots.md). Les erreurs de push et de pull se consultent par cette API ou dans les logs du serveur.
 
 ## Détection automatique
 

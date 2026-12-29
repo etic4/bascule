@@ -229,6 +229,42 @@ export function getActivity() {
   return request('GET', '/activity');
 }
 
+// --- Snapshots ---
+
+export function getSnapshotStatus() {
+  return request('GET', '/snapshots/status');
+}
+
+export function listSnapshots(limit) {
+  return request('GET', `/snapshots?limit=${limit}`);
+}
+
+/** Snapshots où ce fichier a changé. path part de la racine du site (content/…). */
+export function listFileSnapshots(path) {
+  return request('GET', `/snapshots?path=${encodeURIComponent(path)}`);
+}
+
+export function createSnapshot(name = '') {
+  return request('POST', '/snapshots', { name });
+}
+
+export function getSnapshotChanges(id) {
+  return request('GET', `/snapshots/${id}/changes`);
+}
+
+/** Lit une page telle qu'elle était, sans la restaurer. */
+export function readSnapshotPage(id, path) {
+  return request('GET', `/snapshots/${id}/page?path=${encodeURIComponent(path)}`);
+}
+
+export function restoreFile(id, path) {
+  return request('POST', `/snapshots/${id}/restore-file`, { path });
+}
+
+export function restoreSite(id) {
+  return request('POST', `/snapshots/${id}/restore-site`);
+}
+
 // --- Git status ---
 
 export function getGitStatus() {

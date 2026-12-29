@@ -14,6 +14,8 @@
   import ChangePasswordDialog from "./components/ChangePasswordDialog.svelte";
   import AdminDashboard from "./components/AdminDashboard.svelte";
   import AdminActivityPage from "./components/AdminActivityPage.svelte";
+  import AdminHistoryPage from "./components/AdminHistoryPage.svelte";
+  import PageHistoryDialog from "./components/PageHistoryDialog.svelte";
   import AdminMediasPage from "./components/AdminMediasPage.svelte";
   import AdminUsersPage from "./components/AdminUsersPage.svelte";
   import AdminPreferencesPage from "./components/AdminPreferencesPage.svelte";
@@ -28,6 +30,7 @@
   import { initTheme } from "./lib/stores/theme.svelte.js";
   import { publishStatus } from "./lib/stores/publishStatus.svelte.js";
   import { gitStatus } from "./lib/stores/gitStatus.svelte.js";
+  import { snapshotStatus } from "./lib/stores/snapshotStatus.svelte.js";
   import { startHeartbeat, stopHeartbeat } from "./lib/stores/heartbeat.svelte.js";
   import PublishTimestamps from "./components/PublishTimestamps.svelte";
   import ReadOnlyEditor from "./components/ReadOnlyEditor.svelte";
@@ -51,17 +54,19 @@
   });
 
   // Charger les données quand l'utilisateur est authentifié.
-  // Les trois pollings (publishStatus, gitStatus, heartbeat) sont pilotés
+  // Les pollings (publishStatus, gitStatus, snapshotStatus, heartbeat) sont pilotés
   // ici au niveau app pour être strictement alignés sur l'état de session.
   $effect(() => {
     if (auth.isAuthenticated) {
       loadSiteInfo();
       const stopPublishStatus = publishStatus.startPolling();
       const stopGitStatus = gitStatus.startPolling();
+      const stopSnapshotStatus = snapshotStatus.startPolling();
       startHeartbeat();
       return () => {
         stopPublishStatus?.();
         stopGitStatus?.();
+        stopSnapshotStatus?.();
         stopHeartbeat();
       };
     }
@@ -125,7 +130,7 @@
   }
 
   // Active view
-  let activeView = $state('admin'); // 'admin' | 'admin:activity' | 'admin:medias' | 'admin:users' | 'admin:preferences' | 'editor'
+  let activeView = $state('admin'); // 'admin' | 'admin:activity' | 'admin:history' | 'admin:medias' | 'admin:users' | 'admin:preferences' | 'editor'
   let isAdminView = $derived(activeView.startsWith('admin'));
 
   async function handleFileNavigate(filePath) {
@@ -188,6 +193,7 @@
   let dialogMode = $state("page");
   let dialogParentSection = $state('');
   let showConfirmDelete = $state(false);
+  let showHistory = $state(false);
 
   // Garde navigation — changements non sauvegardés
   let showUnsavedGuard = $state(false);
@@ -282,6 +288,7 @@
     statusMessage = t('publishing');
     try {
       await buildSite();
+      snapshotStatus.refresh();
       statusMessage = t('publish_built');
       setTimeout(() => { if (statusMessage === t('publish_built')) statusMessage = ""; }, 2000);
     } catch (e) {
@@ -312,6 +319,20 @@
     } catch (e) {
       statusMessage = t('error_delete', { msg: e });
     }
+  }
+
+  async function handlePageRestored() {
+    showHistory = false;
+    await navigateTo(editorState.currentPath);
+    if (statusIsError) return;
+    await refreshContent();
+    const message = t('page_restored');
+    statusMessage = message;
+    setTimeout(() => { if (statusMessage === message) statusMessage = ""; }, 4000);
+  }
+
+  async function handleHistoryRestored() {
+    await Promise.all([refreshContent(), loadSiteInfo()]);
   }
 
   function handleNewContent(sectionPath, type) {
@@ -462,6 +483,10 @@
               {previewSiteBuilding ? t('preview_site_building') : previewWatching ? t('preview_site_stop') : t('preview_site')}
             </span>
           </button>
+          <button class="btn" title={t('tooltip_page_history')} onclick={() => showHistory = true} disabled={!editorState.currentPath} data-testid="history-btn">
+            <Icon name="history" size={16} />
+            <span class="btn-label">{t('page_history')}</span>
+          </button>
           <button class="btn btn-publish" title={t('tooltip_publish')} onclick={handlePublish} data-testid="publish-btn">
             <Icon name="send-plane" size={16} />
             <span class="btn-label">{t('publish')}</span>
@@ -517,6 +542,8 @@
         <AdminDashboard onNavigate={(view) => { activeView = view; }} onFileNavigate={handleFileNavigate} />
       {:else if activeView === 'admin:activity'}
         <AdminActivityPage onFileClick={handleFileNavigate} />
+      {:else if activeView === 'admin:history'}
+        <AdminHistoryPage onRestored={handleHistoryRestored} />
       {:else if activeView === 'admin:medias'}
         <AdminMediasPage />
       {:else if activeView === 'admin:users'}
@@ -572,6 +599,15 @@
       message={t('confirm_delete', { path: editorState.currentPath })}
       onConfirm={confirmDelete}
       onCancel={() => showConfirmDelete = false}
+    />
+  {/if}
+
+  {#if showHistory && editorState.currentPath}
+    <PageHistoryDialog
+      path={`content/${editorState.currentPath}`}
+      dirty={editorState.dirty}
+      onRestored={handlePageRestored}
+      onClose={() => showHistory = false}
     />
   {/if}
 
