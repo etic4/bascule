@@ -16,7 +16,7 @@ import (
 var ErrConflict = errors.New("conflit : le fichier a été modifié par un autre utilisateur")
 
 // ReservedSlugs lists names that cannot be used as content sections.
-var ReservedSlugs = []string{"admin", "api", "css", "static", "medias", "_preview"}
+var ReservedSlugs = []string{"admin", "api", "css", "static", "medias"}
 
 // IsReservedSlug returns true if the slug matches a reserved name (case-insensitive).
 func IsReservedSlug(slug string) bool {

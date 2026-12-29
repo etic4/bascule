@@ -144,6 +144,21 @@ func TestPreviewRendersUnsavedPage(t *testing.T) {
 	}
 }
 
+// Sites created before the removal of the site preview may still have a
+// .preview directory, with drafts in it.
+func TestSitePreviewIsNoLongerServed(t *testing.T) {
+	c := newAPIClient(t)
+	if err := os.MkdirAll(filepath.Join(c.dir, ".preview"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(c.dir, ".preview", "index.html"), []byte("secret"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	c.call("GET", "/_preview/", "", 404)
+	c.call("GET", "/_preview/index.html", "", 404)
+	c.call("POST", "/api/preview-build", "{}", 404)
+}
+
 // --- Comptes ---
 
 func TestSetupCreatesFirstAdminOnly(t *testing.T) {

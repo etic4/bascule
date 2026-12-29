@@ -47,25 +47,3 @@ Le champ `markdown` contient le corps à rendre ; `front_matter` (optionnel) ser
 ```
 
 Le rendu utilise les mêmes extensions Markdown que le build (blocs stylés, surlignage, liens, etc.).
-
-## Preview complète du site
-
-```
-POST /api/preview-build
-```
-
-Génère le site complet dans `.preview/` avec le préfixe d'URL `/_preview/`. Le résultat est accessible à `http://localhost:<port>/_preview/`.
-
-**Corps (optionnel) :** `path`, `front_matter` et `body` permettent de prévisualiser une version non enregistrée du fichier indiqué ; sans corps, le site est généré tel quel (brouillons inclus).
-
-**Réponse :**
-
-```json
-{
-  "status": "ok"
-}
-```
-
-Le répertoire `.preview/` est servi avec les en-têtes `Cache-Control: no-store` pour forcer le rechargement à chaque preview.
-
-Cette méthode est plus lente qu'un preview de page individuelle, mais permet de vérifier la navigation, les liens internes et le rendu global du site.

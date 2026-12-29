@@ -1,7 +1,6 @@
 # Build output
 /bascule
 testsite/public/
-testsite/.preview/
 testsite/bascule.defaults.toml
 testsite/.bascule
 
@@ -9,6 +8,5 @@ testsite/.bascule
 frontend/dist/*
 !frontend/dist/.gitkeep
 public/
-.preview/
 .bascule/
 bascule.defaults.toml

@@ -102,7 +102,8 @@ func TestStagedOutputRecoversInterruptedPublish(t *testing.T) {
 func TestBuildRefusesOutputOverSources(t *testing.T) {
 	for _, name := range []string{".", "..", "content", "medias/x", "./templates/"} {
 		dir := createFullTestSite(t)
-		if err := BuildWithOptions(dir, BuildOptions{OutputDir: name}); err == nil {
+		setOutputDir(t, dir, name)
+		if err := Build(dir); err == nil {
 			t.Errorf("output_dir %q devrait être refusé", name)
 		}
 		if _, err := os.Stat(filepath.Join(dir, "content")); err != nil {

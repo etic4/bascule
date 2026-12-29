@@ -6,7 +6,7 @@
   import { slugify } from "../lib/utils/slugify.js";
   import Icon from "./Icon.svelte";
 
-  const { mode, parentSection, onClose, oncreated } = $props();
+  const { mode, parentSection, onClose } = $props();
 
   const content = getContentTree();
 
@@ -82,7 +82,6 @@
         await createPage(parentSection, finalSlug, title.trim(), autoWeight);
       }
       await refreshContent();
-      oncreated?.();
       onClose?.();
     } catch (e) {
       error = String(e);

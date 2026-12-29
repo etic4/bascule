@@ -285,7 +285,3 @@ export async function previewPage(path, frontMatter, markdown) {
   return res.text();
 }
 
-export function previewSiteBuild(path, frontMatter, body) {
-  return request('POST', '/preview-build', { path, front_matter: frontMatter, body });
-}
-

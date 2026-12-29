@@ -43,8 +43,6 @@ Les champs marqués `hidden` (comme `weight`) n'apparaissent pas dans le formula
 
 Le bouton « Preview » déclenche un rendu de la page courante. Bascule génère le HTML en mémoire et l'affiche dans un panneau latéral ou un nouvel onglet, permettant de vérifier le rendu avant publication.
 
-Un build complet de prévisualisation est aussi possible : il génère le site entier dans `.preview/` avec un préfixe d'URL `/_preview/`, accessible directement depuis le serveur.
-
 ## Sauvegarde
 
 Le bouton « Enregistrer » écrit le fichier Markdown (front matter + corps) dans `content/`. L'[historique](snapshots.md) en garde les versions successives.

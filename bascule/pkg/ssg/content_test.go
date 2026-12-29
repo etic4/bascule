@@ -80,7 +80,7 @@ func TestLoadContent(t *testing.T) {
 		t.Fatalf("ReadSiteConfig: %v", err)
 	}
 
-	sections, err := LoadContent(dir, config, BuildOptions{})
+	sections, err := LoadContent(dir, config, nil)
 	if err != nil {
 		t.Fatalf("LoadContent: %v", err)
 	}
@@ -101,7 +101,7 @@ func TestLoadContent(t *testing.T) {
 func TestLoadContentSectionDetails(t *testing.T) {
 	dir := createTestSite(t)
 	config, _ := ReadSiteConfig(dir)
-	sections, _ := LoadContent(dir, config, BuildOptions{})
+	sections, _ := LoadContent(dir, config, nil)
 
 	blog := sections[0]
 	if blog.Title != "Blog" {
@@ -118,7 +118,7 @@ func TestLoadContentSectionDetails(t *testing.T) {
 func TestLoadContentPages(t *testing.T) {
 	dir := createTestSite(t)
 	config, _ := ReadSiteConfig(dir)
-	sections, _ := LoadContent(dir, config, BuildOptions{})
+	sections, _ := LoadContent(dir, config, nil)
 
 	blog := sections[0]
 	// Draft should be excluded
@@ -138,7 +138,7 @@ func TestLoadContentPages(t *testing.T) {
 func TestLoadContentPageURLs(t *testing.T) {
 	dir := createTestSite(t)
 	config, _ := ReadSiteConfig(dir)
-	sections, _ := LoadContent(dir, config, BuildOptions{})
+	sections, _ := LoadContent(dir, config, nil)
 
 	blog := sections[0]
 	found := false
@@ -158,7 +158,7 @@ func TestLoadContentPageURLs(t *testing.T) {
 func TestLoadContentMarkdownRendered(t *testing.T) {
 	dir := createTestSite(t)
 	config, _ := ReadSiteConfig(dir)
-	sections, _ := LoadContent(dir, config, BuildOptions{})
+	sections, _ := LoadContent(dir, config, nil)
 
 	blog := sections[0]
 	// Section body should be rendered to HTML
@@ -198,7 +198,7 @@ Contenu stylé.
 `), 0644)
 
 	config, _ := ReadSiteConfig(dir)
-	sections, _ := LoadContent(dir, config, BuildOptions{})
+	sections, _ := LoadContent(dir, config, nil)
 
 	if len(sections) == 0 || len(sections[0].Pages) == 0 {
 		t.Fatal("expected content")
@@ -222,7 +222,7 @@ Bienvenue sur le site.
 `), 0644)
 
 	config, _ := ReadSiteConfig(dir)
-	home := LoadHomePage(dir, config, BuildOptions{})
+	home := LoadHomePage(dir, config, nil)
 	if home == nil {
 		t.Fatal("expected home page, got nil")
 	}
@@ -262,7 +262,7 @@ weight = 1
 Contenu du tuto.
 `), 0644)
 
-	sections, err := LoadContent(dir, config, BuildOptions{})
+	sections, err := LoadContent(dir, config, nil)
 	if err != nil {
 		t.Fatalf("LoadContent: %v", err)
 	}
@@ -320,7 +320,7 @@ func TestCollectAllTags(t *testing.T) {
 	os.WriteFile(filepath.Join(blogDir, "b.md"), []byte("+++\ntitle = \"B\"\nweight = 2\ntags = [\"go\", \"devops\"]\n+++\nContenu.\n"), 0644)
 
 	config, _ := ReadSiteConfig(dir)
-	sections, err := LoadContent(dir, config, BuildOptions{})
+	sections, err := LoadContent(dir, config, nil)
 	if err != nil {
 		t.Fatalf("LoadContent: %v", err)
 	}
@@ -346,7 +346,7 @@ func TestLoadHomePageMissing(t *testing.T) {
 	dir := createTestSite(t)
 	// No _index.md at root
 	config, _ := ReadSiteConfig(dir)
-	home := LoadHomePage(dir, config, BuildOptions{})
+	home := LoadHomePage(dir, config, nil)
 	if home != nil {
 		t.Errorf("expected nil for missing home page, got %+v", home)
 	}
@@ -356,12 +356,10 @@ func TestLoadContentOverride(t *testing.T) {
 	dir := createTestSite(t)
 	config, _ := ReadSiteConfig(dir)
 
-	opts := BuildOptions{
-		ContentOverrides: map[string]string{
-			"blog/article-un.md": "+++\ntitle = \"Override\"\nweight = 2\n+++\n\nContenu overridé.\n",
-		},
+	overrides := map[string]string{
+		"blog/article-un.md": "+++\ntitle = \"Override\"\nweight = 2\n+++\n\nContenu overridé.\n",
 	}
-	sections, err := LoadContent(dir, config, opts)
+	sections, err := LoadContent(dir, config, overrides)
 	if err != nil {
 		t.Fatalf("LoadContent: %v", err)
 	}
@@ -384,45 +382,13 @@ func TestLoadContentOverride(t *testing.T) {
 	}
 }
 
-func TestLoadContentIncludeDrafts(t *testing.T) {
-	dir := createTestSite(t)
-	config, _ := ReadSiteConfig(dir)
-
-	// Without IncludeDrafts — draft excluded
-	sections, _ := LoadContent(dir, config, BuildOptions{})
-	blog := sections[0]
-	for _, p := range blog.Pages {
-		if p.Name == "brouillon" {
-			t.Error("draft should be excluded by default")
-		}
-	}
-
-	// With IncludeDrafts — draft included
-	sections2, _ := LoadContent(dir, config, BuildOptions{IncludeDrafts: true})
-	blog2 := sections2[0]
-	var found bool
-	for _, p := range blog2.Pages {
-		if p.Name == "brouillon" {
-			found = true
-			if !p.Draft {
-				t.Error("page.Draft should be true")
-			}
-		}
-	}
-	if !found {
-		t.Error("draft page should be included with IncludeDrafts: true")
-	}
-}
-
 func TestLoadHomePageOverride(t *testing.T) {
 	dir := createTestSite(t)
 	os.WriteFile(filepath.Join(dir, "content", "_index.md"), []byte("+++\ntitle = \"Original\"\n+++\n\nOriginal.\n"), 0644)
 	config, _ := ReadSiteConfig(dir)
 
-	home := LoadHomePage(dir, config, BuildOptions{
-		ContentOverrides: map[string]string{
-			"_index.md": "+++\ntitle = \"Home Override\"\n+++\n\nOverridé.\n",
-		},
+	home := LoadHomePage(dir, config, map[string]string{
+		"_index.md": "+++\ntitle = \"Home Override\"\n+++\n\nOverridé.\n",
 	})
 	if home == nil {
 		t.Fatal("expected home page")
@@ -436,12 +402,10 @@ func TestLoadContentSectionOverride(t *testing.T) {
 	dir := createTestSite(t)
 	config, _ := ReadSiteConfig(dir)
 
-	opts := BuildOptions{
-		ContentOverrides: map[string]string{
-			"blog/_index.md": "+++\ntitle = \"Blog Modifié\"\nweight = 1\n+++\n\nNouveau contenu section.\n",
-		},
+	overrides := map[string]string{
+		"blog/_index.md": "+++\ntitle = \"Blog Modifié\"\nweight = 1\n+++\n\nNouveau contenu section.\n",
 	}
-	sections, err := LoadContent(dir, config, opts)
+	sections, err := LoadContent(dir, config, overrides)
 	if err != nil {
 		t.Fatalf("LoadContent: %v", err)
 	}

@@ -9,6 +9,16 @@ import (
 	"testing"
 )
 
+// setOutputDir changes the output directory of a site made by createFullTestSite.
+func setOutputDir(t *testing.T, dir, name string) {
+	t.Helper()
+	path := filepath.Join(dir, "site.toml")
+	toml := strings.Replace(readFileStr(t, path), `output_dir = "public"`, `output_dir = "`+name+`"`, 1)
+	if err := os.WriteFile(path, []byte(toml), 0644); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func createFullTestSite(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()
@@ -362,6 +372,8 @@ func TestBuildConcurrentDifferentOutputDirs(t *testing.T) {
 	// Both must succeed without interference.
 	dir1 := createFullTestSite(t)
 	dir2 := createFullTestSite(t)
+	setOutputDir(t, dir1, "out1")
+	setOutputDir(t, dir2, "out2")
 
 	var wg sync.WaitGroup
 	var err1, err2 error
@@ -369,15 +381,11 @@ func TestBuildConcurrentDifferentOutputDirs(t *testing.T) {
 	wg.Add(2)
 	go func() {
 		defer wg.Done()
-		err1 = BuildWithOptions(dir1, BuildOptions{
-			OutputDir: "out1",
-		})
+		err1 = Build(dir1)
 	}()
 	go func() {
 		defer wg.Done()
-		err2 = BuildWithOptions(dir2, BuildOptions{
-			OutputDir: "out2",
-		})
+		err2 = Build(dir2)
 	}()
 	wg.Wait()
 

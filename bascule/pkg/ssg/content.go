@@ -44,14 +44,16 @@ func newMarkdown(config *SiteConfig, knownPaths map[string]bool) (goldmark.Markd
 // LoadContent reads the content/ directory and returns sections with their pages.
 // Markdown is converted to HTML using goldmark with custom extensions.
 // Drafts are excluded. Pages and sections are sorted by weight.
-func LoadContent(root string, config *SiteConfig, opts BuildOptions) ([]Section, error) {
+// overrides replaces the raw content (front matter and body) of some files; its
+// keys are paths relative to content/, such as "blog/article.md".
+func LoadContent(root string, config *SiteConfig, overrides map[string]string) ([]Section, error) {
 	contentDir := filepath.Join(root, "content")
 
 	knownPaths := collectKnownPaths(contentDir)
 
 	md, linkTransformer := newMarkdown(config, knownPaths)
 
-	sections, err := loadSections(contentDir, "", md, linkTransformer, contentDir, opts)
+	sections, err := loadSections(contentDir, "", md, linkTransformer, contentDir, overrides)
 	if err != nil {
 		return nil, err
 	}
@@ -65,7 +67,7 @@ func LoadContent(root string, config *SiteConfig, opts BuildOptions) ([]Section,
 
 // loadSections reads sections from a directory, recursively loading subsections.
 // urlPrefix is the URL path prefix (e.g. "" for top-level, "/parent/" for nested).
-func loadSections(dir string, urlPrefix string, md goldmark.Markdown, linkTransformer *extensions.InternalLinkTransformer, contentDir string, opts BuildOptions) ([]Section, error) {
+func loadSections(dir string, urlPrefix string, md goldmark.Markdown, linkTransformer *extensions.InternalLinkTransformer, contentDir string, overrides map[string]string) ([]Section, error) {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return nil, fmt.Errorf("erreur lecture %s : %w", dir, err)
@@ -90,7 +92,7 @@ func loadSections(dir string, urlPrefix string, md goldmark.Markdown, linkTransf
 		indexPath := filepath.Join(dirPath, "_index.md")
 		var data []byte
 		relPath, _ := filepath.Rel(contentDir, indexPath)
-		if raw, ok := opts.ContentOverrides[relPath]; ok {
+		if raw, ok := overrides[relPath]; ok {
 			data = []byte(raw)
 		} else {
 			data, _ = os.ReadFile(indexPath)
@@ -128,7 +130,7 @@ func loadSections(dir string, urlPrefix string, md goldmark.Markdown, linkTransf
 
 			pageRelPath, _ := filepath.Rel(contentDir, filePath)
 			var pageData []byte
-			if raw, ok := opts.ContentOverrides[pageRelPath]; ok {
+			if raw, ok := overrides[pageRelPath]; ok {
 				pageData = []byte(raw)
 			} else {
 				pageData, err = os.ReadFile(filePath)
@@ -146,7 +148,7 @@ func loadSections(dir string, urlPrefix string, md goldmark.Markdown, linkTransf
 			if d, ok := fm["draft"].(bool); ok {
 				isDraft = d
 			}
-			if isDraft && !opts.IncludeDrafts {
+			if isDraft {
 				continue
 			}
 
@@ -181,7 +183,7 @@ func loadSections(dir string, urlPrefix string, md goldmark.Markdown, linkTransf
 
 		// Recursively load subsections
 		if hasSubDirs {
-			subs, err := loadSections(dirPath, section.URL[:len(section.URL)-1], md, linkTransformer, contentDir, opts)
+			subs, err := loadSections(dirPath, section.URL[:len(section.URL)-1], md, linkTransformer, contentDir, overrides)
 			if err != nil {
 				return nil, err
 			}
@@ -201,9 +203,9 @@ func loadSections(dir string, urlPrefix string, md goldmark.Markdown, linkTransf
 
 // LoadHomePage reads the root content/_index.md and returns a Page with rendered HTML.
 // Returns nil if the file doesn't exist.
-func LoadHomePage(root string, config *SiteConfig, opts BuildOptions) *Page {
+func LoadHomePage(root string, config *SiteConfig, overrides map[string]string) *Page {
 	var data []byte
-	if raw, ok := opts.ContentOverrides["_index.md"]; ok {
+	if raw, ok := overrides["_index.md"]; ok {
 		data = []byte(raw)
 	} else {
 		var err error

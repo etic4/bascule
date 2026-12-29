@@ -4,15 +4,8 @@ export default {
   error_prefix: "Error: {msg}",
 
   // Preview
-  stop_preview: "Stop preview",
-  preview: "Preview",
   preview_page: "Page preview",
-  preview_site: "Site preview",
   tooltip_preview_page: "Show page preview next to the editor",
-  tooltip_preview_site: "Build and open the site in a new tab",
-  preview_site_building: "Building preview…",
-  preview_site_stop: "Stop preview",
-  tooltip_preview_site_stop: "Stop auto-rebuilding the site",
 
   // Actions
   publish: "Publish",
@@ -144,8 +137,6 @@ export default {
 
   // Tooltips
   tooltip_add_content: "Add content",
-  tooltip_preview: "Preview the page",
-  tooltip_stop_preview: "Stop preview",
   tooltip_publish: "Publish the site",
   tooltip_delete: "Delete the current page",
   tooltip_save: "Save (Ctrl+S)",

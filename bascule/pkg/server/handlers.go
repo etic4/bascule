@@ -477,7 +477,7 @@ func (s *Server) HandlePreview(c echo.Context) error {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
 
-	sections, err := ssg.LoadContent(s.ProjectRoot, config, ssg.BuildOptions{})
+	sections, err := ssg.LoadContent(s.ProjectRoot, config, nil)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
@@ -512,39 +512,6 @@ func (s *Server) HandlePreview(c echo.Context) error {
 	}
 
 	return c.HTML(http.StatusOK, result)
-}
-
-// HandlePreviewBuild — POST /api/preview-build
-func (s *Server) HandlePreviewBuild(c echo.Context) error {
-	var req struct {
-		Path        string         `json:"path"`
-		FrontMatter map[string]any `json:"front_matter"`
-		Body        string         `json:"body"`
-	}
-	if c.Request().ContentLength > 0 {
-		if err := c.Bind(&req); err != nil {
-			return c.JSON(http.StatusBadRequest, map[string]string{"error": "JSON invalide"})
-		}
-	}
-
-	var overrides map[string]string
-	if req.Path != "" {
-		raw, err := ssg.SerializeFrontMatter(req.FrontMatter, req.Body)
-		if err != nil {
-			return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
-		}
-		overrides = map[string]string{req.Path: raw}
-	}
-
-	if err := ssg.BuildWithOptions(s.ProjectRoot, ssg.BuildOptions{
-		OutputDir:        ".preview",
-		ContentOverrides: overrides,
-		IncludeDrafts:    true,
-	}); err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
-	}
-	s.InitSchema()
-	return c.JSON(http.StatusOK, map[string]string{"status": "ok"})
 }
 
 // --- Media handlers ---

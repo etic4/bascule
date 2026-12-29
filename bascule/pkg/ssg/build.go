@@ -14,18 +14,6 @@ import (
 
 // Build executes the full static site generation pipeline.
 func Build(root string) error {
-	return BuildWithOptions(root, BuildOptions{})
-}
-
-// BuildOptions allows overriding build parameters.
-type BuildOptions struct {
-	OutputDir        string            // override output_dir (empty = use config default)
-	ContentOverrides map[string]string // clé = chemin relatif à content/ (ex: "blog/article.md"), valeur = contenu brut (frontmatter + body)
-	IncludeDrafts    bool              // inclure les pages draft dans le build
-}
-
-// BuildWithOptions executes the SSG pipeline with optional overrides.
-func BuildWithOptions(root string, opts BuildOptions) error {
 	// 1. Read config
 	var configTime time.Time
 	if info, err := os.Stat(filepath.Join(root, "site.toml")); err == nil {
@@ -36,15 +24,11 @@ func BuildWithOptions(root string, opts BuildOptions) error {
 		return fmt.Errorf("config : %w", err)
 	}
 
-	// Apply overrides
 	outputDirName := config.Build.OutputDir
-	if opts.OutputDir != "" {
-		outputDirName = opts.OutputDir
-	}
 	baseURL := config.BaseURL
 
 	// 2. Load content
-	sections, err := LoadContent(root, config, opts)
+	sections, err := LoadContent(root, config, nil)
 	if err != nil {
 		return fmt.Errorf("contenu : %w", err)
 	}
@@ -72,7 +56,7 @@ func BuildWithOptions(root string, opts BuildOptions) error {
 	outputDir := output.tmp
 
 	// 5. Load home page (_index.md)
-	homePage := LoadHomePage(root, config, opts)
+	homePage := LoadHomePage(root, config, nil)
 
 	// 5b. Resolve content_source references
 	resolveContentSources(sections, homePage)
@@ -123,27 +107,22 @@ func BuildWithOptions(root string, opts BuildOptions) error {
 			return fmt.Errorf("création medias/ output : %w", err)
 		}
 		// Variants first: an original with the same name as a variant wins.
-		// Skipped for previews, which are rebuilt while typing.
-		if outputDirName == config.Build.OutputDir {
-			published := filepath.Join(output.final, "medias")
-			if err := media.BuildVariants(root, mediasDest, published, configTime, config.MediaConfig()); err != nil {
-				return fmt.Errorf("variantes d'images : %w", err)
-			}
+		published := filepath.Join(output.final, "medias")
+		if err := media.BuildVariants(root, mediasDest, published, configTime, config.MediaConfig()); err != nil {
+			return fmt.Errorf("variantes d'images : %w", err)
 		}
 		if err := copyDir(mediasDir, mediasDest); err != nil {
 			return fmt.Errorf("copie medias/ : %w", err)
 		}
 	}
 
-	// 11. Generate sitemap.xml and Atom feed (only for default output, not preview builds).
-	if outputDirName == config.Build.OutputDir {
-		if err := generateSitemap(outputDir, baseURL, sections); err != nil {
-			return fmt.Errorf("sitemap : %w", err)
-		}
-		if config.Build.GenerateFeed {
-			if err := generateFeed(outputDir, config, sections); err != nil {
-				return fmt.Errorf("feed : %w", err)
-			}
+	// 11. Generate sitemap.xml and Atom feed.
+	if err := generateSitemap(outputDir, baseURL, sections); err != nil {
+		return fmt.Errorf("sitemap : %w", err)
+	}
+	if config.Build.GenerateFeed {
+		if err := generateFeed(outputDir, config, sections); err != nil {
+			return fmt.Errorf("feed : %w", err)
 		}
 	}
 

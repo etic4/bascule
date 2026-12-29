@@ -62,7 +62,7 @@ func NewServer(projectRoot string) *Server {
 }
 
 // requiredIgnores lists paths that must appear in the project .gitignore.
-var requiredIgnores = []string{"public/", ".preview/", ".bascule/", "bascule.defaults.toml"}
+var requiredIgnores = []string{"public/", ".bascule/", "bascule.defaults.toml"}
 
 // ensureGitignore creates or patches the project .gitignore so that
 // sensitive and generated files are always ignored. Bascule does not use git,
@@ -156,7 +156,6 @@ func (s *Server) RegisterRoutes(g *echo.Group) {
 	protected.POST("/build", s.HandleBuild)
 	protected.GET("/publish-status", s.HandlePublishStatus)
 	protected.POST("/preview", s.HandlePreview)
-	protected.POST("/preview-build", s.HandlePreviewBuild)
 	protected.GET("/medias", s.HandleListMedias)
 	protected.POST("/medias", s.HandleUploadMedia)
 	protected.DELETE("/medias/:filename", s.HandleDeleteMedia)
@@ -215,49 +214,6 @@ func (s *Server) NewEcho(frontendDir string, embeddedFS fs.FS) *echo.Echo {
 			e.Static("/"+dir, absPath)
 		}
 	}
-
-	// Serve preview build output with URL rewriting.
-	// The preview is built with normal URLs (/a-propos/) identical to prod.
-	// This handler rewrites href/src attributes to add /_preview/ prefix on the fly.
-	previewDir := filepath.Join(absRoot, ".preview")
-
-	previewHandler := func(c echo.Context) error {
-		reqPath := strings.TrimPrefix(c.Request().URL.Path, "/_preview")
-		if reqPath == "" || reqPath == "/" {
-			reqPath = "/index.html"
-		}
-		filePath := filepath.Join(previewDir, reqPath)
-		if info, err := os.Stat(filePath); err == nil && info.IsDir() {
-			filePath = filepath.Join(filePath, "index.html")
-		}
-
-		c.Response().Header().Set("Cache-Control", "no-store")
-
-		if !strings.HasSuffix(filePath, ".html") {
-			return c.File(filePath)
-		}
-
-		data, err := os.ReadFile(filePath)
-		if err != nil {
-			return c.NoContent(404)
-		}
-		html := string(data)
-		html = strings.ReplaceAll(html, `href="/`, `href="/_preview/`)
-		html = strings.ReplaceAll(html, `src="/`, `src="/_preview/`)
-		// Fix protocol-relative URLs that got incorrectly prefixed
-		html = strings.ReplaceAll(html, `href="/_preview//`, `href="//`)
-		html = strings.ReplaceAll(html, `src="/_preview//`, `src="//`)
-
-		// Visual preview indicator
-		banner := `<div style="position:fixed;bottom:0;left:0;right:0;` +
-			`background:#f59e0b;color:#000;text-align:center;padding:4px;` +
-			`font:bold 13px/1 sans-serif;z-index:9999">PREVIEW</div>`
-		html = strings.Replace(html, "</body>", banner+"</body>", 1)
-
-		return c.HTML(200, html)
-	}
-	e.GET("/_preview", previewHandler)
-	e.GET("/_preview/*", previewHandler)
 
 	if frontendDir != "" {
 		absDir, _ := filepath.Abs(frontendDir)

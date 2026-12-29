@@ -13,7 +13,6 @@ export default defineConfig({
       '/css': 'http://localhost:8090',
       '/static': 'http://localhost:8090',
       '/medias': 'http://localhost:8090',
-      '/_preview': 'http://localhost:8090',
     }
   },
   test: {

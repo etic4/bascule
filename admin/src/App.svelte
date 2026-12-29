@@ -19,7 +19,7 @@
   import AdminMediasPage from "./components/AdminMediasPage.svelte";
   import AdminUsersPage from "./components/AdminUsersPage.svelte";
   import AdminPreferencesPage from "./components/AdminPreferencesPage.svelte";
-  import { readFile, writeFile, deleteContent, buildSite, previewPage, previewSiteBuild } from "./lib/api.js";
+  import { readFile, writeFile, deleteContent, buildSite } from "./lib/api.js";
   import { sourceToFilePath } from "./lib/contentUtils.js";
   import { getEditorState, setCurrentFile, setSaving, setClean, updateHash } from "./lib/stores/editor.svelte.js";
   import { refreshContent, getContentTree } from "./lib/stores/content.svelte.js";
@@ -73,10 +73,6 @@
   let editorView = $state(null);
   let txCount = $state(0);
   let showPreview = $state(false);
-  let previewSiteBuilding = $state(false);
-  let previewWatching = $state(false);
-  let previewRebuildTimer = null;
-  let previewWindow = $state(null);
   let statusMessage = $state("");
   let statusIsError = $state(false);
   let showConflictReload = $state(false);
@@ -168,23 +164,6 @@
     }
   });
 
-  // Cleanup preview timer on unmount
-  $effect(() => {
-    return () => {
-      clearTimeout(previewRebuildTimer);
-    };
-  });
-
-  // Auto-rebuild preview quand le contenu change
-  $effect(() => {
-    // S'abonner aux changements de body et frontMatter (pas dirty, qui ne transite qu'une fois)
-    const _body = editorState.body;
-    const _fm = editorState.frontMatter;
-    if (editorState.currentPath) {
-      untrack(() => triggerPreviewRebuild());
-    }
-  });
-
   // Dialog
   let showDialog = $state(false);
   let dialogMode = $state("page");
@@ -256,7 +235,6 @@
       const result = await writeFile(editorState.currentPath, editorState.frontMatter, body, editorState.hash);
       if (result?.hash) updateHash(result.hash);
       setClean();
-      triggerPreviewRebuild();
       statusMessage = t('saved');
       statusIsError = false;
       setTimeout(() => { if (statusMessage === t('saved')) statusMessage = ""; }, 2000);
@@ -311,7 +289,6 @@
       await deleteContent(editorState.currentPath);
       setCurrentFile(null, null, "");
       await refreshContent();
-      triggerPreviewRebuild();
       statusMessage = t('deleted');
     } catch (e) {
       statusMessage = t('error_delete', { msg: e });
@@ -338,72 +315,8 @@
     showDialog = true;
   }
 
-  async function handlePreviewSite() {
-    if (previewWatching) {
-      // Stop watching
-      clearTimeout(previewRebuildTimer);
-      previewRebuildTimer = null;
-      previewWatching = false;
-      return;
-    }
-
-    previewSiteBuilding = true;
-    try {
-      const path = editorState.currentPath || '';
-      const fm = editorState.frontMatter;
-      let body = editorState.body;
-      if (editorView) {
-        body = serializeMarkdown(editorView.state.doc);
-      }
-      await previewSiteBuild(path, fm, body);
-      const win = window.open('/_preview/', '_blank');
-      if (!win) {
-        statusMessage = t('error_prefix', { msg: 'Popup blocked' });
-        return;
-      }
-      previewWindow = win;
-      previewWatching = true;
-    } catch (e) {
-      statusMessage = t('error_prefix', { msg: e });
-    } finally {
-      previewSiteBuilding = false;
-    }
-  }
-
-  function triggerPreviewRebuild() {
-    if (!previewWatching) return;
-    if (previewWindow?.closed) {
-      previewWatching = false;
-      previewWindow = null;
-      clearTimeout(previewRebuildTimer);
-      previewRebuildTimer = null;
-      return;
-    }
-    clearTimeout(previewRebuildTimer);
-    previewRebuildTimer = setTimeout(async () => {
-      try {
-        const path = editorState.currentPath;
-        const fm = editorState.frontMatter;
-        let body = editorState.body;
-        if (editorView) {
-          body = serializeMarkdown(editorView.state.doc);
-        }
-        await previewSiteBuild(path, fm, body);
-        if (previewWindow && !previewWindow.closed) {
-          previewWindow.location.reload();
-        }
-      } catch (e) {
-        console.error('Preview rebuild error:', e);
-      }
-    }, 2000);
-  }
-
   async function handleLogout() {
     showUserMenu = false;
-    clearTimeout(previewRebuildTimer);
-    previewRebuildTimer = null;
-    previewWatching = false;
-    previewWindow = null;
     await logout();
   }
 
@@ -470,15 +383,6 @@
           <button class="btn" class:active={showPreview} title={t('tooltip_preview_page')} onclick={() => showPreview = !showPreview} disabled={!editorState.currentPath}>
             <Icon name="layout-right-2" size={16} />
             <span class="btn-label">{t('preview_page')}</span>
-          </button>
-          <button class="btn" class:active={previewWatching}
-            title={previewWatching ? t('tooltip_preview_site_stop') : t('tooltip_preview_site')}
-            onclick={handlePreviewSite}
-            disabled={previewSiteBuilding}>
-            <Icon name="globe" size={16} />
-            <span class="btn-label">
-              {previewSiteBuilding ? t('preview_site_building') : previewWatching ? t('preview_site_stop') : t('preview_site')}
-            </span>
           </button>
           <button class="btn" title={t('tooltip_page_history')} onclick={() => showHistory = true} disabled={!editorState.currentPath} data-testid="history-btn">
             <Icon name="history" size={16} />
@@ -588,7 +492,7 @@
   </div>
 
   {#if showDialog}
-    <NewContentDialog mode={dialogMode} parentSection={dialogParentSection} onClose={() => showDialog = false} oncreated={triggerPreviewRebuild} />
+    <NewContentDialog mode={dialogMode} parentSection={dialogParentSection} onClose={() => showDialog = false} />
   {/if}
 
   {#if showConfirmDelete}

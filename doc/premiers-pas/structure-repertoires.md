@@ -79,7 +79,6 @@ Bascule crée et maintient automatiquement un `.gitignore` pour exclure les fich
 
 ```
 public/
-.preview/
 .bascule/
 bascule.defaults.toml
 ```

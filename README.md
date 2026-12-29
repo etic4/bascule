@@ -138,9 +138,6 @@ monsite.be {
 	handle /api/* {
 		reverse_proxy localhost:8090
 	}
-	handle /_preview/* {
-		reverse_proxy localhost:8090
-	}
 	route {
 		root * /opt/sites/monsite.be/public
 		try_files {path} {path}/index.html
@@ -159,7 +156,7 @@ monsite.be {
 
 - Caddy gere le HTTPS automatiquement (Let's Encrypt).
 - Les fichiers statiques sont servis directement depuis `public/`.
-- Les routes `/api/*`, `/_preview/*` et `/admin`  sont redirigees vers le processus Bascule.
+- Les routes `/api/*` et `/admin` sont redirigees vers le processus Bascule.
 
 ### Historique et sauvegarde
 

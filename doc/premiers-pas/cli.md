@@ -39,7 +39,6 @@ Le serveur expose :
 - `/` — Interface d'administration (SPA embarquée ; servie en repli sur tout chemin non réservé, par ex. `/admin/`)
 - `/api/` — API REST pour l'administration
 - `/css/`, `/static/`, `/medias/` — Fichiers statiques du projet
-- `/_preview/` — Prévisualisation du site
 
 ## init
 

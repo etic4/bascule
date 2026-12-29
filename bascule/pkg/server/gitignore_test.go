@@ -67,7 +67,7 @@ func TestEnsureGitignoreLogsAddedEntries(t *testing.T) {
 
 	ensureGitignore(dir)
 
-	want := "gitignore : entrées ajoutées dans " + path + " : .preview/, .bascule/, bascule.defaults.toml\n"
+	want := "gitignore : entrées ajoutées dans " + path + " : .bascule/, bascule.defaults.toml\n"
 	if logs.String() != want {
 		t.Fatalf("log = %q, want %q", logs.String(), want)
 	}
@@ -75,7 +75,7 @@ func TestEnsureGitignoreLogsAddedEntries(t *testing.T) {
 
 func TestEnsureGitignoreNoopWhenComplete(t *testing.T) {
 	dir := t.TempDir()
-	original := "public/\n.preview/\n.bascule/\nbascule.defaults.toml\n"
+	original := "public/\n.bascule/\nbascule.defaults.toml\n"
 	os.WriteFile(filepath.Join(dir, ".gitignore"), []byte(original), 0644)
 
 	ensureGitignore(dir)
