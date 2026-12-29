@@ -40,6 +40,8 @@ type autoSnapshots struct {
 	since   time.Time       // first pending change
 	timer   *time.Timer     // fires when the pending changes are due
 	closed  bool
+	lastErr string    // why the last attempt failed; empty if it succeeded
+	errAt   time.Time // when it failed
 
 	stop chan struct{}
 	done chan struct{}
@@ -185,18 +187,29 @@ func (a *autoSnapshots) takeLocked(kind snapshot.Kind, name, author string) (*sn
 		author = strings.Join(slices.Sorted(maps.Keys(authors)), ", ")
 	}
 	snap, created, err := a.store.Create(kind, name, author)
+	a.mu.Lock()
+	defer a.mu.Unlock()
 	if err != nil {
 		log.Print(err)
+		a.lastErr, a.errAt = err.Error(), time.Now()
 		if authors != nil {
 			// Try again later, without losing the authors.
-			a.mu.Lock()
 			a.authors = authors
 			a.since = time.Now()
 			a.timer.Reset(a.timing.quiet)
-			a.mu.Unlock()
 		}
+	} else {
+		a.lastErr = ""
 	}
 	return snap, created, err
+}
+
+// failure tells why and when the last attempt failed. The reason is empty if
+// it succeeded.
+func (a *autoSnapshots) failure() (string, time.Time) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.lastErr, a.errAt
 }
 
 // prune applies the retention period of site.toml, read again each time.

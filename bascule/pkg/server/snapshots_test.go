@@ -6,7 +6,9 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
+	"bascule/pkg/editor"
 	"bascule/pkg/snapshot"
 )
 
@@ -69,6 +71,67 @@ func TestSnapshotAPI(t *testing.T) {
 	c.call("GET", "/api/snapshots/999/changes", "", 404)
 	c.call("GET", "/api/snapshots/abc/changes", "", 404)
 	c.call("POST", "/api/snapshots", `{`, 400)
+}
+
+func TestSnapshotPageAPI(t *testing.T) {
+	c := newSnapshotClient(t, manualTiming)
+	c.save("ancien texte")
+	old := c.snapshot("", 201)
+	c.save("nouveau texte")
+	c.snapshot("", 201)
+	current := c.readSite("content/blog/article.md")
+
+	url := fmt.Sprintf("/api/snapshots/%d/page?path=", old.ID)
+	page := decode[editor.FileContent](t, c.asEditor().call("GET", url+"content/blog/article.md", "", 200))
+	if page.FrontMatter["title"] != "Article" || strings.TrimSpace(page.Body) != "ancien texte" || page.Hash == "" {
+		t.Errorf("ancienne version inattendue : %+v", page)
+	}
+	if got := c.readSite("content/blog/article.md"); got != current {
+		t.Errorf("la lecture ne doit rien modifier : %q", got)
+	}
+
+	// Seules les pages se lisent, même pour un administrateur.
+	for _, path := range []string{"", "site.toml", "templates/page.html", "medias/photo.png"} {
+		c.call("GET", url+path, "", 400)
+	}
+	c.call("GET", url+"content/inconnu.md", "", 404)
+	c.call("GET", url+"content/../site.toml.md", "", 404)
+	c.call("GET", "/api/snapshots/999/page?path=content/blog/article.md", "", 404)
+
+	os.WriteFile(filepath.Join(c.dir, "content", "blog", "article.md"), []byte("+++\ntitle ="), 0644)
+	broken := c.snapshot("", 201)
+	c.call("GET", fmt.Sprintf("/api/snapshots/%d/page?path=content/blog/article.md", broken.ID), "", 422)
+}
+
+func TestSnapshotStatusAPI(t *testing.T) {
+	type status struct {
+		Last    *snapshot.Snapshot `json:"last"`
+		Error   string             `json:"error"`
+		ErrorAt *time.Time         `json:"error_at"`
+	}
+	c := newSnapshotClient(t, manualTiming)
+	get := func() status {
+		t.Helper()
+		return decode[status](t, c.asEditor().call("GET", "/api/snapshots/status", "", 200))
+	}
+	c.save("un")
+	snap := c.snapshot("", 201)
+	if got := get(); got.Last == nil || got.Last.ID != snap.ID || got.Error != "" || got.ErrorAt != nil {
+		t.Errorf("état inattendu : %+v", got)
+	}
+
+	// Sans site.toml, le snapshot échoue.
+	config := filepath.Join(c.dir, "site.toml")
+	os.Rename(config, config+".bak")
+	c.call("POST", "/api/snapshots", `{}`, 500)
+	if got := get(); got.Last.ID != snap.ID || got.Error == "" || got.ErrorAt == nil {
+		t.Errorf("échec non signalé : %+v", got)
+	}
+	os.Rename(config+".bak", config)
+	c.snapshot("", 200)
+	if got := get(); got.Error != "" || got.ErrorAt != nil {
+		t.Errorf("l'erreur doit disparaître après un succès : %+v", got)
+	}
 }
 
 func TestRestoreFileAPI(t *testing.T) {
@@ -174,6 +237,8 @@ func TestBackupAPI(t *testing.T) {
 func TestSnapshotAPIWithoutHistory(t *testing.T) {
 	c := newAPIClient(t)
 	c.call("GET", "/api/snapshots", "", 503)
+	c.call("GET", "/api/snapshots/status", "", 503)
+	c.call("GET", "/api/snapshots/1/page?path=content/_index.md", "", 503)
 	c.call("POST", "/api/snapshots/1/restore-site", "", 503)
 	c.call("GET", "/api/backup", "", 503)
 }

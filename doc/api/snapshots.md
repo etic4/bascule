@@ -33,6 +33,18 @@ GET /api/snapshots?path=content/blog/article.md
 
 Du plus récent au plus ancien. `limit` vaut 100 par défaut, 1000 au maximum. Avec `path`, ne retourne que les snapshots où ce fichier a changé.
 
+## Connaître l'état de l'historique
+
+```
+GET /api/snapshots/status
+```
+
+```json
+{ "last": { "id": 12, "…": "…" }, "error": "", "error_at": null }
+```
+
+`last` est le dernier snapshot, ou `null`. Si la dernière tentative a échoué, `error` en donne la raison et `error_at` la date.
+
 ## Prendre un snapshot
 
 ```
@@ -58,6 +70,20 @@ Fichiers modifiés par rapport au snapshot précédent :
 ```
 
 `status` vaut `added`, `modified` ou `deleted`.
+
+## Lire une ancienne version d'une page
+
+```
+GET /api/snapshots/:id/page?path=content/blog/article.md
+```
+
+Ne modifie rien. Réservé aux fichiers `.md` de `content/` (sinon, erreur 400). Même réponse que la lecture d'une page :
+
+```json
+{ "front_matter": { "title": "Article" }, "body": "Texte", "hash": "…" }
+```
+
+Retourne une erreur 422 si le front matter de cette version est illisible.
 
 ## Restaurer un fichier
 

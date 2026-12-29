@@ -1,6 +1,7 @@
 package server
 
 import (
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"log"
@@ -13,7 +14,9 @@ import (
 
 	"github.com/labstack/echo/v4"
 
+	"bascule/pkg/editor"
 	"bascule/pkg/snapshot"
+	"bascule/pkg/ssg"
 )
 
 const (
@@ -73,6 +76,27 @@ func (s *Server) HandleListSnapshots(c echo.Context) error {
 	return c.JSON(http.StatusOK, list)
 }
 
+// HandleSnapshotStatus — GET /api/snapshots/status
+// Returns the last snapshot and, if the last attempt failed, the reason.
+func (s *Server) HandleSnapshotStatus(c echo.Context) error {
+	list, err := s.snapshots.store.List(1)
+	if err != nil {
+		return snapshotError(c, err)
+	}
+	status := struct {
+		Last    *snapshot.Snapshot `json:"last"`
+		Error   string             `json:"error"`
+		ErrorAt *time.Time         `json:"error_at"`
+	}{}
+	if len(list) > 0 {
+		status.Last = &list[0]
+	}
+	if reason, at := s.snapshots.failure(); reason != "" {
+		status.Error, status.ErrorAt = reason, &at
+	}
+	return c.JSON(http.StatusOK, status)
+}
+
 // HandleCreateSnapshot — POST /api/snapshots
 // Without a name, returns the last snapshot if nothing changed since.
 func (s *Server) HandleCreateSnapshot(c echo.Context) error {
@@ -105,6 +129,31 @@ func (s *Server) HandleSnapshotChanges(c echo.Context) error {
 		return snapshotError(c, err)
 	}
 	return c.JSON(http.StatusOK, changes)
+}
+
+// HandleSnapshotPage — GET /api/snapshots/:id/page?path=content/X.md
+// Reads a page as it was in a snapshot, without restoring it.
+func (s *Server) HandleSnapshotPage(c echo.Context) error {
+	id, err := snapshotID(c)
+	if err != nil {
+		return snapshotError(c, err)
+	}
+	// Any user may read this: only pages, not the templates or the settings.
+	path := c.QueryParam("path")
+	if !strings.HasPrefix(path, "content/") || !strings.HasSuffix(path, ".md") {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "le chemin doit désigner une page de content/"})
+	}
+	data, err := s.snapshots.store.ReadFile(id, path)
+	if err != nil {
+		return snapshotError(c, err)
+	}
+	fm, body, err := ssg.ParseFrontMatter(string(data))
+	if err != nil {
+		return c.JSON(http.StatusUnprocessableEntity, map[string]string{"error": err.Error()})
+	}
+	return c.JSON(http.StatusOK, editor.FileContent{
+		FrontMatter: fm, Body: body, Hash: fmt.Sprintf("%x", sha256.Sum256(data)),
+	})
 }
 
 // HandleRestoreFile — POST /api/snapshots/:id/restore-file

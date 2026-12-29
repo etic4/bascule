@@ -178,6 +178,8 @@ func (s *Server) RegisterRoutes(g *echo.Group) {
 	protected.GET("/activity", s.HandleActivity, s.requireHistory)
 	protected.GET("/snapshots", s.HandleListSnapshots, s.requireHistory)
 	protected.POST("/snapshots", s.HandleCreateSnapshot, s.requireHistory)
+	protected.GET("/snapshots/status", s.HandleSnapshotStatus, s.requireHistory)
+	protected.GET("/snapshots/:id/page", s.HandleSnapshotPage, s.requireHistory)
 	protected.GET("/snapshots/:id/changes", s.HandleSnapshotChanges, s.requireHistory)
 	protected.POST("/snapshots/:id/restore-file", s.HandleRestoreFile, s.requireHistory)
 	admin.POST("/snapshots/:id/restore-site", s.HandleRestoreSite, s.requireHistory)
