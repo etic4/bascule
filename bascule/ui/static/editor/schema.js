@@ -1,7 +1,6 @@
-import { Schema } from "prosemirror-model";
-import { schema as defaultSchema } from "prosemirror-markdown";
-import { normalizeColorToHex } from "../colorUtils.js";
-import { splitGradientParts, extractBalanced } from "./attrTokenizer.js";
+import { Schema, markdownSchema as defaultSchema } from "../vendor/prosemirror.js";
+import { normalizeColorToHex } from "./colors.js";
+import { splitGradientParts, extractBalanced } from "./attr-tokenizer.js";
 
 const DEFAULT_HIGHLIGHT_COLOR = "#fef08a";
 const DEFAULT_CALLOUT_BG = "#f0f4f8";

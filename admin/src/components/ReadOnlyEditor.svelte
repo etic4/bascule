@@ -1,6 +1,6 @@
 <script>
-  import { createReadOnlyEditor } from "../lib/editor/setup.js";
-  import { parseMarkdown } from "../lib/editor/markdown.js";
+  import { createReadOnlyEditor } from "../../../bascule/ui/static/editor/setup.js";
+  import { parseMarkdown } from "../../../bascule/ui/static/editor/markdown.js";
 
   let { body = "" } = $props();
   let el = $state(null);

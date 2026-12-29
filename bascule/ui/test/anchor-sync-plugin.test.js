@@ -1,8 +1,9 @@
-import { describe, it, expect } from 'vitest';
-import { EditorState } from 'prosemirror-state';
-import { schema } from './schema.js';
-import { anchorSyncPlugin } from './anchorSyncPlugin.js';
-import { history, undo } from 'prosemirror-history';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { EditorState } from '../static/vendor/prosemirror.js';
+import { schema } from '../static/editor/schema.js';
+import { anchorSyncPlugin } from '../static/editor/anchor-sync-plugin.js';
+import { history, undo } from '../static/vendor/prosemirror.js';
 
 /**
  * Create an EditorState with the anchorSync plugin and optional history.
@@ -103,7 +104,7 @@ describe('anchorSyncPlugin', () => {
     const state = createState(doc);
     const newState = renameHeading(state, 'Intro', 'Introduction');
 
-    expect(getAnchorLinks(newState)).toEqual(['#introduction']);
+    assert.deepEqual(getAnchorLinks(newState), ['#introduction']);
   });
 
   it('does not modify links when heading text unchanged', () => {
@@ -119,7 +120,7 @@ describe('anchorSyncPlugin', () => {
     const tr = state.tr.insertText('!', from);
     const newState = state.apply(tr);
 
-    expect(getAnchorLinks(newState)).toEqual(['#intro']);
+    assert.deepEqual(getAnchorLinks(newState), ['#intro']);
   });
 
   it('leaves orphaned links when heading is deleted', () => {
@@ -132,7 +133,7 @@ describe('anchorSyncPlugin', () => {
     const newState = deleteHeading(state, 'Intro');
 
     // Link should remain unchanged (orphaned)
-    expect(getAnchorLinks(newState)).toEqual(['#intro']);
+    assert.deepEqual(getAnchorLinks(newState), ['#intro']);
   });
 
   it('handles undo after rename', () => {
@@ -144,7 +145,7 @@ describe('anchorSyncPlugin', () => {
     const state = createState(doc, true);
     const renamed = renameHeading(state, 'Intro', 'Introduction');
 
-    expect(getAnchorLinks(renamed)).toEqual(['#introduction']);
+    assert.deepEqual(getAnchorLinks(renamed), ['#introduction']);
 
     // Undo: prosemirror-history's undo takes (state, dispatch)
     let undoneState = renamed;
@@ -153,16 +154,16 @@ describe('anchorSyncPlugin', () => {
     });
 
     // Verify undo actually changed the state
-    expect(undoneState.doc).not.toEqual(renamed.doc);
+    assert.notDeepEqual(undoneState.doc, renamed.doc);
 
     // Heading text should be restored
     let headingText = null;
     undoneState.doc.descendants((node) => {
       if (node.type.name === 'heading') headingText = node.textContent;
     });
-    expect(headingText).toBe('Intro');
+    assert.equal(headingText, 'Intro');
 
     // Link should be restored too
-    expect(getAnchorLinks(undoneState)).toEqual(['#intro']);
+    assert.deepEqual(getAnchorLinks(undoneState), ['#intro']);
   });
 });

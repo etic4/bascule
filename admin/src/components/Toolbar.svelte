@@ -20,9 +20,9 @@
     insertCallout,
     doUndo,
     doRedo,
-  } from "../lib/editor/setup.js";
+  } from "../../../bascule/ui/static/editor/setup.js";
   import LinkDialog from "./LinkDialog.svelte";
-  import { extractHeadings } from "../lib/utils/headings.js";
+  import { extractHeadings } from "../../../bascule/ui/static/editor/headings.js";
   import MediaPickerDialog from "./MediaPickerDialog.svelte";
   import ColorPickerInline from "./ColorPickerInline.svelte";
   import Icon from "./Icon.svelte";

@@ -1,20 +1,27 @@
-import { EditorState, Plugin } from "prosemirror-state";
-import { EditorView } from "prosemirror-view";
-import { schema } from "./schema.js";
-import { keymap } from "prosemirror-keymap";
-import { baseKeymap, toggleMark, setBlockType, wrapIn, lift } from "prosemirror-commands";
-import { history, undo, redo } from "prosemirror-history";
 import {
-  inputRules,
-  wrappingInputRule,
-  textblockTypeInputRule,
-  smartQuotes,
-  emDash,
+  baseKeymap,
+  EditorState,
+  EditorView,
   ellipsis,
-} from "prosemirror-inputrules";
-import { imagePlugin } from "./imagePlugin.js";
-import { ImageNodeView } from "./imageNodeView.js";
-import { CalloutNodeView } from "./calloutNodeView.js";
+  emDash,
+  history,
+  inputRules,
+  keymap,
+  lift,
+  Plugin,
+  redo,
+  setBlockType,
+  smartQuotes,
+  textblockTypeInputRule,
+  toggleMark,
+  undo,
+  wrapIn,
+  wrappingInputRule,
+} from "../vendor/prosemirror.js";
+import { schema } from "./schema.js";
+import { imagePlugin } from "./image-plugin.js";
+import { ImageNodeView } from "./image-node-view.js";
+import { CalloutNodeView } from "./callout-node-view.js";
 
 /**
  * Crée les input rules pour le markdown
@@ -54,7 +61,7 @@ function buildInputRules() {
 /**
  * Crée un EditorView ProseMirror dans l'élément donné
  * @param {HTMLElement} element
- * @param {import("prosemirror-model").Node} doc
+ * @param {import("../vendor/prosemirror.js").Node} doc
  * @param {(state: EditorState) => void} onUpdate
  * @returns {EditorView}
  */
@@ -358,31 +365,6 @@ export function insertCallout(view, attrs = {}) {
   // Wrap selection in a callout
   wrapIn(calloutType, attrs)(view.state, view.dispatch);
   view.focus();
-}
-
-export function updateCalloutAttrs(view, attrs) {
-  const { $from } = view.state.selection;
-  const calloutType = schema.nodes.callout;
-  for (let d = $from.depth; d > 0; d--) {
-    if ($from.node(d).type === calloutType) {
-      const pos = $from.before(d);
-      const tr = view.state.tr.setNodeMarkup(pos, null, { ...$from.node(d).attrs, ...attrs });
-      view.dispatch(tr);
-      view.focus();
-      return;
-    }
-  }
-}
-
-export function getCalloutAttrs(view) {
-  const { $from } = view.state.selection;
-  const calloutType = schema.nodes.callout;
-  for (let d = $from.depth; d > 0; d--) {
-    if ($from.node(d).type === calloutType) {
-      return $from.node(d).attrs;
-    }
-  }
-  return null;
 }
 
 export function doUndo(view) {

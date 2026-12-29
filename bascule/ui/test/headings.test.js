@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { extractHeadings } from './headings.js';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { extractHeadings } from '../static/editor/headings.js';
 
 // Minimal mock of a ProseMirror doc with descendants()
 function mockDoc(headings) {
@@ -24,7 +25,7 @@ describe('extractHeadings', () => {
       { level: 2, text: 'Conclusion' },
     ]);
 
-    expect(extractHeadings(doc)).toEqual([
+    assert.deepEqual(extractHeadings(doc), [
       { level: 2, text: 'Introduction', slug: 'introduction' },
       { level: 3, text: 'Détails', slug: 'details' },
       { level: 2, text: 'Conclusion', slug: 'conclusion' },
@@ -38,7 +39,7 @@ describe('extractHeadings', () => {
       { level: 2, text: 'Note' },
     ]);
 
-    expect(extractHeadings(doc)).toEqual([
+    assert.deepEqual(extractHeadings(doc), [
       { level: 2, text: 'Note', slug: 'note' },
       { level: 2, text: 'Note', slug: 'note-1' },
       { level: 2, text: 'Note', slug: 'note-2' },
@@ -51,7 +52,7 @@ describe('extractHeadings', () => {
       { level: 2, text: 'Valide' },
     ]);
 
-    expect(extractHeadings(doc)).toEqual([
+    assert.deepEqual(extractHeadings(doc), [
       { level: 2, text: 'Valide', slug: 'valide' },
     ]);
   });
@@ -65,7 +66,7 @@ describe('extractHeadings', () => {
     ]);
 
     const result = extractHeadings(doc);
-    expect(result.map(h => h.level)).toEqual([1, 2, 3, 4]);
+    assert.deepEqual(result.map(h => h.level), [1, 2, 3, 4]);
   });
 
   it('returns empty array for doc with no headings', () => {
@@ -75,6 +76,6 @@ describe('extractHeadings', () => {
       },
     };
 
-    expect(extractHeadings(doc)).toEqual([]);
+    assert.deepEqual(extractHeadings(doc), []);
   });
 });

@@ -1,6 +1,5 @@
-import { Plugin } from 'prosemirror-state';
-import { Mapping } from 'prosemirror-transform';
-import { slugify } from '../../../../bascule/ui/static/slugify.js';
+import { Mapping, Plugin } from '../vendor/prosemirror.js';
+import { slugify } from '../slugify.js';
 
 /**
  * Collect headings with their positions, node references, and computed slugs.

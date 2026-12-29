@@ -1,7 +1,7 @@
 <script>
   import { previewPage } from "../lib/api.js";
   import { getEditorState } from "../lib/stores/editor.svelte.js";
-  import { serializeMarkdown } from "../lib/editor/markdown.js";
+  import { serializeMarkdown } from "../../../bascule/ui/static/editor/markdown.js";
   import { t } from "../lib/stores/i18n.svelte.js";
 
   const editorState = getEditorState();

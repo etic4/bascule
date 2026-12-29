@@ -1,8 +1,8 @@
 <script>
-  import { Selection } from "prosemirror-state";
-  import { createEditor, linkPlugin, updateImageNode, updateCalloutAttrs, insertCallout } from "../lib/editor/setup.js";
-  import { anchorSyncPlugin } from "../lib/editor/anchorSyncPlugin.js";
-  import { parseMarkdown, serializeMarkdown } from "../lib/editor/markdown.js";
+  import { Selection } from "../../../bascule/ui/static/vendor/prosemirror.js";
+  import { createEditor, linkPlugin, updateImageNode, insertCallout } from "../../../bascule/ui/static/editor/setup.js";
+  import { anchorSyncPlugin } from "../../../bascule/ui/static/editor/anchor-sync-plugin.js";
+  import { parseMarkdown, serializeMarkdown } from "../../../bascule/ui/static/editor/markdown.js";
   import { getEditorState, updateBody, setInitialBody } from "../lib/stores/editor.svelte.js";
   import { t } from "../lib/stores/i18n.svelte.js";
   import ImageEditorDialog from "./ImageEditorDialog.svelte";

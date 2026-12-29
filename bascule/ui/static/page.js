@@ -3,13 +3,13 @@ import './content.js';
 import { showError } from './forms.js';
 import { startHeartbeat } from './heartbeat.js';
 
-startHeartbeat({
-  ping: async () => (await fetch('/api/ping', { method: 'POST' })).status,
-  leave: async () => {
-    await fetch('/admin/logout', { method: 'POST' }).catch(() => {});
-    location.href = '/admin/login';
-  },
-});
+async function leave() {
+  await fetch('/admin/logout', { method: 'POST' }).catch(() => {});
+  location.href = '/admin/login';
+}
+
+startHeartbeat({ ping: async () => (await fetch('/api/ping', { method: 'POST' })).status, leave });
+document.addEventListener('bascule:session-lost', leave); // une requête a été refusée (http.js)
 
 // Pour les dates écrites par le serveur
 document.cookie = `bascule_tz=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}; path=/; max-age=31536000; samesite=lax`;

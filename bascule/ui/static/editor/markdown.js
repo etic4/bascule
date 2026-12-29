@@ -3,11 +3,11 @@ import {
   MarkdownSerializer,
   defaultMarkdownParser,
   defaultMarkdownSerializer,
-} from "prosemirror-markdown";
-import markdownit from "markdown-it";
+  markdownit,
+} from "../vendor/prosemirror.js";
 import { schema } from "./schema.js";
-import { normalizeColorToHex } from "../colorUtils.js";
-import { parseContainerHeader, splitGradientParts } from "./attrTokenizer.js";
+import { normalizeColorToHex } from "./colors.js";
+import { parseContainerHeader, splitGradientParts } from "./attr-tokenizer.js";
 
 const DEFAULT_HIGHLIGHT_COLOR = "#fef08a";
 const DEFAULT_CALLOUT_BG = "#f0f4f8";
@@ -407,7 +407,7 @@ const customSerializer = new MarkdownSerializer(
 /**
  * Parse un string markdown en document ProseMirror
  * @param {string} markdown
- * @returns {import("prosemirror-model").Node}
+ * @returns {import("../vendor/prosemirror.js").Node}
  */
 export function parseMarkdown(markdown) {
   return customParser.parse(markdown || "");
@@ -415,7 +415,7 @@ export function parseMarkdown(markdown) {
 
 /**
  * Sérialise un document ProseMirror en markdown
- * @param {import("prosemirror-model").Node} doc
+ * @param {import("../vendor/prosemirror.js").Node} doc
  * @returns {string}
  */
 export function serializeMarkdown(doc) {

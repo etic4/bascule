@@ -17,7 +17,7 @@
   import { refreshContent, getContentTree } from "./lib/stores/content.svelte.js";
   import { loadSiteInfo, getSiteInfoState } from "./lib/stores/siteinfo.svelte.js";
   import { getAuthState, checkSession } from "./lib/stores/auth.svelte.js";
-  import { serializeMarkdown } from "./lib/editor/markdown.js";
+  import { serializeMarkdown } from "../../bascule/ui/static/editor/markdown.js";
   import { t, initLocale } from "./lib/stores/i18n.svelte.js";
   import { initTheme } from "./lib/stores/theme.js";
   import { publishStatus } from "./lib/stores/publishStatus.svelte.js";
@@ -27,8 +27,8 @@
   import ReadOnlyEditor from "./components/ReadOnlyEditor.svelte";
   import Icon from "./components/Icon.svelte";
   import LinkTooltip from "./components/LinkTooltip.svelte";
-  import { removeLink } from "./lib/editor/setup.js";
-  import { TextSelection } from "prosemirror-state";
+  import { removeLink } from "../../bascule/ui/static/editor/setup.js";
+  import { TextSelection } from "../../bascule/ui/static/vendor/prosemirror.js";
 
   const editorState = getEditorState();
   const siteInfoState = getSiteInfoState();

@@ -1,6 +1,6 @@
-import { Plugin } from "prosemirror-state";
+import { Plugin } from "../vendor/prosemirror.js";
 import { schema } from "./schema.js";
-import { uploadMedia } from "../api.js";
+import { uploadMedia } from "../http.js";
 
 function insertImageNode(view, src, alt, pos) {
   const node = schema.nodes.image.create({ src, alt });
