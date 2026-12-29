@@ -4,7 +4,7 @@ Générateur de sites statiques avec interface d'administration, en un seul bina
 
 ## Règles
 
-- **Git : seuls les commits sont autorisés**, atomiques, en français, sous l'identité git de l'utilisateur et sans mention de Claude. Tout le reste (branches, push, merge, rebase, stash, réécriture d'historique) est géré par l'utilisateur.
+- **Git : seuls les commits sont autorisés**, atomiques, en français, sous l'identité git de l'utilisateur et sans mention de Claude. **Toujours présenter les changements et attendre la confirmation de l'utilisateur avant de commiter.** Tout le reste (branches, push, merge, rebase, stash, réécriture d'historique) est géré par l'utilisateur.
 
 ## Organisation
 
