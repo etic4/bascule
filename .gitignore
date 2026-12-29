@@ -2,3 +2,6 @@
 test-results/
 admin/test-results/
 
+# Captures d'écran, propres à chaque machine
+admin/captures/
+

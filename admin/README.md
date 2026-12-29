@@ -54,6 +54,18 @@ npm run test:e2e   # Tests E2E Playwright
 
 Pour lancer plusieurs suites e2e à la fois, donner à chacune son port et son dossier : `BASCULE_E2E_PORT`, `BASCULE_E2E_DIR`. Les défauts connus de l'interface sont listés dans `DEFAUTS.md`.
 
+## Captures d'écran
+
+L'apparence doit rester la même pendant le remplacement de la SPA. Les captures montrent chaque écran, sur grand et petit écran, dans les trois thèmes et en anglais. Compiler d'abord le binaire et l'interface (`make build`).
+
+```bash
+npm run captures -- captures/reference      # avant une modification
+npm run captures -- captures/actuel         # après
+npm run captures:compare -- captures/reference captures/actuel captures/comparaison.html
+```
+
+La référence est l'interface Svelte complète, avant tout remplacement. Le pourcentage sert à trier les écrans, pas à juger : ouvrir la page et regarder. Le dossier `captures/` n'est pas versionné, car le rendu dépend des polices de la machine.
+
 ## Stack
 
 - **Svelte 5** — framework UI avec runes ($state, $effect, $bindable)
