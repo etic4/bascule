@@ -280,7 +280,7 @@ func (s *Server) HandleWriteFile(c echo.Context) error {
 		}
 		return editor.WriteFile(s.ProjectRoot, req.Path, req.FrontMatter, req.Body)
 	}
-	err := s.gitDo(writeFn, fmt.Sprintf("Modification %s par %s", req.Path, username),
+	err := s.mutate(username, writeFn, fmt.Sprintf("Modification %s par %s", req.Path, username),
 		[]string{filepath.Join("content", req.Path)})
 	if err != nil {
 		if errors.Is(err, editor.ErrConflict) {
@@ -323,7 +323,7 @@ func (s *Server) HandleCreateSection(c echo.Context) error {
 		message = fmt.Sprintf("Création section %s par %s", req.Slug, username)
 		paths = []string{filepath.Join("content", req.Slug)}
 	}
-	if err := s.gitDo(writeFn, message, paths); err != nil {
+	if err := s.mutate(username, writeFn, message, paths); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
 	return c.JSON(http.StatusOK, map[string]string{"status": "ok"})
@@ -355,7 +355,7 @@ func (s *Server) HandleCreatePage(c echo.Context) error {
 	writeFn := func() error {
 		return editor.CreatePage(s.ProjectRoot, req.Section, req.Slug, req.Title, req.Weight)
 	}
-	if err := s.gitDo(writeFn, fmt.Sprintf("Création page %s/%s par %s", req.Section, req.Slug, username),
+	if err := s.mutate(username, writeFn, fmt.Sprintf("Création page %s/%s par %s", req.Section, req.Slug, username),
 		[]string{filepath.Join("content", req.Section, req.Slug+".md")}); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
@@ -374,7 +374,7 @@ func (s *Server) HandleDeleteContent(c echo.Context) error {
 	writeFn := func() error {
 		return editor.DeleteContent(s.ProjectRoot, path)
 	}
-	if err := s.gitDo(writeFn, fmt.Sprintf("Suppression %s par %s", path, username),
+	if err := s.mutate(username, writeFn, fmt.Sprintf("Suppression %s par %s", path, username),
 		[]string{filepath.Join("content", path)}); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
@@ -384,6 +384,8 @@ func (s *Server) HandleDeleteContent(c echo.Context) error {
 
 // HandleBuild — POST /api/build (in-process, no subprocess)
 func (s *Server) HandleBuild(c echo.Context) error {
+	username, _ := c.Get("username").(string)
+	s.snapshots.beforePublish(username)
 	if err := ssg.Build(s.ProjectRoot); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
@@ -595,7 +597,7 @@ func (s *Server) HandleUploadMedia(c echo.Context) error {
 		info, err = media.SaveUpload(s.ProjectRoot, file.Filename, src, mediaConfig)
 		return err
 	}
-	if err := s.gitDo(writeFn, fmt.Sprintf("Upload média %s par %s", file.Filename, username),
+	if err := s.mutate(username, writeFn, fmt.Sprintf("Upload média %s par %s", file.Filename, username),
 		[]string{filepath.Join("medias", file.Filename)}); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
@@ -619,7 +621,7 @@ func (s *Server) HandleDeleteMedia(c echo.Context) error {
 		}
 		return err
 	}
-	if err := s.gitDo(writeFn, fmt.Sprintf("Suppression média %s par %s", filename, username),
+	if err := s.mutate(username, writeFn, fmt.Sprintf("Suppression média %s par %s", filename, username),
 		[]string{filepath.Join("medias", filename)}); err != nil {
 		if err.Error() == "fichier introuvable" {
 			return c.JSON(http.StatusNotFound, map[string]string{"error": err.Error()})
@@ -654,7 +656,7 @@ func (s *Server) HandleEditMedia(c echo.Context) error {
 		info, err = media.EditImage(s.ProjectRoot, filename, req, mediaConfig)
 		return err
 	}
-	if err := s.gitDo(writeFn, fmt.Sprintf("Édition média %s par %s", filename, username),
+	if err := s.mutate(username, writeFn, fmt.Sprintf("Édition média %s par %s", filename, username),
 		[]string{filepath.Join("medias", filename)}); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
@@ -711,8 +713,13 @@ func (s *Server) loadMediaConfig() (media.Config, error) {
 	return config.MediaConfig(), nil
 }
 
-// gitDo wraps a write operation with git commit. If GitOps is nil, just runs writeFn.
-func (s *Server) gitDo(writeFn func() error, message string, paths []string) error {
+// mutate runs a write operation on the site files, one at a time, commits it
+// if the site is a git repository and schedules a snapshot.
+func (s *Server) mutate(username string, writeFn func() error, message string, paths []string) error {
+	s.filesMu.Lock()
+	defer s.filesMu.Unlock()
+	// Even on error, something may have been written.
+	defer s.snapshots.changed(username)
 	if s.GitOps != nil {
 		return s.GitOps.Do(writeFn, message, paths)
 	}

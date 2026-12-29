@@ -2,10 +2,14 @@ package main
 
 import (
 	"bufio"
+	"context"
 	"flag"
 	"fmt"
 	"os"
+	"os/signal"
 	"strings"
+	"syscall"
+	"time"
 
 	"io/fs"
 
@@ -77,9 +81,27 @@ func cmdServe(args []string) {
 
 	e := srv.NewEcho(*frontend, embeddedFS)
 	fmt.Printf("Bascule serve sur http://localhost:%s/\n", *port)
-	if err := e.Start("localhost:" + *port); err != nil {
+	// The site stays editable without its history.
+	if err := srv.StartSnapshots(); err != nil {
+		fmt.Fprintf(os.Stderr, "Attention : snapshots désactivés : %v\n", err)
+	}
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	failed := make(chan error, 1)
+	go func() { failed <- e.Start("localhost:" + *port) }()
+
+	select {
+	case err := <-failed:
+		srv.StopSnapshots()
 		fmt.Fprintf(os.Stderr, "Erreur serveur : %v\n", err)
 		os.Exit(1)
+	case <-ctx.Done():
+		stop() // a second signal stops immediately
+		timeout, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		e.Shutdown(timeout)
+		srv.StopSnapshots()
 	}
 }
 

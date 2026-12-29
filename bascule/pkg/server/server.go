@@ -32,6 +32,10 @@ type Server struct {
 	// puis créer la session » de HandleLogin — empêche deux requêtes
 	// concurrentes de créer chacune leur session en voyant la store vide.
 	loginMu sync.Mutex
+	// filesMu serializes writes to the site files, so that a snapshot never
+	// captures a half-written one.
+	filesMu   sync.Mutex
+	snapshots *autoSnapshots // nil until StartSnapshots
 }
 
 // NewServer creates a new Bascule server.
