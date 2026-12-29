@@ -16,6 +16,7 @@
   "deleted": "Deleted",
   "error_delete": "Delete error: {msg}",
   "confirm_delete": "Delete {path}?",
+  "confirm_delete_section": "Delete the section {path}, with all its pages and subsections?",
 
   "content": "Content",
   "loading": "Loading…",

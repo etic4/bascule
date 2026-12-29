@@ -23,6 +23,7 @@ type editPage struct {
 	File    editor.FileContent
 	Form    editForm
 	Publish publishState
+	Section string // directory to delete when the file is the _index.md of a section
 	Message string // key of a text, about what the user just did
 	Error   string // why the file could not be read
 }
@@ -42,6 +43,9 @@ func (s *Server) pageEdit(c echo.Context) error {
 			}
 			data = editPage{Error: err.Error()}
 		}
+	}
+	if dir, name := path.Split(path.Clean(data.Path)); dir != "" && name == "_index.md" {
+		data.Section = dir
 	}
 	data.Form = s.editForm(data.Path, data.File.FrontMatter)
 	data.Publish = s.publishState(data.Path)

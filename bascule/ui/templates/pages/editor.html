@@ -86,7 +86,8 @@
   <button type="button" class="btn-preferences" title="{{t "fm_preferences"}}">{{icon "settings-3" 18}}</button>
   {{end}}
   <button type="button" class="btn-save" title="{{t "tooltip_save"}}" disabled>{{icon "save" 18}} {{t "save"}}</button>
-  <form id="delete-page" data-confirm="{{t "confirm_delete" "path" .Path}}" data-confirm-label="{{t "delete"}}">
+  <form id="delete-page" data-target="{{or .Section .Path}}"
+    data-confirm="{{if .Section}}{{t "confirm_delete_section" "path" .Section}}{{else}}{{t "confirm_delete" "path" .Path}}{{end}}" data-confirm-label="{{t "delete"}}">
     <button class="btn-icon btn-icon-danger" title="{{t "tooltip_delete"}}">{{icon "delete-bin" 24}}</button>
   </form>
 </div>

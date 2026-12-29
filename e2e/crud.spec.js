@@ -46,19 +46,22 @@ test.describe('CRUD — Cycle complet', () => {
     await expect(page.locator('.sidebar-page', { hasText: 'Mon Post' })).toHaveCount(0);
   });
 
-  test('supprimer une section supprime le _index.md', async ({ page }) => {
+  test('supprimer une section supprime aussi ses pages', async ({ page }) => {
     // Sélectionner la section "À propos" (charge _index.md)
     await clickSection(page, 'À propos');
     await waitForEditor(page);
 
     // Confirmer la suppression via le ConfirmDialog
     await page.locator('.frontmatter-form .btn-icon-danger').click();
+    await expect(page.locator('.confirm-message')).toContainText('a-propos/, avec toutes ses pages');
     await page.locator('.confirm-dialog:visible .btn-danger').click();
 
     // Attendre le rafraîchissement et le message
     await expect(page.locator('.status-bar')).toContainText('Supprimé', { timeout: 3000 });
 
-    expect(siteFileExists('content/a-propos/_index.md')).toBe(false);
+    expect(siteFileExists('content/a-propos')).toBe(false);
+    expect(siteFileExists('content/articles/premier-article.md')).toBe(true);
+    await expect(page.locator('.sidebar-section-label')).toHaveText(['Articles']);
   });
 
   test('refuser la suppression ne supprime pas', async ({ page }) => {

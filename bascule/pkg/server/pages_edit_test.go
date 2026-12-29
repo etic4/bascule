@@ -150,3 +150,20 @@ func TestVersions(t *testing.T) {
 	c.call("GET", fmt.Sprintf("/admin/snapshots/%d/version?path=content/blog/article.md", c.snapshot("").ID), "", 422)
 	newAPIClient(t).call("GET", settings, "", 503)
 }
+
+// Deleting a section deletes its directory, but never the whole content.
+func TestDeleteButton(t *testing.T) {
+	c := newAPIClient(t)
+	c.call("POST", "/admin/content", "type=subsection&parent=blog&slug=2026&title=2026", 200)
+	if err := os.WriteFile(filepath.Join(c.dir, "content", "_index.md"), []byte("+++\n+++\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	for file, want := range map[string]string{
+		"blog/article.md":     `data-target="blog/article.md"`,
+		"blog/_index.md":      `data-target="blog/"`,
+		"blog/2026/_index.md": `data-target="blog/2026/"`,
+		"_index.md":           `data-target="_index.md"`,
+	} {
+		contains(t, c.get("/admin/edit?path="+file, "", 200).Body.String(), want)
+	}
+}

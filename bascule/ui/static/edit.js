@@ -191,7 +191,7 @@ element('delete-page').addEventListener('submit', async (e) => {
   e.preventDefault();
   delete e.target.dataset.sent;
   try {
-    await request(`/api/content/${encodeURI(path)}`, { method: 'DELETE' });
+    await request(`/api/content/${encodeURI(e.target.dataset.target)}`, { method: 'DELETE' });
     goTo('/admin/edit?ok=deleted');
   } catch (error) {
     showStatus(texts.deleteError.replace('{msg}', error.message), { error: true });
