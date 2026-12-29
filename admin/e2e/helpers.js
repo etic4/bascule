@@ -1,7 +1,10 @@
 // helpers.js — Fonctions utilitaires pour les tests E2E
+import fs from 'fs';
+import path from 'path';
 import { test as base, expect } from '@playwright/test';
 import { resetTestContent } from './global-setup.js';
-import { BASE_URL } from './env.js';
+import { BASE_URL, TEST_DIR } from './env.js';
+import { pngSize } from './png.js';
 
 const API = `${BASE_URL}/api`;
 
@@ -155,4 +158,95 @@ export async function fillNewContentDialog(page, title) {
   await dialog.locator('input[type="text"]').first().fill(title);
   await dialog.locator('button:has-text("Créer")').click();
   await expect(page.locator('.dialog-overlay')).toHaveCount(0);
+}
+
+// --- Fichiers du site ---
+
+/** Lit un fichier du site de test, par exemple content/articles/_index.md */
+export function readSiteFile(relPath) {
+  return fs.readFileSync(path.join(TEST_DIR, relPath), 'utf8');
+}
+
+export function siteFileExists(relPath) {
+  return fs.existsSync(path.join(TEST_DIR, relPath));
+}
+
+export function writeSiteFile(relPath, content) {
+  const file = path.join(TEST_DIR, relPath);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, content);
+}
+
+/** Dimensions d'une image PNG du site */
+export function sitePngSize(relPath) {
+  return pngSize(fs.readFileSync(path.join(TEST_DIR, relPath)));
+}
+
+/** Texte d'une page, sans son front matter */
+export function readBody(relPath) {
+  return readSiteFile(relPath).split('+++').slice(2).join('+++').trim();
+}
+
+/** Attend que le texte enregistré d'une page soit celui attendu */
+export async function expectBody(relPath, expected) {
+  await expect.poll(() => readBody(relPath)).toBe(expected);
+}
+
+// --- Parcours ---
+
+/** Ouvre une page de l'administration depuis la barre latérale */
+export async function openAdminPage(page, label) {
+  await page.locator('.sidebar-sub-item', { hasText: label }).click();
+  await expect(page.locator('.admin-page-title')).toContainText(label);
+}
+
+/** Ouvre une page du contenu et attend l'éditeur */
+export async function openContent(page, sectionTitle, pageTitle) {
+  await clickSection(page, sectionTitle);
+  if (pageTitle) {
+    await clickPage(page, pageTitle);
+    await expect(page.locator('.frontmatter-form input[type="text"]')).toHaveValue(pageTitle);
+  }
+  await waitForEditor(page);
+}
+
+export async function save(page) {
+  await page.keyboard.press('Control+s');
+  await expect(page.locator('.status-text')).toHaveText('Sauvegardé');
+}
+
+/** Se déconnecte par le menu utilisateur */
+export async function logoutViaUI(page) {
+  await page.locator('.user-menu-btn').click();
+  await page.locator('.user-dropdown').getByText('Déconnexion').click();
+  await expect(page.locator('#login-username')).toBeVisible();
+  authToken = null;
+}
+
+/** Place la sélection sur un texte de l'éditeur */
+export async function selectText(page, text) {
+  await page.locator('.editor-column .ProseMirror').click();
+  await page.evaluate((wanted) => {
+    const root = document.querySelector('.editor-column .ProseMirror');
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const start = node.data.indexOf(wanted);
+      if (start < 0) continue;
+      const range = document.createRange();
+      range.setStart(node, start);
+      range.setEnd(node, start + wanted.length);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      return;
+    }
+    throw new Error(`texte introuvable : ${wanted}`);
+  }, text);
+  // ProseMirror lit la sélection du navigateur de façon asynchrone.
+  await page.waitForTimeout(50);
+}
+
+/** Bouton visible de la barre d'outils, par le début de son infobulle */
+export function toolbarButton(page, title) {
+  return page.locator(`.toolbar:not(.toolbar-measure) button[title^="${title}"]`);
 }

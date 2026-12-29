@@ -52,7 +52,7 @@ npm test           # Tests unitaires vitest (24 tests)
 npm run test:e2e   # Tests E2E Playwright
 ```
 
-Pour lancer plusieurs suites e2e à la fois, donner à chacune son port et son dossier : `BASCULE_E2E_PORT`, `BASCULE_E2E_DIR`.
+Pour lancer plusieurs suites e2e à la fois, donner à chacune son port et son dossier : `BASCULE_E2E_PORT`, `BASCULE_E2E_DIR`. Les défauts connus de l'interface sont listés dans `DEFAUTS.md`.
 
 ## Stack
 
