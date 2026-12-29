@@ -3,7 +3,6 @@ package server
 import (
 	"errors"
 	"fmt"
-	"log"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -14,7 +13,6 @@ import (
 
 	"bascule/pkg/auth"
 	"bascule/pkg/editor"
-	"bascule/pkg/git"
 	"bascule/pkg/media"
 	"bascule/pkg/ssg"
 )
@@ -45,8 +43,7 @@ func (s *Server) HandleLogin(c echo.Context) error {
 	// Refus systématique, même pour le même user — l'ancienne session
 	// expirera naturellement via heartbeat (≤ TTL sans ping).
 	// loginMu sérialise check + create pour garantir l'atomicité sous
-	// requêtes concurrentes. Unlock explicite avant le git pull (I/O
-	// réseau potentiellement lente) pour ne pas bloquer les logins suivants.
+	// requêtes concurrentes.
 	s.loginMu.Lock()
 	if other, since, locked := s.Sessions.HasAnyActiveSession(); locked {
 		s.loginMu.Unlock()
@@ -60,13 +57,6 @@ func (s *Server) HandleLogin(c echo.Context) error {
 	s.loginMu.Unlock()
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "erreur création session"})
-	}
-
-	// Git pull on login
-	if s.GitOps != nil {
-		if err := s.GitOps.Pull(); err != nil {
-			log.Printf("git pull au login : %v", err)
-		}
 	}
 
 	return c.JSON(http.StatusOK, map[string]string{
@@ -477,10 +467,6 @@ type previewRequest struct {
 
 // HandlePreview — POST /api/preview (in-memory render)
 func (s *Server) HandlePreview(c echo.Context) error {
-	if err := git.CheckNoConflict(s.ProjectRoot); err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
-	}
-
 	var req previewRequest
 	if err := c.Bind(&req); err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "JSON invalide"})
@@ -680,33 +666,6 @@ func (s *Server) HandleActivity(c echo.Context) error {
 	return c.JSON(http.StatusOK, entries)
 }
 
-// HandleGitStatus — GET /api/git/status
-func (s *Server) HandleGitStatus(c echo.Context) error {
-	if s.GitOps == nil {
-		return c.JSON(http.StatusOK, map[string]any{"enabled": false})
-	}
-	st := s.GitOps.ComputeState()
-	return c.JSON(http.StatusOK, map[string]any{
-		"enabled":          st.Enabled,
-		"hasRemote":        st.HasRemote,
-		"hasUpstream":      st.HasUpstream,
-		"lastCommitAt":     nullableTime(st.LastCommitAt),
-		"lastPushAt":       nullableTime(st.LastPushAt),
-		"lastPushError":    st.LastPushError,
-		"lastPushErrorAt":  nullableTime(st.LastPushErrorAt),
-		"lastFetchError":   st.LastFetchError,
-		"lastFetchErrorAt": nullableTime(st.LastFetchErrorAt),
-		"ahead":            st.Ahead,
-	})
-}
-
-func nullableTime(t time.Time) any {
-	if t.IsZero() {
-		return nil
-	}
-	return t.Format(time.RFC3339)
-}
-
 // --- Helpers ---
 
 // loadMediaConfig reads the site config and returns a media.Config.
@@ -718,20 +677,14 @@ func (s *Server) loadMediaConfig() (media.Config, error) {
 	return config.MediaConfig(), nil
 }
 
-// mutate runs a write operation on the site files, one at a time, commits it
-// if the site is a git repository, records it in the activity log and
-// schedules a snapshot.
+// mutate runs a write operation on the site files, one at a time, records it
+// in the activity log and schedules a snapshot.
 func (s *Server) mutate(username string, writeFn func() error, message string, paths []string) error {
 	s.filesMu.Lock()
 	defer s.filesMu.Unlock()
 	// Even on error, something may have been written.
 	defer s.snapshots.changed(username)
-	var err error
-	if s.GitOps != nil {
-		err = s.GitOps.Do(writeFn, message+" par "+username, paths)
-	} else {
-		err = writeFn()
-	}
+	err := writeFn()
 	if err == nil {
 		s.snapshots.record(username, message, paths)
 	}

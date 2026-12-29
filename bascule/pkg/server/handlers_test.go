@@ -5,7 +5,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -329,81 +328,6 @@ func TestBuild(t *testing.T) {
 
 	if rec.Code != http.StatusOK {
 		t.Errorf("status = %d, body = %s", rec.Code, rec.Body.String())
-	}
-}
-
-func TestGitStatus_NoRepo(t *testing.T) {
-	srv, _ := createServerWithAdmin(t)
-	e := srv.NewEcho("", nil)
-	token := loginAndGetToken(t, srv, e)
-
-	req := authedRequest(http.MethodGet, "/api/git/status", "", token)
-	rec := httptest.NewRecorder()
-	e.ServeHTTP(rec, req)
-
-	if rec.Code != http.StatusOK {
-		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
-	}
-	var resp map[string]any
-	if err := json.Unmarshal(rec.Body.Bytes(), &resp); err != nil {
-		t.Fatalf("unmarshal: %v", err)
-	}
-	if enabled, _ := resp["enabled"].(bool); enabled {
-		t.Errorf("enabled should be false on non-git site, got %+v", resp)
-	}
-}
-
-func TestGitStatus_WithRepo(t *testing.T) {
-	srv, dir := createServerWithAdmin(t)
-
-	// Init a git repo on the test site.
-	runGit := func(args ...string) {
-		t.Helper()
-		full := append([]string{"-C", dir}, args...)
-		if out, err := exec.Command("git", full...).CombinedOutput(); err != nil {
-			t.Fatalf("git %v: %s", args, out)
-		}
-	}
-	runGit("init")
-	runGit("config", "user.email", "test@test.com")
-	runGit("config", "user.name", "Test")
-	runGit("add", ".")
-	runGit("commit", "-m", "initial")
-
-	// Recreate server so it picks up the fresh git repo.
-	srv = NewServer(dir)
-	srv.InitSchema()
-	srv.Users.CreateUser("admin2", "password123", "admin")
-	e := srv.NewEcho("", nil)
-
-	body := `{"username":"admin2","password":"password123"}`
-	req := httptest.NewRequest(http.MethodPost, "/api/login", strings.NewReader(body))
-	req.Header.Set("Content-Type", "application/json")
-	rec := httptest.NewRecorder()
-	e.ServeHTTP(rec, req)
-	var loginResp map[string]string
-	json.Unmarshal(rec.Body.Bytes(), &loginResp)
-	token := loginResp["token"]
-
-	req = authedRequest(http.MethodGet, "/api/git/status", "", token)
-	rec = httptest.NewRecorder()
-	e.ServeHTTP(rec, req)
-
-	if rec.Code != http.StatusOK {
-		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
-	}
-	var resp map[string]any
-	if err := json.Unmarshal(rec.Body.Bytes(), &resp); err != nil {
-		t.Fatalf("unmarshal: %v", err)
-	}
-	if enabled, _ := resp["enabled"].(bool); !enabled {
-		t.Errorf("enabled should be true, got %+v", resp)
-	}
-	if hasRemote, _ := resp["hasRemote"].(bool); hasRemote {
-		t.Errorf("hasRemote should be false (no remote configured), got %+v", resp)
-	}
-	if _, ok := resp["lastCommitAt"]; !ok {
-		t.Errorf("lastCommitAt should be set")
 	}
 }
 

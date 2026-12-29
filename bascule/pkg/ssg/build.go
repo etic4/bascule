@@ -9,7 +9,6 @@ import (
 	"strings"
 	"time"
 
-	"bascule/pkg/git"
 	"bascule/pkg/media"
 )
 
@@ -27,10 +26,6 @@ type BuildOptions struct {
 
 // BuildWithOptions executes the SSG pipeline with optional overrides.
 func BuildWithOptions(root string, opts BuildOptions) error {
-	if err := git.CheckNoConflict(root); err != nil {
-		return err
-	}
-
 	// 1. Read config
 	var configTime time.Time
 	if info, err := os.Stat(filepath.Join(root, "site.toml")); err == nil {

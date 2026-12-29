@@ -3,7 +3,6 @@ package ssg
 import (
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -135,56 +134,6 @@ func TestBuild(t *testing.T) {
 	// Draft should not be in sitemap
 	if strings.Contains(sitemap, "brouillon") {
 		t.Error("draft should not be in sitemap")
-	}
-}
-
-func TestBuildRefusesGitConflictWithoutTouchingOutput(t *testing.T) {
-	dir := createFullTestSite(t)
-	runGit := func(args ...string) {
-		t.Helper()
-		fullArgs := append([]string{"-C", dir}, args...)
-		if out, err := exec.Command("git", fullArgs...).CombinedOutput(); err != nil {
-			t.Fatalf("git %v: %v\n%s", args, err, out)
-		}
-	}
-	runGit("init", "-q")
-	runGit("config", "user.email", "test@test")
-	runGit("config", "user.name", "test")
-	runGit("add", "-A")
-	runGit("commit", "-qm", "initial")
-
-	articlePath := filepath.Join(dir, "content", "blog", "article.md")
-	runGit("checkout", "-qb", "conflict")
-	if err := os.WriteFile(articlePath, []byte("+++\ntitle = \"Article\"\nweight = 1\n+++\n\nVersion distante.\n"), 0644); err != nil {
-		t.Fatalf("write branch article: %v", err)
-	}
-	runGit("commit", "-qam", "branch change")
-	runGit("checkout", "-q", "-")
-	if err := os.WriteFile(articlePath, []byte("+++\ntitle = \"Article\"\nweight = 1\n+++\n\nVersion locale.\n"), 0644); err != nil {
-		t.Fatalf("write main article: %v", err)
-	}
-	runGit("commit", "-qam", "main change")
-	if out, err := exec.Command("git", "-C", dir, "merge", "conflict").CombinedOutput(); err == nil {
-		t.Fatalf("merge should conflict: %s", out)
-	}
-
-	publicIndex := filepath.Join(dir, "public", "index.html")
-	if err := os.MkdirAll(filepath.Dir(publicIndex), 0755); err != nil {
-		t.Fatalf("mkdir public: %v", err)
-	}
-	if err := os.WriteFile(publicIndex, []byte("existing publication"), 0644); err != nil {
-		t.Fatalf("write existing publication: %v", err)
-	}
-
-	err := Build(dir)
-	if err == nil || !strings.Contains(err.Error(), "Conflit local") {
-		t.Fatalf("Build() during conflict = %v, want conflict error", err)
-	}
-	if content := readFileStr(t, publicIndex); content != "existing publication" {
-		t.Fatalf("existing publication was modified: %q", content)
-	}
-	if content := readFileStr(t, articlePath); !strings.Contains(content, "<<<<<<<") {
-		t.Fatal("conflict markers should remain available for manual resolution")
 	}
 }
 

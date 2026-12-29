@@ -16,7 +16,6 @@ import (
 	"github.com/labstack/echo/v4/middleware"
 
 	"bascule/pkg/auth"
-	"bascule/pkg/git"
 	"bascule/pkg/schema"
 )
 
@@ -27,7 +26,6 @@ type Server struct {
 	Users       *auth.UserStore
 	Sessions    *auth.SessionStore
 	RateLimiter *auth.RateLimiter
-	GitOps      *git.GitOps // nil if not a git repo
 	// loginMu sérialise la section « vérifier qu'aucune session n'est active
 	// puis créer la session » de HandleLogin — empêche deux requêtes
 	// concurrentes de créer chacune leur session en voyant la store vide.
@@ -55,23 +53,20 @@ func NewServer(projectRoot string) *Server {
 		}
 	}
 
-	s := &Server{
+	return &Server{
 		ProjectRoot: projectRoot,
 		Users:       users,
 		Sessions:    auth.NewSessionStore(5 * time.Minute),
 		RateLimiter: auth.NewRateLimiter(rateLimit, 1*time.Minute),
 	}
-	if git.IsGitRepo(projectRoot) {
-		s.GitOps = git.NewGitOps(projectRoot)
-	}
-	return s
 }
 
 // requiredIgnores lists paths that must appear in the project .gitignore.
 var requiredIgnores = []string{"public/", ".preview/", ".bascule/", "bascule.defaults.toml"}
 
 // ensureGitignore creates or patches the project .gitignore so that
-// sensitive and generated files are always ignored.
+// sensitive and generated files are always ignored. Bascule does not use git,
+// but the owner of the site may: the accounts must not end up in a repository.
 func ensureGitignore(projectRoot string) {
 	gitignorePath := filepath.Join(projectRoot, ".gitignore")
 
@@ -166,7 +161,6 @@ func (s *Server) RegisterRoutes(g *echo.Group) {
 	protected.POST("/medias", s.HandleUploadMedia)
 	protected.DELETE("/medias/:filename", s.HandleDeleteMedia)
 	protected.POST("/medias/:filename/edit", s.HandleEditMedia)
-	protected.GET("/git/status", s.HandleGitStatus)
 
 	// Admin-only routes
 	admin := protected.Group("", auth.RequireRole("admin"))

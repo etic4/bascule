@@ -54,15 +54,3 @@ func TestActivityFollowsChanges(t *testing.T) {
 func TestActivityUnavailableWithoutHistory(t *testing.T) {
 	newAPIClient(t).call("GET", "/api/activity", "", 503)
 }
-
-func TestActivityOnGitSite(t *testing.T) {
-	c := newSnapshotClient(t, snapshotTiming{quiet: never, max: never, check: never, prune: never})
-	c.useGit()
-	c.save("un")
-	if got := c.git("log", "-1", "--format=%s"); got != "Modification blog/article.md par admin" {
-		t.Errorf("le commit doit garder son auteur : %q", got)
-	}
-	if list := c.activity(); len(list) != 1 || list[0].Message != "Modification blog/article.md" {
-		t.Errorf("journal inattendu : %+v", list)
-	}
-}
