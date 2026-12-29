@@ -1,0 +1,96 @@
+{{define "sidebar" -}}
+<aside class="sidebar open no-transition" style="width: 256px">
+  <div class="sidebar-header">
+    <div class="sidebar-header-actions">
+      <button type="button" class="sidebar-close-btn" title="{{t "tooltip_toggle_sidebar"}}">{{icon "close" 18}}</button>
+    </div>
+  </div>
+
+  {{/* data-toggle opens or closes the element that has the same data-fold. */}}
+  <a class="sidebar-nav-item{{if ne .Active "editor"}} active{{end}}" href="/admin/" data-toggle="menu:admin">
+    {{icon "dashboard" 16}} {{t "admin"}} <span class="section-chevron open">›</span>
+  </a>
+  <div data-fold="menu:admin">
+    <a class="sidebar-sub-item{{if eq .Active "activity"}} active{{end}}" href="/?view=admin:activity">{{icon "time" 14}} {{t "admin_activity"}}</a>
+    <a class="sidebar-sub-item{{if eq .Active "history"}} active{{end}}" href="/?view=admin:history">{{icon "history" 14}} {{t "admin_history"}}</a>
+    <a class="sidebar-sub-item{{if eq .Active "medias"}} active{{end}}" href="/?view=admin:medias">{{icon "image" 14}} {{t "admin_medias"}}</a>
+    {{if .IsAdmin}}
+    <a class="sidebar-sub-item{{if eq .Active "users"}} active{{end}}" href="/?view=admin:users">{{icon "group" 14}} {{t "admin_users"}}</a>
+    {{end}}
+    <a class="sidebar-sub-item{{if eq .Active "preferences"}} active{{end}}" href="/?view=admin:preferences">{{icon "settings-3" 14}} {{t "admin_preferences"}}</a>
+  </div>
+
+  <button type="button" class="sidebar-nav-item{{if eq .Active "editor"}} active{{end}}" data-toggle="menu:content">
+    {{icon "folder-3" 16}} {{t "content"}} <span class="section-chevron">›</span>
+  </button>
+  <div data-fold="menu:content" hidden>
+    {{if .TreeErr}}<div class="sidebar-error">{{.TreeErr}}</div>{{end}}
+    {{range .Tree}}
+      {{if .Home}}
+      <a class="sidebar-section-title sidebar-home{{if .Active}} active{{end}}" href="{{.EditURL}}">
+        {{icon "home" 14}} {{.Title}} {{if .Pending}}{{template "pending-dot"}}{{end}}
+      </a>
+      {{else}}
+      <div class="sidebar-section">
+        <div class="sidebar-section-title{{if .Active}} active{{end}}">
+          <span class="drag-handle">⠿</span>
+          {{template "section-title" .}}
+        </div>
+        <div data-fold="{{.Key}}" hidden>
+          {{range .Pages}}
+          <a class="sidebar-page{{if .Active}} active{{end}}{{if .Draft}} draft{{end}}" href="{{.EditURL}}">
+            <span class="drag-handle">⠿</span> {{.Title}} {{if .Pending}}{{template "pending-dot"}}{{end}}</a>
+          {{end}}
+          {{range .Sections}}
+          <div class="sidebar-subsection-title{{if .Active}} active{{end}}">{{template "section-title" .}}</div>
+          <div data-fold="{{.Key}}" hidden>
+            {{range .Pages}}
+            <a class="sidebar-page sidebar-subsection-page{{if .Active}} active{{end}}{{if .Draft}} draft{{end}}" href="{{.EditURL}}">
+              {{.Title}} {{if .Pending}}{{template "pending-dot"}}{{end}}</a>
+            {{end}}
+          </div>
+          {{end}}
+        </div>
+      </div>
+      {{end}}
+    {{end}}
+  </div>
+
+  <div class="sidebar-context-menu" id="add-menu" popover>
+    <a data-type="page">{{icon "file-add" 14}} {{t "new_page_ctx"}}</a>
+    <a data-type="subsection">{{icon "folder-add" 14}} {{t "new_subsection_ctx"}}</a>
+  </div>
+
+  {{template "snapshot-status" .Snapshot}}
+  <div class="sidebar-resize-handle"></div>
+</aside>
+{{/* Not a module: it restores the sidebar before it is displayed. */}}
+<script src="/admin/static/sidebar.js"></script>
+{{end}}
+
+{{define "section-title" -}}
+<a class="sidebar-section-label" href="{{.EditURL}}" data-toggle="{{.Key}}">{{.Title}}</a>
+{{if .Count}}<span class="section-badge">{{.Count}}</span>{{end}}
+{{if .Pending}}<span class="sidebar-pending-badge" title="{{if eq .Pending 1}}{{t "publish_pending_count" "count" .Pending}}{{else}}{{t "publish_pending_count_plural" "count" .Pending}}{{end}}">{{.Pending}}</span>{{end}}
+<button type="button" class="sidebar-section-add" title="{{t "tooltip_add_content"}}" data-add="{{.Key}}">{{icon "add" 18}}</button>
+<span class="section-chevron">›</span>
+{{- end}}
+
+{{define "pending-dot"}}<span class="sidebar-page-dot" title="{{t "publish_state_modified_tooltip"}}" aria-hidden="true"></span>{{end}}
+
+{{define "snapshot-status" -}}
+<div class="sidebar-snapshot">
+  {{if .Unavailable}}
+  <div class="sidebar-snapshot-error">⚠ {{t "snapshot_unavailable"}}</div>
+  {{else}}
+  {{with .Last}}
+  <div class="sidebar-snapshot-last" title="{{dateTime .CreatedAt}}">{{t "snapshot_last" "when" (ago .CreatedAt)}}</div>
+  {{else}}
+  <div class="sidebar-snapshot-last">{{t "snapshot_none"}}</div>
+  {{end}}
+  {{if .Error}}<div class="sidebar-snapshot-error" title="{{dateTime .ErrorAt}}">⚠ {{t "snapshot_failed" "msg" .Error}}</div>{{end}}
+  <button type="button" class="btn btn-small" data-error="{{t "error"}}">{{t "snapshot_take"}}</button>
+  {{if .Message}}<div class="sidebar-snapshot-message" role="status">{{t .Message}}</div>{{end}}
+  {{end}}
+</div>
+{{- end}}

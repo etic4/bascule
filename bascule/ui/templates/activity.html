@@ -1,0 +1,24 @@
+{{define "activity" -}}
+{{if .Unavailable}}
+<p class="activity-empty">{{t "activity_unavailable"}}</p>
+{{else if not .Entries}}
+<p class="activity-empty">{{t "dashboard_no_activity"}}</p>
+{{else}}
+<div class="activity-list">
+  {{range .Entries}}
+  <div class="activity-entry">
+    <div class="activity-main">
+      <span class="activity-message">{{.Message}}</span>
+      <span class="activity-meta">{{if .Author}}{{t "activity_by"}} {{.Author}} · {{end}}{{shortAgo .Date}}</span>
+    </div>
+    <div class="activity-files">
+      {{range .Shown}}
+      {{if .URL}}<a class="activity-file activity-file-link" href="{{.URL}}">{{.Name}}</a>{{else}}<span class="activity-file">{{.Name}}</span>{{end}}
+      {{end}}
+      {{if .More}}<span class="activity-file">+{{.More}}</span>{{end}}
+    </div>
+  </div>
+  {{end}}
+</div>
+{{end}}
+{{- end}}

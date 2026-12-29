@@ -9,7 +9,8 @@ Générateur de sites statiques avec interface d'administration, en un seul bina
 ## Organisation
 
 - `bascule/` : code Go (module `bascule`, binaire `bascule/bascule`)
-- `admin/` : interface d'administration (Svelte 5, ProseMirror) ; tests e2e dans `admin/e2e/`
+- `bascule/ui/` : pages de l'administration générées par le serveur (templates, style, scripts, textes), embarquées dans le binaire ; `serve --ui bascule/ui` les relit à chaque page
+- `admin/` : interface d'administration actuelle (Svelte 5, ProseMirror), en cours de remplacement ; tests e2e dans `admin/e2e/`
 - `doc/` : documentation utilisateur
 - `make build`, `make test` ; e2e : `cd admin && npm run test:e2e`
 

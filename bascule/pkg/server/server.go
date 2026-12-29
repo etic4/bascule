@@ -17,6 +17,7 @@ import (
 
 	"bascule/pkg/auth"
 	"bascule/pkg/schema"
+	"bascule/ui"
 )
 
 // Server contains the Bascule server state.
@@ -26,6 +27,7 @@ type Server struct {
 	Users       *auth.UserStore
 	Sessions    *auth.SessionStore
 	RateLimiter *auth.RateLimiter
+	UI          *ui.UI // pages of the admin
 	// loginMu sérialise la section « vérifier qu'aucune session n'est active
 	// puis créer la session » de HandleLogin — empêche deux requêtes
 	// concurrentes de créer chacune leur session en voyant la store vide.
@@ -53,11 +55,17 @@ func NewServer(projectRoot string) *Server {
 		}
 	}
 
+	pages, err := ui.New()
+	if err != nil {
+		panic(err) // the files are in the binary: the tests see it first
+	}
+
 	return &Server{
 		ProjectRoot: projectRoot,
 		Users:       users,
 		Sessions:    auth.NewSessionStore(5 * time.Minute),
 		RateLimiter: auth.NewRateLimiter(rateLimit, 1*time.Minute),
+		UI:          pages,
 	}
 }
 
@@ -197,6 +205,7 @@ func (s *Server) NewEcho(frontendDir string, embeddedFS fs.FS) *echo.Echo {
 
 	api := e.Group("/api")
 	s.RegisterRoutes(api)
+	s.registerPages(e)
 
 	// Servir les fichiers statiques du projet (CSS, medias, static)
 	absRoot, _ := filepath.Abs(s.ProjectRoot)

@@ -19,6 +19,7 @@ import (
 	"bascule/pkg/server"
 	"bascule/pkg/ssg"
 	"bascule/pkg/starter"
+	"bascule/ui"
 )
 
 func main() {
@@ -67,10 +68,19 @@ func cmdServe(args []string) {
 	root := fset.String("root", ".", "racine du projet")
 	port := fset.String("port", "8090", "port d'écoute")
 	frontend := fset.String("frontend", "", "répertoire du frontend SPA (optionnel)")
+	uiDir := fset.String("ui", "", "relire l'interface d'administration depuis ce dossier (développement)")
 	fset.Parse(args)
 
 	migrateSite(*root)
 	srv := server.NewServer(*root)
+	if *uiDir != "" {
+		pages, err := ui.FromDir(*uiDir)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Erreur : %v\n", err)
+			os.Exit(1)
+		}
+		srv.UI = pages
+	}
 	if err := srv.InitSchema(); err != nil {
 		fmt.Fprintf(os.Stderr, "Erreur initialisation : %v\n", err)
 		os.Exit(1)

@@ -69,6 +69,18 @@
     }
   });
 
+  // Liens venant des pages générées par le serveur : /?view=…, /?edit=…, /?new=…&section=…
+  $effect(() => {
+    if (!auth.isAuthenticated) return;
+    untrack(() => {
+      const params = new URLSearchParams(location.search);
+      if (params.has('view')) activeView = params.get('view');
+      if (params.has('edit')) handleFileNavigate(params.get('edit'));
+      if (params.has('new')) handleNewContent(params.get('section'), params.get('new'));
+      if (params.size) history.replaceState(null, '', '/');
+    });
+  });
+
   let showSetupForm = $state(false);
   let editorView = $state(null);
   let txCount = $state(0);

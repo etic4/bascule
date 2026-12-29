@@ -1,0 +1,24 @@
+{{define "content" -}}
+{{with .Data}}
+<div class="dashboard">
+  <div class="dashboard-card">
+    <h2 class="dashboard-card-title">{{icon "dashboard" 18}} {{t "dashboard_site_info"}}</h2>
+    <div class="site-stats">
+      <div class="stat">
+        <span class="stat-value">{{.Sections}}</span>
+        <span class="stat-label">{{t "dashboard_sections"}}</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">{{.Pages}}</span>
+        <span class="stat-label">{{t "dashboard_pages"}}</span>
+      </div>
+    </div>
+  </div>
+  <div class="dashboard-card">
+    <h2 class="dashboard-card-title">{{icon "time" 18}} {{t "dashboard_activity"}}</h2>
+    {{template "activity" .Activity}}
+    <a class="btn btn-small activity-more" href="/?view=admin:activity">{{t "dashboard_show_more"}}</a>
+  </div>
+</div>
+{{end}}
+{{- end}}

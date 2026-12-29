@@ -1,4 +1,4 @@
-.PHONY: frontend backend build serve clean
+.PHONY: frontend backend build serve clean dev-frontend test-frontend test-ui test-backend test
 
 # Build le frontend (admin) et copie dans bascule/frontend/dist/
 frontend:
@@ -28,7 +28,11 @@ test-frontend:
 test-backend:
 	cd bascule && go test ./... -race -v
 
-test: test-frontend test-backend
+# Scripts des pages générées par le serveur
+test-ui:
+	node --test "bascule/ui/test/*.test.js"
+
+test: test-frontend test-ui test-backend
 
 clean:
 	rm -f bascule/bascule

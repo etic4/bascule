@@ -386,21 +386,40 @@ func (s *Server) HandleBuild(c echo.Context) error {
 }
 
 // HandlePublishStatus — GET /api/publish-status
-//
-// Derives the "last published" timestamp from the mtime of the freshest HTML
-// file in the output directory (ssg.Build wipes and regenerates public/ at
-// every run, so the youngest .html reliably marks the moment of last publish).
-// Compares it to content/**/*.md mtimes to list pages modified since.
-// Drafts are excluded since publishing wouldn't change anything for them.
 func (s *Server) HandlePublishStatus(c echo.Context) error {
-	config, err := ssg.ReadSiteConfig(s.ProjectRoot)
+	lastPublish, pending, err := s.pendingPages()
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+	}
+	resp := map[string]any{
+		"last_publish_at": nil,
+		"pending_count":   len(pending),
+		"pending_paths":   pending,
+	}
+	if !lastPublish.IsZero() {
+		resp["last_publish_at"] = lastPublish.UTC().Format(time.RFC3339)
+	}
+	return c.JSON(http.StatusOK, resp)
+}
+
+// pendingPage is a page changed since the last publication.
+type pendingPage struct {
+	Path    string    `json:"path"` // in content/
+	ModTime time.Time `json:"mod_time"`
+}
+
+// pendingPages returns the time of the last publication, zero if there was
+// none, and the pages changed since. The youngest .html of the output directory
+// marks the last publication, because each one writes all of them again. Drafts
+// are left out: publishing would change nothing for them.
+func (s *Server) pendingPages() (lastPublish time.Time, pages []pendingPage, err error) {
+	config, err := ssg.ReadSiteConfig(s.ProjectRoot)
+	if err != nil {
+		return time.Time{}, nil, err
 	}
 	outputDir := filepath.Join(s.ProjectRoot, config.Build.OutputDir)
 	contentDir := filepath.Join(s.ProjectRoot, "content")
 
-	var lastPublish time.Time
 	filepath.WalkDir(outputDir, func(path string, d os.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return nil
@@ -414,11 +433,6 @@ func (s *Server) HandlePublishStatus(c echo.Context) error {
 		return nil
 	})
 
-	type pending struct {
-		Path    string    `json:"path"`
-		ModTime time.Time `json:"mod_time"`
-	}
-	var pendingPaths []pending
 	filepath.WalkDir(contentDir, func(path string, d os.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return nil
@@ -445,19 +459,11 @@ func (s *Server) HandlePublishStatus(c echo.Context) error {
 			}
 		}
 		rel, _ := filepath.Rel(contentDir, path)
-		pendingPaths = append(pendingPaths, pending{Path: filepath.ToSlash(rel), ModTime: mtime})
+		pages = append(pages, pendingPage{Path: filepath.ToSlash(rel), ModTime: mtime})
 		return nil
 	})
 
-	resp := map[string]any{
-		"last_publish_at": nil,
-		"pending_count":   len(pendingPaths),
-		"pending_paths":   pendingPaths,
-	}
-	if !lastPublish.IsZero() {
-		resp["last_publish_at"] = lastPublish.UTC().Format(time.RFC3339)
-	}
-	return c.JSON(http.StatusOK, resp)
+	return lastPublish, pages, nil
 }
 
 type previewRequest struct {
