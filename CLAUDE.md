@@ -10,7 +10,7 @@ Générateur de sites statiques avec interface d'administration, en un seul bina
 
 - `bascule/` : code Go (module `bascule`, binaire `bascule/bascule`)
 - `bascule/ui/` : pages de l'administration générées par le serveur (templates, style, scripts, textes), embarquées dans le binaire ; `serve --ui bascule/ui` les relit à chaque page
-- `admin/` : tests e2e et captures d'écran (Playwright, seule dépendance npm)
+- `e2e/` : tests e2e et captures d'écran (Playwright, seule dépendance npm)
 - `tools/vendor/` : produit `bascule/ui/static/vendor/` (ProseMirror figé) ; `npm ci && npm run build`, seulement pour le mettre à jour
 - `doc/` : documentation utilisateur
 - `make build` (Go seul), `make test` ; e2e : `make test-e2e`
@@ -23,4 +23,4 @@ Générateur de sites statiques avec interface d'administration, en un seul bina
 ## Feuille de route
 
 1. Migrer les sites `www-nllp` et `www-MdC`, encore sous margo.
-2. Corriger les défauts de l'interface listés dans `admin/DEFAUTS.md`. Elle reproduit l'ancienne, défauts compris.
+2. Corriger les défauts de l'interface listés dans `bascule/ui/DEFAUTS.md`. Elle reproduit l'ancienne, défauts compris.

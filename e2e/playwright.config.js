@@ -1,11 +1,8 @@
 import { defineConfig } from '@playwright/test';
-import path from 'path';
-import { BASE_URL, PORT } from './e2e/env.js';
-
-const PROJECT_ROOT = path.resolve(import.meta.dirname, '..');
+import { BASE_URL, PORT } from './env.js';
 
 export default defineConfig({
-  testDir: './e2e',
+  testDir: '.',
   fullyParallel: false,
   retries: 0,
   workers: 1,
@@ -17,10 +14,10 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
 
-  globalTeardown: './e2e/global-teardown.js',
+  globalTeardown: './global-teardown.js',
 
   webServer: {
-    command: `node ${PROJECT_ROOT}/admin/e2e/start-server.js`,
+    command: 'node start-server.js',
     port: Number(PORT),
     reuseExistingServer: false,
     timeout: 30000,

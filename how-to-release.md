@@ -122,7 +122,7 @@ bascule/bascule
 bascule/bascule-*
 
 # Dépendances
-admin/node_modules/
+e2e/node_modules/
 
 # Données de test/dev
 bascule/testsite/public/

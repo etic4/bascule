@@ -4,7 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { BASE_URL, TEST_DIR, removeTestDir } from './env.js';
 
-const PROJECT_ROOT = path.resolve(import.meta.dirname, '../..');
+const PROJECT_ROOT = path.resolve(import.meta.dirname, '..');
 
 export default async function globalSetup() {
   console.log('[globalSetup] Démarrage...');

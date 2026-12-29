@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // compare.js — Page « avant / après » à partir de deux dossiers de captures.
 //
-//   node e2e/captures/compare.js <avant> <après> <page.html>
+//   node captures/compare.js <avant> <après> <page.html>
 //
 // L'écart en pixels ne sert qu'à trier : c'est l'œil qui juge.
 import { chromium } from '@playwright/test';

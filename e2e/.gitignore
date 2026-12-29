@@ -1,0 +1,7 @@
+# Dépendances et résultats de Playwright
+node_modules/
+test-results/
+
+# Captures d'écran, propres à chaque machine
+captures/*/
+captures/*.html

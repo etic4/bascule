@@ -6,7 +6,7 @@ import path from 'path';
 import { test, expect } from '@playwright/test';
 import { PORT } from './env.js';
 
-const BINARY = path.resolve(import.meta.dirname, '../../bascule/bascule');
+const BINARY = path.resolve(import.meta.dirname, '../bascule/bascule');
 const SETUP_PORT = Number(PORT) + 1;
 const URL = `http://localhost:${SETUP_PORT}/`;
 

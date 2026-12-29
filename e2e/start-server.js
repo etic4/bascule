@@ -5,7 +5,7 @@ import { PORT, TEST_DIR } from './env.js';
 import { execSync, spawn } from 'child_process';
 import path from 'path';
 
-const PROJECT_ROOT = path.resolve(import.meta.dirname, '../..');
+const PROJECT_ROOT = path.resolve(import.meta.dirname, '..');
 const BINARY = path.join(PROJECT_ROOT, 'bascule', 'bascule');
 
 // Toujours rebuilder le binaire : la compilation incrémentale Go est quasi-instantanée

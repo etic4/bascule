@@ -18,7 +18,7 @@ test-ui:
 
 # Parcours dans le navigateur (npm ci au préalable)
 test-e2e:
-	cd admin && npm test
+	cd e2e && npm test
 
 clean:
 	rm -f bascule/bascule

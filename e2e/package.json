@@ -4,8 +4,8 @@
   "type": "module",
   "scripts": {
     "test": "playwright test",
-    "captures": "node e2e/captures/capture.js",
-    "captures:compare": "node e2e/captures/compare.js"
+    "captures": "node captures/capture.js",
+    "captures:compare": "node captures/compare.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.58.2"

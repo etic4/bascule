@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // capture.js — Photographie l'administration dans ses différents états.
 //
-//   node e2e/captures/capture.js <dossier> [--binary <fichier>] [--port <port>]
+//   node captures/capture.js <dossier> [--binary <fichier>] [--port <port>]
 //
 // Chaque groupe a son propre serveur : une seule session est permise par site.
 import { chromium } from '@playwright/test';
@@ -13,7 +13,7 @@ import { parseArgs } from 'util';
 import { createDemoSite } from './demo-site.js';
 import * as states from './states.js';
 
-const ROOT = path.resolve(import.meta.dirname, '../../..');
+const ROOT = path.resolve(import.meta.dirname, '../..');
 const { values: options, positionals: [out] } = parseArgs({
   allowPositionals: true,
   options: {
