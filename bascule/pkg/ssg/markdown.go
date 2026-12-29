@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"strings"
+	"time"
 
 	"github.com/BurntSushi/toml"
 )
@@ -29,14 +30,14 @@ func ParseFrontMatter(content string) (map[string]any, string, error) {
 		return nil, "", fmt.Errorf("erreur parsing front matter : %w", err)
 	}
 	// No [extra] flattening — everything is flat in Bascule
-	return wholeNumbers(raw).(map[string]any), body, nil
+	return wholeNumbers(raw), body, nil
 }
 
 // SerializeFrontMatter produces a markdown file with TOML front matter.
 func SerializeFrontMatter(fm map[string]any, body string) (string, error) {
 	var buf bytes.Buffer
 	enc := toml.NewEncoder(&buf)
-	if err := enc.Encode(wholeNumbers(fm)); err != nil {
+	if err := enc.Encode(localDates(wholeNumbers(fm))); err != nil {
 		return "", fmt.Errorf("erreur sérialisation TOML : %w", err)
 	}
 	result := fmt.Sprintf("+++\n%s+++\n", buf.String())
@@ -49,35 +50,55 @@ func SerializeFrontMatter(fm map[string]any, body string) (string, error) {
 // maxExactInt is the largest integer range a float64 represents exactly.
 const maxExactInt = 1 << 53
 
-// wholeNumbers returns a copy of a front matter value where floats without a
-// decimal part are int64. JSON has a single number type, so values coming from
-// the admin arrive as floats; written as is, "weight = 5" would become
-// "weight = 5.0" and no longer be recognized. Also repairs files already saved
-// that way.
-func wholeNumbers(value any) any {
-	switch v := value.(type) {
-	case float64:
-		if v == math.Trunc(v) && math.Abs(v) <= maxExactInt {
+// wholeNumbers returns a copy of a front matter where floats without a decimal
+// part are int64. JSON has a single number type, so values coming from the admin
+// arrive as floats; written as is, "weight = 5" would become "weight = 5.0" and
+// no longer be recognized. Also repairs files already saved that way.
+func wholeNumbers(fm map[string]any) map[string]any {
+	return convertValues(fm, func(value any) any {
+		if v, ok := value.(float64); ok && v == math.Trunc(v) && math.Abs(v) <= maxExactInt {
 			return int64(v)
 		}
+		return value
+	}).(map[string]any)
+}
+
+// localDates returns a copy of a front matter where the dates without a time
+// zone are ready to be written. The toml package reads them in the time zone of
+// the computer but writes them in UTC: east of Greenwich, 2026-04-02 would
+// become 2026-04-01.
+func localDates(fm map[string]any) map[string]any {
+	return convertValues(fm, func(value any) any {
+		if v, ok := value.(time.Time); ok && strings.HasSuffix(v.Location().String(), "-local") {
+			_, offset := v.Zone()
+			return v.Add(time.Duration(offset) * time.Second)
+		}
+		return value
+	}).(map[string]any)
+}
+
+// convertValues returns a copy of a front matter value, with convert applied to
+// everything that is not a list or a table.
+func convertValues(value any, convert func(any) any) any {
+	switch v := value.(type) {
 	case map[string]any:
 		out := make(map[string]any, len(v))
 		for key, item := range v {
-			out[key] = wholeNumbers(item)
+			out[key] = convertValues(item, convert)
 		}
 		return out
 	case []any:
 		out := make([]any, len(v))
 		for i, item := range v {
-			out[i] = wholeNumbers(item)
+			out[i] = convertValues(item, convert)
 		}
 		return out
 	case []map[string]any:
 		out := make([]map[string]any, len(v))
 		for i, item := range v {
-			out[i] = wholeNumbers(item).(map[string]any)
+			out[i] = convertValues(item, convert).(map[string]any)
 		}
 		return out
 	}
-	return value
+	return convert(value)
 }
