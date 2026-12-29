@@ -1,10 +1,10 @@
 # Installation
 
-Bascule se compile depuis les sources. Il nécessite Go 1.24 ou supérieur et Node.js pour le build de l'interface d'administration.
+Bascule se compile depuis les sources. Il nécessite Go 1.25 ou supérieur et Node.js pour le build de l'interface d'administration.
 
 ## Prérequis
 
-- [Go](https://go.dev/dl/) 1.24+
+- [Go](https://go.dev/dl/) 1.25+
 - [Node.js](https://nodejs.org/) 18+ (pour compiler le frontend)
 
 ## Compiler depuis les sources
