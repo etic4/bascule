@@ -112,7 +112,8 @@ func filterThumbURL(in *pongo2.Value, param *pongo2.Value) (*pongo2.Value, *pong
 	name := in.String()
 	ext := filepath.Ext(name)
 	base := strings.TrimSuffix(name, ext)
-	path := "/medias/" + base + "-thumb" + ext
+	// Generated files always have a lowercase extension.
+	path := "/medias/" + base + "-thumb" + strings.ToLower(ext)
 	return pongo2.AsValue(path), nil
 }
 

@@ -245,3 +245,18 @@ func TestStripHTML(t *testing.T) {
 		t.Errorf("stripHTML = %q, want 'Hello world!'", result)
 	}
 }
+
+func TestThumbURLMatchesGeneratedFile(t *testing.T) {
+	for name, want := range map[string]string{
+		"photo.jpg": "/medias/photo-thumb.jpg",
+		"photo.JPG": "/medias/photo-thumb.jpg",
+	} {
+		got, err := filterThumbURL(pongo2.AsValue(name), nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got.String() != want {
+			t.Errorf("thumb_url(%q) = %q, attendu %q", name, got, want)
+		}
+	}
+}
