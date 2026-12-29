@@ -14,7 +14,7 @@
   {{if .Error}}<div class="form-error">{{.Error}}</div>{{end}}
   {{if .Message}}<p class="snapshot-message" role="status">{{t .Message "date" (dateTime .Date) "path" .Path}}</p>{{end}}
 
-  <div id="snapshots" data-error="{{t "error"}}">
+  <div id="snapshots">
     {{if .Snapshots}}
     <div class="snapshot-list">
       {{range .Snapshots}}

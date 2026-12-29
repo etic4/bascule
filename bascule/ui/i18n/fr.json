@@ -1,6 +1,7 @@
 {
   "error": "Erreur",
   "error_prefix": "Erreur : {msg}",
+  "server_unreachable": "Le serveur ne répond pas",
 
   "preview_page": "Aperçu de page",
   "preview_error": "Aperçu impossible : {msg}",
@@ -142,6 +143,7 @@
   "confirm_new_password": "Confirmer le nouveau mot de passe",
   "password_mismatch": "Les mots de passe ne correspondent pas",
   "password_changed": "Mot de passe modifié",
+  "password_wrong": "Mot de passe actuel incorrect",
 
   "user_menu_logout": "Déconnexion",
 
@@ -149,6 +151,8 @@
   "users_role": "Rôle",
   "users_role_admin": "Administrateur",
   "users_role_editor": "Éditeur",
+  "user_exists": "Ce nom d'utilisateur est déjà pris",
+  "user_missing": "Ce compte n'existe plus",
 
   "preferences": "Préférences",
   "theme_section": "Thème",

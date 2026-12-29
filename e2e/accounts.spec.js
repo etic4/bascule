@@ -48,7 +48,7 @@ test.describe('Comptes', () => {
     await createUser(page, 'secret-1', 'admin');
     await expect(row(page).locator('.user-role')).toHaveText('admin');
     await createUser(page, 'secret-2');
-    await expect(page.locator('.admin-page > .form-error')).toBeVisible();
+    await expect(page.locator('.admin-page > .form-error')).toHaveText('Ce nom d\'utilisateur est déjà pris');
     await expect(page.locator('.user-row')).toHaveCount(2);
   });
 
@@ -84,7 +84,7 @@ test.describe('Comptes', () => {
     await submit('ancien-1', 'nouveau-1', 'autre');
     await expect(dialog.locator('.form-error')).toHaveText('Les mots de passe ne correspondent pas');
     await submit('faux', 'nouveau-1', 'nouveau-1');
-    await expect(dialog.locator('.form-error')).toHaveText('Erreur');
+    await expect(dialog.locator('.form-error')).toHaveText('Mot de passe actuel incorrect');
     await submit('ancien-1', 'nouveau-1', 'nouveau-1');
     await expect(page.locator('.success-msg')).toHaveText('Mot de passe modifié');
     await expect(dialog).toBeHidden();

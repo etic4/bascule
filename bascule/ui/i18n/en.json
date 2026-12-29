@@ -1,6 +1,7 @@
 {
   "error": "Error",
   "error_prefix": "Error: {msg}",
+  "server_unreachable": "The server is not responding",
 
   "preview_page": "Page preview",
   "preview_error": "Preview failed: {msg}",
@@ -142,6 +143,7 @@
   "confirm_new_password": "Confirm new password",
   "password_mismatch": "Passwords do not match",
   "password_changed": "Password changed",
+  "password_wrong": "Current password is incorrect",
 
   "user_menu_logout": "Sign out",
 
@@ -149,6 +151,8 @@
   "users_role": "Role",
   "users_role_admin": "Administrator",
   "users_role_editor": "Editor",
+  "user_exists": "This username is already taken",
+  "user_missing": "This account no longer exists",
 
   "preferences": "Preferences",
   "theme_section": "Theme",

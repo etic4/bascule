@@ -170,7 +170,7 @@ func TestSitePreviewIsNoLongerServed(t *testing.T) {
 func TestChangePassword(t *testing.T) {
 	c := newAPIClient(t)
 	c.call("PUT", "/api/me/password", `{"current_password":"password123","new_password":""}`, 400)
-	c.call("PUT", "/api/me/password", `{"current_password":"faux","new_password":"nouveau"}`, 401)
+	c.call("PUT", "/api/me/password", `{"current_password":"faux","new_password":"nouveau"}`, 422)
 	c.call("PUT", "/api/me/password", `{"current_password":"password123","new_password":"nouveau"}`, 200)
 	c.call("POST", "/admin/logout", "", 303)
 	c.call("POST", "/admin/login", loginBody, 401)

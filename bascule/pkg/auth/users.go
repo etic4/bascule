@@ -2,11 +2,17 @@ package auth
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"os"
 	"path/filepath"
 	"sync"
+)
+
+var (
+	ErrUserExists   = errors.New("ce nom d'utilisateur est déjà pris")
+	ErrUserNotFound = errors.New("utilisateur introuvable")
 )
 
 // User represents a user account.
@@ -92,7 +98,7 @@ func (s *UserStore) CreateUser(username, password, role string) error {
 
 	for _, u := range s.users {
 		if u.Username == username {
-			return fmt.Errorf("utilisateur '%s' existe déjà", username)
+			return fmt.Errorf("%w : %s", ErrUserExists, username)
 		}
 	}
 
@@ -120,7 +126,7 @@ func (s *UserStore) DeleteUser(username string) error {
 			return s.saveUnlocked()
 		}
 	}
-	return fmt.Errorf("utilisateur '%s' introuvable", username)
+	return fmt.Errorf("%w : %s", ErrUserNotFound, username)
 }
 
 // ListUsers returns all usernames and roles (no hashes).
@@ -153,7 +159,7 @@ func (s *UserStore) ChangePassword(username, newPassword string) error {
 			return s.saveUnlocked()
 		}
 	}
-	return fmt.Errorf("utilisateur '%s' introuvable", username)
+	return fmt.Errorf("%w : %s", ErrUserNotFound, username)
 }
 
 // HasUsers returns true if at least one user exists.

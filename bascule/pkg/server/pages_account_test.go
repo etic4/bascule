@@ -134,10 +134,10 @@ func TestUsersPage(t *testing.T) {
 		t.Error("ni suppression de son propre compte, ni mot de passe dans la page")
 	}
 
-	c.call("POST", "/admin/users", "username=eve&password=autre&role=admin", 409)
+	contains(t, string(c.call("POST", "/admin/users", "username=eve&password=autre&role=admin", 409)), "est déjà pris")
 	c.call("POST", "/admin/users", "username=zoe&password=x&role=chef", 409)
 	c.call("POST", "/admin/users/delete", "username=admin", 409)
-	c.call("POST", "/admin/users/delete", "username=inconnu", 409)
+	contains(t, string(c.call("POST", "/admin/users/delete", "username=inconnu", 409)), "existe plus")
 	if c.srv.Users.FindUser("admin") == nil || c.srv.Users.FindUser("zoe") != nil {
 		t.Error("requêtes invalides acceptées")
 	}

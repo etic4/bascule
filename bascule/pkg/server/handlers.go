@@ -49,8 +49,9 @@ func (s *Server) HandleChangePassword(c echo.Context) error {
 		return c.JSON(http.StatusNotFound, map[string]string{"error": "utilisateur introuvable"})
 	}
 
+	// Not 401, which means that the session is closed.
 	if !auth.VerifyPassword(user.Hash, req.CurrentPassword) {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "mot de passe actuel incorrect"})
+		return c.JSON(http.StatusUnprocessableEntity, map[string]string{"error": "mot de passe actuel incorrect"})
 	}
 
 	if err := s.Users.ChangePassword(username, req.NewPassword); err != nil {

@@ -2,6 +2,7 @@
 import './content.js';
 import { showError } from './forms.js';
 import { startHeartbeat } from './heartbeat.js';
+import { request } from './http.js';
 
 /** `beforeLeaving` est appelé avant de quitter la page ; il rend l'adresse de la connexion. */
 export const session = { beforeLeaving: async () => '/admin/login' };
@@ -39,13 +40,17 @@ const passwordChanged = passwordDialog.querySelector('.success-msg');
 passwordForm.addEventListener('submit', async (e) => {
   if (e.defaultPrevented) return; // les deux mots de passe diffèrent
   e.preventDefault();
-  const response = await fetch('/api/me/password', {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(Object.fromEntries(new FormData(passwordForm))),
-  }).catch(() => null);
-  delete passwordForm.dataset.sent;
-  if (!response?.ok) return showError(passwordForm, passwordForm.dataset.error);
+  try {
+    await request('/api/me/password', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.fromEntries(new FormData(passwordForm))),
+    });
+  } catch (error) {
+    return showError(passwordForm, error.status === 422 ? passwordForm.dataset.wrong : error.message);
+  } finally {
+    delete passwordForm.dataset.sent;
+  }
   passwordForm.hidden = true;
   passwordChanged.hidden = false;
   setTimeout(() => passwordDialog.close(), 1500);

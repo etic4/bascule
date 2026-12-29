@@ -78,8 +78,8 @@ list.addEventListener('click', async (e) => {
     setError(error, '');
     try {
       show(await send('/admin/medias/delete', new URLSearchParams({ name })));
-    } catch {
-      setError(error, texts.error);
+    } catch (e) {
+      setError(error, e.message);
     }
   }
 });

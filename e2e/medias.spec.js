@@ -92,6 +92,16 @@ test.describe('Médias', () => {
     expect(Math.abs(height - 100)).toBeLessThanOrEqual(3);
   });
 
+  test('un média déjà supprimé ailleurs est signalé', async ({ page }) => {
+    writeSiteFile('medias/photo.png', makePng(120, 80));
+    await openAdminPage(page, 'Médias');
+    await expect(item(page, 'photo.png')).toBeVisible();
+    resetContent();
+    page.once('dialog', (d) => d.accept());
+    await item(page, 'photo.png').locator('.btn-danger').click();
+    await expect(page.locator('.medias-page > .form-error')).toHaveText('fichier introuvable');
+  });
+
   test('Échap ferme l\'éditeur d\'image sans rien enregistrer', async ({ page }) => {
     writeSiteFile('medias/photo.png', makePng(120, 80));
     await openAdminPage(page, 'Médias');

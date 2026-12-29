@@ -1,4 +1,5 @@
 // history.js — Page Historique : fichiers modifiés par un snapshot et leurs versions, liste à jour.
+import { request } from './http.js';
 
 const snapshots = document.getElementById('snapshots');
 
@@ -17,10 +18,16 @@ snapshots.addEventListener('click', async (e) => {
   if (opened) {
     opened.remove();
   } else {
-    const response = await fetch(toggle.dataset.changes).catch(() => null);
+    let changes = '<div class="snapshot-changes form-error"></div>';
+    let failure = '';
+    try {
+      changes = await (await request(toggle.dataset.changes)).text();
+    } catch (error) {
+      failure = error.message;
+    }
     if (entry.querySelector('.snapshot-changes')) return; // double clic
-    entry.insertAdjacentHTML('beforeend', response?.ok ? await response.text() : '<div class="snapshot-changes form-error"></div>');
-    if (!response?.ok) entry.lastElementChild.textContent = snapshots.dataset.error;
+    entry.insertAdjacentHTML('beforeend', changes);
+    if (failure) entry.lastElementChild.textContent = failure;
   }
   toggle.setAttribute('aria-expanded', String(!opened));
   toggle.querySelector('.section-chevron').classList.toggle('open', !opened);

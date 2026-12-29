@@ -5,7 +5,9 @@
  * serveur et le statut HTTP. Une session fermée est signalée à page.js.
  */
 export async function request(url, options) {
-  const response = await fetch(url, options);
+  const response = await fetch(url, options).catch(() => {
+    throw new Error(document.documentElement.dataset.unreachable);
+  });
   if (response.ok) return response;
   if (response.status === 401) document.dispatchEvent(new Event('bascule:session-lost'));
   let text = await response.text();

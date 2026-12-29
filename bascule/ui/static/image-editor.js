@@ -4,6 +4,7 @@
 // montre l'image ; l'autre onglet modifie le fichier.
 import { setupCrop } from './crop.js';
 import { setError } from './forms.js';
+import { postJSON } from './http.js';
 
 const dialog = document.getElementById('image-editor');
 const { dataset: texts } = dialog;
@@ -141,14 +142,13 @@ async function save(saveAs) {
   const buttons = dialog.querySelectorAll('[data-tool="copy"], [data-tool="replace"]');
   for (const button of buttons) button.disabled = true;
   setError(error, '');
-  const response = await fetch(`/api/medias/${encodeURIComponent(media.name)}/edit`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(request),
-  }).catch(() => null);
-  for (const button of buttons) button.disabled = false;
-  if (!response?.ok) return setError(error, texts.error);
-  finish(await response.json());
+  try {
+    finish(await (await postJSON(`/api/medias/${encodeURIComponent(media.name)}/edit`, request)).json());
+  } catch (e) {
+    setError(error, e.message);
+  } finally {
+    for (const button of buttons) button.disabled = false;
+  }
 }
 
 function finish(result) {

@@ -2,6 +2,7 @@ package server
 
 import (
 	"crypto/subtle"
+	"errors"
 	"net/http"
 	"strings"
 	"time"
@@ -145,13 +146,19 @@ func (s *Server) pageUsers(c echo.Context) error {
 // createUser — POST /admin/users
 func (s *Server) createUser(c echo.Context) error {
 	username, password, role := c.FormValue("username"), c.FormValue("password"), c.FormValue("role")
+	failure := "error" // the form does not send such a request
 	if username != "" && password != "" && (role == "admin" || role == "editor") {
-		if s.Users.CreateUser(username, password, role) == nil {
+		err := s.Users.CreateUser(username, password, role)
+		if err == nil {
 			return c.Redirect(http.StatusSeeOther, "/admin/users")
 		}
+		if !errors.Is(err, auth.ErrUserExists) {
+			return err
+		}
+		failure = "user_exists"
 	}
 	return s.renderPage(c, http.StatusConflict, "users", usersPage{
-		Users: s.Users.ListUsers(), Error: "error", Username: username, Role: role,
+		Users: s.Users.ListUsers(), Error: failure, Username: username, Role: role,
 	})
 }
 
@@ -159,8 +166,15 @@ func (s *Server) createUser(c echo.Context) error {
 func (s *Server) deleteUser(c echo.Context) error {
 	username := c.FormValue("username")
 	// Nobody deletes their own account: there is always an administrator left.
-	if username == c.Get("username") || s.Users.DeleteUser(username) != nil {
+	if username == c.Get("username") {
 		return s.renderPage(c, http.StatusConflict, "users", usersPage{Users: s.Users.ListUsers(), Error: "error"})
+	}
+	err := s.Users.DeleteUser(username)
+	if errors.Is(err, auth.ErrUserNotFound) {
+		return s.renderPage(c, http.StatusConflict, "users", usersPage{Users: s.Users.ListUsers(), Error: "user_missing"})
+	}
+	if err != nil {
+		return err
 	}
 	return c.Redirect(http.StatusSeeOther, "/admin/users")
 }
