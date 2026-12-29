@@ -12,7 +12,7 @@
 
   const editorState = getEditorState();
   let editorElement = $state(null);
-  let currentLoadedPath = $state(null);
+  let currentLoadId = $state(null);
 
   let showImageEditor = $state(false);
   let editingImage = $state(null);
@@ -47,8 +47,8 @@
     const path = editorState.currentPath;
     const body = editorState.body;
 
-    if (path === currentLoadedPath) return;
-    currentLoadedPath = path;
+    if (editorState.loadId === currentLoadId) return;
+    currentLoadId = editorState.loadId;
 
     if (editorView) {
       editorView.destroy();

@@ -2,6 +2,8 @@ import { writeFile } from "../api.js";
 
 /** État du fichier en cours d'édition */
 let currentPath = $state(null);
+/** Change à chaque chargement, même du même fichier (rechargement, restauration) */
+let loadId = $state(0);
 let frontMatter = $state(null);
 let body = $state("");
 let hash = $state("");
@@ -21,6 +23,7 @@ function isClean(currentBody, currentFm) {
 export function getEditorState() {
   return {
     get currentPath() { return currentPath; },
+    get loadId() { return loadId; },
     get frontMatter() { return frontMatter; },
     get body() { return body; },
     get hash() { return hash; },
@@ -32,6 +35,7 @@ export function getEditorState() {
 
 export function setCurrentFile(path, fm, content, fileHash = "") {
   currentPath = path;
+  loadId += 1;
   frontMatter = fm ? { ...fm } : null;
   body = content;
   hash = fileHash;
