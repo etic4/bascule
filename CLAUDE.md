@@ -23,4 +23,4 @@ Générateur de sites statiques avec interface d'administration, en un seul bina
 ## Feuille de route
 
 1. Migrer les sites `www-nllp` et `www-MdC`, encore sous margo.
-2. Corriger les défauts de l'interface listés dans `bascule/ui/DEFAUTS.md`. Elle reproduit l'ancienne, défauts compris.
+2. Corriger les défauts de l'interface listés dans `bascule/ui/DEFAUTS.md`.
