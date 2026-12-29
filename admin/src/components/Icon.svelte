@@ -1,5 +1,5 @@
 <script>
-  import { icons } from "../lib/icons.js";
+  import icons from "../../../bascule/ui/icons.json";
   const { name, size = 18, className = '' } = $props();
 </script>
 

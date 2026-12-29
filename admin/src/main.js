@@ -1,3 +1,4 @@
+import "../../bascule/ui/static/app.css";
 import App from "./App.svelte";
 import { mount } from "svelte";
 import { migrateLegacyStorage } from "./lib/legacyStorage.js";

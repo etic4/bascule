@@ -38,9 +38,9 @@ src/
 │       ├── content.svelte.js     # Store contenu (arbre, fichier courant)
 │       ├── editor.svelte.js      # Store éditeur (dirty, panels)
 │       └── settings.svelte.js    # Store paramètres (localStorage)
-└── styles/
-    └── app.css                   # CSS unique — custom properties, pas de framework
 ```
+
+La feuille de style, les icônes et les traductions sont dans `../bascule/ui/`, partagées avec les pages générées par le serveur.
 
 ## Commandes
 

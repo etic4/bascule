@@ -8,6 +8,7 @@ export default defineConfig({
   server: {
     port: 1420,
     strictPort: true,
+    fs: { allow: ['..'] }, // style, icônes et traductions viennent de bascule/ui
     proxy: {
       '/api': 'http://localhost:8090',
       '/css': 'http://localhost:8090',
