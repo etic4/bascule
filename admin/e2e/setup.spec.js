@@ -7,7 +7,6 @@ import { test, expect } from '@playwright/test';
 import { PORT } from './env.js';
 
 const BINARY = path.resolve(import.meta.dirname, '../../bascule/bascule');
-const FRONTEND = path.resolve(import.meta.dirname, '../dist');
 const SETUP_PORT = Number(PORT) + 1;
 const URL = `http://localhost:${SETUP_PORT}/`;
 
@@ -19,7 +18,7 @@ test.beforeEach(async () => {
   fs.mkdirSync(path.join(dir, 'content'));
   fs.writeFileSync(path.join(dir, 'site.toml'), 'title = "Site neuf"\nbase_url = "http://localhost"\n');
   fs.writeFileSync(path.join(dir, 'content/_index.md'), '+++\ntitle = "Accueil"\n+++\n');
-  server = spawn(BINARY, ['serve', '--root', dir, '--frontend', FRONTEND, '--port', String(SETUP_PORT)], { stdio: ['ignore', 'pipe', 'ignore'] });
+  server = spawn(BINARY, ['serve', '--root', dir, '--port', String(SETUP_PORT)], { stdio: ['ignore', 'pipe', 'ignore'] });
   server.stdout.on('data', (data) => { output += data; });
   await expect.poll(() => fetch(URL).then((r) => r.ok, () => false)).toBe(true);
 });

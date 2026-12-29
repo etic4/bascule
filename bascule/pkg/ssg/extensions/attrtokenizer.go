@@ -6,7 +6,7 @@ import "strings"
 // It respects parenthesis depth and double-quoted strings, so values containing
 // spaces (like `rgb(226, 232, 240)`) are kept as a single token.
 //
-// Pendant of parseContainerHeader() in admin/src/lib/editor/attrTokenizer.js.
+// Pendant of parseContainerHeader() in ui/static/editor/attr-tokenizer.js.
 func parseContainerHeader(rest string) (name string, attrs map[string]string) {
 	attrs = make(map[string]string)
 	i, n := 0, len(rest)
@@ -86,7 +86,7 @@ func parseContainerHeader(rest string) (name string, attrs map[string]string) {
 // parentheses. Used to split a gradient `dir,color1,color2` where colors may be
 // `rgb(r, g, b)` with internal commas.
 //
-// Pendant of splitGradientParts() in admin/src/lib/editor/attrTokenizer.js.
+// Pendant of splitGradientParts() in ui/static/editor/attr-tokenizer.js.
 func splitRespectingParens(s string, sep byte) []string {
 	var result []string
 	var current strings.Builder

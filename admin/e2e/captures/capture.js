@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // capture.js — Photographie l'administration dans ses différents états.
 //
-//   node e2e/captures/capture.js <dossier> [--binary <fichier>] [--frontend <dossier>] [--margo]
+//   node e2e/captures/capture.js <dossier> [--binary <fichier>] [--port <port>]
 //
 // Chaque groupe a son propre serveur : une seule session est permise par site.
 import { chromium } from '@playwright/test';
-import { execFileSync, spawn } from 'child_process';
+import { spawn } from 'child_process';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -18,12 +18,10 @@ const { values: options, positionals: [out] } = parseArgs({
   allowPositionals: true,
   options: {
     binary: { type: 'string', default: path.join(ROOT, 'bascule/bascule') },
-    frontend: { type: 'string' },
-    margo: { type: 'boolean', default: false },
     port: { type: 'string', default: '3500' },
   },
 });
-if (!out) throw new Error('usage : capture.js <dossier> [--binary <fichier>] [--frontend <dossier>] [--margo]');
+if (!out) throw new Error('usage : capture.js <dossier> [--binary <fichier>] [--port <port>]');
 
 const WIDE = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
@@ -62,20 +60,10 @@ function freezeTexts() {
 
 async function runGroup(browser, name, group, port) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bascule-captures-'));
-  createDemoSite(dir, { binary: options.binary, dataDir: options.margo ? '.margo' : '.bascule', ...group.site });
-  if (options.margo) { // son journal d'activité vient de git
-    const git = (...args) => execFileSync('git', ['-C', dir, ...args], { stdio: 'ignore' });
-    git('init', '-q');
-    git('config', 'user.name', 'admin');
-    git('config', 'user.email', 'admin@test.local');
-    git('add', '.');
-    git('commit', '-qm', 'Site de démonstration');
-  }
-  const args = ['serve', '--root', dir, '--port', String(port)];
-  if (options.frontend) args.push('--frontend', options.frontend);
-  const server = spawn(options.binary, args, {
+  createDemoSite(dir, { binary: options.binary, ...group.site });
+  const server = spawn(options.binary, ['serve', '--root', dir, '--port', String(port)], {
     stdio: 'ignore',
-    env: { ...process.env, BASCULE_LOGIN_RATE_LIMIT: '1000', MARGO_LOGIN_RATE_LIMIT: '1000' },
+    env: { ...process.env, BASCULE_LOGIN_RATE_LIMIT: '1000' },
   });
   const url = `http://localhost:${port}/`;
   const failures = [];

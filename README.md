@@ -188,7 +188,7 @@ La configuration Caddy ne change pas si le port reste le meme.
 | Composant | Technologie |
 |-----------|-------------|
 | Backend / SSG | Go, goldmark, pongo2, Echo v4 |
-| Frontend (administration) | Svelte 5, ProseMirror, Vite |
+| Administration | Pages generees par le serveur (html/template), modules JavaScript natifs, ProseMirror |
 | Authentification | bcrypt, sessions en memoire, rate limiting |
 | Templates | pongo2 (compatible Jinja2) |
 | Front matter | TOML |

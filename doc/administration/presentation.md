@@ -24,9 +24,9 @@ bascule create-admin --root mon-site
 
 ## Architecture technique
 
-Les pages de l'administration sont générées par le serveur, sous `/admin/`. L'éditeur est encore une SPA (Single Page Application) construite avec Svelte 5, qui communique avec le serveur par une API REST sous `/api/`.
+Les pages de l'administration sont générées par le serveur, sous `/admin/`. L'éditeur de texte repose sur ProseMirror ; les scripts des pages enregistrent et prévisualisent par des requêtes sous `/api/`.
 
-Le frontend est compilé et embarqué dans le binaire Go via `go:embed`. Aucune installation supplémentaire n'est nécessaire pour l'utiliser.
+Pages, styles et scripts sont embarqués dans l'exécutable : aucune installation supplémentaire n'est nécessaire.
 
 ## Fonctionnalités
 

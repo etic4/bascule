@@ -107,7 +107,7 @@ func authedRequest(method, path string, body string, token string) *http.Request
 
 func TestMe(t *testing.T) {
 	srv, _ := createServerWithAdmin(t)
-	e := srv.NewEcho("", nil)
+	e := srv.NewEcho()
 	token := loginAndGetToken(t, srv, e)
 
 	req := authedRequest(http.MethodGet, "/api/me", "", token)
@@ -127,7 +127,7 @@ func TestMe(t *testing.T) {
 
 func TestProtectedRouteWithoutAuth(t *testing.T) {
 	srv, _ := createServerWithAdmin(t)
-	e := srv.NewEcho("", nil)
+	e := srv.NewEcho()
 
 	req := httptest.NewRequest(http.MethodGet, "/api/content", nil)
 	rec := httptest.NewRecorder()
@@ -140,7 +140,7 @@ func TestProtectedRouteWithoutAuth(t *testing.T) {
 
 func TestListContentAuthed(t *testing.T) {
 	srv, _ := createServerWithAdmin(t)
-	e := srv.NewEcho("", nil)
+	e := srv.NewEcho()
 	token := loginAndGetToken(t, srv, e)
 
 	req := authedRequest(http.MethodGet, "/api/content", "", token)
@@ -154,7 +154,7 @@ func TestListContentAuthed(t *testing.T) {
 
 func TestSiteInfo(t *testing.T) {
 	srv, _ := createServerWithAdmin(t)
-	e := srv.NewEcho("", nil)
+	e := srv.NewEcho()
 	token := loginAndGetToken(t, srv, e)
 
 	req := authedRequest(http.MethodGet, "/api/site-info", "", token)
@@ -168,7 +168,7 @@ func TestSiteInfo(t *testing.T) {
 
 func TestBuild(t *testing.T) {
 	srv, _ := createServerWithAdmin(t)
-	e := srv.NewEcho("", nil)
+	e := srv.NewEcho()
 	token := loginAndGetToken(t, srv, e)
 
 	req := authedRequest(http.MethodPost, "/api/build", "", token)
@@ -188,7 +188,7 @@ func TestLogin_Concurrent_OnlyOneSucceeds(t *testing.T) {
 	t.Setenv("BASCULE_LOGIN_RATE_LIMIT", "100000") // lu dans NewServer
 	srv, _ := createServerWithAdmin(t)
 	t.Cleanup(func() { srv.Sessions.Close() })
-	e := srv.NewEcho("", nil)
+	e := srv.NewEcho()
 
 	const N = 500
 	var wg sync.WaitGroup
@@ -227,7 +227,7 @@ func TestLogin_SucceedsAfterPreviousSessionExpired(t *testing.T) {
 	srv.Sessions.Close()
 	srv.Sessions = auth.NewSessionStore(10 * time.Millisecond)
 	t.Cleanup(func() { srv.Sessions.Close() })
-	e := srv.NewEcho("", nil)
+	e := srv.NewEcho()
 
 	if tok := loginAndGetToken(t, srv, e); tok == "" {
 		t.Fatal("expected first login to succeed")
@@ -245,7 +245,7 @@ func TestLogin_SucceedsAfterPreviousSessionExpired(t *testing.T) {
 
 func TestPing_Refreshes(t *testing.T) {
 	srv, _ := createServerWithAdmin(t)
-	e := srv.NewEcho("", nil)
+	e := srv.NewEcho()
 
 	token := loginAndGetToken(t, srv, e)
 
@@ -275,7 +275,7 @@ func TestPing_Refreshes(t *testing.T) {
 
 func TestPing_Unauthorized(t *testing.T) {
 	srv, _ := createServerWithAdmin(t)
-	e := srv.NewEcho("", nil)
+	e := srv.NewEcho()
 
 	// No login: missing token → RequireAuth rejects before HandlePing runs.
 	req := httptest.NewRequest(http.MethodPost, "/api/ping", nil)
@@ -289,7 +289,7 @@ func TestPing_Unauthorized(t *testing.T) {
 
 func TestRateLimitOnLogin(t *testing.T) {
 	srv, _ := createServerWithAdmin(t)
-	e := srv.NewEcho("", nil)
+	e := srv.NewEcho()
 
 	// Make 5 attempts (rate limit is 5/min)
 	for i := 0; i < 5; i++ {

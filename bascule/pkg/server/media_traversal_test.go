@@ -12,7 +12,7 @@ import (
 // ne permet pas de lire/écrire hors de medias/.
 func TestEditMediaPathTraversal(t *testing.T) {
 	srv, dir := createServerWithAdmin(t)
-	e := srv.NewEcho("", nil)
+	e := srv.NewEcho()
 	token := loginAndGetToken(t, srv, e)
 
 	mediasDir := filepath.Join(dir, "medias")

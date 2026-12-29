@@ -2,8 +2,6 @@ package server
 
 import (
 	"crypto/rand"
-	"io"
-	"io/fs"
 	"log"
 	"net/http"
 	"os"
@@ -177,9 +175,8 @@ func (s *Server) RegisterRoutes(g *echo.Group) {
 	admin.GET("/backup", s.HandleBackup, s.requireHistory)
 }
 
-// NewEcho creates a configured Echo instance with optional SPA serving.
-// If frontendDir is set, serves from the directory. Otherwise uses embeddedFS if non-nil.
-func (s *Server) NewEcho(frontendDir string, embeddedFS fs.FS) *echo.Echo {
+// NewEcho creates a configured Echo instance.
+func (s *Server) NewEcho() *echo.Echo {
 	e := echo.New()
 	e.HideBanner = true
 
@@ -196,6 +193,7 @@ func (s *Server) NewEcho(frontendDir string, embeddedFS fs.FS) *echo.Echo {
 	api := e.Group("/api")
 	s.RegisterRoutes(api)
 	s.registerPages(e)
+	e.GET("/", func(c echo.Context) error { return c.Redirect(http.StatusSeeOther, "/admin/") })
 
 	// Servir les fichiers statiques du projet (CSS, medias, static)
 	absRoot, _ := filepath.Abs(s.ProjectRoot)
@@ -205,15 +203,6 @@ func (s *Server) NewEcho(frontendDir string, embeddedFS fs.FS) *echo.Echo {
 		absPath := filepath.Join(absRoot, dir)
 		if info, err := os.Stat(absPath); err == nil && info.IsDir() {
 			e.Static("/"+dir, absPath)
-		}
-	}
-
-	if frontendDir != "" {
-		absDir, _ := filepath.Abs(frontendDir)
-		e.GET("/*", spaRouteHandler(absDir), s.redirectHome)
-	} else if embeddedFS != nil {
-		if _, err := embeddedFS.Open("index.html"); err == nil {
-			e.GET("/*", spaRouteHandlerFS(embeddedFS), s.redirectHome)
 		}
 	}
 
@@ -229,51 +218,5 @@ func rejectCrossOrigin(next echo.HandlerFunc) echo.HandlerFunc {
 			return c.JSON(http.StatusForbidden, map[string]string{"error": "requête venant d'un autre site"})
 		}
 		return next(c)
-	}
-}
-
-// redirectHome sends to the pages of the server.
-func (s *Server) redirectHome(next echo.HandlerFunc) echo.HandlerFunc {
-	return func(c echo.Context) error {
-		if c.Request().URL.Path == "/" {
-			return c.Redirect(http.StatusSeeOther, "/admin/")
-		}
-		return next(c)
-	}
-}
-
-// spaRouteHandler serves SPA files from a directory with fallback to index.html.
-func spaRouteHandler(dir string) echo.HandlerFunc {
-	return func(c echo.Context) error {
-		p := c.Param("*")
-		if p != "" {
-			filePath := filepath.Join(dir, p)
-			if info, err := os.Stat(filePath); err == nil && !info.IsDir() {
-				return c.File(filePath)
-			}
-		}
-		return c.File(filepath.Join(dir, "index.html"))
-	}
-}
-
-// spaRouteHandlerFS serves SPA files from an embedded FS with fallback to index.html.
-func spaRouteHandlerFS(fsys fs.FS) echo.HandlerFunc {
-	return func(c echo.Context) error {
-		p := c.Param("*")
-		if p != "" {
-			name := filepath.ToSlash(filepath.Clean(strings.TrimPrefix(p, "/")))
-			if f, err := fsys.Open(name); err == nil {
-				defer f.Close()
-				if stat, serr := f.Stat(); serr == nil && !stat.IsDir() {
-					http.ServeContent(c.Response(), c.Request(), stat.Name(), stat.ModTime(), f.(io.ReadSeeker))
-					return nil
-				}
-			}
-		}
-		data, err := fs.ReadFile(fsys, "index.html")
-		if err != nil {
-			return echo.NewHTTPError(http.StatusNotFound)
-		}
-		return c.HTMLBlob(http.StatusOK, data)
 	}
 }

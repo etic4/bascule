@@ -17,15 +17,6 @@ export default async function globalSetup() {
     });
   }
 
-  // Compiler le frontend si nécessaire
-  const distDir = path.join(PROJECT_ROOT, 'admin', 'dist');
-  if (!fs.existsSync(path.join(distDir, 'index.html'))) {
-    execSync('npm run build', {
-      cwd: path.join(PROJECT_ROOT, 'admin'),
-      stdio: 'inherit',
-    });
-  }
-
   // Créer le répertoire de test avec du contenu
   resetTestContent();
   console.log('[globalSetup] Terminé. Test dir:', TEST_DIR);

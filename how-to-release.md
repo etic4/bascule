@@ -30,10 +30,7 @@ pour partager le binaire manuellement.
 make build
 ```
 
-Cela enchaîne :
-1. Build du frontend admin (`npm run build` dans `admin/`)
-2. Copie de la SPA dans `bascule/frontend/dist/`
-3. Compilation Go avec `go build -o bascule ./cmd/bascule`
+Cela lance `go build -o bascule ./cmd/bascule` : seul Go est nécessaire.
 
 Le binaire résultant `bascule/bascule` est autonome : l'interface
 d'administration est embarquée via `go:embed`.
@@ -123,9 +120,6 @@ Vérifier que le `.gitignore` exclut :
 # Binaire compilé
 bascule/bascule
 bascule/bascule-*
-
-# Frontend buildé (embarqué dans le binaire, pas dans le repo)
-bascule/frontend/dist/
 
 # Dépendances
 admin/node_modules/

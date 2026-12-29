@@ -32,7 +32,7 @@ bascule serve --root mon-site --port 8090
 |--------|--------|-------------|
 | `--root` | `.` | Racine du projet |
 | `--port` | `8090` | Port d'écoute |
-| `--frontend` | _(vide)_ | Répertoire du frontend SPA (optionnel, pour le développement) |
+| `--ui` | _(vide)_ | Relire l'interface d'administration depuis ce dossier (pour développer Bascule) |
 
 Si le site n'a pas encore de compte, la commande affiche le code à donner pour [créer le premier](../administration/utilisateurs.md#création-du-premier-utilisateur).
 

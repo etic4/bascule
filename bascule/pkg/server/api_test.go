@@ -31,7 +31,7 @@ type apiClient struct {
 func newAPIClient(t *testing.T) *apiClient {
 	t.Helper()
 	srv, dir := createServerWithAdmin(t)
-	e := srv.NewEcho("", nil)
+	e := srv.NewEcho()
 	return &apiClient{t: t, e: e, srv: srv, dir: dir, token: loginAndGetToken(t, srv, e)}
 }
 

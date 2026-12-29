@@ -11,7 +11,7 @@ import (
 func newSiteWithoutAccount(t *testing.T) *apiClient {
 	t.Helper()
 	srv := NewServer(createTestSite(t))
-	return &apiClient{t: t, e: srv.NewEcho("", nil), srv: srv}
+	return &apiClient{t: t, e: srv.NewEcho(), srv: srv}
 }
 
 func (c *apiClient) location(path string) string {
@@ -21,7 +21,7 @@ func (c *apiClient) location(path string) string {
 
 func TestLogin(t *testing.T) {
 	srv, _ := createServerWithAdmin(t)
-	c := &apiClient{t: t, e: srv.NewEcho("", nil), srv: srv}
+	c := &apiClient{t: t, e: srv.NewEcho(), srv: srv}
 	contains(t, c.get("/admin/login", "", 200).Body.String(), "Connexion", `name="password"`)
 
 	for _, body := range []string{"", "username=admin", "username=admin&password=faux", "username=inconnu&password=password123"} {
@@ -36,7 +36,7 @@ func TestLogin(t *testing.T) {
 // A session that expired while a page was being edited: back to that page.
 func TestLoginReturnsToTheEditedPage(t *testing.T) {
 	srv, _ := createServerWithAdmin(t)
-	c := &apiClient{t: t, e: srv.NewEcho("", nil), srv: srv}
+	c := &apiClient{t: t, e: srv.NewEcho(), srv: srv}
 	contains(t, c.get("/admin/login?edit=blog%2Farticle.md", "", 200).Body.String(), `name="edit" value="blog/article.md"`)
 	contains(t, string(c.call("POST", "/admin/login", "username=admin&password=faux&edit=blog%2Farticle.md", 401)), `name="edit" value="blog/article.md"`)
 	rec := c.record(authedRequest("POST", "/admin/login", loginBody+"&edit=//exemple.fr/", ""), 303)

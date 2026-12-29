@@ -1,30 +1,17 @@
-// highlight-custom.spec.js — bug du surligneur couleur custom
+// highlight-custom.spec.js — couleur personnalisée du surligneur et des encadrés
 //
-// Cause racine identifiée : le handler click-outside de Toolbar.svelte ferme
-// le dropdown dès qu'on clique à l'intérieur, parce qu'il ne reconnaît que
-// `.toolbar-menu` comme parent sûr — or le dropdown desktop du surligneur
-// utilise `.toolbar-dropdown-wrap`. Conséquence :
-//   - clic sur la pastille `<label class="color-custom">`
-//   - capture handler document → openMenu = null → dropdown démonté
-//   - le default-action du label a quand même ouvert le picker natif
-//   - events du picker partent sur un <input> détaché → perdus
-//   - aucun <mark> n'est jamais créé
-//
-// Le callout n'est pas touché : son dialog est rendu par <Editor>, pas par
-// <Toolbar>, donc le $effect scope Toolbar n'intercepte pas ses clics.
-//
-// Ces deux tests font le même scénario ; le callout doit passer, le
-// surligneur doit échouer dans l'état actuel.
+// Cliquer la pastille ouvre le sélecteur de couleur du navigateur. Le menu ou
+// le dialogue doit rester ouvert, sinon la couleur choisie est perdue.
 import { test, expect } from './helpers.js';
 import { resetContent, loginViaUI, clickSection, clickPage, waitForEditor } from './helpers.js';
 
-async function flushSvelte(page) {
+async function nextFrames(page) {
   await page.evaluate(() => new Promise((r) =>
     requestAnimationFrame(() => requestAnimationFrame(r))
   ));
 }
 
-test.describe('ColorPickerInline — dropdown reste monté pendant le clic custom', () => {
+test.describe('Couleur personnalisée', () => {
   test.beforeEach(async ({ page }) => {
     resetContent();
     await loginViaUI(page);
@@ -33,8 +20,7 @@ test.describe('ColorPickerInline — dropdown reste monté pendant le clic custo
     await waitForEditor(page);
   });
 
-  // Callout — marche
-  test('callout : cliquer la pastille custom garde le dialog monté', async ({ page }) => {
+  test('encadré : cliquer la pastille garde le dialogue ouvert', async ({ page }) => {
     const editor = page.locator('.ProseMirror');
     await editor.click();
     await page.keyboard.press('End');
@@ -51,15 +37,13 @@ test.describe('ColorPickerInline — dropdown reste monté pendant le clic custo
     // Cliquer la pastille custom de la ligne bgColor
     const customLabel = dialog.locator('.callout-color-row').first().locator('.color-custom');
     await customLabel.click();
-    await flushSvelte(page);
+    await nextFrames(page);
 
-    // Le dialog DOIT toujours être visible, sinon l'input serait détaché
     await expect(dialog).toBeVisible();
     await expect(dialog.locator('input[type="color"]').first()).toBeAttached();
   });
 
-  // Surligneur — casse
-  test('surligneur : cliquer la pastille custom ferme le dropdown (bug)', async ({ page }) => {
+  test('surligneur : cliquer la pastille garde le menu ouvert', async ({ page }) => {
     const editor = page.locator('.ProseMirror');
     await editor.click();
     await page.keyboard.press('Control+a');
@@ -71,10 +55,8 @@ test.describe('ColorPickerInline — dropdown reste monté pendant le clic custo
     // Cliquer la pastille custom
     const customLabel = dropdown.locator('.color-custom');
     await customLabel.click();
-    await flushSvelte(page);
+    await nextFrames(page);
 
-    // Le dropdown DEVRAIT toujours être monté pour que les events du picker
-    // natif atteignent l'input. Dans l'état buggé, il disparaît.
     await expect(dropdown).toBeVisible();
   });
 });

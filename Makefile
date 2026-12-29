@@ -1,39 +1,24 @@
-.PHONY: frontend backend build serve clean dev-frontend test-frontend test-ui test-backend test
+.PHONY: build serve test test-backend test-ui test-e2e clean
 
-# Build le frontend (admin) et copie dans bascule/frontend/dist/
-frontend:
-	cd admin && npm run build
-	rm -rf bascule/frontend/dist
-	cp -r admin/dist bascule/frontend/dist
-
-# Build le binaire Go (inclut le frontend embarqué)
-backend: frontend
+# L'interface d'administration est embarquée dans le binaire
+build:
 	cd bascule && CGO_ENABLED=0 go build -o bascule ./cmd/bascule
 
-# Alias
-build: backend
-
-# Lance le serveur de dev (frontend déjà embarqué)
 serve: build
 	cd bascule && ./bascule serve --root $(ROOT) --port $(or $(PORT),8090)
 
-# Dev frontend seul (hot reload, proxy vers backend Go)
-dev-frontend:
-	cd admin && npm run dev
-
-# Tests
-test-frontend:
-	cd admin && npm test
+test: test-backend test-ui
 
 test-backend:
-	cd bascule && go test ./... -race -v
+	cd bascule && go test ./... -race
 
-# Scripts des pages générées par le serveur
+# Scripts de l'interface (Node, sans paquet npm)
 test-ui:
 	node --test "bascule/ui/test/*.test.js"
 
-test: test-frontend test-ui test-backend
+# Parcours dans le navigateur (npm ci au préalable)
+test-e2e:
+	cd admin && npm test
 
 clean:
 	rm -f bascule/bascule
-	rm -rf bascule/frontend/dist admin/dist

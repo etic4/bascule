@@ -59,13 +59,13 @@ Fin.`),
 };
 
 /** Crée le site dans dir. Sans account, l'administration propose d'en créer un. */
-export function createDemoSite(dir, { binary, dataDir, account = true, empty = false }) {
+export function createDemoSite(dir, { binary, account = true, empty = false }) {
   for (const [name, content] of Object.entries(FILES)) {
     if (empty && name.startsWith('medias/')) continue;
     fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
     fs.writeFileSync(path.join(dir, name), content);
   }
   if (!account) return;
-  fs.mkdirSync(path.join(dir, dataDir), { recursive: true, mode: 0o700 });
+  fs.mkdirSync(path.join(dir, '.bascule'), { recursive: true, mode: 0o700 });
   execFileSync(binary, ['create-admin', '--root', dir], { input: 'admin\nadmin123\n', stdio: ['pipe', 'ignore', 'inherit'] });
 }

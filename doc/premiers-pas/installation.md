@@ -1,30 +1,16 @@
 # Installation
 
-Bascule se compile depuis les sources. Il nécessite Go 1.25 ou supérieur et Node.js pour le build de l'interface d'administration.
+Bascule se compile depuis les sources. Il nécessite seulement Go 1.25 ou supérieur : l'interface d'administration est embarquée dans l'exécutable.
 
 ## Prérequis
 
 - [Go](https://go.dev/dl/) 1.25+
-- [Node.js](https://nodejs.org/) 18+ (pour compiler le frontend)
 
 ## Compiler depuis les sources
 
-Cloner le dépôt et compiler le frontend puis le backend :
-
 ```bash
 git clone <url-du-depot> bascule
-```
-
-Compiler l'interface d'administration :
-
-```bash
-npm --prefix admin install
-npm --prefix admin run build
-```
-
-Compiler le binaire Go (le frontend compilé est embarqué automatiquement) :
-
-```bash
+cd bascule
 go -C bascule build -o bascule ./cmd/bascule
 ```
 

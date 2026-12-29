@@ -11,9 +11,6 @@ import (
 	"syscall"
 	"time"
 
-	"io/fs"
-
-	webui "bascule/frontend"
 	"bascule/pkg/auth"
 	"bascule/pkg/migrate"
 	"bascule/pkg/server"
@@ -67,7 +64,6 @@ func cmdServe(args []string) {
 	fset := flag.NewFlagSet("serve", flag.ExitOnError)
 	root := fset.String("root", ".", "racine du projet")
 	port := fset.String("port", "8090", "port d'écoute")
-	frontend := fset.String("frontend", "", "répertoire du frontend SPA (optionnel)")
 	uiDir := fset.String("ui", "", "relire l'interface d'administration depuis ce dossier (développement)")
 	fset.Parse(args)
 
@@ -86,16 +82,7 @@ func cmdServe(args []string) {
 		os.Exit(1)
 	}
 
-	// Use embedded SPA if no frontend directory specified
-	var embeddedFS fs.FS
-	if *frontend == "" {
-		sub, err := fs.Sub(webui.Dist, "dist")
-		if err == nil {
-			embeddedFS = sub
-		}
-	}
-
-	e := srv.NewEcho(*frontend, embeddedFS)
+	e := srv.NewEcho()
 	fmt.Printf("Bascule serve sur http://localhost:%s/\n", *port)
 	if srv.SetupCode != "" {
 		fmt.Printf("Aucun compte n'existe. Code pour créer le premier : %s\n", srv.SetupCode)

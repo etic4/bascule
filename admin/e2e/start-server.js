@@ -7,26 +7,15 @@ import path from 'path';
 
 const PROJECT_ROOT = path.resolve(import.meta.dirname, '../..');
 const BINARY = path.join(PROJECT_ROOT, 'bascule', 'bascule');
-const FRONTEND = path.join(PROJECT_ROOT, 'admin', 'dist');
 
 // Toujours rebuilder le binaire : la compilation incrémentale Go est quasi-instantanée
 // quand rien n'a changé, et on évite tout décalage entre sources et binaire qui
 // passerait silencieusement à côté de changements backend (ex : verrou de session).
-import fs from 'fs';
 console.log('[start-server] Compilation du binaire Go...');
 execSync('go build -o bascule ./cmd/bascule', {
   cwd: path.join(PROJECT_ROOT, 'bascule'),
   stdio: 'inherit',
 });
-
-// Compiler le frontend si nécessaire
-if (!fs.existsSync(path.join(FRONTEND, 'index.html'))) {
-  console.log('[start-server] Build du frontend...');
-  execSync('npm run build', {
-    cwd: path.join(PROJECT_ROOT, 'admin'),
-    stdio: 'inherit',
-  });
-}
 
 // Créer le contenu test
 resetTestContent();
@@ -36,7 +25,6 @@ console.log('[start-server] Contenu test créé dans', TEST_DIR);
 const server = spawn(BINARY, [
   'serve',
   '--root', TEST_DIR,
-  '--frontend', FRONTEND,
   '--port', PORT,
 ], {
   stdio: 'inherit',

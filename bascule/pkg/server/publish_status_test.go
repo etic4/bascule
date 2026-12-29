@@ -31,7 +31,7 @@ func fetchPublishStatus(t *testing.T, srv *Server, e *echo.Echo, token string) m
 
 func TestPublishStatus_RequiresAuth(t *testing.T) {
 	srv, _ := createServerWithAdmin(t)
-	e := srv.NewEcho("", nil)
+	e := srv.NewEcho()
 
 	req := httptest.NewRequest(http.MethodGet, "/api/publish-status", nil)
 	rec := httptest.NewRecorder()
@@ -48,7 +48,7 @@ func TestPublishStatus_NeverPublished(t *testing.T) {
 	// Ensure public/ does not exist.
 	os.RemoveAll(filepath.Join(dir, "public"))
 
-	e := srv.NewEcho("", nil)
+	e := srv.NewEcho()
 	token := loginAndGetToken(t, srv, e)
 	resp := fetchPublishStatus(t, srv, e, token)
 
@@ -78,7 +78,7 @@ func TestPublishStatus_UpToDate(t *testing.T) {
 	}
 	// Build the site, then bump public/ HTML mtimes into the future
 	// so last_publish_at > content mtimes.
-	e := srv.NewEcho("", nil)
+	e := srv.NewEcho()
 	token := loginAndGetToken(t, srv, e)
 	req := authedRequest(http.MethodPost, "/api/build", "", token)
 	rec := httptest.NewRecorder()
@@ -109,7 +109,7 @@ func TestPublishStatus_PageModifiedSincePublish(t *testing.T) {
 	srv, dir := createServerWithAdmin(t)
 
 	// Build first.
-	e := srv.NewEcho("", nil)
+	e := srv.NewEcho()
 	token := loginAndGetToken(t, srv, e)
 	req := authedRequest(http.MethodPost, "/api/build", "", token)
 	rec := httptest.NewRecorder()
@@ -150,7 +150,7 @@ func TestPublishStatus_DraftsExcluded(t *testing.T) {
 	}
 
 	// Build so last_publish_at is set.
-	e := srv.NewEcho("", nil)
+	e := srv.NewEcho()
 	token := loginAndGetToken(t, srv, e)
 	req := authedRequest(http.MethodPost, "/api/build", "", token)
 	rec := httptest.NewRecorder()
@@ -188,7 +188,7 @@ func TestPublishStatus_DraftsExcluded(t *testing.T) {
 func TestPublishStatus_LastPublishIsMaxHTMLMtime(t *testing.T) {
 	srv, dir := createServerWithAdmin(t)
 
-	e := srv.NewEcho("", nil)
+	e := srv.NewEcho()
 	token := loginAndGetToken(t, srv, e)
 	req := authedRequest(http.MethodPost, "/api/build", "", token)
 	rec := httptest.NewRecorder()

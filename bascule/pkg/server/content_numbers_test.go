@@ -11,7 +11,7 @@ import (
 // Réordonner dans la barre latérale réécrit chaque page avec son nouveau poids.
 func TestWriteContentKeepsWeight(t *testing.T) {
 	srv, dir := createServerWithAdmin(t)
-	e := srv.NewEcho("", nil)
+	e := srv.NewEcho()
 	token := loginAndGetToken(t, srv, e)
 
 	rec := httptest.NewRecorder()

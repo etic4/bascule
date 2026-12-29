@@ -81,7 +81,6 @@ export async function seed(page) {
   await type(page, 'Mise à jour. ');
   await page.keyboard.press('Control+s');
   await expect(page.locator('.status-text')).toBeVisible();
-  if (!(await page.locator('.sidebar-snapshot').count())) return; // margo
   await page.locator('.sidebar-snapshot button').click();
   await expect(page.locator('.sidebar-snapshot-message')).toBeVisible();
 }

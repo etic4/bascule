@@ -4,9 +4,6 @@ testsite/public/
 testsite/bascule.defaults.toml
 testsite/.bascule
 
-# Frontend dist (built separately)
-frontend/dist/*
-!frontend/dist/.gitkeep
 public/
 .bascule/
 bascule.defaults.toml
