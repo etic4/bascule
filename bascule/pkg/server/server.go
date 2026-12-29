@@ -166,7 +166,6 @@ func (s *Server) RegisterRoutes(g *echo.Group) {
 	protected.POST("/medias", s.HandleUploadMedia)
 	protected.DELETE("/medias/:filename", s.HandleDeleteMedia)
 	protected.POST("/medias/:filename/edit", s.HandleEditMedia)
-	protected.GET("/activity", s.HandleActivity)
 	protected.GET("/git/status", s.HandleGitStatus)
 
 	// Admin-only routes
@@ -174,6 +173,15 @@ func (s *Server) RegisterRoutes(g *echo.Group) {
 	admin.GET("/users", s.HandleListUsers)
 	admin.POST("/users", s.HandleCreateUser)
 	admin.DELETE("/users/:username", s.HandleDeleteUser)
+
+	// History
+	protected.GET("/activity", s.HandleActivity, s.requireHistory)
+	protected.GET("/snapshots", s.HandleListSnapshots, s.requireHistory)
+	protected.POST("/snapshots", s.HandleCreateSnapshot, s.requireHistory)
+	protected.GET("/snapshots/:id/changes", s.HandleSnapshotChanges, s.requireHistory)
+	protected.POST("/snapshots/:id/restore-file", s.HandleRestoreFile, s.requireHistory)
+	admin.POST("/snapshots/:id/restore-site", s.HandleRestoreSite, s.requireHistory)
+	admin.GET("/backup", s.HandleBackup, s.requireHistory)
 }
 
 // NewEcho creates a configured Echo instance with optional SPA serving.

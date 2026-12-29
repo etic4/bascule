@@ -61,4 +61,5 @@ Reference de l'API REST pour l'administration du site.
 - [API Build et Preview](api/build-preview.md)
 - [API Utilisateurs et authentification](api/utilisateurs.md)
 - [API Configuration et activité](api/configuration.md)
+- [API Snapshots](api/snapshots.md)
 

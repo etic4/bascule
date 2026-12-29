@@ -39,6 +39,8 @@ Certaines routes sont réservées aux utilisateurs avec le rôle `admin` :
 | `GET /api/users` | Lister les utilisateurs |
 | `POST /api/users` | Créer un utilisateur |
 | `DELETE /api/users/:username` | Supprimer un utilisateur |
+| `POST /api/snapshots/:id/restore-site` | Restaurer tout le site |
+| `GET /api/backup` | Télécharger une copie de l'historique |
 
 ## Rate limiting
 
@@ -58,4 +60,5 @@ Les routes `POST /api/login` et `POST /api/setup` sont protégées par un rate l
 | `409` | Conflit (utilisateur existant, écriture concurrente) |
 | `423` | Verrouillé (session déjà active) |
 | `429` | Trop de tentatives |
+| `503` | Historique du site indisponible |
 | `500` | Erreur serveur |

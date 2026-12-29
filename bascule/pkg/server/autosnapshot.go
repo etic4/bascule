@@ -1,6 +1,7 @@
 package server
 
 import (
+	"errors"
 	"log"
 	"maps"
 	"slices"
@@ -71,7 +72,7 @@ func (s *Server) StopSnapshots() {
 	}
 	close(a.stop)
 	<-a.done
-	a.take(snapshot.KindAuto, "")
+	a.take(snapshot.KindAuto, "", "")
 
 	// Waits for a snapshot started by the timer, and refuses later ones.
 	s.filesMu.Lock()
@@ -89,7 +90,7 @@ func (s *Server) StopSnapshots() {
 // changed without going through it (SSH, rsync...).
 func (a *autoSnapshots) watch() {
 	defer close(a.done)
-	a.take(snapshot.KindAuto, "")
+	a.take(snapshot.KindAuto, "", "")
 	a.prune()
 
 	check := time.NewTicker(a.timing.check)
@@ -103,7 +104,7 @@ func (a *autoSnapshots) watch() {
 		case <-check.C:
 			// Pending changes have their own schedule.
 			if !a.pending() {
-				a.take(snapshot.KindAuto, "")
+				a.take(snapshot.KindAuto, "", "")
 			}
 		case <-prune.C:
 			a.prune()
@@ -147,7 +148,7 @@ func (a *autoSnapshots) pending() bool {
 }
 
 func (a *autoSnapshots) due() {
-	a.take(snapshot.KindAuto, "")
+	a.take(snapshot.KindAuto, "", "")
 }
 
 // beforePublish records the state about to be published.
@@ -155,19 +156,24 @@ func (a *autoSnapshots) beforePublish(username string) {
 	if a == nil {
 		return
 	}
-	a.take(snapshot.KindPublish, username)
+	a.take(snapshot.KindPublish, "", username)
 }
 
 // take records the current state of the site, pending changes included. A
-// failure is only logged: the history must not prevent working on the site.
-func (a *autoSnapshots) take(kind snapshot.Kind, author string) {
+// failure is logged, and most callers ignore it: the history must not prevent
+// working on the site.
+func (a *autoSnapshots) take(kind snapshot.Kind, name, author string) (*snapshot.Snapshot, bool, error) {
 	a.srv.filesMu.Lock()
 	defer a.srv.filesMu.Unlock()
+	return a.takeLocked(kind, name, author)
+}
 
+// takeLocked is take for a caller holding filesMu.
+func (a *autoSnapshots) takeLocked(kind snapshot.Kind, name, author string) (*snapshot.Snapshot, bool, error) {
 	a.mu.Lock()
 	if a.closed {
 		a.mu.Unlock()
-		return
+		return nil, false, errors.New("historique fermé")
 	}
 	authors := a.authors
 	a.authors = nil
@@ -178,7 +184,8 @@ func (a *autoSnapshots) take(kind snapshot.Kind, author string) {
 	if len(authors) > 0 {
 		author = strings.Join(slices.Sorted(maps.Keys(authors)), ", ")
 	}
-	if _, _, err := a.store.Create(kind, "", author); err != nil {
+	snap, created, err := a.store.Create(kind, name, author)
+	if err != nil {
 		log.Print(err)
 		if authors != nil {
 			// Try again later, without losing the authors.
@@ -189,6 +196,7 @@ func (a *autoSnapshots) take(kind snapshot.Kind, author string) {
 			a.mu.Unlock()
 		}
 	}
+	return snap, created, err
 }
 
 // prune applies the retention period of site.toml, read again each time.

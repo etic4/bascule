@@ -8,4 +8,5 @@ pages = [
     "build-preview",
     "utilisateurs",
     "configuration",
+    "snapshots",
 ]

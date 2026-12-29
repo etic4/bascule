@@ -673,9 +673,6 @@ func (s *Server) HandleEditMedia(c echo.Context) error {
 
 // HandleActivity — GET /api/activity
 func (s *Server) HandleActivity(c echo.Context) error {
-	if s.snapshots == nil {
-		return c.JSON(http.StatusServiceUnavailable, map[string]string{"error": "historique indisponible"})
-	}
 	entries, err := s.snapshots.store.RecentActivity(20)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})

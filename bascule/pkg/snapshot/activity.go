@@ -17,6 +17,9 @@ type Activity struct {
 
 // AddActivity records a change in the activity log.
 func (s *Store) AddActivity(author, message string, files []string) error {
+	if files == nil {
+		files = []string{} // not null in JSON
+	}
 	list, err := json.Marshal(files)
 	if err != nil {
 		return err
