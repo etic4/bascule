@@ -77,6 +77,10 @@ func sortedKeys(trees ...map[string]version) []string {
 func (s *Store) Create(kind Kind, name, author string) (*Snapshot, bool, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	// Without it, this is not a site: do not record everything as deleted.
+	if _, err := os.Stat(filepath.Join(s.root, "site.toml")); err != nil {
+		return nil, false, fmt.Errorf("snapshot : %w", err)
+	}
 	return s.create(kind, name, author)
 }
 
@@ -152,10 +156,6 @@ func (s *Store) create(kind Kind, name, author string) (snap *Snapshot, created 
 // scan returns the files of the site, storing the contents not yet known.
 // Files whose size and date match the current version are not read again.
 func (s *Store) scan(tx *sql.Tx, current map[string]version) (map[string]version, error) {
-	// Without it, this is not a site: do not record everything as deleted.
-	if _, err := os.Stat(filepath.Join(s.root, "site.toml")); err != nil {
-		return nil, err
-	}
 	files, err := s.siteFiles()
 	if err != nil {
 		return nil, err

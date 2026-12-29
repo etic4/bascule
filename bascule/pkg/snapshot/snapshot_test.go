@@ -498,3 +498,26 @@ func TestConcurrentStores(t *testing.T) {
 		t.Errorf("%d snapshots, attendu 20", len(list))
 	}
 }
+
+// Cas d'usage d'une sauvegarde : il ne reste rien du site.
+func TestRestoreMissingSite(t *testing.T) {
+	s := newSite(t)
+	id := s.snap()
+	want := s.tree()
+	s.remove("site.toml")
+	s.remove("content")
+	if _, err := s.RestoreSite(id, ""); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.tree(); !reflect.DeepEqual(got, want) {
+		t.Errorf("site restauré = %v, attendu %v", got, want)
+	}
+
+	s.remove("site.toml")
+	if _, err := s.RestoreFile(id, "site.toml", ""); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.tree(); !reflect.DeepEqual(got, want) {
+		t.Errorf("fichier restauré = %v, attendu %v", got, want)
+	}
+}

@@ -25,6 +25,8 @@ func (s *Store) RestoreSite(id int64, author string) (*Snapshot, error) {
 // restore replaces one file, or all of them if only is empty. The replaced
 // state is kept in a snapshot, so that a restoration can itself be undone.
 // It returns the snapshot of the restored state.
+//
+// The site may be missing, even entirely: this is how a backup is used.
 func (s *Store) restore(id int64, only, author string) (*Snapshot, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
