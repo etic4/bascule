@@ -68,4 +68,4 @@ bascule restore --root nouveau-site 12
 bascule create-admin --root nouveau-site
 ```
 
-Créez le compte avant de démarrer le serveur : sans aucun compte, l'administration est ouverte à tous.
+La sauvegarde ne contient pas les comptes : créez-en un, ou copiez le fichier `.bascule/users.json` de l'ancien site.
