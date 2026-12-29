@@ -90,6 +90,15 @@ test.describe('Médias', () => {
     const { width, height } = sitePngSize('medias/photo.png');
     expect(Math.abs(width - 200)).toBeLessThanOrEqual(3);
     expect(Math.abs(height - 100)).toBeLessThanOrEqual(3);
+
+    // La liste, l'aperçu et une nouvelle retouche montrent la nouvelle image.
+    const shownWidth = (locator) => expect.poll(() => locator.evaluate((img) => img.complete && img.naturalWidth)).toBe(width);
+    await shownWidth(item(page, 'photo.png').locator('img'));
+    await item(page, 'photo.png').getByTitle('Prévisualiser').click();
+    await shownWidth(page.locator('.media-lightbox img'));
+    await page.locator('.media-lightbox').click();
+    await item(page, 'photo.png').getByTitle('Modifier l\'image').click();
+    await shownWidth(dialog.locator('.preview-image'));
   });
 
   test('un média déjà supprimé ailleurs est signalé', async ({ page }) => {

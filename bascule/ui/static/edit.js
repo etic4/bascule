@@ -121,7 +121,7 @@ async function changeImage({ src, pos, attrs }) {
     () => ({ width: image.naturalWidth, height: image.naturalHeight }),
     () => ({ width: 800, height: 600 }),
   );
-  const changes = await editImage({ name: src.replace(/^\/medias\//, ''), ...size }, attrs);
+  const changes = await editImage({ name: src.replace(/^\/medias\//, ''), src, ...size }, attrs);
   if (!changes) return;
   updateImageNode(view, pos, changes.name
     ? { src: `/medias/${changes.name}`, width: null, cssFilter: null, cssTransform: null }

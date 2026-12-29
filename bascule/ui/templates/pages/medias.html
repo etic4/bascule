@@ -23,7 +23,7 @@
   {{range .}}
   <div class="media-item" data-name="{{.Name}}" data-width="{{.Width}}" data-height="{{.Height}}">
     {{if .IsImage}}
-    <button type="button" class="media-thumb-btn" data-preview><img src="/medias/{{.Name}}" alt="{{.Name}}" class="media-thumb" loading="lazy"></button>
+    <button type="button" class="media-thumb-btn" data-preview><img src="/medias/{{.Name}}?v={{.Version}}" alt="{{.Name}}" class="media-thumb" loading="lazy"></button>
     {{else}}
     <div class="media-icon">{{icon "folder-3" 24}}</div>
     {{end}}

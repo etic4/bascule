@@ -189,11 +189,20 @@ func (s *Server) NewEcho() *echo.Echo {
 	for _, dir := range []string{"css", "static", "medias"} {
 		absPath := filepath.Join(absRoot, dir)
 		if info, err := os.Stat(absPath); err == nil && info.IsDir() {
-			e.Static("/"+dir, absPath)
+			e.Group("/"+dir, checkEachTime).Static("/", absPath)
 		}
 	}
 
 	return e
+}
+
+// checkEachTime makes the browser ask if a file has changed before it displays
+// it again: an image can be replaced under the same name.
+func checkEachTime(next echo.HandlerFunc) echo.HandlerFunc {
+	return func(c echo.Context) error {
+		c.Response().Header().Set("Cache-Control", "no-cache")
+		return next(c)
+	}
 }
 
 // rejectCrossOrigin refuses the writes that another site asks the browser to

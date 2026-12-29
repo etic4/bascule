@@ -29,7 +29,7 @@ func TestMediasPage(t *testing.T) {
 	req.Header.Set("Content-Type", form.FormDataContentType())
 	req.AddCookie(sessionCookie(c.token))
 	html := string(c.do(req, 200))
-	contains(t, html, `src="/medias/ma-photo.PNG"`, "40&times;20", "notes-&lt;b&gt;.txt")
+	contains(t, html, `src="/medias/ma-photo.PNG?v=`, "40&times;20", "notes-&lt;b&gt;.txt")
 	if strings.Contains(html, "<html") {
 		t.Error("la réponse doit être une partie de page")
 	}
@@ -41,6 +41,20 @@ func TestMediasPage(t *testing.T) {
 		t.Errorf("liste différente :\n%s", list)
 	}
 	c.call("POST", "/admin/medias", "", 400)
+}
+
+// A replaced image keeps its name: its address must change to be displayed again.
+func TestReplacedImageIsDisplayedAgain(t *testing.T) {
+	c := newAPIClient(t)
+	c.upload("photo.png", pngBytes(t, 40, 20))
+	before := string(c.call("GET", "/admin/medias/list", "", 200))
+	c.call("POST", "/api/medias/photo.png/edit", `{"rotate":180}`, 200)
+	if after := string(c.call("GET", "/admin/medias/list", "", 200)); after == before {
+		t.Error("l'adresse de l'image n'a pas changé")
+	}
+	if cache := c.get("/medias/photo.png", "", 200).Header().Get("Cache-Control"); cache != "no-cache" {
+		t.Errorf("Cache-Control = %q", cache)
+	}
 }
 
 func TestDeleteMediaStaysInMedias(t *testing.T) {

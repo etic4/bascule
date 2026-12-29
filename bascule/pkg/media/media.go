@@ -42,6 +42,7 @@ type MediaInfo struct {
 	Height    int               `json:"height"`
 	Variants  map[string]string `json:"variants"`   // width → URL
 	Thumbnail string            `json:"thumbnail"`  // Thumbnail URL
+	Version   int64             `json:"-"`          // Changes with the file; set by ListMedias
 }
 
 // MediaDir returns the path to the medias/ directory.
@@ -196,6 +197,9 @@ func ListMedias(root string) ([]MediaInfo, error) {
 		}
 		// Read dimensions for image files
 		info.Width, info.Height = imageSize(filepath.Join(mediaDir, name))
+		if stat, err := e.Info(); err == nil {
+			info.Version = stat.ModTime().UnixNano()
+		}
 		result = append(result, info)
 	}
 

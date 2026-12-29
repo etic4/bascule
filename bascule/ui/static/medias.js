@@ -65,7 +65,7 @@ list.addEventListener('click', async (e) => {
     Object.assign(lightbox.querySelector('img'), { src: item.querySelector('img').src, alt: name });
     lightbox.showModal();
   } else if ('edit' in button.dataset) {
-    const saved = await editImage({ name, width: Number(item.dataset.width), height: Number(item.dataset.height) });
+    const saved = await editImage({ name, src: item.querySelector('img').src, width: Number(item.dataset.width), height: Number(item.dataset.height) });
     if (!saved) return;
     const response = await fetch('/admin/medias/list').catch(() => null);
     if (response?.ok) show(await response.text());

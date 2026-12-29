@@ -16,7 +16,7 @@ const tool = (name) => dialog.querySelector(`[data-tool="${name}"]`);
 const displayWidth = field('display-width'); // absent de la page Médias
 const sliders = ['brightness', 'contrast', 'saturation'];
 
-let media; // { name, width, height }
+let media; // { name, src, width, height }
 let edit; // { crop, rotate, flipH, flipV, keepRatio }
 let tab = 'image';
 let onDone;
@@ -36,7 +36,7 @@ export function editImage(image, display) {
   const { cssFilter = '', cssTransform = '' } = display ?? {};
   edit = { crop: null, keepRatio: true, ...readTransform(cssTransform ?? '') };
   if (displayWidth) displayWidth.value = display.width ?? '';
-  for (const img of dialog.querySelectorAll('img')) img.src = `/medias/${media.name}`;
+  for (const img of dialog.querySelectorAll('img')) img.src = media.src;
   preview.alt = media.name;
   field('width').value = media.width;
   field('height').value = media.height;
