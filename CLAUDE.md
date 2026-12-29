@@ -4,7 +4,7 @@ Générateur de sites statiques avec interface d'administration, en un seul bina
 
 ## Règles
 
-- **Git : ne lancer aucune commande git sur ce dépôt.** L'utilisateur s'en occupe pour toute la durée du projet. En fin d'étape, signaler que c'est un bon moment pour commiter. (Les tests qui créent des dépôts temporaires ne sont pas concernés.)
+- **Git : seuls les commits sont autorisés**, atomiques, en français, sous l'identité git de l'utilisateur et sans mention de Claude. Tout le reste (branches, push, merge, rebase, stash, réécriture d'historique) est géré par l'utilisateur.
 
 ## Organisation
 
