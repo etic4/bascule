@@ -1,6 +1,6 @@
 // new-content.spec.js — Tests E2E de la création de contenu (menu contextuel + dialogue)
 import { test, expect } from './helpers.js';
-import { resetContent, loginViaUI, waitForSidebar, clickSection, apiGet, addContent, readSiteFile, openEditor, fillNewContentDialog } from './helpers.js';
+import { resetContent, loginViaUI, waitForSidebar, clickSection, addContent, readSiteFile, openEditor, fillNewContentDialog } from './helpers.js';
 
 test.describe('Création de contenu — Menu contextuel et dialogue', () => {
   test.beforeEach(async ({ page }) => {
@@ -78,13 +78,7 @@ test.describe('Création de contenu — Menu contextuel et dialogue', () => {
     await dialog.locator('button:has-text("Créer")').click();
     await expect(page.locator('.dialog-overlay:visible')).toHaveCount(0);
 
-    // Vérifier via l'API que la page existe
-    const content = await apiGet('/content');
-    const articles = content.find(s => s.name === 'articles');
-    const pages = articles.children.filter(c => !c.is_section);
-    const newPage = pages.find(p => p.name === 'nouveau-sujet');
-    expect(newPage).toBeDefined();
-    expect(newPage.title).toBe('Nouveau Sujet');
+    expect(readSiteFile('content/articles/nouveau-sujet.md')).toContain('title = "Nouveau Sujet"');
   });
 
   test('validation — titre requis', async ({ page }) => {
@@ -128,12 +122,7 @@ test.describe('Création de contenu — Menu contextuel et dialogue', () => {
     await dialog.locator('button:has-text("Créer")').click();
     await expect(page.locator('.dialog-overlay:visible')).toHaveCount(0);
 
-    // Vérifier via l'API
-    const content = await apiGet('/content');
-    const articles = content.find(s => s.name === 'articles');
-    const sub = articles.children.find(c => c.is_section && c.name === 'actualites');
-    expect(sub).toBeDefined();
-    expect(sub.title).toBe('Actualités');
+    expect(readSiteFile('content/articles/actualites/_index.md')).toContain('title = "Actualités"');
   });
 
   test('la sous-section apparaît dans la sidebar', async ({ page }) => {

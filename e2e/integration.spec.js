@@ -1,6 +1,6 @@
 // integration.spec.js — Tests d'intégration E2E (flux complets cross-composants)
 import { test, expect } from './helpers.js';
-import { resetContent, loginViaUI, waitForSidebar, clickSection, clickPage, waitForEditor, apiGet, addContent } from './helpers.js';
+import { resetContent, loginViaUI, waitForSidebar, clickSection, clickPage, waitForEditor, addContent, readSiteFile } from './helpers.js';
 
 test.describe('Intégration — Flux complets', () => {
   test.beforeEach(async ({ page }) => {
@@ -44,10 +44,10 @@ test.describe('Intégration — Flux complets', () => {
     await page.keyboard.press('Control+s');
     await expect(page.locator('.status-bar')).toContainText('Sauvegardé', { timeout: 3000 });
 
-    // 7. Vérifier via l'API
-    const file = await apiGet('/content/read?path=articles/projets/mon-projet.md');
-    expect(file.front_matter.title).toBe('Mon Projet');
-    expect(file.body).toContain('Description de mon projet');
+    // 7. Vérifier le fichier
+    const file = readSiteFile('content/articles/projets/mon-projet.md');
+    expect(file).toContain('title = "Mon Projet"');
+    expect(file).toContain('Description de mon projet');
   });
 
   test('la sidebar reflète les modifications du front matter après sauvegarde', async ({ page }) => {
@@ -82,22 +82,8 @@ test.describe('Intégration — Flux complets', () => {
     await dialog.locator('button:has-text("Créer")').click();
     await expect(page.locator('.dialog-overlay:visible')).toHaveCount(0);
 
-    // Vérifier l'arbre via l'API
-    const content = await apiGet('/content');
-    const articles = content.find(s => s.name === 'articles');
-    const pages = articles.children.filter(c => !c.is_section);
-    expect(pages).toHaveLength(3);
     // Triées par weight : 1, 2, 30 (auto-weight)
-    expect(pages[0].title).toBe('Premier article');
-    expect(pages[1].title).toBe('Deuxième article');
-    expect(pages[2].title).toBe('Page C');
-  });
-
-  test('l\'API retourne [] (pas null) pour une section sans pages', async ({ page }) => {
-    const content = await apiGet('/content');
-    const about = content.find(s => s.name === 'a-propos');
-    expect(about.children).toEqual([]);
-    expect(about.children).not.toBeNull();
+    await expect(page.locator('.sidebar-page')).toContainText(['Premier article', 'Deuxième article', 'Page C']);
   });
 
   test('navigation rapide entre fichiers ne corrompt pas le contenu', async ({ page }) => {

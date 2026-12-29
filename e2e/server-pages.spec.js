@@ -1,5 +1,5 @@
 // server-pages.spec.js — Pages générées par le serveur, sous /admin/
-import { test, expect, resetContent, login, apiPost, createPage, openAdminPage } from './helpers.js';
+import { test, expect, resetContent, login, takeSnapshot, createPage, openAdminPage } from './helpers.js';
 
 const fold = (page, key) => page.locator(`[data-fold="${key}"]`);
 
@@ -79,9 +79,9 @@ test.describe('Pages du serveur', () => {
   });
 
   test('l\'historique suit les snapshots sans refermer ce qui est ouvert', async ({ page }) => {
-    await apiPost('/snapshots', {}); // ce qu'a laissé le test précédent
+    await takeSnapshot(); // ce qu'a laissé le test précédent
     await createPage('articles', 'Neuve');
-    await apiPost('/snapshots', {});
+    await takeSnapshot();
     await openAdminPage(page, 'Historique');
     const entries = page.locator('.snapshot-entry');
     const count = await entries.count();

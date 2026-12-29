@@ -1,7 +1,6 @@
 package server
 
 import (
-	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -105,64 +104,16 @@ func authedRequest(method, path string, body string, token string) *http.Request
 
 // --- Tests ---
 
-func TestMe(t *testing.T) {
-	srv, _ := createServerWithAdmin(t)
-	e := srv.NewEcho()
-	token := loginAndGetToken(t, srv, e)
-
-	req := authedRequest(http.MethodGet, "/api/me", "", token)
-	rec := httptest.NewRecorder()
-	e.ServeHTTP(rec, req)
-
-	if rec.Code != http.StatusOK {
-		t.Fatalf("status = %d", rec.Code)
-	}
-
-	var resp map[string]string
-	json.Unmarshal(rec.Body.Bytes(), &resp)
-	if resp["username"] != "admin" {
-		t.Errorf("username = %q", resp["username"])
-	}
-}
-
 func TestProtectedRouteWithoutAuth(t *testing.T) {
 	srv, _ := createServerWithAdmin(t)
 	e := srv.NewEcho()
 
-	req := httptest.NewRequest(http.MethodGet, "/api/content", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/medias", nil)
 	rec := httptest.NewRecorder()
 	e.ServeHTTP(rec, req)
 
 	if rec.Code != http.StatusUnauthorized {
 		t.Errorf("status = %d, want 401", rec.Code)
-	}
-}
-
-func TestListContentAuthed(t *testing.T) {
-	srv, _ := createServerWithAdmin(t)
-	e := srv.NewEcho()
-	token := loginAndGetToken(t, srv, e)
-
-	req := authedRequest(http.MethodGet, "/api/content", "", token)
-	rec := httptest.NewRecorder()
-	e.ServeHTTP(rec, req)
-
-	if rec.Code != http.StatusOK {
-		t.Errorf("status = %d, body = %s", rec.Code, rec.Body.String())
-	}
-}
-
-func TestSiteInfo(t *testing.T) {
-	srv, _ := createServerWithAdmin(t)
-	e := srv.NewEcho()
-	token := loginAndGetToken(t, srv, e)
-
-	req := authedRequest(http.MethodGet, "/api/site-info", "", token)
-	rec := httptest.NewRecorder()
-	e.ServeHTTP(rec, req)
-
-	if rec.Code != http.StatusOK {
-		t.Errorf("status = %d", rec.Code)
 	}
 }
 

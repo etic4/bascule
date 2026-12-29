@@ -1,5 +1,5 @@
 // fields.spec.js — Champs particuliers : tags, contenu lié, champs inconnus
-import { test, expect, resetContent, loginViaUI, openContent, clickSection, clickPage, writeSiteFile, readSiteFile, apiPost, save } from './helpers.js';
+import { test, expect, resetContent, loginViaUI, openContent, clickSection, clickPage, writeSiteFile, readSiteFile, publishSite, save } from './helpers.js';
 
 const FILE = 'content/articles/premier-article.md';
 
@@ -19,7 +19,7 @@ couleur = "vert"
 Contenu du premier article.
 `);
     await loginViaUI(page);
-    await apiPost('/build'); // relit les champs du site
+    await publishSite(); // relit les champs du site
     await page.reload();
   });
 

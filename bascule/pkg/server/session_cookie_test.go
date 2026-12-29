@@ -50,7 +50,7 @@ func TestLogoutClearsCookie(t *testing.T) {
 	if len(cookies) != 1 || cookies[0].Name != "bascule_session" || cookies[0].Value != "" || cookies[0].MaxAge >= 0 {
 		t.Errorf("le cookie doit être effacé : %v", cookies)
 	}
-	c.call("GET", "/api/me", "", 401)
+	c.call("GET", "/api/medias", "", 401)
 }
 
 func TestCrossOriginWritesAreRejected(t *testing.T) {

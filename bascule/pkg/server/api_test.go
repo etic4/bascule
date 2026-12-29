@@ -66,13 +66,18 @@ func decode[T any](t *testing.T, data []byte) T {
 
 // --- Contenu ---
 
-func TestContentReadWrite(t *testing.T) {
+func TestContentWrite(t *testing.T) {
 	c := newAPIClient(t)
 
-	file := decode[editor.FileContent](t, c.call("GET", "/api/content/read?path=blog/article.md", "", 200))
-	if file.FrontMatter["title"] != "Article" || file.Body != "Contenu" || file.Hash == "" {
-		t.Fatalf("lecture inattendue : %+v", file)
+	read := func() editor.FileContent {
+		t.Helper()
+		file, err := editor.ReadFile(c.dir, "blog/article.md")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return file
 	}
+	file := read()
 
 	payload := func(body, hash string) string {
 		return `{"path":"blog/article.md","front_matter":{"title":"Titre"},"body":"` + body + `","expected_hash":"` + hash + `"}`
@@ -83,7 +88,7 @@ func TestContentReadWrite(t *testing.T) {
 	c.call("POST", "/api/content/write", payload("Deux", saved["hash"]), 200)
 	c.call("POST", "/api/content/write", payload("Perdu", file.Hash), 409)
 
-	file = decode[editor.FileContent](t, c.call("GET", "/api/content/read?path=blog/article.md", "", 200))
+	file = read()
 	if file.FrontMatter["title"] != "Titre" || strings.TrimSpace(file.Body) != "Deux" {
 		t.Errorf("contenu enregistré inattendu : %+v", file)
 	}
@@ -118,8 +123,6 @@ func TestContentCreateAndDelete(t *testing.T) {
 
 func TestContentRejectsInvalidRequests(t *testing.T) {
 	c := newAPIClient(t)
-	c.call("GET", "/api/content/read", "", 400)
-	c.call("GET", "/api/content/read?path=../site.toml", "", 500)
 	c.call("POST", "/api/content/write", `{`, 400)
 	c.call("POST", "/api/content/write", `{"path":"../evade.md","body":"x"}`, 500)
 	if _, err := os.Stat(filepath.Join(c.dir, "evade.md")); !os.IsNotExist(err) {

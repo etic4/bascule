@@ -1,7 +1,7 @@
 // build-preview.spec.js — Tests E2E du build Bascule et de la prévisualisation
 import { test, expect } from './helpers.js';
 import { TEST_DIR } from './env.js';
-import { resetContent, loginViaUI, clickSection, clickPage, waitForEditor, apiPost } from './helpers.js';
+import { resetContent, loginViaUI, clickSection, clickPage, waitForEditor, publishSite } from './helpers.js';
 import fs from 'fs';
 
 const TEMPLATES = `${TEST_DIR}/templates`;
@@ -16,7 +16,7 @@ test.describe('Build & Preview', () => {
     // Le build à la sauvegarde n'est pas automatique — c'est un appel
     // explicite à /api/build qui produit public/. On teste cette chaîne
     // via l'API pour éviter de dépendre d'un comportement UI qui n'existe pas.
-    await apiPost('/build', {});
+    await publishSite();
     expect(fs.existsSync(`${TEST_DIR}/public`)).toBe(true);
     expect(fs.existsSync(`${TEST_DIR}/public/index.html`)).toBe(true);
   });

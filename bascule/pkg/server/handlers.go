@@ -21,23 +21,13 @@ import (
 
 // HandlePing — POST /api/ping
 // Heartbeat client : prolonge la TTL de la session courante.
-// Seule voie de prolongation — RequireAuth ne touche pas la session.
+// Demander une page la prolonge aussi ; RequireAuth ne la touche pas.
 func (s *Server) HandlePing(c echo.Context) error {
 	token := auth.SessionToken(c)
 	if !s.Sessions.Touch(token) {
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "session expirée"})
 	}
 	return c.NoContent(http.StatusNoContent)
-}
-
-// HandleMe — GET /api/me
-func (s *Server) HandleMe(c echo.Context) error {
-	username, _ := c.Get("username").(string)
-	role, _ := c.Get("role").(string)
-	return c.JSON(http.StatusOK, map[string]string{
-		"username": username,
-		"role":     role,
-	})
 }
 
 // HandleChangePassword — PUT /api/me/password (authenticated)
@@ -70,36 +60,6 @@ func (s *Server) HandleChangePassword(c echo.Context) error {
 }
 
 // --- Content handlers ---
-
-// HandleSiteInfo — GET /api/site-info
-func (s *Server) HandleSiteInfo(c echo.Context) error {
-	if s.Schema == nil {
-		return c.JSON(http.StatusServiceUnavailable, map[string]string{"error": "schema non initialisé"})
-	}
-	return c.JSON(http.StatusOK, s.Schema)
-}
-
-// HandleListContent — GET /api/content
-func (s *Server) HandleListContent(c echo.Context) error {
-	nodes, err := editor.ListContent(s.ProjectRoot)
-	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
-	}
-	return c.JSON(http.StatusOK, nodes)
-}
-
-// HandleReadFile — GET /api/content/read?path=X
-func (s *Server) HandleReadFile(c echo.Context) error {
-	path := c.QueryParam("path")
-	if path == "" {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "paramètre 'path' requis"})
-	}
-	fc, err := editor.ReadFile(s.ProjectRoot, path)
-	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
-	}
-	return c.JSON(http.StatusOK, fc)
-}
 
 type writeFileRequest struct {
 	Path         string         `json:"path"`
@@ -174,27 +134,10 @@ func (s *Server) HandleBuild(c echo.Context) error {
 	return c.JSON(http.StatusOK, map[string]string{"status": "ok"})
 }
 
-// HandlePublishStatus — GET /api/publish-status
-func (s *Server) HandlePublishStatus(c echo.Context) error {
-	lastPublish, pending, err := s.pendingPages()
-	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
-	}
-	resp := map[string]any{
-		"last_publish_at": nil,
-		"pending_count":   len(pending),
-		"pending_paths":   pending,
-	}
-	if !lastPublish.IsZero() {
-		resp["last_publish_at"] = lastPublish.UTC().Format(time.RFC3339)
-	}
-	return c.JSON(http.StatusOK, resp)
-}
-
 // pendingPage is a page changed since the last publication.
 type pendingPage struct {
-	Path    string    `json:"path"` // in content/
-	ModTime time.Time `json:"mod_time"`
+	Path    string // in content/
+	ModTime time.Time
 }
 
 // pendingPages returns the time of the last publication, zero if there was

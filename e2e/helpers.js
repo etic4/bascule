@@ -6,8 +6,6 @@ import { resetTestContent } from './global-setup.js';
 import { BASE_URL, TEST_DIR } from './env.js';
 import { pngSize } from './png.js';
 
-const API = `${BASE_URL}/api`;
-
 // Fixture auto-logout : appelée pour chaque test (auto: true). Après le test,
 // récupère le cookie de session et appelle POST /admin/logout pour
 // libérer la session côté serveur — indispensable avec le verrou de session
@@ -41,7 +39,7 @@ export function resetContent() {
   resetTestContent();
 }
 
-/** Cookie de session (« nom=valeur ») pour les appels API directs */
+/** Cookie de session (« nom=valeur ») pour les appels directs au serveur */
 let authCookie = null;
 
 /** Cookie de session du navigateur, ou null */
@@ -70,7 +68,7 @@ export async function login(page, username = 'admin', password = 'admin123') {
   await page.fill('#login-password', password);
   await page.getByRole('button', { name: 'Se connecter' }).click();
   await page.waitForSelector('.user-menu-btn', { timeout: 5000 });
-  // Partager le cookie du navigateur avec les helpers apiGet/apiPost/apiDelete — le verrou
+  // Partager le cookie du navigateur avec les appels directs au serveur — le verrou
   // de session unique interdit de créer une deuxième session en parallèle.
   authCookie = await sessionCookie(page);
 }
@@ -81,50 +79,33 @@ export async function loginViaUI(page, username, password) {
   await waitForSidebar(page);
 }
 
-/** Appel API direct (pour setup/vérification dans les tests) */
-export async function apiGet(path) {
+/** Appel direct au serveur, pour préparer un test */
+async function call(url, options) {
   if (!authCookie) await apiLogin();
-  const res = await fetch(`${API}${path}`, {
-    headers: { Cookie: authCookie },
-  });
-  if (!res.ok) throw new Error(`API GET ${path}: ${res.status}`);
-  return res.json();
+  const res = await fetch(`${BASE_URL}${url}`, { ...options, headers: { ...options.headers, Cookie: authCookie } });
+  if (!res.ok) throw new Error(`${options.method} ${url} : ${res.status}`);
 }
 
-export async function apiPost(path, body) {
-  if (!authCookie) await apiLogin();
-  const res = await fetch(`${API}${path}`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Cookie: authCookie,
-    },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) throw new Error(`API POST ${path}: ${res.status}`);
-  return res.json();
-}
+/** Publie le site */
+export const publishSite = () => call('/api/build', { method: 'POST' });
+
+/** Prend un snapshot du site */
+export const takeSnapshot = () => call('/admin/snapshots', { method: 'POST' });
+
+/** Enregistre une page comme le fait l'éditeur d'un autre utilisateur */
+export const writePage = (path, frontMatter, body) => call('/api/content/write', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ path, front_matter: frontMatter, body }),
+});
+
+export const deletePage = (path) => call(`/api/content/${path}`, { method: 'DELETE' });
 
 /** Crée une page comme le fait la barre latérale */
-export async function createPage(section, title) {
-  if (!authCookie) await apiLogin();
-  const res = await fetch(`${BASE_URL}/admin/content`, {
-    method: 'POST',
-    headers: { Cookie: authCookie },
-    body: new URLSearchParams({ type: 'page', parent: section, title }),
-  });
-  if (!res.ok) throw new Error(`création de ${title} : ${res.status}`);
-}
-
-export async function apiDelete(path) {
-  if (!authCookie) await apiLogin();
-  const res = await fetch(`${API}${path}`, {
-    method: 'DELETE',
-    headers: { Cookie: authCookie },
-  });
-  if (!res.ok) throw new Error(`API DELETE ${path}: ${res.status}`);
-  return res.json();
-}
+export const createPage = (section, title) => call('/admin/content', {
+  method: 'POST',
+  body: new URLSearchParams({ type: 'page', parent: section, title }),
+});
 
 /** Attend que la sidebar soit chargée et déplie l'arbre de contenu.
  *  L'arbre de contenu est collapsé par défaut (depuis d59a51f). Le helper

@@ -16,7 +16,7 @@ Bascule garde l'historique du site dans une base SQLite, `.bascule/snapshots.db`
 | Modification hors de l'administration (SSH, rsync) | Détectée toutes les 10 minutes, et au démarrage du serveur |
 | Avant une publication | L'état sur le point d'être publié |
 | Avant et après une restauration | Une restauration peut donc être annulée |
-| Sur demande | Bouton « Prendre un snapshot », [API](../api/snapshots.md) ou commande `bascule snapshot` |
+| Sur demande | Bouton « Prendre un snapshot » ou commande `bascule snapshot` |
 
 Si rien n'a changé, aucun snapshot n'est ajouté, sauf si un nom est donné. La durée de conservation se règle dans [`site.toml`](../premiers-pas/configuration.md).
 

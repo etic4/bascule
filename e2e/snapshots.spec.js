@@ -1,12 +1,12 @@
 // snapshots.spec.js — Historique : consultation, restauration, snapshot sur demande
 import { test, expect } from './helpers.js';
-import { resetContent, loginViaUI, clickSection, clickPage, apiGet, apiPost, apiDelete, createPage } from './helpers.js';
+import { resetContent, loginViaUI, clickSection, clickPage, createPage, deletePage, readBody, siteFileExists, takeSnapshot, writePage } from './helpers.js';
 
 const PAGE = 'articles/premier-article.md';
 
 async function saveVersion(title, body) {
-  await apiPost('/content/write', { path: PAGE, front_matter: { title, weight: 1 }, body });
-  return apiPost('/snapshots', {});
+  await writePage(PAGE, { title, weight: 1 }, body);
+  await takeSnapshot();
 }
 
 async function openPage(page) {
@@ -34,12 +34,12 @@ test.describe('Historique', () => {
     await expect(dialog.locator('.ProseMirror')).toHaveText('Texte ancien');
     await expect(dialog.locator('.history-fields')).toContainText('Ancien titre');
     await expect(dialog.locator('.ProseMirror')).toHaveAttribute('contenteditable', 'false');
-    expect((await apiGet(`/content/read?path=${PAGE}`)).body).toContain('Texte récent');
+    expect(readBody(`content/${PAGE}`)).toContain('Texte récent');
 
     // Annuler ne restaure pas.
     await dialog.getByRole('button', { name: 'Restaurer cette version' }).click();
     await page.locator('.confirm-dialog:visible').getByRole('button', { name: 'Annuler' }).click();
-    expect((await apiGet(`/content/read?path=${PAGE}`)).body).toContain('Texte récent');
+    expect(readBody(`content/${PAGE}`)).toContain('Texte récent');
 
     await dialog.getByRole('button', { name: 'Restaurer cette version' }).click();
     await page.locator('.confirm-dialog:visible').getByRole('button', { name: 'Restaurer' }).click();
@@ -47,7 +47,7 @@ test.describe('Historique', () => {
     await expect(page.locator('.editor-column .ProseMirror')).toContainText('Texte ancien');
     await expect(page.locator('.status-text')).toContainText('Page restaurée');
     await expect(page.locator('.sidebar-page', { hasText: 'Ancien titre' })).toBeVisible();
-    expect((await apiGet(`/content/read?path=${PAGE}`)).body).toContain('Texte ancien');
+    expect(readBody(`content/${PAGE}`)).toContain('Texte ancien');
   });
 
   test('prévient que les modifications non enregistrées seront perdues', async ({ page }) => {
@@ -70,8 +70,8 @@ test.describe('Historique', () => {
 
   test('restaure une page supprimée depuis la page Historique', async ({ page }) => {
     await saveVersion('Nouveau titre', 'Texte récent');
-    await apiDelete(`/content/${PAGE}`);
-    await apiPost('/snapshots', {});
+    await deletePage(PAGE);
+    await takeSnapshot();
     await page.locator('.sidebar-sub-item', { hasText: 'Historique' }).click();
     const entry = page.locator('.snapshot-entry').first();
     await entry.locator('.snapshot-toggle').click();
@@ -81,7 +81,7 @@ test.describe('Historique', () => {
     await page.getByRole('button', { name: 'Restaurer cette version' }).click();
     await page.locator('.confirm-dialog:visible').getByRole('button', { name: 'Restaurer' }).click();
     await expect(page.locator('.snapshot-message')).toContainText('restauré');
-    expect((await apiGet(`/content/read?path=${PAGE}`)).body).toContain('Texte récent');
+    expect(readBody(`content/${PAGE}`)).toContain('Texte récent');
   });
 
   test('prend un snapshot nommé et y remet tout le site', async ({ page }) => {
@@ -97,8 +97,7 @@ test.describe('Historique', () => {
     await page.locator('.confirm-dialog:visible').getByRole('button', { name: 'Restaurer' }).click();
     await expect(page.locator('.snapshot-message')).toContainText('Site remis dans');
     await expect(page.locator('.snapshot-entry').first().locator('.snapshot-label')).toHaveText('Restauration');
-    const articles = (await apiGet('/content')).find((n) => n.name === 'articles');
-    expect(articles.children.map((c) => c.path)).not.toContain('articles/en-trop.md');
+    expect(siteFileExists('content/articles/en-trop.md')).toBe(false);
   });
 
   test('la barre latérale prend un snapshot', async ({ page }) => {

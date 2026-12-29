@@ -50,15 +50,3 @@ L'interface d'administration : editeur, medias, utilisateurs et historique.
 ### [Publication](publication.md)
 
 Générer le site et l'héberger : rsync, CI, Pages, object storage.
-
-### [API](api/)
-
-Reference de l'API REST pour l'administration du site.
-
-- [Présentation de l'API](api/presentation.md)
-- [API Contenu](api/contenu.md)
-- [API Médias](api/medias.md)
-- [API Build et Preview](api/build-preview.md)
-- [API Utilisateur](api/utilisateurs.md)
-- [API Configuration](api/configuration.md)
-- [API Snapshots](api/snapshots.md)

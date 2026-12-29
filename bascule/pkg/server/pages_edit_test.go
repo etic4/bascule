@@ -123,9 +123,9 @@ func TestLinkTargets(t *testing.T) {
 func TestVersions(t *testing.T) {
 	c := newSnapshotClient(t, manualTiming)
 	c.save("ancien <b>texte</b>")
-	old := c.snapshot("avant", 201)
+	old := c.snapshot("avant")
 	c.save("nouveau")
-	c.snapshot("", 201)
+	c.snapshot("")
 
 	editor := c.asEditor()
 	html := string(editor.call("GET", "/admin/history/versions?path=content/blog/article.md", "", 200))
@@ -144,6 +144,9 @@ func TestVersions(t *testing.T) {
 		t.Error("les réglages ne sont pas affichés")
 	}
 	c.call("GET", version+"content/absente.md", "", 404)
+	c.call("GET", version+"content/../site.toml.md", "", 404)
 	c.call("GET", "/admin/snapshots/999/version?path=content/blog/article.md", "", 404)
+	c.writePage("blog/article.md", "+++\ntitle =")
+	c.call("GET", fmt.Sprintf("/admin/snapshots/%d/version?path=content/blog/article.md", c.snapshot("").ID), "", 422)
 	newAPIClient(t).call("GET", settings, "", 503)
 }

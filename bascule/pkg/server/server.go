@@ -144,35 +144,22 @@ func (s *Server) InitSchema() error {
 	return nil
 }
 
-// RegisterRoutes registers API routes on an Echo group.
+// RegisterRoutes registers the routes that the scripts of the admin call for
+// data, under /api. The pages and their parts are in registerPages.
 func (s *Server) RegisterRoutes(g *echo.Group) {
 	protected := g.Group("", auth.RequireAuth(s.Sessions))
 
-	protected.GET("/me", s.HandleMe)
 	protected.PUT("/me/password", s.HandleChangePassword)
 	protected.POST("/ping", s.HandlePing)
-	protected.GET("/content", s.HandleListContent)
-	protected.GET("/content/read", s.HandleReadFile)
 	protected.POST("/content/write", s.HandleWriteFile)
 	protected.GET("/content/check-slug", s.HandleCheckSlug)
 	protected.DELETE("/content/*", s.HandleDeleteContent)
-	protected.GET("/site-info", s.HandleSiteInfo)
 	protected.POST("/build", s.HandleBuild)
-	protected.GET("/publish-status", s.HandlePublishStatus)
 	protected.POST("/preview", s.HandlePreview)
 	protected.GET("/medias", s.HandleListMedias)
 	protected.POST("/medias", s.HandleUploadMedia)
 	protected.POST("/medias/:filename/edit", s.HandleEditMedia)
-
-	// Admin-only routes
-	admin := protected.Group("", auth.RequireRole("admin"))
-	// History
-	protected.GET("/snapshots", s.HandleListSnapshots, s.requireHistory)
-	protected.POST("/snapshots", s.HandleCreateSnapshot, s.requireHistory)
-	protected.GET("/snapshots/status", s.HandleSnapshotStatus, s.requireHistory)
-	protected.GET("/snapshots/:id/page", s.HandleSnapshotPage, s.requireHistory)
 	protected.POST("/snapshots/:id/restore-file", s.HandleRestoreFile, s.requireHistory)
-	admin.GET("/backup", s.HandleBackup, s.requireHistory)
 }
 
 // NewEcho creates a configured Echo instance.

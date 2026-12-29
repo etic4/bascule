@@ -40,8 +40,8 @@ func TestHistoryMessagesOnlyMentionWhatExists(t *testing.T) {
 
 func TestHistoryShowsMore(t *testing.T) {
 	c := newSnapshotClient(t, manualTiming)
-	c.snapshot("un", 201)
-	c.snapshot("deux", 201)
+	c.snapshot("un")
+	c.snapshot("deux")
 	list := c.snapshotList()
 	contains(t, c.get("/admin/history?limit=2", "", 200).Body.String(),
 		fmt.Sprintf(`href="/admin/history?limit=102#snapshot-%d"`, list[1].ID))

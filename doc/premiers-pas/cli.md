@@ -39,7 +39,7 @@ Si le site n'a pas encore de compte, la commande affiche le code à donner pour 
 Le serveur expose :
 
 - `/admin/` — Interface d'administration, vers laquelle `/` redirige
-- `/api/` — API REST pour l'administration
+- `/api/` — Requêtes des scripts de l'administration
 - `/css/`, `/static/`, `/medias/` — Fichiers statiques du projet
 
 ## init

@@ -6,7 +6,7 @@
 //   - timestamps "Enregistré / Publié"
 //   - renommage de "Brouillon" en "Ne pas publier"
 import { test, expect } from './helpers.js';
-import { resetContent, loginViaUI, clickSection, clickPage, waitForEditor, waitForStatus, apiGet } from './helpers.js';
+import { resetContent, loginViaUI, clickSection, clickPage, waitForEditor, waitForStatus, siteFileExists } from './helpers.js';
 
 test.describe('Publish status — badge, compteur, timestamps', () => {
   test.beforeEach(async ({ page }) => {
@@ -37,9 +37,7 @@ test.describe('Publish status — badge, compteur, timestamps', () => {
     // Attendre la confirmation backend (ssg.Build terminé).
     await waitForStatus(page, 'Site publié');
 
-    // Vérifier que l'API reporte bien last_publish_at non null côté serveur.
-    const status = await apiGet('/publish-status');
-    expect(status.last_publish_at).toBeTruthy();
+    expect(siteFileExists('public/articles/premier-article/index.html')).toBe(true);
 
     // Le refresh event-driven de publishStatus doit ensuite faire passer
     // le badge à "published".

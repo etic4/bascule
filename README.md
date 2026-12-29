@@ -65,7 +65,7 @@ bascule serve --root mon-site --port 8090
 - `bascule create-admin` cree un compte admin (username + mot de passe bcrypt) stocke dans `.bascule/users.json` (fichier local).
 - `bascule serve` demarre un serveur HTTP qui expose :
   - L'interface d'administration, embarquee dans le binaire, sur `/admin/`
-  - L'API REST sur `/api/`
+  - Les requetes de ses scripts sur `/api/`
 - L'utilisateur se connecte, edite les pages via l'editeur ProseMirror, gere les medias, et declenche les builds depuis l'interface.
 - Chaque sauvegarde ecrit le fichier markdown sur disque ; un snapshot du site est pris quelques minutes plus tard.
 
