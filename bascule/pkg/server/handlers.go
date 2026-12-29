@@ -269,18 +269,10 @@ func (s *Server) HandleEditMedia(c echo.Context) error {
 	}
 
 	username, _ := c.Get("username").(string)
-	saved := filename
-	if req.SaveAs != "" {
-		saved = media.SanitizeFilename(req.SaveAs)
-	}
-	var info *media.MediaInfo
-	writeFn := func() error {
-		var err error
-		info, err = media.EditImage(s.ProjectRoot, filename, req, mediaConfig)
-		return err
-	}
-	if err := s.mutate(username, writeFn, fmt.Sprintf("Édition média %s", saved),
-		[]string{filepath.Join("medias", saved)}); err != nil {
+	info, err := s.writeMedia(username, "Édition média", func() (*media.MediaInfo, error) {
+		return media.EditImage(s.ProjectRoot, filename, req, mediaConfig)
+	})
+	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
 
@@ -301,11 +293,16 @@ func (s *Server) loadMediaConfig() (media.Config, error) {
 // mutate runs a write operation on the site files, one at a time, records it
 // in the activity log and schedules a snapshot.
 func (s *Server) mutate(username string, writeFn func() error, message string, paths []string) error {
+	return s.mutateNamed(username, func() (string, []string, error) { return message, paths, writeFn() })
+}
+
+// mutateNamed is mutate when the operation itself decides what to record.
+func (s *Server) mutateNamed(username string, writeFn func() (message string, paths []string, err error)) error {
 	s.filesMu.Lock()
 	defer s.filesMu.Unlock()
 	// Even on error, something may have been written.
 	defer s.snapshots.changed(username)
-	err := writeFn()
+	message, paths, err := writeFn()
 	if err == nil {
 		s.snapshots.record(username, message, paths)
 	}

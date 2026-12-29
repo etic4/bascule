@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"bascule/pkg/media"
 )
 
 func TestMediasPage(t *testing.T) {
@@ -54,6 +56,29 @@ func TestReplacedImageIsDisplayedAgain(t *testing.T) {
 	}
 	if cache := c.get("/medias/photo.png", "", 200).Header().Get("Cache-Control"); cache != "no-cache" {
 		t.Errorf("Cache-Control = %q", cache)
+	}
+}
+
+// Pasted images often have the same name: none replaces another one.
+func TestNewMediaNeverReplacesAnother(t *testing.T) {
+	c := newSnapshotClient(t, snapshotTiming{quiet: never, max: never, check: never, prune: never})
+	for i, want := range []string{"image.png", "image-2.png", "image-3.png"} {
+		if info := c.upload("image.png", pngBytes(t, 40+i, 20)); info.Name != want || info.Width != 40+i {
+			t.Errorf("image %d : %+v", i, info)
+		}
+	}
+	for _, want := range []string{"image-edit.png", "image-edit-2.png"} {
+		edited := decode[media.MediaInfo](t, c.call("POST", "/api/medias/image.png/edit", `{"rotate":90,"save_as":"image-edit.png"}`, 200))
+		if edited.Name != want {
+			t.Errorf("copie %q, attendu %q", edited.Name, want)
+		}
+	}
+	if last := c.activity()[0]; last.Message != "Édition média image-edit-2.png" || last.Files[0] != "medias/image-edit-2.png" {
+		t.Errorf("journal : %+v", last)
+	}
+	// "Replace" still does.
+	if info := decode[media.MediaInfo](t, c.call("POST", "/api/medias/image.png/edit", `{"rotate":90}`, 200)); info.Name != "image.png" {
+		t.Errorf("remplacement sous le nom %q", info.Name)
 	}
 }
 

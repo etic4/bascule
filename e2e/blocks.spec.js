@@ -147,13 +147,18 @@ test.describe('Blocs', () => {
   test('une image collée est envoyée dans les médias', async ({ page }) => {
     await editor(page).click();
     const data = makePng(50, 50).toString('base64');
-    await editor(page).evaluate((el, base64) => {
+    const paste = () => editor(page).evaluate((el, base64) => {
       const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
       const clipboardData = new DataTransfer();
       clipboardData.items.add(new File([bytes], 'collage.png', { type: 'image/png' }));
       el.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
     }, data);
+    await paste();
     await expect(editor(page).locator('img.pm-image')).toHaveAttribute('src', '/medias/collage.png');
+    // Une autre image du même nom ne remplace pas la première.
+    await paste();
+    await expect(editor(page).locator('img.pm-image[src="/medias/collage-2.png"]')).toBeVisible();
+    await expect(editor(page).locator('img.pm-image')).toHaveCount(2);
     expect(siteFileExists('medias/collage.png')).toBe(true);
   });
 

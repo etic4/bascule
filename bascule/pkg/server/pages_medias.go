@@ -70,7 +70,7 @@ func (s *Server) uploadMedias(c echo.Context) error {
 	return s.partMedias(c)
 }
 
-func (s *Server) saveMedia(username string, file *multipart.FileHeader) (info *media.MediaInfo, err error) {
+func (s *Server) saveMedia(username string, file *multipart.FileHeader) (*media.MediaInfo, error) {
 	src, err := file.Open()
 	if err != nil {
 		return nil, err
@@ -80,11 +80,19 @@ func (s *Server) saveMedia(username string, file *multipart.FileHeader) (info *m
 	if err != nil {
 		return nil, err
 	}
-	name := media.SanitizeFilename(file.Filename)
-	err = s.mutate(username, func() error {
-		info, err = media.SaveUpload(s.ProjectRoot, name, src, config)
-		return err
-	}, fmt.Sprintf("Upload média %s", name), []string{path.Join("medias", name)})
+	return s.writeMedia(username, "Upload média", func() (*media.MediaInfo, error) {
+		return media.SaveUpload(s.ProjectRoot, file.Filename, src, config)
+	})
+}
+
+// writeMedia is mutate for a media whose name is only known once it is written.
+func (s *Server) writeMedia(username, action string, writeFn func() (*media.MediaInfo, error)) (info *media.MediaInfo, err error) {
+	err = s.mutateNamed(username, func() (string, []string, error) {
+		if info, err = writeFn(); err != nil {
+			return "", nil, err
+		}
+		return action + " " + info.Name, []string{path.Join("medias", info.Name)}, nil
+	})
 	return info, err
 }
 

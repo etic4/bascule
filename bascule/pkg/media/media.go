@@ -55,7 +55,8 @@ func ProcessedDir(root string) string {
 	return filepath.Join(root, "public", "medias")
 }
 
-// SaveUpload saves an uploaded file and processes variants.
+// SaveUpload saves an uploaded file, under a name that is still free, and
+// processes variants.
 func SaveUpload(root string, filename string, reader io.Reader, config Config) (*MediaInfo, error) {
 	mediaDir := MediaDir(root)
 	if err := os.MkdirAll(mediaDir, 0755); err != nil {
@@ -63,7 +64,7 @@ func SaveUpload(root string, filename string, reader io.Reader, config Config) (
 	}
 
 	// Sanitize filename
-	filename = SanitizeFilename(filename)
+	filename = freeName(mediaDir, SanitizeFilename(filename))
 	destPath := filepath.Join(mediaDir, filename)
 
 	// Save original file
@@ -251,7 +252,8 @@ type ResizeDims struct {
 	Height int `json:"height"`
 }
 
-// EditImage applies editing operations to an image and saves the result.
+// EditImage applies editing operations to an image and saves the result: in place
+// of the image, or in another file whose name is still free.
 func EditImage(root, filename string, req EditRequest, config Config) (*MediaInfo, error) {
 	srcPath := filepath.Join(MediaDir(root), filename)
 	img, err := imaging.Open(srcPath)
@@ -298,7 +300,7 @@ func EditImage(root, filename string, req EditRequest, config Config) (*MediaInf
 	// Determine output filename
 	outFilename := filename
 	if req.SaveAs != "" {
-		outFilename = SanitizeFilename(req.SaveAs)
+		outFilename = freeName(MediaDir(root), SanitizeFilename(req.SaveAs))
 	}
 	outPath := filepath.Join(MediaDir(root), outFilename)
 
@@ -329,6 +331,19 @@ func SanitizeFilename(name string) string {
 	// Replace spaces with dashes
 	name = strings.ReplaceAll(name, " ", "-")
 	return name
+}
+
+// freeName adds a number to the name if it is taken: "photo-2.png". The pages
+// refer to the medias by their name, so a new file must not replace another one.
+func freeName(dir, name string) string {
+	ext := filepath.Ext(name)
+	free := name
+	for n := 2; ; n++ {
+		if _, err := os.Lstat(filepath.Join(dir, free)); err != nil {
+			return free
+		}
+		free = fmt.Sprintf("%s-%d%s", strings.TrimSuffix(name, ext), n, ext)
+	}
 }
 
 func reduceOriginal(path string, maxWidth int, quality int) error {
