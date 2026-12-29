@@ -168,5 +168,8 @@ func (s *UserStore) saveUnlocked() error {
 	if err != nil {
 		return err
 	}
+	if err := os.MkdirAll(filepath.Dir(s.path), 0700); err != nil {
+		return err
+	}
 	return os.WriteFile(s.path, data, 0600)
 }

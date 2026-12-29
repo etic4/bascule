@@ -115,3 +115,25 @@ func TestUserStoreLegacyFallback(t *testing.T) {
 		t.Errorf(".bascule/users.json should exist: %v", err)
 	}
 }
+
+// create-admin est lancé sur un site neuf, avant tout démarrage du serveur.
+func TestCreateUserOnNewSite(t *testing.T) {
+	dir := t.TempDir()
+	if err := NewUserStore(dir).CreateUser("alice", "secret", "admin"); err != nil {
+		t.Fatal(err)
+	}
+	store := NewUserStore(dir)
+	if err := store.Load(); err != nil {
+		t.Fatal(err)
+	}
+	if store.FindUser("alice") == nil {
+		t.Error("compte non enregistré")
+	}
+	info, err := os.Stat(filepath.Join(dir, ".bascule"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Mode().Perm() != 0700 {
+		t.Errorf("permissions de .bascule = %o, attendu 0700", info.Mode().Perm())
+	}
+}
