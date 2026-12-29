@@ -29,7 +29,8 @@ async function admin(page, name) {
 
 export async function tree(page) {
   await openSidebar(page);
-  if (!(await page.locator('.sidebar-section').count())) await page.locator('.sidebar-nav-item').nth(1).click();
+  const content = page.locator('.sidebar-nav-item').nth(1);
+  if (!(await content.locator('.section-chevron.open').count())) await content.click();
   await expect(page.locator('.sidebar-section').first()).toBeVisible();
 }
 
@@ -109,7 +110,7 @@ export const ADMIN_PAGES = {
   'retouche-image': async (p) => { await admin(p, 'medias'); await media(p, 'potager').getByTitle('Modifier').click(); },
   'recadrage': async (p) => { await admin(p, 'medias'); await media(p, 'potager').getByTitle('Modifier').click(); await p.locator('.image-editor-dialog').getByTitle('Recadrer').click(); },
   ...HISTORY,
-  'historique-details': async (p) => { await snapshot(p); await p.locator('.snapshot-entry button').first().click(); },
+  'historique-details': async (p) => { await snapshot(p); await p.locator('.snapshot-entry button').first().click(); await expect(p.locator('.snapshot-changes')).toBeVisible(); },
   'historique-restaurer-site': async (p) => { await snapshot(p); await p.getByRole('button', { name: 'Restaurer le site' }).first().click(); },
 };
 
@@ -118,7 +119,7 @@ export const EDITOR = {
   'menu-ajouter': async (p) => { await tree(p); await p.locator('.sidebar-section-title', { hasText: 'Journal' }).locator('.sidebar-section-add').click(); await expect(p.locator('.sidebar-context-menu')).toBeVisible(); },
   'nouvelle-page': async (p) => {
     await EDITOR['menu-ajouter'](p);
-    await p.locator('.sidebar-context-menu button').first().click();
+    await p.locator('.sidebar-context-menu :is(a, button)').first().click();
     await p.locator('.dialog input[type="text"]').first().fill('Semis');
     await expect(p.locator('.dialog .form-error')).toBeVisible();
   },
@@ -155,6 +156,5 @@ export const LOGGED_OUT = {
 };
 
 export const NO_ACCOUNT = {
-  'bienvenue': async (p) => { await expect(p.locator('.welcome-actions')).toBeVisible(); },
-  'premier-compte': async (p) => { await p.locator('.welcome-actions button').first().click(); await expect(p.locator('#setup-username')).toBeVisible(); },
+  'premier-compte': async (p) => { await expect(p.locator('#setup-code')).toBeVisible(); },
 };

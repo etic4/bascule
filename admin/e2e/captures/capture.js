@@ -86,7 +86,7 @@ async function runGroup(browser, name, group, port) {
     }
     const context = await browser.newContext({ viewport: group.size, locale: 'fr-FR', reducedMotion: 'reduce' });
     context.setDefaultTimeout(5000);
-    const page = await context.newPage();
+    let page = await context.newPage();
     await page.goto(url);
     if (!group.anonymous) {
       await states.login(page);
@@ -94,14 +94,18 @@ async function runGroup(browser, name, group, port) {
       if (group.theme) {
         await states.MAIN.preferences(page);
         await page.locator('.theme-card').nth(group.theme === 'shadcn' ? 1 : 2).click();
+        await page.locator(`html.theme-${group.theme} .theme-card.active`).waitFor();
       }
       if (group.locale) {
         await states.MAIN.preferences(page);
         await page.locator('.pref-select').selectOption(group.locale);
+        await page.locator(`html[lang="${group.locale}"]`).waitFor();
       }
     }
     fs.mkdirSync(path.join(out, name), { recursive: true });
     for (const [state, reach] of Object.entries(group.states)) {
+      await page.close(); // l'état de la barre latérale est propre à l'onglet
+      page = await context.newPage();
       await page.goto(url);
       await page.locator(group.anonymous ? '.login-form' : '.user-menu-btn').waitFor();
       try {
