@@ -59,8 +59,8 @@ func (s *Server) HandleLogin(c echo.Context) error {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "erreur création session"})
 	}
 
+	auth.SetSessionCookie(c, token)
 	return c.JSON(http.StatusOK, map[string]string{
-		"token":    token,
 		"username": user.Username,
 		"role":     user.Role,
 	})
@@ -68,10 +68,11 @@ func (s *Server) HandleLogin(c echo.Context) error {
 
 // HandleLogout — POST /api/logout
 func (s *Server) HandleLogout(c echo.Context) error {
-	token := auth.ExtractToken(c)
+	token := auth.SessionToken(c)
 	if token != "" {
 		s.Sessions.Delete(token)
 	}
+	auth.ClearSessionCookie(c)
 	return c.JSON(http.StatusOK, map[string]string{"status": "ok"})
 }
 
@@ -79,7 +80,7 @@ func (s *Server) HandleLogout(c echo.Context) error {
 // Heartbeat client : prolonge la TTL de la session courante.
 // Seule voie de prolongation — RequireAuth ne touche pas la session.
 func (s *Server) HandlePing(c echo.Context) error {
-	token := auth.ExtractToken(c)
+	token := auth.SessionToken(c)
 	if !s.Sessions.Touch(token) {
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "session expirée"})
 	}
@@ -180,9 +181,9 @@ func (s *Server) HandleSetup(c echo.Context) error {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "erreur création session"})
 	}
 
+	auth.SetSessionCookie(c, token)
 	return c.JSON(http.StatusCreated, map[string]string{
 		"status":   "ok",
-		"token":    token,
 		"username": req.Username,
 		"role":     "admin",
 	})

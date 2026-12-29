@@ -9,29 +9,27 @@ import { pngSize } from './png.js';
 const API = `${BASE_URL}/api`;
 
 // Fixture auto-logout : appelée pour chaque test (auto: true). Après le test,
-// récupère le token depuis localStorage et appelle POST /api/logout pour
+// récupère le cookie de session et appelle POST /api/logout pour
 // libérer la session côté serveur — indispensable avec le verrou de session
 // unique (sinon le test suivant se heurte à un 423 au login).
 export const test = base.extend({
   autoLogout: [async ({ page }, use) => {
     await use();
     try {
-      const token = await page.evaluate(
-        () => localStorage.getItem('bascule-token')
-      );
-      if (token) {
+      const cookie = await sessionCookie(page);
+      if (cookie) {
         await fetch(`${API}/logout`, {
           method: 'POST',
-          headers: { Authorization: `Bearer ${token}` },
+          headers: { Cookie: cookie },
         });
       }
     } catch {
       // page fermée, contexte détruit, ou fetch réseau en vol : on n'a plus
       // rien à nettoyer, silencieux.
     }
-    // Le token module-level est désormais invalide — laisse apiLogin se
+    // Le cookie module-level est désormais invalide — laisse apiLogin se
     // refaire au prochain test s'il en a besoin (ou loginViaUI le repeuple).
-    authToken = null;
+    authCookie = null;
   }, { auto: true }],
 });
 
@@ -42,10 +40,17 @@ export function resetContent() {
   resetTestContent();
 }
 
-/** Token de session pour les appels API directs */
-let authToken = null;
+/** Cookie de session (« nom=valeur ») pour les appels API directs */
+let authCookie = null;
 
-/** Connecte l'admin via l'API et retourne le token */
+/** Cookie de session du navigateur, ou null */
+async function sessionCookie(page) {
+  const cookies = await page.context().cookies(BASE_URL);
+  const cookie = cookies.find((c) => c.name.startsWith('bascule_session'));
+  return cookie ? `${cookie.name}=${cookie.value}` : null;
+}
+
+/** Connecte l'admin via l'API et garde le cookie de session */
 export async function apiLogin(username = 'admin', password = 'admin123') {
   const res = await fetch(`${API}/login`, {
     method: 'POST',
@@ -53,9 +58,7 @@ export async function apiLogin(username = 'admin', password = 'admin123') {
     body: JSON.stringify({ username, password }),
   });
   if (!res.ok) throw new Error(`API login failed: ${res.status}`);
-  const data = await res.json();
-  authToken = data.token;
-  return data;
+  authCookie = res.headers.get('set-cookie').split(';')[0];
 }
 
 /** Connecte l'admin via le formulaire de login dans le navigateur */
@@ -67,28 +70,28 @@ export async function loginViaUI(page, username = 'admin', password = 'admin123'
   await page.click('button[type="submit"]');
   // Attendre que la sidebar se charge (= connecté)
   await waitForSidebar(page);
-  // Partager le token UI avec les helpers apiGet/apiPost/apiDelete — le verrou
+  // Partager le cookie du navigateur avec les helpers apiGet/apiPost/apiDelete — le verrou
   // de session unique interdit de créer une deuxième session en parallèle.
-  authToken = await page.evaluate(() => localStorage.getItem('bascule-token'));
+  authCookie = await sessionCookie(page);
 }
 
 /** Appel API direct (pour setup/vérification dans les tests) */
 export async function apiGet(path) {
-  if (!authToken) await apiLogin();
+  if (!authCookie) await apiLogin();
   const res = await fetch(`${API}${path}`, {
-    headers: { 'Authorization': `Bearer ${authToken}` },
+    headers: { Cookie: authCookie },
   });
   if (!res.ok) throw new Error(`API GET ${path}: ${res.status}`);
   return res.json();
 }
 
 export async function apiPost(path, body) {
-  if (!authToken) await apiLogin();
+  if (!authCookie) await apiLogin();
   const res = await fetch(`${API}${path}`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'Authorization': `Bearer ${authToken}`,
+      Cookie: authCookie,
     },
     body: JSON.stringify(body),
   });
@@ -97,10 +100,10 @@ export async function apiPost(path, body) {
 }
 
 export async function apiDelete(path) {
-  if (!authToken) await apiLogin();
+  if (!authCookie) await apiLogin();
   const res = await fetch(`${API}${path}`, {
     method: 'DELETE',
-    headers: { 'Authorization': `Bearer ${authToken}` },
+    headers: { Cookie: authCookie },
   });
   if (!res.ok) throw new Error(`API DELETE ${path}: ${res.status}`);
   return res.json();
@@ -220,7 +223,7 @@ export async function logoutViaUI(page) {
   await page.locator('.user-menu-btn').click();
   await page.locator('.user-dropdown').getByText('Déconnexion').click();
   await expect(page.locator('#login-username')).toBeVisible();
-  authToken = null;
+  authCookie = null;
 }
 
 /** Place la sélection sur un texte de l'éditeur */

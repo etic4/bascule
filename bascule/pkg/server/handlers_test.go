@@ -71,9 +71,23 @@ func loginAndGetToken(t *testing.T, srv *Server, e *echo.Echo) string {
 		t.Fatalf("login status = %d, body = %s", rec.Code, rec.Body.String())
 	}
 
-	var resp map[string]string
-	json.Unmarshal(rec.Body.Bytes(), &resp)
-	return resp["token"]
+	return sessionToken(t, rec)
+}
+
+// sessionToken returns the token of the session cookie set by a response.
+func sessionToken(t *testing.T, rec *httptest.ResponseRecorder) string {
+	t.Helper()
+	for _, cookie := range rec.Result().Cookies() {
+		if cookie.Name == "bascule_session" && cookie.Value != "" {
+			return cookie.Value
+		}
+	}
+	t.Fatalf("aucun cookie de session : %v", rec.Header())
+	return ""
+}
+
+func sessionCookie(token string) *http.Cookie {
+	return &http.Cookie{Name: "bascule_session", Value: token}
 }
 
 func authedRequest(method, path string, body string, token string) *http.Request {
@@ -84,7 +98,7 @@ func authedRequest(method, path string, body string, token string) *http.Request
 	} else {
 		req = httptest.NewRequest(method, path, nil)
 	}
-	req.Header.Set("Authorization", "Bearer "+token)
+	req.AddCookie(sessionCookie(token))
 	return req
 }
 
@@ -106,9 +120,10 @@ func TestLoginSuccess(t *testing.T) {
 
 	var resp map[string]string
 	json.Unmarshal(rec.Body.Bytes(), &resp)
-	if resp["token"] == "" {
-		t.Error("token should not be empty")
+	if _, ok := resp["token"]; ok {
+		t.Error("le token ne doit être que dans le cookie, hors de portée du JavaScript")
 	}
+	sessionToken(t, rec)
 	if resp["username"] != "admin" {
 		t.Errorf("username = %q", resp["username"])
 	}
@@ -253,9 +268,7 @@ func TestCreateUserEditorForbidden(t *testing.T) {
 	rec := httptest.NewRecorder()
 	e.ServeHTTP(rec, req)
 
-	var resp map[string]string
-	json.Unmarshal(rec.Body.Bytes(), &resp)
-	editorToken := resp["token"]
+	editorToken := sessionToken(t, rec)
 
 	// Try to create user as editor
 	body = `{"username":"new","password":"pass","role":"editor"}`

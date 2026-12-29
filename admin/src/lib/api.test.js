@@ -236,7 +236,7 @@ describe('publishStatus refresh event-driven', () => {
 
   it('ne déclenche PAS le refresh sur /login', async () => {
     const { login } = await import('./api.js');
-    globalThis.fetch.mockResolvedValue(mockResponse({ token: 't', username: 'a', role: 'admin' }));
+    globalThis.fetch.mockResolvedValue(mockResponse({ username: 'a', role: 'admin' }));
     await login('a', 'b');
     await flushAsync();
     expect(publishRefreshMock).not.toHaveBeenCalled();

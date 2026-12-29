@@ -42,7 +42,6 @@ Disponible uniquement si aucun utilisateur n'existe. Protégé par rate limiting
 ```json
 {
   "status": "ok",
-  "token": "abc123...",
   "username": "admin",
   "role": "admin"
 }
@@ -71,13 +70,12 @@ Protégé par rate limiting (5 tentatives/minute).
 
 ```json
 {
-  "token": "abc123...",
   "username": "admin",
   "role": "admin"
 }
 ```
 
-Le token doit être envoyé dans les requêtes suivantes via `Authorization: Bearer <token>`.
+La réponse pose le cookie de session, à renvoyer dans les requêtes suivantes.
 
 Si une session est déjà active, la connexion est refusée avec un `423 Locked` (une seule session à la fois).
 
@@ -87,7 +85,7 @@ Si une session est déjà active, la connexion est refusée avec un `423 Locked`
 POST /api/logout
 ```
 
-Invalide la session. Le token extrait de la requête est supprimé.
+Invalide la session et efface son cookie.
 
 ### Utilisateur courant
 

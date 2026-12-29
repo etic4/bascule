@@ -1,6 +1,6 @@
 <script>
   import { setupFirstUser } from '../lib/api.js';
-  import { loginWithToken } from '../lib/stores/auth.svelte.js';
+  import { loggedInBySetup } from '../lib/stores/auth.svelte.js';
   import { t } from '../lib/stores/i18n.svelte.js';
 
   let { onBack } = $props();
@@ -22,7 +22,7 @@
     submitting = true;
     try {
       const result = await setupFirstUser(username, password);
-      loginWithToken(result.token, result.username, result.role);
+      loggedInBySetup(result.username, result.role);
     } catch (err) {
       error = typeof err === 'string' ? err : t('error');
     } finally {

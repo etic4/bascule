@@ -1,33 +1,22 @@
 /** État d'authentification */
-import { login as apiLogin, logout as apiLogout, getMe, getSetupStatus, setTokenGetter } from '../api.js';
+import { login as apiLogin, logout as apiLogout, getMe, getSetupStatus } from '../api.js';
 
 let user = $state(null);       // { username, role } ou null
-let token = $state(null);      // token de session
+let anonymous = $state(false); // accès sans compte
 let loading = $state(true);    // vérification initiale en cours
 let error = $state(null);
 let needsSetup = $state(false);
 
-const TOKEN_KEY = 'bascule-token';
-
-// Connecter le getter de token à api.js
-setTokenGetter(() => token);
-
 export function getAuthState() {
   return {
     get user() { return user; },
-    get token() { return token; },
     get loading() { return loading; },
     get error() { return error; },
     get isAuthenticated() { return !!user; },
     get isAdmin() { return user?.role === 'admin'; },
     get needsSetup() { return needsSetup; },
-    get hasToken() { return !!token; },
+    get hasAccount() { return !!user && !anonymous; },
   };
-}
-
-/** Retourne le token courant (utilisé par api.js) */
-export function getToken() {
-  return token;
 }
 
 /** Connexion */
@@ -35,9 +24,7 @@ export async function login(username, password) {
   error = null;
   try {
     const result = await apiLogin(username, password);
-    token = result.token;
     user = { username: result.username, role: result.role };
-    localStorage.setItem(TOKEN_KEY, token);
   } catch (e) {
     error = typeof e === 'string' ? e : e.message || 'Erreur de connexion';
     throw e;
@@ -51,9 +38,7 @@ export async function logout() {
   } catch (_) {
     // ignorer les erreurs de logout
   }
-  token = null;
   user = null;
-  localStorage.removeItem(TOKEN_KEY);
 }
 
 /** Vérifie la session au démarrage */
@@ -70,19 +55,11 @@ export async function checkSession() {
     // si l'endpoint n'existe pas, continuer normalement
   }
 
-  const savedToken = localStorage.getItem(TOKEN_KEY);
-  if (!savedToken) {
-    loading = false;
-    return;
-  }
-  token = savedToken;
   try {
     const me = await getMe();
     user = { username: me.username, role: me.role };
   } catch (_) {
-    // token invalide/expiré
-    token = null;
-    localStorage.removeItem(TOKEN_KEY);
+    // pas de session, ou session expirée
   } finally {
     loading = false;
   }
@@ -96,13 +73,12 @@ export function setupCompleted() {
 /** Continuer sans créer d'utilisateur (accès anonyme) */
 export function skipAuth() {
   user = { username: 'anonymous', role: 'admin' };
+  anonymous = true;
   needsSetup = false;
 }
 
-/** Auto-login avec un token retourné par le setup */
-export function loginWithToken(newToken, username, role) {
-  token = newToken;
+/** Après la création du premier compte, qui ouvre aussi la session */
+export function loggedInBySetup(username, role) {
   user = { username, role };
-  localStorage.setItem(TOKEN_KEY, token);
   needsSetup = false;
 }

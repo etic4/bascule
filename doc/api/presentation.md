@@ -8,12 +8,7 @@ Toutes les réponses sont au format JSON. Les requêtes qui envoient des donnée
 
 ## Authentification
 
-Les routes protégées nécessitent un token de session, transmis de deux manières :
-
-- **En-tête HTTP** : `Authorization: Bearer <token>`
-- **Cookie** : `bascule_session=<token>`
-
-Le token est obtenu via `POST /api/login`.
+Les routes protégées nécessitent le cookie de session posé par `POST /api/login`. Il s'appelle `bascule_session`, suivi du port quand l'adresse en contient un : `bascule_session_8090`.
 
 ### Routes publiques
 
@@ -28,7 +23,7 @@ Seules quatre routes sont accessibles sans authentification :
 
 ### Routes protégées
 
-Toutes les autres routes nécessitent un token valide.
+Toutes les autres routes nécessitent une session valide.
 
 ### Routes admin uniquement
 

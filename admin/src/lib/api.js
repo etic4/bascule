@@ -1,14 +1,6 @@
 // api.js — appels fetch vers le backend Go
 const API_BASE = '/api';
 
-/** Injecté par le store auth — retourne le token courant */
-let tokenGetter = () => null;
-
-/** Appelé par le store auth pour fournir l'accès au token */
-export function setTokenGetter(fn) {
-  tokenGetter = fn;
-}
-
 // Chemins qui ne doivent PAS déclencher le refresh /api/publish-status
 // (éviter boucles, éviter refresh inutiles).
 const REFRESH_EXCLUDED_PATHS = /^\/(login|logout|setup|me|ping)/;
@@ -28,11 +20,6 @@ async function triggerPublishStatusRefresh() {
 
 async function request(method, path, body) {
   const headers = { 'Content-Type': 'application/json' };
-  const token = tokenGetter();
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-
   const opts = { method, headers };
   if (body !== undefined) {
     opts.body = JSON.stringify(body);
@@ -175,15 +162,8 @@ export async function uploadMedia(file) {
   const formData = new FormData();
   formData.append('file', file);
 
-  const headers = {};
-  const token = tokenGetter();
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-
   const res = await fetch(`${API_BASE}/medias`, {
     method: 'POST',
-    headers,
     body: formData,
   });
   const text = await res.text();
@@ -262,14 +242,9 @@ export function buildSite() {
 }
 
 export async function previewPage(path, frontMatter, markdown) {
-  const headers = { 'Content-Type': 'application/json' };
-  const token = tokenGetter();
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
   const res = await fetch(`${API_BASE}/preview`, {
     method: 'POST',
-    headers,
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ path, front_matter: frontMatter, markdown }),
   });
   if (!res.ok) {

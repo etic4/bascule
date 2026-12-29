@@ -173,13 +173,17 @@ func TestSetupCreatesFirstAdminOnly(t *testing.T) {
 		t.Fatal("un site sans compte doit demander la configuration")
 	}
 	c.call("POST", "/api/setup", `{"username":"","password":""}`, 400)
-	resp := decode[map[string]string](t, c.call("POST", "/api/setup", `{"username":"premier","password":"secret"}`, 201))
+	rec := httptest.NewRecorder()
+	c.e.ServeHTTP(rec, authedRequest("POST", "/api/setup", `{"username":"premier","password":"secret"}`, ""))
+	if rec.Code != 201 {
+		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
+	}
 	if status() {
 		t.Error("la configuration ne doit plus être demandée")
 	}
 	c.call("POST", "/api/setup", `{"username":"intrus","password":"secret"}`, 403)
 
-	c.token = resp["token"]
+	c.token = sessionToken(t, rec)
 	me := decode[map[string]string](t, c.call("GET", "/api/me", "", 200))
 	if me["username"] != "premier" || me["role"] != "admin" {
 		t.Errorf("session inattendue : %v", me)
@@ -224,7 +228,7 @@ func (c *apiClient) upload(name string, data []byte) media.MediaInfo {
 
 	req := httptest.NewRequest("POST", "/api/medias", &body)
 	req.Header.Set("Content-Type", form.FormDataContentType())
-	req.Header.Set("Authorization", "Bearer "+c.token)
+	req.AddCookie(sessionCookie(c.token))
 	return decode[media.MediaInfo](c.t, c.do(req, 201))
 }
 

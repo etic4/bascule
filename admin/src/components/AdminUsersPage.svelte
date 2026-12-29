@@ -15,7 +15,7 @@
   let creating = $state(false);
 
   $effect(() => {
-    if (auth.isAdmin && auth.hasToken) loadUsers();
+    if (auth.isAdmin && auth.hasAccount) loadUsers();
   });
 
   async function loadUsers() {

@@ -424,7 +424,7 @@
           </button>
           {#if showUserMenu}
             <div class="user-dropdown" style={dropdownStyle}>
-              {#if auth.hasToken}
+              {#if auth.hasAccount}
                 <button onclick={() => { showUserMenu = false; showChangePassword = true; }}>
                   <Icon name="lock" size={16} />
                   {t('change_password')}

@@ -21,7 +21,7 @@ func TestSpaRouteServesIndex(t *testing.T) {
 
 	// Request / -> should serve index.html
 	req := httptest.NewRequest(http.MethodGet, "/", nil)
-	req.Header.Set("Authorization", "Bearer "+token)
+	req.AddCookie(sessionCookie(token))
 	rec := httptest.NewRecorder()
 	e.ServeHTTP(rec, req)
 

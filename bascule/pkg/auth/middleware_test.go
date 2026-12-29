@@ -17,7 +17,7 @@ func TestRequireAuthValid(t *testing.T) {
 
 	e := echo.New()
 	req := httptest.NewRequest(http.MethodGet, "/", nil)
-	req.Header.Set("Authorization", "Bearer "+token)
+	req.AddCookie(&http.Cookie{Name: "bascule_session", Value: token})
 	rec := httptest.NewRecorder()
 	c := e.NewContext(req, rec)
 

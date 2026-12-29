@@ -22,6 +22,8 @@ test.describe('Session', () => {
   test('la session survit au rechargement, pas à la déconnexion', async ({ page }) => {
     await loginViaUI(page);
     await expect(page.locator('.user-menu-btn')).toContainText('admin');
+    // Le JavaScript de la page n'a pas accès à la session
+    expect(await page.evaluate(() => document.cookie + JSON.stringify(localStorage))).not.toMatch(/session|token/);
     await page.reload();
     await expect(page.locator('.sidebar')).toBeVisible();
 

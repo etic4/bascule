@@ -2,7 +2,6 @@ package auth
 
 import (
 	"net/http"
-	"strings"
 
 	"github.com/labstack/echo/v4"
 )
@@ -19,7 +18,7 @@ func RequireAuth(sessions *SessionStore, users *UserStore) echo.MiddlewareFunc {
 				return next(c)
 			}
 
-			token := ExtractToken(c)
+			token := SessionToken(c)
 			if token == "" {
 				return c.JSON(http.StatusUnauthorized, map[string]string{"error": "authentification requise"})
 			}
@@ -45,19 +44,4 @@ func RequireRole(role string) echo.MiddlewareFunc {
 			return next(c)
 		}
 	}
-}
-
-// ExtractToken extracts the auth token from the request (Authorization header or cookie).
-func ExtractToken(c echo.Context) string {
-	// Try Authorization header
-	auth := c.Request().Header.Get("Authorization")
-	if strings.HasPrefix(auth, "Bearer ") {
-		return auth[7:]
-	}
-	// Try cookie
-	cookie, err := c.Cookie("bascule_session")
-	if err == nil {
-		return cookie.Value
-	}
-	return ""
 }

@@ -263,7 +263,7 @@
         <Icon name="image" size={14} />
         {t('admin_medias')}
       </button>
-      {#if auth.isAdmin && auth.hasToken}
+      {#if auth.isAdmin && auth.hasAccount}
         <button class="sidebar-sub-item" class:active={activeView === 'admin:users'} onclick={() => onAdminNavigate?.('admin:users')}>
           <Icon name="group" size={14} />
           {t('admin_users')}
