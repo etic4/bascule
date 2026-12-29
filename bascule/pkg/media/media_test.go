@@ -205,7 +205,7 @@ func TestSanitizeFilename(t *testing.T) {
 		{"/etc/passwd", "passwd"},
 	}
 	for _, tt := range tests {
-		got := sanitizeFilename(tt.input)
+		got := SanitizeFilename(tt.input)
 		if got != tt.expected {
 			t.Errorf("sanitize(%q) = %q, want %q", tt.input, got, tt.expected)
 		}

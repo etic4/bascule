@@ -62,7 +62,7 @@ func SaveUpload(root string, filename string, reader io.Reader, config Config) (
 	}
 
 	// Sanitize filename
-	filename = sanitizeFilename(filename)
+	filename = SanitizeFilename(filename)
 	destPath := filepath.Join(mediaDir, filename)
 
 	// Save original file
@@ -285,7 +285,7 @@ func EditImage(root, filename string, req EditRequest, config Config) (*MediaInf
 	// Determine output filename
 	outFilename := filename
 	if req.SaveAs != "" {
-		outFilename = sanitizeFilename(req.SaveAs)
+		outFilename = SanitizeFilename(req.SaveAs)
 	}
 	outPath := filepath.Join(MediaDir(root), outFilename)
 
@@ -309,7 +309,8 @@ func EditImage(root, filename string, req EditRequest, config Config) (*MediaInf
 
 // --- Helpers ---
 
-func sanitizeFilename(name string) string {
+// SanitizeFilename returns the name under which a media is saved.
+func SanitizeFilename(name string) string {
 	// Remove path separators
 	name = filepath.Base(name)
 	// Replace spaces with dashes

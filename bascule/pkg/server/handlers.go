@@ -591,14 +591,15 @@ func (s *Server) HandleUploadMedia(c echo.Context) error {
 	}
 
 	username, _ := c.Get("username").(string)
+	filename := media.SanitizeFilename(file.Filename)
 	var info *media.MediaInfo
 	writeFn := func() error {
 		var err error
-		info, err = media.SaveUpload(s.ProjectRoot, file.Filename, src, mediaConfig)
+		info, err = media.SaveUpload(s.ProjectRoot, filename, src, mediaConfig)
 		return err
 	}
-	if err := s.mutate(username, writeFn, fmt.Sprintf("Upload média %s par %s", file.Filename, username),
-		[]string{filepath.Join("medias", file.Filename)}); err != nil {
+	if err := s.mutate(username, writeFn, fmt.Sprintf("Upload média %s par %s", filename, username),
+		[]string{filepath.Join("medias", filename)}); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
 
@@ -650,14 +651,18 @@ func (s *Server) HandleEditMedia(c echo.Context) error {
 	}
 
 	username, _ := c.Get("username").(string)
+	saved := filename
+	if req.SaveAs != "" {
+		saved = media.SanitizeFilename(req.SaveAs)
+	}
 	var info *media.MediaInfo
 	writeFn := func() error {
 		var err error
 		info, err = media.EditImage(s.ProjectRoot, filename, req, mediaConfig)
 		return err
 	}
-	if err := s.mutate(username, writeFn, fmt.Sprintf("Édition média %s par %s", filename, username),
-		[]string{filepath.Join("medias", filename)}); err != nil {
+	if err := s.mutate(username, writeFn, fmt.Sprintf("Édition média %s par %s", saved, username),
+		[]string{filepath.Join("medias", saved)}); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
 
