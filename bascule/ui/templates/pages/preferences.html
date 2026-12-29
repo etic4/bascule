@@ -1,0 +1,43 @@
+{{define "content" -}}
+{{with .Data}}
+<div class="admin-page">
+  <h1 class="admin-page-title">{{icon "settings-3" 20}} {{t "admin_preferences"}}</h1>
+
+  <form class="prefs-section" method="post" action="/admin/preferences">
+    <div class="prefs-label">{{t "language"}}</div>
+    <select name="language" class="pref-select" data-autosubmit>
+      {{range .Languages}}<option value="{{.Code}}"{{if eq .Code lang}} selected{{end}}>{{.Name}}</option>{{end}}
+    </select>
+  </form>
+
+  <form class="prefs-section" method="post" action="/admin/preferences">
+    <div class="prefs-label">{{t "theme_section"}}</div>
+    <div class="theme-cards">
+      {{$current := .Theme.ID}}
+      {{range .Themes}}
+      <button class="theme-card{{if eq .ID $current}} active{{end}}" name="theme" value="{{.ID}}">
+        <span class="theme-swatch" style="background: {{.DefaultAccent}}"></span>
+        <span class="theme-name">{{t (print "theme_" .ID)}}</span>
+      </button>
+      {{end}}
+    </div>
+  </form>
+
+  <div class="prefs-section">
+    <div class="prefs-label">{{t "theme_accent_color"}}</div>
+    <form class="accent-row" method="post" action="/admin/preferences">
+      {{$accent := .Accent}}
+      {{range .Theme.Presets}}
+      <button class="accent-preset{{if eq . $accent}} active{{end}}" style="background: {{.}}" name="accent" value="{{.}}" title="{{.}}"></button>
+      {{end}}
+      <label class="accent-custom" title="{{t "theme_accent_custom"}}">
+        <input type="color" name="accent" value="{{.Accent}}" form="custom-accent" data-autosubmit>
+        {{icon "font-size" 16}}
+      </label>
+      <button class="btn btn-small" name="accent" value="">{{t "theme_accent_reset"}}</button>
+    </form>
+    <form id="custom-accent" method="post" action="/admin/preferences"></form>
+  </div>
+</div>
+{{end}}
+{{- end}}

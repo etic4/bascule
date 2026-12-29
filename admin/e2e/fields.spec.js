@@ -21,7 +21,6 @@ Contenu du premier article.
     await loginViaUI(page);
     await apiPost('/build'); // relit les champs du site
     await page.reload();
-    await page.locator('.sidebar-nav-item').nth(1).click();
   });
 
   test('« × » ne retire que le tag voulu', async ({ page }) => {

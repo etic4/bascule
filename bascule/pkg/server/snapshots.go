@@ -118,19 +118,6 @@ func (s *Server) HandleCreateSnapshot(c echo.Context) error {
 	return c.JSON(status, snap)
 }
 
-// HandleSnapshotChanges — GET /api/snapshots/:id/changes
-func (s *Server) HandleSnapshotChanges(c echo.Context) error {
-	id, err := snapshotID(c)
-	if err != nil {
-		return snapshotError(c, err)
-	}
-	changes, err := s.snapshots.store.Changes(id)
-	if err != nil {
-		return snapshotError(c, err)
-	}
-	return c.JSON(http.StatusOK, changes)
-}
-
 // HandleSnapshotPage — GET /api/snapshots/:id/page?path=content/X.md
 // Reads a page as it was in a snapshot, without restoring it.
 func (s *Server) HandleSnapshotPage(c echo.Context) error {
@@ -172,23 +159,24 @@ func (s *Server) HandleRestoreFile(c echo.Context) error {
 	if role != "admin" && !strings.HasPrefix(req.Path, "content/") && !strings.HasPrefix(req.Path, "medias/") {
 		return c.JSON(http.StatusForbidden, map[string]string{"error": "accès interdit"})
 	}
-	return s.restore(c, "Restauration "+strings.TrimPrefix(req.Path, "content/"), []string{req.Path},
-		func(id int64, author string) (*snapshot.Snapshot, error) {
-			return s.snapshots.store.RestoreFile(id, req.Path, author)
-		})
-}
-
-// HandleRestoreSite — POST /api/snapshots/:id/restore-site (admin only)
-func (s *Server) HandleRestoreSite(c echo.Context) error {
-	return s.restore(c, "Restauration du site", nil, s.snapshots.store.RestoreSite)
-}
-
-func (s *Server) restore(c echo.Context, message string, paths []string, restoreFn func(int64, string) (*snapshot.Snapshot, error)) error {
 	id, err := snapshotID(c)
 	if err != nil {
 		return snapshotError(c, err)
 	}
 	username, _ := c.Get("username").(string)
+	snap, err := s.restore(id, username, "Restauration "+strings.TrimPrefix(req.Path, "content/"), []string{req.Path},
+		func(id int64, author string) (*snapshot.Snapshot, error) {
+			return s.snapshots.store.RestoreFile(id, req.Path, author)
+		})
+	if err != nil {
+		return snapshotError(c, err)
+	}
+	return c.JSON(http.StatusOK, snap)
+}
+
+// restore puts files back as they were in a snapshot. The state it replaces is
+// recorded first.
+func (s *Server) restore(id int64, username, message string, paths []string, restoreFn func(int64, string) (*snapshot.Snapshot, error)) (*snapshot.Snapshot, error) {
 	var snap *snapshot.Snapshot
 	writeFn := func() error {
 		// Recorded here, pending changes keep their own authors.
@@ -200,13 +188,13 @@ func (s *Server) restore(c echo.Context, message string, paths []string, restore
 		return err
 	}
 	if err := s.mutate(username, writeFn, fmt.Sprintf("%s (snapshot %d)", message, id), paths); err != nil {
-		return snapshotError(c, err)
+		return nil, err
 	}
 	// The templates may have changed.
 	if err := s.InitSchema(); err != nil {
 		log.Printf("schéma après restauration : %v", err)
 	}
-	return c.JSON(http.StatusOK, snap)
+	return snap, nil
 }
 
 // HandleBackup — GET /api/backup (admin only)

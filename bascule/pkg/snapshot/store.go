@@ -203,6 +203,15 @@ func getSnapshot(tx *sql.Tx, where string, args ...any) (*Snapshot, error) {
 	return &found[0], nil
 }
 
+// Get returns a snapshot.
+func (s *Store) Get(id int64) (snap *Snapshot, err error) {
+	err = s.inTx(func(tx *sql.Tx) error {
+		snap, err = getSnapshot(tx, "WHERE s.id = ?", id)
+		return err
+	})
+	return snap, err
+}
+
 // List returns the most recent snapshots, newest first.
 func (s *Store) List(limit int) (list []Snapshot, err error) {
 	err = s.inTx(func(tx *sql.Tx) error {

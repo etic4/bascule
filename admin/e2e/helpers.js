@@ -9,7 +9,7 @@ import { pngSize } from './png.js';
 const API = `${BASE_URL}/api`;
 
 // Fixture auto-logout : appelée pour chaque test (auto: true). Après le test,
-// récupère le cookie de session et appelle POST /api/logout pour
+// récupère le cookie de session et appelle POST /admin/logout pour
 // libérer la session côté serveur — indispensable avec le verrou de session
 // unique (sinon le test suivant se heurte à un 423 au login).
 export const test = base.extend({
@@ -18,9 +18,10 @@ export const test = base.extend({
     try {
       const cookie = await sessionCookie(page);
       if (cookie) {
-        await fetch(`${API}/logout`, {
+        await fetch(`${BASE_URL}/admin/logout`, {
           method: 'POST',
           headers: { Cookie: cookie },
+          redirect: 'manual',
         });
       }
     } catch {
@@ -44,7 +45,7 @@ export function resetContent() {
 let authCookie = null;
 
 /** Cookie de session du navigateur, ou null */
-async function sessionCookie(page) {
+export async function sessionCookie(page) {
   const cookies = await page.context().cookies(BASE_URL);
   const cookie = cookies.find((c) => c.name.startsWith('bascule_session'));
   return cookie ? `${cookie.name}=${cookie.value}` : null;
@@ -52,27 +53,32 @@ async function sessionCookie(page) {
 
 /** Connecte l'admin via l'API et garde le cookie de session */
 export async function apiLogin(username = 'admin', password = 'admin123') {
-  const res = await fetch(`${API}/login`, {
+  const res = await fetch(`${BASE_URL}/admin/login`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password }),
+    body: new URLSearchParams({ username, password }),
+    redirect: 'manual',
   });
-  if (!res.ok) throw new Error(`API login failed: ${res.status}`);
+  if (res.status !== 303) throw new Error(`API login failed: ${res.status}`);
   authCookie = res.headers.get('set-cookie').split(';')[0];
 }
 
-/** Connecte l'admin via le formulaire de login dans le navigateur */
-export async function loginViaUI(page, username = 'admin', password = 'admin123') {
+/** Remplit le formulaire de connexion et attend le tableau de bord */
+export async function login(page, username = 'admin', password = 'admin123') {
   await page.goto('/');
   await page.waitForSelector('#login-username', { timeout: 5000 });
   await page.fill('#login-username', username);
   await page.fill('#login-password', password);
-  await page.click('button[type="submit"]');
-  // Attendre que la sidebar se charge (= connecté)
-  await waitForSidebar(page);
+  await page.getByRole('button', { name: 'Se connecter' }).click();
+  await page.waitForSelector('.user-menu-btn', { timeout: 5000 });
   // Partager le cookie du navigateur avec les helpers apiGet/apiPost/apiDelete — le verrou
   // de session unique interdit de créer une deuxième session en parallèle.
   authCookie = await sessionCookie(page);
+}
+
+/** Se connecte et déplie l'arbre de contenu */
+export async function loginViaUI(page, username, password) {
+  await login(page, username, password);
+  await waitForSidebar(page);
 }
 
 /** Appel API direct (pour setup/vérification dans les tests) */
@@ -115,10 +121,9 @@ export async function apiDelete(path) {
  *  `.sidebar-section` voient les sections. */
 export async function waitForSidebar(page) {
   await page.waitForSelector('.sidebar', { timeout: 5000 });
-  if ((await page.locator('.sidebar-section').count()) === 0) {
-    // Cible le bouton "Contenu" (deuxième .sidebar-nav-item) pour déplier l'arbre.
-    await page.locator('.sidebar-nav-item').nth(1).click();
-  }
+  // Bouton "Contenu" (deuxième .sidebar-nav-item). L'arbre reste déplié d'une page à l'autre.
+  const content = page.locator('.sidebar-nav-item').nth(1);
+  if ((await content.locator('.section-chevron.open').count()) === 0) await content.click();
   await page.waitForSelector('.sidebar-section', { timeout: 5000 });
 }
 
@@ -137,6 +142,12 @@ export async function waitForEditor(page) {
   await page.waitForSelector('.ProseMirror', { timeout: 5000 });
 }
 
+/** Ouvre un écran encore dans la SPA */
+export async function openSpa(page) {
+  await page.goto('/?view=admin:medias');
+  await waitForSidebar(page);
+}
+
 /** Récupère le texte du front matter (champ titre) */
 export async function getFrontMatterTitle(page) {
   return page.inputValue('.frontmatter-form input[type="text"]');
@@ -152,7 +163,7 @@ export async function addContent(page, sectionTitle, action) {
   const section = page.locator(`.sidebar-section-title:has-text("${sectionTitle}")`);
   await section.locator('.sidebar-section-add').click();
   await page.locator('.sidebar-context-menu').waitFor({ state: 'visible' });
-  await page.locator(`.sidebar-context-menu button:has-text("${action}")`).click();
+  await page.locator(`.sidebar-context-menu :is(a, button):has-text("${action}")`).click();
 }
 
 /** Remplit le dialogue de création de contenu (titre → slug auto-généré) */

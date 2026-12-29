@@ -19,63 +19,6 @@ import (
 
 // --- Auth handlers ---
 
-type loginRequest struct {
-	Username string `json:"username"`
-	Password string `json:"password"`
-}
-
-// HandleLogin — POST /api/login
-func (s *Server) HandleLogin(c echo.Context) error {
-	var req loginRequest
-	if err := c.Bind(&req); err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "JSON invalide"})
-	}
-	if req.Username == "" || req.Password == "" {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "identifiants requis"})
-	}
-
-	user := s.Users.FindUser(req.Username)
-	if user == nil || !auth.VerifyPassword(user.Hash, req.Password) {
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "identifiants invalides"})
-	}
-
-	// Single-session lock: refuse login if any session is already active.
-	// Refus systématique, même pour le même user — l'ancienne session
-	// expirera naturellement via heartbeat (≤ TTL sans ping).
-	// loginMu sérialise check + create pour garantir l'atomicité sous
-	// requêtes concurrentes.
-	s.loginMu.Lock()
-	if other, since, locked := s.Sessions.HasAnyActiveSession(); locked {
-		s.loginMu.Unlock()
-		return c.JSON(http.StatusLocked, map[string]any{
-			"error": "session_occupee",
-			"user":  other,
-			"since": since.Format(time.RFC3339),
-		})
-	}
-	token, err := s.Sessions.Create(user.Username, user.Role)
-	s.loginMu.Unlock()
-	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "erreur création session"})
-	}
-
-	auth.SetSessionCookie(c, token)
-	return c.JSON(http.StatusOK, map[string]string{
-		"username": user.Username,
-		"role":     user.Role,
-	})
-}
-
-// HandleLogout — POST /api/logout
-func (s *Server) HandleLogout(c echo.Context) error {
-	token := auth.SessionToken(c)
-	if token != "" {
-		s.Sessions.Delete(token)
-	}
-	auth.ClearSessionCookie(c)
-	return c.JSON(http.StatusOK, map[string]string{"status": "ok"})
-}
-
 // HandlePing — POST /api/ping
 // Heartbeat client : prolonge la TTL de la session courante.
 // Seule voie de prolongation — RequireAuth ne touche pas la session.
@@ -94,98 +37,6 @@ func (s *Server) HandleMe(c echo.Context) error {
 	return c.JSON(http.StatusOK, map[string]string{
 		"username": username,
 		"role":     role,
-	})
-}
-
-// HandleCreateUser — POST /api/users (admin only)
-func (s *Server) HandleCreateUser(c echo.Context) error {
-	var req struct {
-		Username string `json:"username"`
-		Password string `json:"password"`
-		Role     string `json:"role"`
-	}
-	if err := c.Bind(&req); err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "JSON invalide"})
-	}
-	if req.Username == "" || req.Password == "" {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "username et password requis"})
-	}
-	if req.Role == "" {
-		req.Role = "editor"
-	}
-	if req.Role != "admin" && req.Role != "editor" {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "rôle invalide (admin ou editor)"})
-	}
-
-	if err := s.Users.CreateUser(req.Username, req.Password, req.Role); err != nil {
-		return c.JSON(http.StatusConflict, map[string]string{"error": err.Error()})
-	}
-	return c.JSON(http.StatusCreated, map[string]string{"status": "ok"})
-}
-
-// HandleListUsers — GET /api/users (admin only)
-func (s *Server) HandleListUsers(c echo.Context) error {
-	return c.JSON(http.StatusOK, s.Users.ListUsers())
-}
-
-// HandleDeleteUser — DELETE /api/users/:username (admin only)
-func (s *Server) HandleDeleteUser(c echo.Context) error {
-	username := c.Param("username")
-	if username == "" {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "username requis"})
-	}
-
-	// Prevent deleting yourself
-	currentUser, _ := c.Get("username").(string)
-	if username == currentUser {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "impossible de supprimer votre propre compte"})
-	}
-
-	if err := s.Users.DeleteUser(username); err != nil {
-		return c.JSON(http.StatusNotFound, map[string]string{"error": err.Error()})
-	}
-	return c.JSON(http.StatusOK, map[string]string{"status": "ok"})
-}
-
-// --- Setup handlers ---
-
-// HandleSetupStatus — GET /api/setup/status (public)
-func (s *Server) HandleSetupStatus(c echo.Context) error {
-	return c.JSON(http.StatusOK, map[string]bool{"setup_required": !s.Users.HasUsers()})
-}
-
-// HandleSetup — POST /api/setup (public, rate-limited)
-func (s *Server) HandleSetup(c echo.Context) error {
-	if s.Users.HasUsers() {
-		return c.JSON(http.StatusForbidden, map[string]string{"error": "setup déjà effectué"})
-	}
-
-	var req struct {
-		Username string `json:"username"`
-		Password string `json:"password"`
-	}
-	if err := c.Bind(&req); err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "JSON invalide"})
-	}
-	if req.Username == "" || req.Password == "" {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "username et password requis"})
-	}
-
-	if err := s.Users.CreateUser(req.Username, req.Password, "admin"); err != nil {
-		return c.JSON(http.StatusConflict, map[string]string{"error": err.Error()})
-	}
-
-	// Auto-login: create session for the new user
-	token, err := s.Sessions.Create(req.Username, "admin")
-	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "erreur création session"})
-	}
-
-	auth.SetSessionCookie(c, token)
-	return c.JSON(http.StatusCreated, map[string]string{
-		"status":   "ok",
-		"username": req.Username,
-		"role":     "admin",
 	})
 }
 
@@ -599,17 +450,6 @@ func (s *Server) HandleEditMedia(c echo.Context) error {
 	}
 
 	return c.JSON(http.StatusOK, info)
-}
-
-// --- Activity ---
-
-// HandleActivity — GET /api/activity
-func (s *Server) HandleActivity(c echo.Context) error {
-	entries, err := s.snapshots.store.RecentActivity(20)
-	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
-	}
-	return c.JSON(http.StatusOK, entries)
 }
 
 // --- Helpers ---

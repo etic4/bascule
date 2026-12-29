@@ -22,7 +22,7 @@ test.describe('Verrou de session unique', () => {
 
       // Le submit doit produire un 423 — on le surveille avant de cliquer.
       const responsePromise = pageB.waitForResponse(
-        (r) => r.url().endsWith('/api/login') && r.request().method() === 'POST'
+        (r) => r.url().endsWith('/admin/login') && r.request().method() === 'POST'
       );
       await pageB.click('button[type="submit"]');
       const response = await responsePromise;

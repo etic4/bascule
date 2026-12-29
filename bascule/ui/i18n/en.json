@@ -136,14 +136,12 @@
   "login_error": "Invalid credentials",
   "login_locked": "A session is already open for {user} (since {since}). Please retry in a few minutes.",
 
-  "welcome_title": "Welcome",
-  "welcome_subtitle": "No user account has been set up.",
-  "welcome_continue": "Continue without creating a user",
-  "welcome_create_user": "Create a user",
-  "welcome_back": "Back",
-
   "setup_title": "Initial setup",
   "setup_subtitle": "Create the first administrator account",
+  "setup_code": "Setup code",
+  "setup_code_help": "It is displayed in the terminal where Bascule was started.",
+  "setup_code_wrong": "Wrong setup code",
+  "setup_too_many": "Too many attempts. Try again in a minute.",
   "setup_username": "Username",
   "setup_password": "Password",
   "setup_confirm_password": "Confirm password",

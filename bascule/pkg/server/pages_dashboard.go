@@ -1,6 +1,7 @@
 package server
 
 import (
+	"net/http"
 	"strings"
 
 	"github.com/labstack/echo/v4"
@@ -63,5 +64,19 @@ func (s *Server) pageDashboard(c echo.Context) error {
 	for _, section := range content {
 		data.Pages += len(section.Children)
 	}
-	return s.renderPage(c, "dashboard", data)
+	return s.renderPage(c, http.StatusOK, "dashboard", data)
+}
+
+// pageActivity — GET /admin/activity
+func (s *Server) pageActivity(c echo.Context) error {
+	const shown = 10
+	data := struct {
+		Activity activityLog
+		More     bool
+	}{Activity: s.recentActivity(20)}
+	if len(data.Activity.Entries) > shown && !c.QueryParams().Has("all") {
+		data.Activity.Entries = data.Activity.Entries[:shown]
+		data.More = true
+	}
+	return s.renderPage(c, http.StatusOK, "activity", data)
 }

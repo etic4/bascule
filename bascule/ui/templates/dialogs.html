@@ -1,0 +1,42 @@
+{{/* Dialogs: data-open="<id>" opens one, data-close closes it (forms.js). */}}
+
+{{define "password-dialog" -}}
+<dialog class="dialog-overlay" id="password-dialog">
+  <div class="dialog">
+    <h2>{{t "change_password"}}</h2>
+    <div class="success-msg" hidden>{{t "password_changed"}}</div>
+    <form data-error="{{t "error"}}">
+      <div class="form-error" hidden></div>
+      <div class="form-group">
+        <label for="cp-current">{{t "current_password"}}</label>
+        <input id="cp-current" type="password" name="current_password" autocomplete="current-password" required>
+      </div>
+      <div class="form-group">
+        <label for="cp-new">{{t "new_password"}}</label>
+        <input id="cp-new" type="password" name="new_password" autocomplete="new-password" required>
+      </div>
+      <div class="form-group">
+        <label for="cp-confirm">{{t "confirm_new_password"}}</label>
+        <input id="cp-confirm" type="password" autocomplete="new-password" required data-same-as="cp-new" data-error="{{t "password_mismatch"}}">
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-close>{{t "cancel"}}</button>
+        <button type="submit" class="btn btn-primary">{{t "save"}}</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+{{- end}}
+
+{{/* Asked before a form with data-confirm="<question>" is sent */}}
+{{define "confirm-dialog" -}}
+<dialog class="dialog-overlay" id="confirm-dialog">
+  <div class="dialog confirm-dialog">
+    <p class="confirm-message"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn" data-close>{{t "cancel"}}</button>
+      <button type="button" class="btn btn-danger" data-confirmed></button>
+    </div>
+  </div>
+</dialog>
+{{- end}}

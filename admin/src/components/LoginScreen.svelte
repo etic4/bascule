@@ -7,15 +7,6 @@
   let error = $state('');
   let submitting = $state(false);
 
-  function formatSince(iso) {
-    try {
-      const d = new Date(iso);
-      return d.toLocaleString();
-    } catch {
-      return iso;
-    }
-  }
-
   async function handleSubmit(e) {
     e.preventDefault();
     if (!username || !password) return;
@@ -24,13 +15,7 @@
     try {
       await login(username, password);
     } catch (err) {
-      if (err?.status === 423) {
-        const who = err.data?.user ?? '';
-        const since = err.data?.since ? formatSince(err.data.since) : '';
-        error = t('login_locked', { user: who, since });
-      } else {
-        error = typeof err === 'string' ? err : t('login_error');
-      }
+      error = typeof err === 'string' ? err : t('error');
     } finally {
       submitting = false;
     }

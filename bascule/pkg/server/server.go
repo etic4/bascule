@@ -1,6 +1,7 @@
 package server
 
 import (
+	"crypto/rand"
 	"io"
 	"io/fs"
 	"log"
@@ -28,9 +29,10 @@ type Server struct {
 	Sessions    *auth.SessionStore
 	RateLimiter *auth.RateLimiter
 	UI          *ui.UI // pages of the admin
+	SetupCode   string // asked to create the first account, empty if there is one
 	// loginMu sérialise la section « vérifier qu'aucune session n'est active
-	// puis créer la session » de HandleLogin — empêche deux requêtes
-	// concurrentes de créer chacune leur session en voyant la store vide.
+	// puis créer la session » : deux requêtes concurrentes ne peuvent pas créer
+	// chacune la leur. De même pour le premier compte.
 	loginMu sync.Mutex
 	// filesMu serializes writes to the site files, so that a snapshot never
 	// captures a half-written one.
@@ -60,9 +62,16 @@ func NewServer(projectRoot string) *Server {
 		panic(err) // the files are in the binary: the tests see it first
 	}
 
+	setupCode := ""
+	if !users.HasUsers() {
+		code := rand.Text()
+		setupCode = code[:4] + "-" + code[4:8]
+	}
+
 	return &Server{
 		ProjectRoot: projectRoot,
 		Users:       users,
+		SetupCode:   setupCode,
 		Sessions:    auth.NewSessionStore(5 * time.Minute),
 		RateLimiter: auth.NewRateLimiter(rateLimit, 1*time.Minute),
 		UI:          pages,
@@ -139,16 +148,7 @@ func (s *Server) InitSchema() error {
 
 // RegisterRoutes registers API routes on an Echo group.
 func (s *Server) RegisterRoutes(g *echo.Group) {
-	// Setup routes (public)
-	g.GET("/setup/status", s.HandleSetupStatus)
-	g.POST("/setup", s.HandleSetup, s.RateLimiter.RateLimitMiddleware())
-
-	// Auth routes (public)
-	g.POST("/login", s.HandleLogin, s.RateLimiter.RateLimitMiddleware())
-	g.POST("/logout", s.HandleLogout)
-
-	// Protected routes
-	protected := g.Group("", auth.RequireAuth(s.Sessions, s.Users))
+	protected := g.Group("", auth.RequireAuth(s.Sessions))
 
 	protected.GET("/me", s.HandleMe)
 	protected.PUT("/me/password", s.HandleChangePassword)
@@ -171,19 +171,12 @@ func (s *Server) RegisterRoutes(g *echo.Group) {
 
 	// Admin-only routes
 	admin := protected.Group("", auth.RequireRole("admin"))
-	admin.GET("/users", s.HandleListUsers)
-	admin.POST("/users", s.HandleCreateUser)
-	admin.DELETE("/users/:username", s.HandleDeleteUser)
-
 	// History
-	protected.GET("/activity", s.HandleActivity, s.requireHistory)
 	protected.GET("/snapshots", s.HandleListSnapshots, s.requireHistory)
 	protected.POST("/snapshots", s.HandleCreateSnapshot, s.requireHistory)
 	protected.GET("/snapshots/status", s.HandleSnapshotStatus, s.requireHistory)
 	protected.GET("/snapshots/:id/page", s.HandleSnapshotPage, s.requireHistory)
-	protected.GET("/snapshots/:id/changes", s.HandleSnapshotChanges, s.requireHistory)
 	protected.POST("/snapshots/:id/restore-file", s.HandleRestoreFile, s.requireHistory)
-	admin.POST("/snapshots/:id/restore-site", s.HandleRestoreSite, s.requireHistory)
 	admin.GET("/backup", s.HandleBackup, s.requireHistory)
 }
 
@@ -220,10 +213,10 @@ func (s *Server) NewEcho(frontendDir string, embeddedFS fs.FS) *echo.Echo {
 
 	if frontendDir != "" {
 		absDir, _ := filepath.Abs(frontendDir)
-		e.GET("/*", spaRouteHandler(absDir))
+		e.GET("/*", spaRouteHandler(absDir), s.redirectHome)
 	} else if embeddedFS != nil {
 		if _, err := embeddedFS.Open("index.html"); err == nil {
-			e.GET("/*", spaRouteHandlerFS(embeddedFS))
+			e.GET("/*", spaRouteHandlerFS(embeddedFS), s.redirectHome)
 		}
 	}
 
@@ -237,6 +230,17 @@ func rejectCrossOrigin(next echo.HandlerFunc) echo.HandlerFunc {
 	return func(c echo.Context) error {
 		if err := protection.Check(c.Request()); err != nil {
 			return c.JSON(http.StatusForbidden, map[string]string{"error": "requête venant d'un autre site"})
+		}
+		return next(c)
+	}
+}
+
+// redirectHome sends to the pages of the server, unless the address is that of a
+// screen still in the SPA: /?edit=…, /?new=…, /?view=….
+func (s *Server) redirectHome(next echo.HandlerFunc) echo.HandlerFunc {
+	return func(c echo.Context) error {
+		if url := c.Request().URL; url.Path == "/" && (url.RawQuery == "" || !s.Users.HasUsers()) {
+			return c.Redirect(http.StatusSeeOther, "/admin/")
 		}
 		return next(c)
 	}

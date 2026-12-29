@@ -9,25 +9,18 @@
   import NewContentDialog from "./components/NewContentDialog.svelte";
   import ConfirmDialog from "./components/ConfirmDialog.svelte";
   import LoginScreen from "./components/LoginScreen.svelte";
-  import SetupScreen from "./components/SetupScreen.svelte";
-  import WelcomeScreen from "./components/WelcomeScreen.svelte";
   import ChangePasswordDialog from "./components/ChangePasswordDialog.svelte";
-  import AdminDashboard from "./components/AdminDashboard.svelte";
-  import AdminActivityPage from "./components/AdminActivityPage.svelte";
-  import AdminHistoryPage from "./components/AdminHistoryPage.svelte";
   import PageHistoryDialog from "./components/PageHistoryDialog.svelte";
   import AdminMediasPage from "./components/AdminMediasPage.svelte";
-  import AdminUsersPage from "./components/AdminUsersPage.svelte";
-  import AdminPreferencesPage from "./components/AdminPreferencesPage.svelte";
   import { readFile, writeFile, deleteContent, buildSite } from "./lib/api.js";
   import { sourceToFilePath } from "./lib/contentUtils.js";
   import { getEditorState, setCurrentFile, setSaving, setClean, updateHash } from "./lib/stores/editor.svelte.js";
   import { refreshContent, getContentTree } from "./lib/stores/content.svelte.js";
   import { loadSiteInfo, getSiteInfoState } from "./lib/stores/siteinfo.svelte.js";
-  import { getAuthState, checkSession, logout, skipAuth } from "./lib/stores/auth.svelte.js";
+  import { getAuthState, checkSession } from "./lib/stores/auth.svelte.js";
   import { serializeMarkdown } from "./lib/editor/markdown.js";
   import { t, initLocale } from "./lib/stores/i18n.svelte.js";
-  import { initTheme } from "./lib/stores/theme.svelte.js";
+  import { initTheme } from "./lib/stores/theme.js";
   import { publishStatus } from "./lib/stores/publishStatus.svelte.js";
   import { snapshotStatus } from "./lib/stores/snapshotStatus.svelte.js";
   import { startHeartbeat, stopHeartbeat } from "./lib/stores/heartbeat.svelte.js";
@@ -69,7 +62,8 @@
     }
   });
 
-  // Liens venant des pages générées par le serveur : /?view=…, /?edit=…, /?new=…&section=…
+  // Liens venant des pages générées par le serveur :
+  // /?view=…, /?edit=…, /?new=…&section=…, /?history=…&snapshot=…
   $effect(() => {
     if (!auth.isAuthenticated) return;
     untrack(() => {
@@ -77,11 +71,11 @@
       if (params.has('view')) activeView = params.get('view');
       if (params.has('edit')) handleFileNavigate(params.get('edit'));
       if (params.has('new')) handleNewContent(params.get('section'), params.get('new'));
+      if (params.has('history')) fileHistory = { path: params.get('history'), snapshotId: Number(params.get('snapshot')) };
       if (params.size) history.replaceState(null, '', '/');
     });
   });
 
-  let showSetupForm = $state(false);
   let editorView = $state(null);
   let txCount = $state(0);
   let showPreview = $state(false);
@@ -135,8 +129,7 @@
   }
 
   // Active view
-  let activeView = $state('admin'); // 'admin' | 'admin:activity' | 'admin:history' | 'admin:medias' | 'admin:users' | 'admin:preferences' | 'editor'
-  let isAdminView = $derived(activeView.startsWith('admin'));
+  let activeView = $state('editor'); // 'editor' | 'admin:medias'
 
   async function handleFileNavigate(filePath) {
     const editorPath = filePath.startsWith('content/') ? filePath.slice('content/'.length) : filePath;
@@ -182,6 +175,7 @@
   let dialogParentSection = $state('');
   let showConfirmDelete = $state(false);
   let showHistory = $state(false);
+  let fileHistory = $state(null); // { path, snapshotId } demandé par la page Historique
 
   // Garde navigation — changements non sauvegardés
   let showUnsavedGuard = $state(false);
@@ -317,19 +311,10 @@
     setTimeout(() => { if (statusMessage === message) statusMessage = ""; }, 4000);
   }
 
-  async function handleHistoryRestored() {
-    await Promise.all([refreshContent(), loadSiteInfo()]);
-  }
-
   function handleNewContent(sectionPath, type) {
     dialogMode = type;
     dialogParentSection = sectionPath;
     showDialog = true;
-  }
-
-  async function handleLogout() {
-    showUserMenu = false;
-    await logout();
   }
 
   // Ctrl+S pour sauvegarder
@@ -362,10 +347,6 @@
   <div class="loading-screen">
     <div class="loading-spinner"></div>
   </div>
-{:else if auth.needsSetup && !showSetupForm}
-  <WelcomeScreen onSkip={skipAuth} onCreateUser={() => showSetupForm = true} />
-{:else if auth.needsSetup && showSetupForm}
-  <SetupScreen onBack={() => showSetupForm = false} />
 {:else if !auth.isAuthenticated}
   <LoginScreen />
 {:else}
@@ -377,7 +358,6 @@
     {/if}
     <Sidebar
       onSelect={(path) => { activeView = 'editor'; if (isMobile) sidebarOpen = false; handleSelect(path); }}
-      onAdminSelect={() => { activeView = 'admin'; setCurrentFile(null, null, ''); }}
       onAdminNavigate={handleAdminNavigate}
       {activeView}
       {isMobile}
@@ -436,33 +416,23 @@
           </button>
           {#if showUserMenu}
             <div class="user-dropdown" style={dropdownStyle}>
-              {#if auth.hasAccount}
-                <button onclick={() => { showUserMenu = false; showChangePassword = true; }}>
-                  <Icon name="lock" size={16} />
-                  {t('change_password')}
-                </button>
-                <button onclick={handleLogout}>
+              <button onclick={() => { showUserMenu = false; showChangePassword = true; }}>
+                <Icon name="lock" size={16} />
+                {t('change_password')}
+              </button>
+              <form method="post" action="/admin/logout">
+                <button>
                   <Icon name="logout-box" size={16} />
                   {t('user_menu_logout')}
                 </button>
-              {/if}
+              </form>
             </div>
           {/if}
         </div>
       </div>
 
-      {#if activeView === 'admin'}
-        <AdminDashboard onNavigate={(view) => { activeView = view; }} onFileNavigate={handleFileNavigate} />
-      {:else if activeView === 'admin:activity'}
-        <AdminActivityPage onFileClick={handleFileNavigate} />
-      {:else if activeView === 'admin:history'}
-        <AdminHistoryPage onRestored={handleHistoryRestored} />
-      {:else if activeView === 'admin:medias'}
+      {#if activeView === 'admin:medias'}
         <AdminMediasPage />
-      {:else if activeView === 'admin:users'}
-        <AdminUsersPage />
-      {:else if activeView === 'admin:preferences'}
-        <AdminPreferencesPage />
       {:else}
         <div class="editor-and-preview">
           <div class="editor-column">
@@ -521,6 +491,15 @@
       dirty={editorState.dirty}
       onRestored={handlePageRestored}
       onClose={() => showHistory = false}
+    />
+  {/if}
+
+  {#if fileHistory}
+    <PageHistoryDialog
+      path={fileHistory.path}
+      snapshotId={fileHistory.snapshotId}
+      onRestored={(path) => { location.href = `/admin/history?ok=history_file_restored&path=${encodeURIComponent(path)}`; }}
+      onClose={() => { location.href = '/admin/history'; }}
     />
   {/if}
 

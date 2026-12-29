@@ -11,14 +11,16 @@ const FRONTEND = path.resolve(import.meta.dirname, '../dist');
 const SETUP_PORT = Number(PORT) + 1;
 const URL = `http://localhost:${SETUP_PORT}/`;
 
-let server, dir;
+let server, dir, output;
 
 test.beforeEach(async () => {
+  output = '';
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bascule-setup-'));
   fs.mkdirSync(path.join(dir, 'content'));
   fs.writeFileSync(path.join(dir, 'site.toml'), 'title = "Site neuf"\nbase_url = "http://localhost"\n');
   fs.writeFileSync(path.join(dir, 'content/_index.md'), '+++\ntitle = "Accueil"\n+++\n');
-  server = spawn(BINARY, ['serve', '--root', dir, '--frontend', FRONTEND, '--port', String(SETUP_PORT)], { stdio: 'ignore' });
+  server = spawn(BINARY, ['serve', '--root', dir, '--frontend', FRONTEND, '--port', String(SETUP_PORT)], { stdio: ['ignore', 'pipe', 'ignore'] });
+  server.stdout.on('data', (data) => { output += data; });
   await expect.poll(() => fetch(URL).then((r) => r.ok, () => false)).toBe(true);
 });
 
@@ -31,13 +33,21 @@ test.afterEach(async () => {
 
 test('créer le premier compte ouvre l\'administration', async ({ page }) => {
   await page.goto(URL);
-  await page.getByRole('button', { name: 'Créer un utilisateur', exact: true }).click();
+  await expect(page).toHaveURL(`${URL}admin/setup`);
+  await page.fill('#setup-code', 'AAAA-AAAA');
   await page.fill('#setup-username', 'alice');
   await page.fill('#setup-password', 'secret-1');
   await page.fill('#setup-confirm', 'autre');
   await page.getByRole('button', { name: 'Créer le compte' }).click();
   await expect(page.locator('.login-error')).toHaveText('Les mots de passe ne correspondent pas');
 
+  await page.fill('#setup-confirm', 'secret-1');
+  await page.getByRole('button', { name: 'Créer le compte' }).click();
+  await expect(page.locator('.login-error')).toHaveText('Code de configuration incorrect');
+
+  await page.fill('#setup-code', output.match(/créer le premier : (\S+)/)[1]);
+  await expect(page.locator('#setup-username')).toHaveValue('alice');
+  await page.fill('#setup-password', 'secret-1');
   await page.fill('#setup-confirm', 'secret-1');
   await page.getByRole('button', { name: 'Créer le compte' }).click();
   await expect(page.locator('.user-menu-btn')).toContainText('alice');

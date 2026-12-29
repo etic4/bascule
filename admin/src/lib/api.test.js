@@ -234,18 +234,10 @@ describe('publishStatus refresh event-driven', () => {
     expect(publishRefreshMock).not.toHaveBeenCalled();
   });
 
-  it('ne déclenche PAS le refresh sur /login', async () => {
-    const { login } = await import('./api.js');
-    globalThis.fetch.mockResolvedValue(mockResponse({ username: 'a', role: 'admin' }));
-    await login('a', 'b');
-    await flushAsync();
-    expect(publishRefreshMock).not.toHaveBeenCalled();
-  });
-
-  it('ne déclenche PAS le refresh sur /setup', async () => {
-    const { setupFirstUser } = await import('./api.js');
-    globalThis.fetch.mockResolvedValue(mockResponse({ ok: true }));
-    await setupFirstUser('a', 'b');
+  it('ne déclenche PAS le refresh sur /ping', async () => {
+    const { ping } = await import('./api.js');
+    globalThis.fetch.mockResolvedValue(mockResponse(null));
+    await ping();
     await flushAsync();
     expect(publishRefreshMock).not.toHaveBeenCalled();
   });

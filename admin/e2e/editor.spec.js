@@ -102,8 +102,7 @@ test.describe('Éditeur — Chargement et édition', () => {
     await page.reload();
     await waitForSidebar(page);
 
-    // Recharger le même fichier
-    await clickSection(page, 'Articles');
+    // Recharger le même fichier (la section est restée dépliée)
     await clickPage(page, 'Premier article');
     await waitForEditor(page);
 

@@ -14,7 +14,7 @@ Ouvrir `http://localhost:8090/` dans un navigateur.
 
 ## Premier lancement
 
-Au premier lancement, si aucun utilisateur n'existe, Bascule affiche un assistant de configuration qui permet de créer le premier compte administrateur directement depuis le navigateur.
+Au premier lancement, si aucun utilisateur n'existe, le navigateur affiche un formulaire pour créer le premier compte administrateur. Il demande le [code affiché dans le terminal](utilisateurs.md#dans-le-navigateur) par `bascule serve`.
 
 Alternativement, créer un admin en ligne de commande :
 
@@ -24,7 +24,7 @@ bascule create-admin --root mon-site
 
 ## Architecture technique
 
-L'interface d'administration est une SPA (Single Page Application) construite avec Svelte 5. Elle communique avec le backend Go via une API REST sous `/api/`.
+Les pages de l'administration sont générées par le serveur, sous `/admin/`. L'éditeur et les médias sont encore une SPA (Single Page Application) construite avec Svelte 5, qui communique avec le serveur par une API REST sous `/api/`.
 
 Le frontend est compilé et embarqué dans le binaire Go via `go:embed`. Aucune installation supplémentaire n'est nécessaire pour l'utiliser.
 

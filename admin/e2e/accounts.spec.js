@@ -48,7 +48,7 @@ test.describe('Comptes', () => {
     await createUser(page, 'secret-1', 'admin');
     await expect(row(page).locator('.user-role')).toHaveText('admin');
     await createUser(page, 'secret-2');
-    await expect(page.locator('.form-error')).toBeVisible();
+    await expect(page.locator('.admin-page > .form-error')).toBeVisible();
     await expect(page.locator('.user-row')).toHaveCount(2);
   });
 
@@ -74,7 +74,7 @@ test.describe('Comptes', () => {
 
     await page.locator('.user-menu-btn').click();
     await page.locator('.user-dropdown').getByText('Changer le mot de passe').click();
-    const dialog = page.locator('.dialog');
+    const dialog = page.locator('#password-dialog');
     const submit = async (current, next, confirm) => {
       await page.fill('#cp-current', current);
       await page.fill('#cp-new', next);
@@ -84,10 +84,10 @@ test.describe('Comptes', () => {
     await submit('ancien-1', 'nouveau-1', 'autre');
     await expect(dialog.locator('.form-error')).toHaveText('Les mots de passe ne correspondent pas');
     await submit('faux', 'nouveau-1', 'nouveau-1');
-    await expect(dialog.locator('.form-error')).not.toHaveText('Les mots de passe ne correspondent pas');
+    await expect(dialog.locator('.form-error')).toHaveText('Erreur');
     await submit('ancien-1', 'nouveau-1', 'nouveau-1');
     await expect(page.locator('.success-msg')).toHaveText('Mot de passe modifié');
-    await expect(dialog).toHaveCount(0);
+    await expect(dialog).toBeHidden();
 
     await logoutViaUI(page);
     await page.fill('#login-username', USER);

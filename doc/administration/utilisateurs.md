@@ -21,9 +21,15 @@ bascule create-admin --root mon-site
 
 La commande demande un nom d'utilisateur et un mot de passe de manière interactive.
 
-### Via l'assistant web
+### Dans le navigateur
 
-Au premier lancement, si aucun utilisateur n'existe, l'interface affiche un formulaire de création du premier administrateur. Cette route est protégée par un rate limiter (5 tentatives par minute).
+Tant qu'aucun compte n'existe, l'administration ne montre qu'un formulaire de création du premier administrateur. Il demande un code, que `bascule serve` affiche au lancement :
+
+```
+Aucun compte n'existe. Code pour créer le premier : K7QF-3MXT
+```
+
+Ce code change à chaque lancement et ne sert plus dès qu'un compte existe. Il évite qu'un autre visiteur du site ne crée ce compte avant vous. Le nombre d'essais est limité à 5 par minute.
 
 ## Gestion depuis l'admin
 
@@ -44,7 +50,7 @@ Si vous placez le site dans un dépôt Git, le `.gitignore` maintenu par Bascule
 L'authentification utilise des sessions en mémoire :
 
 - **Durée de session** — 5 minutes, prolongées tant que le client envoie un heartbeat (`POST /api/ping`, toutes les 60 s). Sans ping pendant 5 minutes, la session expire.
-- **Session unique** — une seule session active à la fois : une nouvelle connexion est refusée (`423 Locked`) tant qu'une session non expirée existe.
+- **Session unique** — une seule session active à la fois : une nouvelle connexion est refusée tant qu'une session non expirée existe.
 - **Cookie** — La session est gardée dans un cookie inaccessible au JavaScript, envoyé seulement au site lui-même, et seulement en HTTPS si le site est en HTTPS
 - **Autres sites** — Une modification demandée depuis un autre site est refusée (`403`)
 - **Rate limiting** — 5 tentatives de connexion par minute (par IP)

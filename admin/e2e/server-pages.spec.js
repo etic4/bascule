@@ -1,13 +1,12 @@
 // server-pages.spec.js — Pages générées par le serveur, sous /admin/
-import { test, expect, resetContent, loginViaUI, apiPost } from './helpers.js';
+import { test, expect, resetContent, login, apiPost, openAdminPage } from './helpers.js';
 
 const fold = (page, key) => page.locator(`[data-fold="${key}"]`);
 
 test.describe('Pages du serveur', () => {
   test.beforeEach(async ({ page }) => {
     resetContent();
-    await loginViaUI(page);
-    await page.goto('/admin/');
+    await login(page);
   });
 
   test('la barre latérale garde son état d\'une page à l\'autre', async ({ page }) => {
@@ -64,6 +63,38 @@ test.describe('Pages du serveur', () => {
     await status.getByRole('button').click();
     await expect(status).toContainText('Rien de nouveau');
     await expect(status.locator('.sidebar-snapshot-message')).toHaveCount(0, { timeout: 6000 });
+  });
+
+  test('les dialogues se ferment par Échap ou en cliquant à côté', async ({ page }) => {
+    const dialog = page.locator('#password-dialog');
+    for (const close of [() => page.keyboard.press('Escape'), () => page.mouse.click(5, 5), () => dialog.getByText('Annuler').click()]) {
+      await page.locator('.user-menu-btn').click();
+      await page.getByRole('button', { name: 'Changer le mot de passe' }).click();
+      await page.fill('#cp-current', 'x');
+      await expect(page.locator('.user-dropdown')).toBeHidden();
+      await close();
+      await expect(dialog).toBeHidden();
+      await expect(page.locator('#cp-current')).toHaveValue('');
+    }
+  });
+
+  test('l\'historique suit les snapshots sans refermer ce qui est ouvert', async ({ page }) => {
+    await apiPost('/content/page', { section: 'articles', slug: 'neuve', title: 'Neuve', weight: 1 });
+    await apiPost('/snapshots', {});
+    await openAdminPage(page, 'Historique');
+    const entries = page.locator('.snapshot-entry');
+    const count = await entries.count();
+    const toggle = entries.first().locator('.snapshot-toggle');
+    await toggle.click();
+    await expect(page.locator('.change-path')).toHaveText('content/articles/neuve.md');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+
+    await apiPost('/content/page', { section: 'articles', slug: 'autre', title: 'Autre', weight: 1 });
+    await page.locator('.sidebar-snapshot').getByRole('button').click();
+    await expect(entries).toHaveCount(count + 1);
+    await expect(entries.nth(1).locator('.change-path')).toHaveText('content/articles/neuve.md');
+    await entries.nth(1).locator('.snapshot-toggle').click();
+    await expect(page.locator('.change-path')).toHaveCount(0);
   });
 
   test('se déconnecter par le menu utilisateur', async ({ page }) => {

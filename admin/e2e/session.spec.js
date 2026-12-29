@@ -1,5 +1,6 @@
 // session.spec.js — Connexion et déconnexion
-import { test, expect, resetContent, loginViaUI, logoutViaUI } from './helpers.js';
+import { BASE_URL } from './env.js';
+import { test, expect, resetContent, loginViaUI, logoutViaUI, openContent, sessionCookie, save, readBody } from './helpers.js';
 
 test.describe('Session', () => {
   test.beforeEach(() => resetContent());
@@ -31,5 +32,25 @@ test.describe('Session', () => {
     await page.reload();
     await expect(page.locator('#login-username')).toBeVisible();
     await expect(page.locator('.sidebar')).toHaveCount(0);
+  });
+
+  test('le texte en cours survit à l\'expiration de la session', async ({ page }) => {
+    await page.clock.install();
+    await loginViaUI(page);
+    await openContent(page, 'Articles', 'Premier article');
+    await page.locator('.editor-column .ProseMirror').click();
+    await page.keyboard.type('Brouillon. ');
+    await fetch(`${BASE_URL}/admin/logout`, { method: 'POST', headers: { Cookie: await sessionCookie(page) }, redirect: 'manual' });
+
+    await page.clock.runFor(61_000); // battement suivant
+    await page.fill('#login-username', 'admin');
+    await page.fill('#login-password', 'faux');
+    await page.getByRole('button', { name: 'Se connecter' }).click();
+    await expect(page.locator('.login-error')).toHaveText('Identifiants invalides');
+    await page.fill('#login-password', 'admin123');
+    await page.getByRole('button', { name: 'Se connecter' }).click();
+    await expect(page.locator('.editor-column .ProseMirror')).toContainText('Brouillon.');
+    await save(page);
+    expect(readBody('content/articles/premier-article.md')).toContain('Brouillon.');
   });
 });

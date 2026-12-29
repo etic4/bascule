@@ -1,11 +1,12 @@
 // page.js — Commun à toutes les pages : session, menu utilisateur, snapshots.
+import { showError } from './forms.js';
 import { startHeartbeat } from './heartbeat.js';
 
 startHeartbeat({
   ping: async () => (await fetch('/api/ping', { method: 'POST' })).status,
   leave: async () => {
     await fetch('/admin/logout', { method: 'POST' }).catch(() => {});
-    location.href = '/';
+    location.href = '/admin/login';
   },
 });
 
@@ -21,6 +22,40 @@ userMenu.addEventListener('beforetoggle', () => {
   userMenu.style.right = `${document.documentElement.clientWidth - right}px`;
 });
 
+// --- Mot de passe ---
+
+const passwordDialog = document.getElementById('password-dialog');
+const passwordForm = passwordDialog.querySelector('form');
+const passwordChanged = passwordDialog.querySelector('.success-msg');
+
+passwordForm.addEventListener('submit', async (e) => {
+  if (e.defaultPrevented) return; // les deux mots de passe diffèrent
+  e.preventDefault();
+  const response = await fetch('/api/me/password', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(Object.fromEntries(new FormData(passwordForm))),
+  }).catch(() => null);
+  delete passwordForm.dataset.sent;
+  if (!response?.ok) return showError(passwordForm, passwordForm.dataset.error);
+  passwordForm.hidden = true;
+  passwordChanged.hidden = false;
+  setTimeout(() => passwordDialog.close(), 1500);
+});
+
+passwordDialog.addEventListener('close', () => {
+  passwordForm.reset();
+  passwordForm.hidden = false;
+  passwordChanged.hidden = true;
+  showError(passwordForm, '');
+});
+
+// --- Couleur d'accentuation, montrée pendant qu'on la choisit ---
+
+document.querySelector('.accent-custom input')?.addEventListener('input', (e) => {
+  document.documentElement.style.setProperty('--accent', e.target.value);
+});
+
 // --- État des snapshots, en bas de la barre latérale ---
 
 const SNAPSHOT_POLL_MS = 30_000;
@@ -31,7 +66,12 @@ async function updateSnapshots(url, options) {
   clearTimeout(pollTimer);
   try {
     const response = await fetch(url, options);
-    if (response.ok) document.querySelector('.sidebar-snapshot').outerHTML = await response.text();
+    if (response.ok) {
+      const before = document.querySelector('.sidebar-snapshot').dataset.last;
+      document.querySelector('.sidebar-snapshot').outerHTML = await response.text();
+      const { last } = document.querySelector('.sidebar-snapshot').dataset;
+      if (last !== before) document.dispatchEvent(new Event('bascule:snapshot'));
+    }
     else if (options) throw new Error(response.statusText);
   } finally {
     const message = document.querySelector('.sidebar-snapshot-message');

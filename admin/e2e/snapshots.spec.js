@@ -25,7 +25,6 @@ test.describe('Historique', () => {
     await saveVersion('Ancien titre', 'Texte ancien');
     await saveVersion('Nouveau titre', 'Texte récent');
     await page.reload();
-    await page.locator('.sidebar-nav-item').nth(1).click();
     await openPage(page);
 
     await page.getByTestId('history-btn').click();
@@ -54,7 +53,6 @@ test.describe('Historique', () => {
   test('prévient que les modifications non enregistrées seront perdues', async ({ page }) => {
     await saveVersion('Nouveau titre', 'Texte récent');
     await page.reload();
-    await page.locator('.sidebar-nav-item').nth(1).click();
     await openPage(page);
     await page.locator('.editor-column .ProseMirror').click();
     await page.keyboard.type('brouillon ');
@@ -103,24 +101,12 @@ test.describe('Historique', () => {
     expect(articles.children.map((c) => c.path)).not.toContain('articles/en-trop.md');
   });
 
-  test('la barre latérale prend un snapshot et signale les échecs', async ({ page }) => {
+  test('la barre latérale prend un snapshot', async ({ page }) => {
     const box = page.locator('.sidebar-snapshot');
     await saveVersion('Nouveau titre', 'Texte récent');
     await page.reload();
     await expect(box.locator('.sidebar-snapshot-last')).toHaveText(/^Dernier snapshot : (à l'instant|il y a \d+ s)$/);
     await box.getByRole('button').click();
     await expect(box).toContainText('Rien de nouveau depuis le dernier snapshot');
-
-    await page.route('**/api/snapshots/status', (route) => route.fulfill({
-      json: { last: null, error: 'disque plein', error_at: '2026-12-29T12:00:00Z' },
-    }));
-    await page.reload();
-    await expect(box.locator('.sidebar-snapshot-error')).toContainText('disque plein');
-
-    await page.unroute('**/api/snapshots/status');
-    await page.route('**/api/snapshots/status', (route) => route.fulfill({ status: 503, json: { error: 'x' } }));
-    await page.reload();
-    await expect(box).toContainText('Historique indisponible');
-    await expect(box.getByRole('button')).toHaveCount(0);
   });
 });

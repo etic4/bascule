@@ -11,7 +11,3 @@ export function getCookie(name) {
 export function setCookie(name, value) {
   document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=${ONE_YEAR}; samesite=lax`;
 }
-
-export function removeCookie(name) {
-  document.cookie = `${name}=; path=/; max-age=0`;
-}

@@ -1,5 +1,5 @@
-import { locales, availableLocales } from '../i18n/index.js';
-import { getCookie, setCookie } from '../cookies.js';
+import { locales } from '../i18n/index.js';
+import { getCookie } from '../cookies.js';
 
 const COOKIE = 'bascule_lang';
 
@@ -18,14 +18,6 @@ export function fieldLabel(name) {
   return locales[locale]?.fields?.[name] ?? locales['fr']?.fields?.[name] ?? name;
 }
 
-export function setLocale(lang) {
-  locale = lang;
-  setCookie(COOKIE, lang);
-  document.documentElement.lang = lang;
-}
-
-export function getLocale() { return locale; }
-
 export function initLocale() {
   const saved = getCookie(COOKIE);
   if (saved && locales[saved]) {
@@ -33,5 +25,3 @@ export function initLocale() {
     document.documentElement.lang = saved;
   }
 }
-
-export { availableLocales };

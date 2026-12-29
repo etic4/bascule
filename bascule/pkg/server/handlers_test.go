@@ -59,18 +59,15 @@ func createServerWithAdmin(t *testing.T) (*Server, string) {
 	return srv, dir
 }
 
+const loginBody = "username=admin&password=password123"
+
 func loginAndGetToken(t *testing.T, srv *Server, e *echo.Echo) string {
 	t.Helper()
-	body := `{"username":"admin","password":"password123"}`
-	req := httptest.NewRequest(http.MethodPost, "/api/login", strings.NewReader(body))
-	req.Header.Set("Content-Type", "application/json")
 	rec := httptest.NewRecorder()
-	e.ServeHTTP(rec, req)
-
-	if rec.Code != http.StatusOK {
+	e.ServeHTTP(rec, authedRequest(http.MethodPost, "/admin/login", loginBody, ""))
+	if rec.Code != http.StatusSeeOther {
 		t.Fatalf("login status = %d, body = %s", rec.Code, rec.Body.String())
 	}
-
 	return sessionToken(t, rec)
 }
 
@@ -94,7 +91,11 @@ func authedRequest(method, path string, body string, token string) *http.Request
 	var req *http.Request
 	if body != "" {
 		req = httptest.NewRequest(method, path, strings.NewReader(body))
-		req.Header.Set("Content-Type", "application/json")
+		contentType := "application/x-www-form-urlencoded"
+		if strings.HasPrefix(body, "{") {
+			contentType = "application/json"
+		}
+		req.Header.Set("Content-Type", contentType)
 	} else {
 		req = httptest.NewRequest(method, path, nil)
 	}
@@ -103,88 +104,6 @@ func authedRequest(method, path string, body string, token string) *http.Request
 }
 
 // --- Tests ---
-
-func TestLoginSuccess(t *testing.T) {
-	srv, _ := createServerWithAdmin(t)
-	e := srv.NewEcho("", nil)
-
-	body := `{"username":"admin","password":"password123"}`
-	req := httptest.NewRequest(http.MethodPost, "/api/login", strings.NewReader(body))
-	req.Header.Set("Content-Type", "application/json")
-	rec := httptest.NewRecorder()
-	e.ServeHTTP(rec, req)
-
-	if rec.Code != http.StatusOK {
-		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
-	}
-
-	var resp map[string]string
-	json.Unmarshal(rec.Body.Bytes(), &resp)
-	if _, ok := resp["token"]; ok {
-		t.Error("le token ne doit être que dans le cookie, hors de portée du JavaScript")
-	}
-	sessionToken(t, rec)
-	if resp["username"] != "admin" {
-		t.Errorf("username = %q", resp["username"])
-	}
-	if resp["role"] != "admin" {
-		t.Errorf("role = %q", resp["role"])
-	}
-}
-
-func TestLoginBadPassword(t *testing.T) {
-	srv, _ := createServerWithAdmin(t)
-	e := srv.NewEcho("", nil)
-
-	body := `{"username":"admin","password":"wrong"}`
-	req := httptest.NewRequest(http.MethodPost, "/api/login", strings.NewReader(body))
-	req.Header.Set("Content-Type", "application/json")
-	rec := httptest.NewRecorder()
-	e.ServeHTTP(rec, req)
-
-	if rec.Code != http.StatusUnauthorized {
-		t.Errorf("status = %d, want 401", rec.Code)
-	}
-}
-
-func TestLoginUnknownUser(t *testing.T) {
-	srv, _ := createServerWithAdmin(t)
-	e := srv.NewEcho("", nil)
-
-	body := `{"username":"unknown","password":"whatever"}`
-	req := httptest.NewRequest(http.MethodPost, "/api/login", strings.NewReader(body))
-	req.Header.Set("Content-Type", "application/json")
-	rec := httptest.NewRecorder()
-	e.ServeHTTP(rec, req)
-
-	if rec.Code != http.StatusUnauthorized {
-		t.Errorf("status = %d, want 401", rec.Code)
-	}
-}
-
-func TestLogout(t *testing.T) {
-	srv, _ := createServerWithAdmin(t)
-	e := srv.NewEcho("", nil)
-
-	token := loginAndGetToken(t, srv, e)
-
-	req := authedRequest(http.MethodPost, "/api/logout", "", token)
-	rec := httptest.NewRecorder()
-	e.ServeHTTP(rec, req)
-
-	if rec.Code != http.StatusOK {
-		t.Errorf("logout status = %d", rec.Code)
-	}
-
-	// Token should now be invalid
-	req = authedRequest(http.MethodGet, "/api/me", "", token)
-	rec = httptest.NewRecorder()
-	e.ServeHTTP(rec, req)
-
-	if rec.Code != http.StatusUnauthorized {
-		t.Errorf("after logout, /me status = %d, want 401", rec.Code)
-	}
-}
 
 func TestMe(t *testing.T) {
 	srv, _ := createServerWithAdmin(t)
@@ -233,89 +152,6 @@ func TestListContentAuthed(t *testing.T) {
 	}
 }
 
-func TestCreateUser(t *testing.T) {
-	srv, _ := createServerWithAdmin(t)
-	e := srv.NewEcho("", nil)
-	token := loginAndGetToken(t, srv, e)
-
-	body := `{"username":"editor1","password":"pass123","role":"editor"}`
-	req := authedRequest(http.MethodPost, "/api/users", body, token)
-	rec := httptest.NewRecorder()
-	e.ServeHTTP(rec, req)
-
-	if rec.Code != http.StatusCreated {
-		t.Errorf("status = %d, body = %s", rec.Code, rec.Body.String())
-	}
-
-	// Verify user exists
-	user := srv.Users.FindUser("editor1")
-	if user == nil {
-		t.Error("editor1 should exist")
-	}
-}
-
-func TestCreateUserEditorForbidden(t *testing.T) {
-	srv, _ := createServerWithAdmin(t)
-	e := srv.NewEcho("", nil)
-
-	// Create editor user
-	srv.Users.CreateUser("editor", "pass123", "editor")
-
-	// Login as editor
-	body := `{"username":"editor","password":"pass123"}`
-	req := httptest.NewRequest(http.MethodPost, "/api/login", strings.NewReader(body))
-	req.Header.Set("Content-Type", "application/json")
-	rec := httptest.NewRecorder()
-	e.ServeHTTP(rec, req)
-
-	editorToken := sessionToken(t, rec)
-
-	// Try to create user as editor
-	body = `{"username":"new","password":"pass","role":"editor"}`
-	req = authedRequest(http.MethodPost, "/api/users", body, editorToken)
-	rec = httptest.NewRecorder()
-	e.ServeHTTP(rec, req)
-
-	if rec.Code != http.StatusForbidden {
-		t.Errorf("status = %d, want 403", rec.Code)
-	}
-}
-
-func TestDeleteUser(t *testing.T) {
-	srv, _ := createServerWithAdmin(t)
-	e := srv.NewEcho("", nil)
-	token := loginAndGetToken(t, srv, e)
-
-	// Create a user to delete
-	srv.Users.CreateUser("todelete", "pass", "editor")
-
-	req := authedRequest(http.MethodDelete, "/api/users/todelete", "", token)
-	rec := httptest.NewRecorder()
-	e.ServeHTTP(rec, req)
-
-	if rec.Code != http.StatusOK {
-		t.Errorf("status = %d, body = %s", rec.Code, rec.Body.String())
-	}
-
-	if srv.Users.FindUser("todelete") != nil {
-		t.Error("user should be deleted")
-	}
-}
-
-func TestDeleteSelf(t *testing.T) {
-	srv, _ := createServerWithAdmin(t)
-	e := srv.NewEcho("", nil)
-	token := loginAndGetToken(t, srv, e)
-
-	req := authedRequest(http.MethodDelete, "/api/users/admin", "", token)
-	rec := httptest.NewRecorder()
-	e.ServeHTTP(rec, req)
-
-	if rec.Code != http.StatusBadRequest {
-		t.Errorf("status = %d, want 400 (cannot delete self)", rec.Code)
-	}
-}
-
 func TestSiteInfo(t *testing.T) {
 	srv, _ := createServerWithAdmin(t)
 	e := srv.NewEcho("", nil)
@@ -344,42 +180,6 @@ func TestBuild(t *testing.T) {
 	}
 }
 
-func TestLoginLocked_WhenSessionAlreadyActive(t *testing.T) {
-	srv, _ := createServerWithAdmin(t)
-	e := srv.NewEcho("", nil)
-
-	// First login succeeds.
-	firstToken := loginAndGetToken(t, srv, e)
-	if firstToken == "" {
-		t.Fatal("expected first login to succeed")
-	}
-
-	// Second login attempt (same user) must be rejected with 423.
-	body := `{"username":"admin","password":"password123"}`
-	req := httptest.NewRequest(http.MethodPost, "/api/login", strings.NewReader(body))
-	req.Header.Set("Content-Type", "application/json")
-	rec := httptest.NewRecorder()
-	e.ServeHTTP(rec, req)
-
-	if rec.Code != http.StatusLocked {
-		t.Fatalf("status = %d, want 423; body = %s", rec.Code, rec.Body.String())
-	}
-
-	var resp map[string]any
-	if err := json.Unmarshal(rec.Body.Bytes(), &resp); err != nil {
-		t.Fatalf("unmarshal: %v", err)
-	}
-	if resp["error"] != "session_occupee" {
-		t.Errorf("error = %v, want session_occupee", resp["error"])
-	}
-	if resp["user"] != "admin" {
-		t.Errorf("user = %v, want admin", resp["user"])
-	}
-	if _, ok := resp["since"].(string); !ok {
-		t.Errorf("since missing or not a string: %v", resp["since"])
-	}
-}
-
 func TestLogin_Concurrent_OnlyOneSucceeds(t *testing.T) {
 	// Ne pas t.Parallel() : t.Setenv l'interdit.
 	// Rate limit élevé pour laisser passer N logins ; barrier + N grand pour
@@ -391,7 +191,6 @@ func TestLogin_Concurrent_OnlyOneSucceeds(t *testing.T) {
 	e := srv.NewEcho("", nil)
 
 	const N = 500
-	body := `{"username":"admin","password":"password123"}`
 	var wg sync.WaitGroup
 	var ok, locked int32
 	start := make(chan struct{})
@@ -401,12 +200,11 @@ func TestLogin_Concurrent_OnlyOneSucceeds(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			<-start
-			req := httptest.NewRequest(http.MethodPost, "/api/login", strings.NewReader(body))
-			req.Header.Set("Content-Type", "application/json")
+			req := authedRequest(http.MethodPost, "/admin/login", loginBody, "")
 			rec := httptest.NewRecorder()
 			e.ServeHTTP(rec, req)
 			switch rec.Code {
-			case http.StatusOK:
+			case http.StatusSeeOther:
 				atomic.AddInt32(&ok, 1)
 			case http.StatusLocked:
 				atomic.AddInt32(&locked, 1)
@@ -436,14 +234,12 @@ func TestLogin_SucceedsAfterPreviousSessionExpired(t *testing.T) {
 	}
 	time.Sleep(30 * time.Millisecond)
 
-	body := `{"username":"admin","password":"password123"}`
-	req := httptest.NewRequest(http.MethodPost, "/api/login", strings.NewReader(body))
-	req.Header.Set("Content-Type", "application/json")
+	req := authedRequest(http.MethodPost, "/admin/login", loginBody, "")
 	rec := httptest.NewRecorder()
 	e.ServeHTTP(rec, req)
 
-	if rec.Code != http.StatusOK {
-		t.Fatalf("status = %d, want 200 (lock released by expiry); body = %s", rec.Code, rec.Body.String())
+	if rec.Code != http.StatusSeeOther {
+		t.Fatalf("status = %d, want 303 (lock released by expiry); body = %s", rec.Code, rec.Body.String())
 	}
 }
 
@@ -495,19 +291,15 @@ func TestRateLimitOnLogin(t *testing.T) {
 	srv, _ := createServerWithAdmin(t)
 	e := srv.NewEcho("", nil)
 
-	body := `{"username":"admin","password":"wrong"}`
-
 	// Make 5 attempts (rate limit is 5/min)
 	for i := 0; i < 5; i++ {
-		req := httptest.NewRequest(http.MethodPost, "/api/login", strings.NewReader(body))
-		req.Header.Set("Content-Type", "application/json")
+		req := authedRequest(http.MethodPost, "/admin/login", "username=admin&password=faux", "")
 		rec := httptest.NewRecorder()
 		e.ServeHTTP(rec, req)
 	}
 
 	// 6th attempt should be rate limited
-	req := httptest.NewRequest(http.MethodPost, "/api/login", strings.NewReader(body))
-	req.Header.Set("Content-Type", "application/json")
+	req := authedRequest(http.MethodPost, "/admin/login", "username=admin&password=faux", "")
 	rec := httptest.NewRecorder()
 	e.ServeHTTP(rec, req)
 

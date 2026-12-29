@@ -22,14 +22,31 @@ func (s *Server) registerPages(e *echo.Echo) {
 		return nil
 	})
 	g.GET("/*", echo.NotFoundHandler)
-	g.POST("/logout", s.pageLogout)
+	g.GET("/login", s.pageLogin)
+	g.POST("/login", s.login)
+	g.POST("/logout", s.logout)
+	g.GET("/setup", s.pageSetup)
+	g.POST("/setup", s.setup)
 
-	g.GET("/", s.pageDashboard, s.requireLogin)
+	pages := g.Group("", s.requireLogin)
+	pages.GET("/", s.pageDashboard)
+	pages.GET("/activity", s.pageActivity)
+	pages.GET("/history", s.pageHistory)
+	pages.POST("/history", s.takeNamedSnapshot)
+	pages.GET("/preferences", s.pagePreferences)
+	pages.POST("/preferences", s.savePreferences)
+
+	admin := pages.Group("", auth.RequireRole("admin"))
+	admin.POST("/history/restore", s.restoreSite)
+	admin.GET("/users", s.pageUsers)
+	admin.POST("/users", s.createUser)
+	admin.POST("/users/delete", s.deleteUser)
 
 	// Parts of pages, asked by the scripts
-	parts := g.Group("", auth.RequireAuth(s.Sessions, s.Users))
+	parts := g.Group("", auth.RequireAuth(s.Sessions))
 	parts.GET("/snapshot-status", s.partSnapshotStatus)
 	parts.POST("/snapshots", s.partTakeSnapshot)
+	parts.GET("/snapshots/:id/changes", s.partSnapshotChanges, s.requireHistory)
 }
 
 // requireLogin sends visitors without a session to the login screen. Asking
@@ -39,7 +56,7 @@ func (s *Server) requireLogin(next echo.HandlerFunc) echo.HandlerFunc {
 		token := auth.SessionToken(c)
 		session := s.Sessions.Validate(token)
 		if session == nil || !s.Sessions.Touch(token) {
-			return c.Redirect(http.StatusSeeOther, "/")
+			return c.Redirect(http.StatusSeeOther, "/admin/login")
 		}
 		c.Set("username", session.Username)
 		c.Set("role", session.Role)
@@ -58,18 +75,12 @@ type page struct {
 	Data     any // data of the page itself
 }
 
-func (s *Server) renderPage(c echo.Context, name string, data any) error {
+func (s *Server) renderPage(c echo.Context, status int, name string, data any) error {
 	username, _ := c.Get("username").(string)
 	role, _ := c.Get("role").(string)
 	p := page{Active: name, Username: username, IsAdmin: role == "admin", Snapshot: s.snapshotStatus(), Data: data}
 	p.Tree, p.TreeErr = s.contentTree("")
-	return s.UI.Render(c.Response(), c.Request(), name, p)
-}
-
-func (s *Server) pageLogout(c echo.Context) error {
-	s.Sessions.Delete(auth.SessionToken(c))
-	auth.ClearSessionCookie(c)
-	return c.Redirect(http.StatusSeeOther, "/")
+	return s.UI.Render(c.Response(), c.Request(), status, name, p)
 }
 
 // --- Content tree of the sidebar ---
@@ -172,7 +183,7 @@ func (s *Server) snapshotStatus() snapshotStatus {
 }
 
 func (s *Server) partSnapshotStatus(c echo.Context) error {
-	return s.UI.RenderPart(c.Response(), c.Request(), "dashboard", "snapshot-status", s.snapshotStatus())
+	return s.UI.RenderPart(c.Response(), c.Request(), http.StatusOK, "dashboard", "snapshot-status", s.snapshotStatus())
 }
 
 func (s *Server) partTakeSnapshot(c echo.Context) error {
@@ -188,5 +199,5 @@ func (s *Server) partTakeSnapshot(c echo.Context) error {
 	}
 	status := s.snapshotStatus()
 	status.Message = message
-	return s.UI.RenderPart(c.Response(), c.Request(), "dashboard", "snapshot-status", status)
+	return s.UI.RenderPart(c.Response(), c.Request(), http.StatusOK, "dashboard", "snapshot-status", status)
 }

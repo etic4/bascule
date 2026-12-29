@@ -19,8 +19,7 @@ func TestSpaRouteServesIndex(t *testing.T) {
 	e := srv.NewEcho("", fsys)
 	token := loginAndGetToken(t, srv, e)
 
-	// Request / -> should serve index.html
-	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	req := httptest.NewRequest(http.MethodGet, "/?edit=blog%2Farticle.md", nil)
 	req.AddCookie(sessionCookie(token))
 	rec := httptest.NewRecorder()
 	e.ServeHTTP(rec, req)
@@ -30,6 +29,16 @@ func TestSpaRouteServesIndex(t *testing.T) {
 	}
 	if body := rec.Body.String(); body != "<html>SPA</html>" {
 		t.Errorf("/ body = %q", body)
+	}
+}
+
+func TestHomeIsAPageOfTheServer(t *testing.T) {
+	fsys := fstest.MapFS{"index.html": {Data: []byte("<html>SPA</html>")}}
+	srv := NewServer(createTestSite(t))
+	c := &apiClient{t: t, e: srv.NewEcho("", fsys), srv: srv}
+	c.get("/?edit=blog%2Farticle.md", "", 303) // no account yet
+	if to := c.get("/", "", 303).Header().Get("Location"); to != "/admin/" {
+		t.Errorf("redirection vers %q", to)
 	}
 }
 

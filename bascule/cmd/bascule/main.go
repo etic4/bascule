@@ -97,6 +97,9 @@ func cmdServe(args []string) {
 
 	e := srv.NewEcho(*frontend, embeddedFS)
 	fmt.Printf("Bascule serve sur http://localhost:%s/\n", *port)
+	if srv.SetupCode != "" {
+		fmt.Printf("Aucun compte n'existe. Code pour créer le premier : %s\n", srv.SetupCode)
+	}
 	// The site stays editable without its history.
 	if err := srv.StartSnapshots(); err != nil {
 		fmt.Fprintf(os.Stderr, "Attention : snapshots désactivés : %v\n", err)
@@ -173,7 +176,7 @@ func cmdCreateAdmin(args []string) {
 }
 
 // migrateSite reprend les données d'un site Margo. Un échec arrête le programme :
-// continuer sans les comptes existants ouvrirait l'administration à tous.
+// sans les comptes existants, l'administration demanderait d'en créer un premier.
 func migrateSite(root string) {
 	if err := migrate.FromMargo(root); err != nil {
 		fmt.Fprintf(os.Stderr, "Erreur : %v\n", err)

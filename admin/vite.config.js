@@ -10,6 +10,7 @@ export default defineConfig({
     strictPort: true,
     fs: { allow: ['..'] }, // style, icônes et traductions viennent de bascule/ui
     proxy: {
+      '/admin': 'http://localhost:8090',
       '/api': 'http://localhost:8090',
       '/css': 'http://localhost:8090',
       '/static': 'http://localhost:8090',

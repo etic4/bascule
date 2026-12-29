@@ -37,12 +37,17 @@ func newAPIClient(t *testing.T) *apiClient {
 
 func (c *apiClient) do(req *http.Request, wantStatus int) []byte {
 	c.t.Helper()
+	return c.record(req, wantStatus).Body.Bytes()
+}
+
+func (c *apiClient) record(req *http.Request, wantStatus int) *httptest.ResponseRecorder {
+	c.t.Helper()
 	rec := httptest.NewRecorder()
 	c.e.ServeHTTP(rec, req)
 	if rec.Code != wantStatus {
 		c.t.Fatalf("%s %s : status = %d, attendu %d, body = %s", req.Method, req.URL, rec.Code, wantStatus, rec.Body.String())
 	}
-	return rec.Body.Bytes()
+	return rec
 }
 
 func (c *apiClient) call(method, path, body string, wantStatus int) []byte {
@@ -162,46 +167,14 @@ func TestSitePreviewIsNoLongerServed(t *testing.T) {
 
 // --- Comptes ---
 
-func TestSetupCreatesFirstAdminOnly(t *testing.T) {
-	srv := NewServer(createTestSite(t))
-	c := &apiClient{t: t, e: srv.NewEcho("", nil), srv: srv}
-
-	status := func() bool {
-		return decode[map[string]bool](t, c.call("GET", "/api/setup/status", "", 200))["setup_required"]
-	}
-	if !status() {
-		t.Fatal("un site sans compte doit demander la configuration")
-	}
-	c.call("POST", "/api/setup", `{"username":"","password":""}`, 400)
-	rec := httptest.NewRecorder()
-	c.e.ServeHTTP(rec, authedRequest("POST", "/api/setup", `{"username":"premier","password":"secret"}`, ""))
-	if rec.Code != 201 {
-		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
-	}
-	if status() {
-		t.Error("la configuration ne doit plus être demandée")
-	}
-	c.call("POST", "/api/setup", `{"username":"intrus","password":"secret"}`, 403)
-
-	c.token = sessionToken(t, rec)
-	me := decode[map[string]string](t, c.call("GET", "/api/me", "", 200))
-	if me["username"] != "premier" || me["role"] != "admin" {
-		t.Errorf("session inattendue : %v", me)
-	}
-	users := decode[[]map[string]string](t, c.call("GET", "/api/users", "", 200))
-	if len(users) != 1 || users[0]["username"] != "premier" || users[0]["hash"] != "" {
-		t.Errorf("liste des comptes inattendue : %v", users)
-	}
-}
-
 func TestChangePassword(t *testing.T) {
 	c := newAPIClient(t)
 	c.call("PUT", "/api/me/password", `{"current_password":"password123","new_password":""}`, 400)
 	c.call("PUT", "/api/me/password", `{"current_password":"faux","new_password":"nouveau"}`, 401)
 	c.call("PUT", "/api/me/password", `{"current_password":"password123","new_password":"nouveau"}`, 200)
-	c.call("POST", "/api/logout", "", 200)
-	c.call("POST", "/api/login", `{"username":"admin","password":"password123"}`, 401)
-	c.call("POST", "/api/login", `{"username":"admin","password":"nouveau"}`, 200)
+	c.call("POST", "/admin/logout", "", 303)
+	c.call("POST", "/admin/login", loginBody, 401)
+	c.call("POST", "/admin/login", "username=admin&password=nouveau", 303)
 }
 
 // --- Médias ---

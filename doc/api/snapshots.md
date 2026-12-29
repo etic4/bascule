@@ -57,20 +57,6 @@ POST /api/snapshots
 
 `name` est facultatif ; un snapshot nommé est toujours conservé. Retourne le snapshot avec le code 201, ou le dernier existant avec le code 200 si rien n'a changé et qu'aucun nom n'est donné.
 
-## Voir les changements
-
-```
-GET /api/snapshots/:id/changes
-```
-
-Fichiers modifiés par rapport au snapshot précédent :
-
-```json
-[{ "path": "content/blog/article.md", "status": "modified" }]
-```
-
-`status` vaut `added`, `modified` ou `deleted`.
-
 ## Lire une ancienne version d'une page
 
 ```
@@ -96,14 +82,6 @@ POST /api/snapshots/:id/restore-file
 ```
 
 Hors de `content/` et `medias/`, réservé aux administrateurs. Retourne le snapshot de l'état obtenu.
-
-## Restaurer tout le site
-
-```
-POST /api/snapshots/:id/restore-site
-```
-
-Réservé aux administrateurs. Les fichiers ajoutés depuis le snapshot sont supprimés. Retourne le snapshot de l'état obtenu.
 
 ## Télécharger une copie de l'historique
 

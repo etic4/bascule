@@ -1,0 +1,60 @@
+{{define "content" -}}
+{{$isAdmin := .IsAdmin}}
+{{with .Data}}
+<div class="admin-page">
+  <h1 class="admin-page-title">{{icon "history" 20}} {{t "admin_history"}}</h1>
+  <p class="history-help">{{t "history_help"}}</p>
+
+  <form class="snapshot-form" method="post" action="/admin/history">
+    <input type="text" name="name" placeholder="{{t "snapshot_name_placeholder"}}" aria-label="{{t "snapshot_name_placeholder"}}">
+    <button type="submit" class="btn btn-primary">{{t "snapshot_take"}}</button>
+  </form>
+
+  {{if .Unavailable}}<div class="form-error">{{t "snapshot_unavailable"}}</div>{{end}}
+  {{if .Error}}<div class="form-error">{{.Error}}</div>{{end}}
+  {{if .Message}}<p class="snapshot-message" role="status">{{t .Message "date" (dateTime .Date) "path" .Path}}</p>{{end}}
+
+  <div id="snapshots" data-error="{{t "error"}}">
+    {{if .Snapshots}}
+    <div class="snapshot-list">
+      {{range .Snapshots}}
+      <div class="snapshot-entry" id="snapshot-{{.ID}}">
+        <div class="snapshot-row">
+          <button type="button" class="snapshot-toggle" aria-expanded="false" data-changes="/admin/snapshots/{{.ID}}/changes">
+            <span class="section-chevron">›</span>
+            <span class="snapshot-date">{{dateTime .CreatedAt}}</span>
+            <span class="snapshot-label{{if .Name}} named{{end}}">{{if .Name}}{{.Name}}{{else}}{{t (print "snapshot_kind_" .Kind)}}{{end}}</span>
+            <span class="snapshot-author">{{.Author}}</span>
+          </button>
+          {{if $isAdmin}}
+          <form method="post" action="/admin/history/restore" data-confirm="{{t "history_restore_site_confirm" "date" (dateTime .CreatedAt)}}" data-confirm-label="{{t "restore"}}">
+            <input type="hidden" name="id" value="{{.ID}}">
+            <button class="btn btn-small snapshot-restore">{{t "history_restore_site"}}</button>
+          </form>
+          {{end}}
+        </div>
+      </div>
+      {{end}}
+    </div>
+    {{if .More}}<a class="btn btn-small snapshot-more" href="/admin/history?limit={{.More}}#snapshot-{{.Last}}">{{t "dashboard_show_more"}}</a>{{end}}
+    {{else}}
+    <p class="snapshot-empty">{{t "snapshot_none"}}</p>
+    {{end}}
+  </div>
+</div>
+<script type="module" src="/admin/static/history.js"></script>
+{{end}}
+{{- end}}
+
+{{define "snapshot-changes" -}}
+<ul class="snapshot-changes">
+  {{range .}}
+  <li>
+    <span class="change-status">{{t (print "change_" .Status)}}</span>
+    <a class="change-path" title="{{t "history_see_versions"}}" href="/?history={{.Path}}&amp;snapshot={{.SnapshotID}}">{{.Path}}</a>
+  </li>
+  {{else}}
+  <li>{{t "history_no_change"}}</li>
+  {{end}}
+</ul>
+{{- end}}

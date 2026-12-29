@@ -1,4 +1,5 @@
 <script>
+  import { tick } from "svelte";
   import { getContentTree, refreshContent, reorderSections, reorderPages } from "../lib/stores/content.svelte.js";
   import { getEditorState } from "../lib/stores/editor.svelte.js";
   import { getAuthState } from "../lib/stores/auth.svelte.js";
@@ -14,7 +15,7 @@
   import { formatRelative } from "../lib/utils/relativeTime.js";
   import Icon from "./Icon.svelte";
 
-  const { onSelect, onAdminSelect, onAdminNavigate, activeView = 'admin', onNewContent, open = true, onClose, isMobile = false } = $props();
+  const { onSelect, onAdminNavigate, activeView = 'editor', onNewContent, open = true, onClose, isMobile = false } = $props();
 
   // Éviter animation au chargement initial
   let initialRender = $state(true);
@@ -24,11 +25,25 @@
   const editor = getEditorState();
   const auth = getAuthState();
 
-  let expandedSections = $state({});
-  let contentExpanded = $state(false);
-  let adminExpanded = $state(true);
+  // Sections dépliées : même état que les pages du serveur (sidebar.js)
+  const STATE_KEY = 'bascule-sidebar';
+  const savedState = () => JSON.parse(sessionStorage.getItem(STATE_KEY)) ?? {};
+  const { 'menu:content': contentFold = false, 'menu:admin': adminFold = true, ...sectionFolds } = savedState().folds ?? {};
+  let expandedSections = $state(sectionFolds);
+  let contentExpanded = $state(contentFold);
+  let adminExpanded = $state(adminFold);
+  $effect(() => {
+    const folds = { ...expandedSections, 'menu:content': contentExpanded, 'menu:admin': adminExpanded };
+    sessionStorage.setItem(STATE_KEY, JSON.stringify({ ...savedState(), folds }));
+  });
 
   let isAdminView = $derived(activeView.startsWith('admin'));
+
+  /** Page générée par le serveur */
+  async function openPage(name) {
+    await tick(); // garder d'abord l'état de la barre latérale
+    location.href = `/admin/${name}`;
+  }
 
   function toggleContentTree() {
     contentExpanded = !contentExpanded;
@@ -244,18 +259,18 @@
     </div>
 
     <!-- Admin nav entry (toggle) -->
-    <button class="sidebar-nav-item" class:active={isAdminView} onclick={() => { adminExpanded = !adminExpanded; onAdminSelect(); }}>
+    <button class="sidebar-nav-item" class:active={isAdminView} onclick={() => { adminExpanded = !adminExpanded; openPage(''); }}>
       <Icon name="dashboard" size={16} />
       {t('admin')}
       <span class="section-chevron" class:open={adminExpanded}>›</span>
     </button>
 
     {#if adminExpanded}
-      <button class="sidebar-sub-item" class:active={activeView === 'admin:activity'} onclick={() => onAdminNavigate?.('admin:activity')}>
+      <button class="sidebar-sub-item" onclick={() => openPage('activity')}>
         <Icon name="time" size={14} />
         {t('admin_activity')}
       </button>
-      <button class="sidebar-sub-item" class:active={activeView === 'admin:history'} onclick={() => onAdminNavigate?.('admin:history')}>
+      <button class="sidebar-sub-item" onclick={() => openPage('history')}>
         <Icon name="history" size={14} />
         {t('admin_history')}
       </button>
@@ -263,13 +278,13 @@
         <Icon name="image" size={14} />
         {t('admin_medias')}
       </button>
-      {#if auth.isAdmin && auth.hasAccount}
-        <button class="sidebar-sub-item" class:active={activeView === 'admin:users'} onclick={() => onAdminNavigate?.('admin:users')}>
+      {#if auth.isAdmin}
+        <button class="sidebar-sub-item" onclick={() => openPage('users')}>
           <Icon name="group" size={14} />
           {t('admin_users')}
         </button>
       {/if}
-      <button class="sidebar-sub-item" class:active={activeView === 'admin:preferences'} onclick={() => onAdminNavigate?.('admin:preferences')}>
+      <button class="sidebar-sub-item" onclick={() => openPage('preferences')}>
         <Icon name="settings-3" size={14} />
         {t('admin_preferences')}
       </button>

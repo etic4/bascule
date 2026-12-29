@@ -1,0 +1,21 @@
+{{define "layout"}}{{template "bare-layout" .}}{{end}}
+
+{{define "content" -}}
+<form class="login-form" method="post" action="/admin/login">
+  <h1 class="login-title">{{t "login_title"}}</h1>
+  {{if .Error}}
+  <div class="login-error">
+    {{- if .LockedBy}}{{t "login_locked" "user" .LockedBy "since" (dateTime .LockedSince)}}{{else}}{{t .Error}}{{end -}}
+  </div>
+  {{end}}
+  <div class="form-group">
+    <label for="login-username">{{t "login_username"}}</label>
+    <input id="login-username" type="text" name="username" value="{{.Username}}" autocomplete="username" required>
+  </div>
+  <div class="form-group">
+    <label for="login-password">{{t "login_password"}}</label>
+    <input id="login-password" type="password" name="password" autocomplete="current-password" required>
+  </div>
+  <button type="submit" class="btn btn-primary login-btn" data-busy="{{t "login_submitting"}}">{{t "login_submit"}}</button>
+</form>
+{{- end}}

@@ -1,0 +1,7 @@
+{{define "content" -}}
+<div class="admin-page">
+  <h1 class="admin-page-title">{{icon "time" 20}} {{t "admin_activity"}}</h1>
+  {{template "activity" .Data.Activity}}
+  {{if .Data.More}}<a class="btn btn-small activity-more" href="/admin/activity?all">{{t "dashboard_show_more"}}</a>{{end}}
+</div>
+{{- end}}

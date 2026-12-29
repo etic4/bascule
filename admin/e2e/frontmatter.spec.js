@@ -92,7 +92,6 @@ test.describe('Front Matter — Formulaire', () => {
     // Recharger
     await page.reload();
     await waitForSidebar(page);
-    await clickSection(page, 'Articles');
 
     // Le titre devrait être mis à jour dans la sidebar aussi
     await clickPage(page, 'Titre mis à jour');

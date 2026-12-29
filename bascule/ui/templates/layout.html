@@ -1,14 +1,5 @@
 {{define "layout" -}}
-<!DOCTYPE html>
-<html lang="{{lang}}" class="{{themeClass}}" style="{{themeStyle}}">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bascule</title>
-  <link rel="stylesheet" href="/admin/static/app.css">
-  <link rel="stylesheet" href="/admin/static/pages.css">
-  <script type="module" src="/admin/static/page.js"></script>
-</head>
+{{template "head" "/admin/static/page.js"}}
 <body>
 <div id="app">
   <div class="app-layout">
@@ -24,6 +15,7 @@
             <span class="btn-label">{{.Username}}</span>
           </button>
           <div class="user-dropdown" id="user-menu" popover>
+            <button type="button" data-open="password-dialog">{{icon "lock" 16}} {{t "change_password"}}</button>
             <form method="post" action="/admin/logout">
               <button>{{icon "logout-box" 16}} {{t "user_menu_logout"}}</button>
             </form>
@@ -34,6 +26,32 @@
     </div>
   </div>
 </div>
+{{template "password-dialog"}}
+{{template "confirm-dialog"}}
 </body>
 </html>
 {{end}}
+
+{{/* Page without the sidebar, for visitors who are not logged in */}}
+{{define "bare-layout" -}}
+{{template "head" "/admin/static/forms.js"}}
+<body>
+<div id="app">
+  <div class="login-screen">{{template "content" .}}</div>
+</div>
+</body>
+</html>
+{{end}}
+
+{{define "head" -}}
+<!DOCTYPE html>
+<html lang="{{lang}}" class="{{themeClass}}" style="{{themeStyle}}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bascule</title>
+  <link rel="stylesheet" href="/admin/static/app.css">
+  <link rel="stylesheet" href="/admin/static/pages.css">
+  <script type="module" src="{{.}}"></script>
+</head>
+{{- end}}

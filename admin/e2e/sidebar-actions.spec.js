@@ -1,5 +1,5 @@
 // sidebar-actions.spec.js — Réordonner, redimensionner, petits écrans
-import { test, expect, resetContent, loginViaUI, clickSection, clickPage, readSiteFile, waitForSidebar } from './helpers.js';
+import { test, expect, resetContent, loginViaUI, clickSection, clickPage, readSiteFile, openSpa } from './helpers.js';
 
 const weight = (path) => Number(readSiteFile(path).match(/^weight = (\d+)$/m)[1]);
 const titles = (page, selector) => page.locator(selector).evaluateAll((els) =>
@@ -9,6 +9,7 @@ test.describe('Barre latérale', () => {
   test.beforeEach(async ({ page }) => {
     resetContent();
     await loginViaUI(page);
+    await openSpa(page);
   });
 
   test('glisser une section change l\'ordre du menu', async ({ page }) => {
@@ -51,7 +52,6 @@ test.describe('Barre latérale', () => {
     await expect(overlay).toHaveCount(0);
     await toggle.click();
     await expect(overlay).toBeVisible();
-    await waitForSidebar(page);
     await clickSection(page, 'Articles');
     await expect(overlay).toHaveCount(0);
     await toggle.click();

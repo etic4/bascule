@@ -1,11 +1,8 @@
 package auth
 
 import (
-	"net/http"
 	"sync"
 	"time"
-
-	"github.com/labstack/echo/v4"
 )
 
 type rateLimitEntry struct {
@@ -54,37 +51,21 @@ func (rl *RateLimiter) cleanupLoop() {
 	}
 }
 
-// RateLimitMiddleware returns Echo middleware that limits requests per IP.
-func (rl *RateLimiter) RateLimitMiddleware() echo.MiddlewareFunc {
-	return func(next echo.HandlerFunc) echo.HandlerFunc {
-		return func(c echo.Context) error {
-			ip := c.RealIP()
-
-			rl.mu.Lock()
-			entry, ok := rl.entries[ip]
-			now := time.Now()
-
-			if !ok || now.After(entry.resetAt) {
-				rl.entries[ip] = &rateLimitEntry{
-					attempts: 1,
-					resetAt:  now.Add(rl.window),
-				}
-				rl.mu.Unlock()
-				return next(c)
-			}
-
-			if entry.attempts >= rl.max {
-				rl.mu.Unlock()
-				return c.JSON(http.StatusTooManyRequests, map[string]string{
-					"error": "trop de tentatives, réessayez plus tard",
-				})
-			}
-
-			entry.attempts++
-			rl.mu.Unlock()
-			return next(c)
-		}
+// Allow counts an attempt and tells if it is within the limit.
+func (rl *RateLimiter) Allow(ip string) bool {
+	rl.mu.Lock()
+	defer rl.mu.Unlock()
+	now := time.Now()
+	entry, ok := rl.entries[ip]
+	if !ok || now.After(entry.resetAt) {
+		rl.entries[ip] = &rateLimitEntry{attempts: 1, resetAt: now.Add(rl.window)}
+		return true
 	}
+	if entry.attempts >= rl.max {
+		return false
+	}
+	entry.attempts++
+	return true
 }
 
 // CleanExpired removes expired entries from the rate limiter.

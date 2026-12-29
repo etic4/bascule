@@ -136,14 +136,12 @@
   "login_error": "Identifiants invalides",
   "login_locked": "Une session est déjà ouverte pour {user} (depuis {since}). Réessayez dans quelques minutes.",
 
-  "welcome_title": "Bienvenue",
-  "welcome_subtitle": "Aucun utilisateur n'est configuré.",
-  "welcome_continue": "Continuer sans créer d'utilisateur",
-  "welcome_create_user": "Créer un utilisateur",
-  "welcome_back": "Retour",
-
   "setup_title": "Configuration initiale",
   "setup_subtitle": "Créez le premier compte administrateur",
+  "setup_code": "Code de configuration",
+  "setup_code_help": "Il est affiché dans le terminal où Bascule a été lancé.",
+  "setup_code_wrong": "Code de configuration incorrect",
+  "setup_too_many": "Trop de tentatives. Réessayez dans une minute.",
   "setup_username": "Nom d'utilisateur",
   "setup_password": "Mot de passe",
   "setup_confirm_password": "Confirmer le mot de passe",

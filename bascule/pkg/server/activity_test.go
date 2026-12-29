@@ -10,7 +10,11 @@ import (
 
 func (c *apiClient) activity() []snapshot.Activity {
 	c.t.Helper()
-	return decode[[]snapshot.Activity](c.t, c.call("GET", "/api/activity", "", 200))
+	list, err := c.srv.snapshots.store.RecentActivity(20)
+	if err != nil {
+		c.t.Fatal(err)
+	}
+	return list
 }
 
 func TestActivityFollowsChanges(t *testing.T) {
@@ -52,5 +56,5 @@ func TestActivityFollowsChanges(t *testing.T) {
 }
 
 func TestActivityUnavailableWithoutHistory(t *testing.T) {
-	newAPIClient(t).call("GET", "/api/activity", "", 503)
+	contains(t, newAPIClient(t).get("/admin/activity", "", 200).Body.String(), "Activité non disponible")
 }

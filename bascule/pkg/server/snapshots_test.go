@@ -58,18 +58,16 @@ func TestSnapshotAPI(t *testing.T) {
 	if len(list) != 2 || list[0].ID != named.ID || list[1].ID != first.ID {
 		t.Errorf("liste inattendue : %+v", list)
 	}
-	changes := decode[[]snapshot.Change](t, c.call("GET", fmt.Sprintf("/api/snapshots/%d/changes", first.ID), "", 200))
-	if len(changes) != 1 || changes[0] != (snapshot.Change{Path: "content/blog/article.md", Status: "modified"}) {
-		t.Errorf("changements inattendus : %+v", changes)
-	}
+	html := string(c.call("GET", fmt.Sprintf("/admin/snapshots/%d/changes", first.ID), "", 200))
+	contains(t, html, "modifié", fmt.Sprintf(`href="/?history=content%%2fblog%%2farticle.md&amp;snapshot=%d"`, first.ID))
 	history := decode[[]snapshot.Snapshot](t, c.call("GET", "/api/snapshots?path=content/blog/article.md", "", 200))
 	if len(history) != 2 || history[0].ID != first.ID {
 		t.Errorf("historique du fichier inattendu : %+v", history)
 	}
 
 	c.call("GET", "/api/snapshots?limit=0", "", 400)
-	c.call("GET", "/api/snapshots/999/changes", "", 404)
-	c.call("GET", "/api/snapshots/abc/changes", "", 404)
+	c.call("GET", "/admin/snapshots/999/changes", "", 404)
+	c.call("GET", "/admin/snapshots/abc/changes", "", 404)
 	c.call("POST", "/api/snapshots", `{`, 400)
 }
 
@@ -168,7 +166,7 @@ func TestEditorCannotRestoreEverything(t *testing.T) {
 	c := newSnapshotClient(t, manualTiming)
 	id := c.snapshotList()[0].ID
 	editor := c.asEditor()
-	editor.call("POST", fmt.Sprintf("/api/snapshots/%d/restore-site", id), "", 403)
+	editor.call("POST", "/admin/history/restore", fmt.Sprintf("id=%d", id), 403)
 	for _, path := range []string{"site.toml", "templates/page.html"} {
 		editor.call("POST", fmt.Sprintf("/api/snapshots/%d/restore-file", id), `{"path":"`+path+`"}`, 403)
 		c.call("POST", fmt.Sprintf("/api/snapshots/%d/restore-file", id), `{"path":"`+path+`"}`, 200)
@@ -183,7 +181,7 @@ func TestRestoreSiteAPI(t *testing.T) {
 	c.save("erreur")
 	c.call("POST", "/api/content/section", `{"slug":"docs","title":"Docs","weight":2}`, 200)
 
-	c.call("POST", fmt.Sprintf("/api/snapshots/%d/restore-site", start.ID), "", 200)
+	c.call("POST", "/admin/history/restore", fmt.Sprintf("id=%d", start.ID), 303)
 	if got := c.readSite("content/blog/article.md"); got != original {
 		t.Errorf("page non restaurée : %q", got)
 	}
@@ -196,7 +194,7 @@ func TestRestoreSiteAPI(t *testing.T) {
 
 	// Une restauration s'annule.
 	before := c.snapshotList()[1]
-	c.call("POST", fmt.Sprintf("/api/snapshots/%d/restore-site", before.ID), "", 200)
+	c.call("POST", "/admin/history/restore", fmt.Sprintf("id=%d", before.ID), 303)
 	if got := c.readSite("content/blog/article.md"); !strings.Contains(got, "erreur") {
 		t.Errorf("restauration non annulée : %q", got)
 	}
@@ -239,6 +237,6 @@ func TestSnapshotAPIWithoutHistory(t *testing.T) {
 	c.call("GET", "/api/snapshots", "", 503)
 	c.call("GET", "/api/snapshots/status", "", 503)
 	c.call("GET", "/api/snapshots/1/page?path=content/_index.md", "", 503)
-	c.call("POST", "/api/snapshots/1/restore-site", "", 503)
+	c.call("POST", "/admin/history/restore", "id=1", 503)
 	c.call("GET", "/api/backup", "", 503)
 }

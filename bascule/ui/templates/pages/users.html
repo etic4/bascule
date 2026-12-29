@@ -1,0 +1,43 @@
+{{define "content" -}}
+{{$me := .Username}}
+{{with .Data}}
+<div class="admin-page">
+  <h1 class="admin-page-title">{{icon "group" 20}} {{t "admin_users"}}</h1>
+  {{if .Error}}<div class="form-error">{{t .Error}}</div>{{end}}
+
+  <div class="users-list">
+    {{range .Users}}
+    <div class="user-row">
+      <span class="user-name">{{.username}}</span>
+      <span class="user-role">{{.role}}</span>
+      {{if ne .username $me}}
+      <form method="post" action="/admin/users/delete">
+        <button class="btn btn-danger btn-small" name="username" value="{{.username}}">{{icon "delete-bin" 14}}</button>
+      </form>
+      {{end}}
+    </div>
+    {{end}}
+  </div>
+
+  <form class="users-form" method="post" action="/admin/users">
+    <h3>{{t "users_new"}}</h3>
+    <div class="form-group">
+      <label for="admin-new-username">{{t "login_username"}}</label>
+      <input id="admin-new-username" type="text" name="username" value="{{.Username}}" required>
+    </div>
+    <div class="form-group">
+      <label for="admin-new-password">{{t "login_password"}}</label>
+      <input id="admin-new-password" type="password" name="password" required>
+    </div>
+    <div class="form-group">
+      <label for="admin-new-role">{{t "users_role"}}</label>
+      <select id="admin-new-role" name="role">
+        <option value="editor">{{t "users_role_editor"}}</option>
+        <option value="admin"{{if eq .Role "admin"}} selected{{end}}>{{t "users_role_admin"}}</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary" data-busy="{{t "loading"}}">{{t "create"}}</button>
+  </form>
+</div>
+{{end}}
+{{- end}}

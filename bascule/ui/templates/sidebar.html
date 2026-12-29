@@ -11,13 +11,13 @@
     {{icon "dashboard" 16}} {{t "admin"}} <span class="section-chevron open">›</span>
   </a>
   <div data-fold="menu:admin">
-    <a class="sidebar-sub-item{{if eq .Active "activity"}} active{{end}}" href="/?view=admin:activity">{{icon "time" 14}} {{t "admin_activity"}}</a>
-    <a class="sidebar-sub-item{{if eq .Active "history"}} active{{end}}" href="/?view=admin:history">{{icon "history" 14}} {{t "admin_history"}}</a>
+    <a class="sidebar-sub-item{{if eq .Active "activity"}} active{{end}}" href="/admin/activity">{{icon "time" 14}} {{t "admin_activity"}}</a>
+    <a class="sidebar-sub-item{{if eq .Active "history"}} active{{end}}" href="/admin/history">{{icon "history" 14}} {{t "admin_history"}}</a>
     <a class="sidebar-sub-item{{if eq .Active "medias"}} active{{end}}" href="/?view=admin:medias">{{icon "image" 14}} {{t "admin_medias"}}</a>
     {{if .IsAdmin}}
-    <a class="sidebar-sub-item{{if eq .Active "users"}} active{{end}}" href="/?view=admin:users">{{icon "group" 14}} {{t "admin_users"}}</a>
+    <a class="sidebar-sub-item{{if eq .Active "users"}} active{{end}}" href="/admin/users">{{icon "group" 14}} {{t "admin_users"}}</a>
     {{end}}
-    <a class="sidebar-sub-item{{if eq .Active "preferences"}} active{{end}}" href="/?view=admin:preferences">{{icon "settings-3" 14}} {{t "admin_preferences"}}</a>
+    <a class="sidebar-sub-item{{if eq .Active "preferences"}} active{{end}}" href="/admin/preferences">{{icon "settings-3" 14}} {{t "admin_preferences"}}</a>
   </div>
 
   <button type="button" class="sidebar-nav-item{{if eq .Active "editor"}} active{{end}}" data-toggle="menu:content">
@@ -79,7 +79,7 @@
 {{define "pending-dot"}}<span class="sidebar-page-dot" title="{{t "publish_state_modified_tooltip"}}" aria-hidden="true"></span>{{end}}
 
 {{define "snapshot-status" -}}
-<div class="sidebar-snapshot">
+<div class="sidebar-snapshot"{{with .Last}} data-last="{{.ID}}"{{end}}>
   {{if .Unavailable}}
   <div class="sidebar-snapshot-error">⚠ {{t "snapshot_unavailable"}}</div>
   {{else}}

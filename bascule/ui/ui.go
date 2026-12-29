@@ -128,12 +128,12 @@ func (f *files) icon(name string, size int) (template.HTML, error) {
 }
 
 // Render writes a page, in the language and the theme of the browser.
-func (u *UI) Render(w http.ResponseWriter, r *http.Request, page string, data any) error {
-	return u.RenderPart(w, r, page, "layout", data)
+func (u *UI) Render(w http.ResponseWriter, r *http.Request, status int, page string, data any) error {
+	return u.RenderPart(w, r, status, page, "layout", data)
 }
 
 // RenderPart writes one template of a page, to update it without reloading.
-func (u *UI) RenderPart(w http.ResponseWriter, r *http.Request, page, name string, data any) error {
+func (u *UI) RenderPart(w http.ResponseWriter, r *http.Request, status int, page, name string, data any) error {
 	files := u.files
 	if u.live {
 		var err error
@@ -156,6 +156,7 @@ func (u *UI) RenderPart(w http.ResponseWriter, r *http.Request, page, name strin
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(status)
 	_, err = html.WriteTo(w)
 	return err
 }

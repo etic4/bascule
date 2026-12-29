@@ -1,6 +1,6 @@
 // session-cleanup.spec.js — Arrêt des pollings au logout
 import { test, expect } from './helpers.js';
-import { resetContent, loginViaUI, waitForSidebar } from './helpers.js';
+import { resetContent, loginViaUI, openSpa } from './helpers.js';
 
 const TRACKED = /\/api\/(ping|snapshots\/status|publish-status)(\?|$)/;
 
@@ -20,7 +20,7 @@ test.describe('Arrêt des pollings au logout', () => {
     });
 
     await loginViaUI(page);
-    await waitForSidebar(page);
+    await openSpa(page);
 
     // publishStatus tick toutes les 10 s. On laisse le polling tourner 12 s
     // pour confirmer qu'il est bien périodique (au moins 2 requêtes : appel

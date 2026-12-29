@@ -71,7 +71,6 @@ test.describe('Intégration — Flux complets', () => {
     await waitForSidebar(page);
 
     // La sidebar affiche le nouveau titre
-    await clickSection(page, 'Articles');
     await expect(page.locator('.sidebar-page:has-text("Article Renommé")')).toBeVisible();
   });
 

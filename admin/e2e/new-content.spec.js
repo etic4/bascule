@@ -16,9 +16,9 @@ test.describe('Création de contenu — Menu contextuel et dialogue', () => {
     await section.locator('.sidebar-section-add').click();
     const menu = page.locator('.sidebar-context-menu');
     await expect(menu).toBeVisible();
-    await expect(menu.locator('button')).toHaveCount(2);
-    await expect(menu.locator('button').nth(0)).toContainText('Nouvelle page');
-    await expect(menu.locator('button').nth(1)).toContainText('Nouvelle sous-section');
+    await expect(menu.locator('a')).toHaveCount(2);
+    await expect(menu.locator('a').nth(0)).toContainText('Nouvelle page');
+    await expect(menu.locator('a').nth(1)).toContainText('Nouvelle sous-section');
   });
 
   test('le menu se ferme au clic extérieur', async ({ page }) => {
@@ -29,7 +29,7 @@ test.describe('Création de contenu — Menu contextuel et dialogue', () => {
 
     // Cliquer ailleurs
     await page.click('.sidebar-header');
-    await expect(page.locator('.sidebar-context-menu')).toHaveCount(0);
+    await expect(page.locator('.sidebar-context-menu')).toBeHidden();
   });
 
   // --- Dialogue nouvelle page ---
@@ -166,8 +166,8 @@ test.describe('Création de contenu — Menu contextuel et dialogue', () => {
     const menu = page.locator('.sidebar-context-menu');
     await expect(menu).toBeVisible();
     // Seule "Nouvelle page" doit être proposée
-    await expect(menu.locator('button')).toHaveCount(1);
-    await expect(menu.locator('button').first()).toContainText('Nouvelle page');
+    await expect(menu.getByRole('button')).toHaveCount(1);
+    await expect(menu.getByRole('button').first()).toContainText('Nouvelle page');
   });
 
   test('icône info slug affiche un tooltip', async ({ page }) => {

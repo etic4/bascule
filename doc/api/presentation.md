@@ -8,22 +8,9 @@ Toutes les réponses sont au format JSON. Les requêtes qui envoient des donnée
 
 ## Authentification
 
-Les routes protégées nécessitent le cookie de session posé par `POST /api/login`. Il s'appelle `bascule_session`, suivi du port quand l'adresse en contient un : `bascule_session_8090`.
+Les routes protégées nécessitent le cookie de session posé par la page de connexion de l'administration, `/admin/login`. Il s'appelle `bascule_session`, suivi du port quand l'adresse en contient un : `bascule_session_8090`.
 
-### Routes publiques
-
-Seules quatre routes sont accessibles sans authentification :
-
-| Route | Description |
-|-------|-------------|
-| `GET /api/setup/status` | Vérifier si un setup initial est nécessaire |
-| `POST /api/setup` | Créer le premier administrateur |
-| `POST /api/login` | Se connecter |
-| `POST /api/logout` | Se déconnecter |
-
-### Routes protégées
-
-Toutes les autres routes nécessitent une session valide.
+Toutes les routes nécessitent une session valide.
 
 ### Routes admin uniquement
 
@@ -31,29 +18,19 @@ Certaines routes sont réservées aux utilisateurs avec le rôle `admin` :
 
 | Route | Description |
 |-------|-------------|
-| `GET /api/users` | Lister les utilisateurs |
-| `POST /api/users` | Créer un utilisateur |
-| `DELETE /api/users/:username` | Supprimer un utilisateur |
-| `POST /api/snapshots/:id/restore-site` | Restaurer tout le site |
 | `GET /api/backup` | Télécharger une copie de l'historique |
-
-## Rate limiting
-
-Les routes `POST /api/login` et `POST /api/setup` sont protégées par un rate limiter : 5 tentatives par minute par adresse IP. Les tentatives excédentaires reçoivent une réponse `429 Too Many Requests`.
 
 ## Codes de réponse
 
 | Code | Signification |
 |------|--------------|
 | `200` | Succès |
-| `201` | Ressource créée (setup, création d'utilisateur, upload de média) |
+| `201` | Ressource créée (snapshot, upload de média) |
 | `204` | Succès sans contenu (heartbeat) |
 | `400` | Requête invalide (JSON malformé, champ manquant) |
 | `401` | Non authentifié |
 | `403` | Accès interdit (rôle insuffisant) |
 | `404` | Ressource introuvable |
-| `409` | Conflit (utilisateur existant, écriture concurrente) |
-| `423` | Verrouillé (session déjà active) |
-| `429` | Trop de tentatives |
+| `409` | Conflit (écriture concurrente) |
 | `503` | Historique du site indisponible |
 | `500` | Erreur serveur |

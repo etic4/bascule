@@ -22,7 +22,7 @@ func TestFromDirReadsFilesAgain(t *testing.T) {
 		t.Fatal(err)
 	}
 	rec := httptest.NewRecorder()
-	if err := pages.RenderPart(rec, httptest.NewRequest("GET", "/", nil), "essai", "essai", "<b>"); err != nil {
+	if err := pages.RenderPart(rec, httptest.NewRequest("GET", "/", nil), 200, "essai", "essai", "<b>"); err != nil {
 		t.Fatal(err)
 	}
 	if got := rec.Body.String(); got != "Publier &lt;b&gt;" {
@@ -36,7 +36,7 @@ func TestFailedRenderSendsNothing(t *testing.T) {
 		t.Fatal(err)
 	}
 	rec := httptest.NewRecorder()
-	if err := pages.Render(rec, httptest.NewRequest("GET", "/", nil), "dashboard", "mauvaises données"); err == nil {
+	if err := pages.Render(rec, httptest.NewRequest("GET", "/", nil), 200, "dashboard", "mauvaises données"); err == nil {
 		t.Error("erreur attendue")
 	}
 	if strings.TrimSpace(rec.Body.String()) != "" {

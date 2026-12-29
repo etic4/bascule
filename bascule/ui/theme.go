@@ -13,15 +13,16 @@ import (
 // "html.theme-<id>"; those that depend on the accent color are computed here.
 type Theme struct {
 	ID            string
-	DefaultAccent string // at least 4.5:1 on white (WCAG AA)
-	DarkSidebar   string // color of the sidebar if it is dark
+	DefaultAccent string   // at least 4.5:1 on white (WCAG AA)
+	Presets       []string // accent colors to choose from, just as readable
+	DarkSidebar   string   // color of the sidebar if it is dark
 }
 
 // Themes lists the themes, the default one first.
 var Themes = []Theme{
-	{ID: "bascule", DefaultAccent: "#C2185B"},
-	{ID: "shadcn", DefaultAccent: "#C75300"},
-	{ID: "classique", DefaultAccent: "#2563EB", DarkSidebar: "#252542"},
+	{ID: "bascule", DefaultAccent: "#C2185B", Presets: []string{"#C2185B", "#7B1FA2", "#0277BD", "#BF360C"}},
+	{ID: "shadcn", DefaultAccent: "#C75300", Presets: []string{"#C75300", "#C44D00", "#B35A1F", "#A0522D"}},
+	{ID: "classique", DefaultAccent: "#2563EB", Presets: []string{"#2563EB", "#0F766E", "#7C3AED", "#DC2626"}, DarkSidebar: "#252542"},
 }
 
 const themeCookie = "bascule_theme"

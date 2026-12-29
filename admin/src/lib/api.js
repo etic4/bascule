@@ -3,7 +3,7 @@ const API_BASE = '/api';
 
 // Chemins qui ne doivent PAS déclencher le refresh /api/publish-status
 // (éviter boucles, éviter refresh inutiles).
-const REFRESH_EXCLUDED_PATHS = /^\/(login|logout|setup|me|ping)/;
+const REFRESH_EXCLUDED_PATHS = /^\/(me|ping)/;
 
 let _publishStatusStore = null;
 async function triggerPublishStatusRefresh() {
@@ -49,12 +49,20 @@ async function request(method, path, body) {
 
 // --- Auth ---
 
-export function login(username, password) {
-  return request('POST', '/login', { username, password });
+/** Lance le message de la page de connexion si elle refuse. */
+export async function login(username, password) {
+  const res = await fetch('/admin/login', {
+    method: 'POST',
+    body: new URLSearchParams({ username, password }),
+    redirect: 'manual', // connecté : le serveur renvoie vers le tableau de bord
+  });
+  if (res.type === 'opaqueredirect') return;
+  const page = new DOMParser().parseFromString(await res.text(), 'text/html');
+  throw page.querySelector('.login-error')?.textContent ?? res.statusText;
 }
 
 export function logout() {
-  return request('POST', '/logout');
+  return fetch('/admin/logout', { method: 'POST', redirect: 'manual' });
 }
 
 export function getMe() {
@@ -65,34 +73,10 @@ export function ping() {
   return request('POST', '/ping');
 }
 
-// --- Setup ---
-
-export function getSetupStatus() {
-  return request('GET', '/setup/status');
-}
-
-export function setupFirstUser(username, password) {
-  return request('POST', '/setup', { username, password });
-}
-
 // --- Password ---
 
 export function changePassword(currentPassword, newPassword) {
   return request('PUT', '/me/password', { current_password: currentPassword, new_password: newPassword });
-}
-
-// --- Users (admin) ---
-
-export function listUsers() {
-  return request('GET', '/users');
-}
-
-export function createUser(username, password, role) {
-  return request('POST', '/users', { username, password, role });
-}
-
-export function deleteUser(username) {
-  return request('DELETE', `/users/${encodeURIComponent(username)}`);
 }
 
 // --- Site info ---
@@ -187,20 +171,10 @@ export function editMedia(filename, options) {
   return request('POST', `/medias/${encodeURIComponent(filename)}/edit`, options);
 }
 
-// --- Activity ---
-
-export function getActivity() {
-  return request('GET', '/activity');
-}
-
 // --- Snapshots ---
 
 export function getSnapshotStatus() {
   return request('GET', '/snapshots/status');
-}
-
-export function listSnapshots(limit) {
-  return request('GET', `/snapshots?limit=${limit}`);
 }
 
 /** Snapshots où ce fichier a changé. path part de la racine du site (content/…). */
@@ -212,10 +186,6 @@ export function createSnapshot(name = '') {
   return request('POST', '/snapshots', { name });
 }
 
-export function getSnapshotChanges(id) {
-  return request('GET', `/snapshots/${id}/changes`);
-}
-
 /** Lit une page telle qu'elle était, sans la restaurer. */
 export function readSnapshotPage(id, path) {
   return request('GET', `/snapshots/${id}/page?path=${encodeURIComponent(path)}`);
@@ -223,10 +193,6 @@ export function readSnapshotPage(id, path) {
 
 export function restoreFile(id, path) {
   return request('POST', `/snapshots/${id}/restore-file`, { path });
-}
-
-export function restoreSite(id) {
-  return request('POST', `/snapshots/${id}/restore-site`);
 }
 
 // --- Publish status ---

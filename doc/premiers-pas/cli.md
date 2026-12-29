@@ -34,9 +34,11 @@ bascule serve --root mon-site --port 8090
 | `--port` | `8090` | Port d'écoute |
 | `--frontend` | _(vide)_ | Répertoire du frontend SPA (optionnel, pour le développement) |
 
+Si le site n'a pas encore de compte, la commande affiche le code à donner pour [créer le premier](../administration/utilisateurs.md#création-du-premier-utilisateur).
+
 Le serveur expose :
 
-- `/` — Interface d'administration (SPA embarquée ; servie en repli sur tout chemin non réservé, par ex. `/admin/`)
+- `/admin/` — Interface d'administration, vers laquelle `/` redirige
 - `/api/` — API REST pour l'administration
 - `/css/`, `/static/`, `/medias/` — Fichiers statiques du projet
 

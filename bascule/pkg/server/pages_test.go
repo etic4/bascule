@@ -50,18 +50,12 @@ func TestPagesRequireSession(t *testing.T) {
 
 	anonymous := *c
 	anonymous.token = "invalide"
-	if to := anonymous.get("/admin/", "", 303).Header().Get("Location"); to != "/" {
+	if to := anonymous.get("/admin/", "", 303).Header().Get("Location"); to != "/admin/login" {
 		t.Errorf("redirection vers %q", to)
 	}
 	anonymous.get("/admin/snapshot-status", "", 401)
 	anonymous.call("POST", "/admin/snapshots", "", 401)
 	c.get("/admin/inconnue", "", 404)
-}
-
-func TestPagesClosedWithoutAccount(t *testing.T) {
-	srv := NewServer(createTestSite(t))
-	c := &apiClient{t: t, e: srv.NewEcho("", nil), srv: srv}
-	c.get("/admin/", "", 303)
 }
 
 func TestPageExtendsSession(t *testing.T) {
@@ -72,12 +66,6 @@ func TestPageExtendsSession(t *testing.T) {
 	if left := time.Until(session.ExpiresAt); left < time.Minute {
 		t.Errorf("la session expire dans %v", left)
 	}
-}
-
-func TestPageLogout(t *testing.T) {
-	c := newAPIClient(t)
-	c.call("POST", "/admin/logout", "", 303)
-	c.get("/admin/", "", 303)
 }
 
 func TestPageLanguageAndTheme(t *testing.T) {
@@ -153,6 +141,12 @@ func TestSnapshotStatusPart(t *testing.T) {
 	if strings.Contains(html, "<html") || strings.Contains(html, "Rien de nouveau") {
 		t.Errorf("partie inattendue : %s", html)
 	}
+
+	// Without site.toml, the snapshot fails.
+	if err := os.Remove(filepath.Join(c.dir, "site.toml")); err != nil {
+		t.Fatal(err)
+	}
+	contains(t, string(c.call("POST", "/admin/snapshots", "", 200)), "Le dernier snapshot a échoué")
 
 	without := newAPIClient(t)
 	contains(t, string(without.call("POST", "/admin/snapshots", "", 200)), "Historique indisponible")
