@@ -39,9 +39,16 @@ Au-dessus de l'éditeur, un formulaire affiche les champs du front matter selon 
 
 Les champs marqués `hidden` (comme `weight`) n'apparaissent pas dans le formulaire.
 
-## Preview
+## Aperçu
 
-Le bouton « Preview » déclenche un rendu de la page courante. Bascule génère le HTML en mémoire et l'affiche dans un panneau latéral ou un nouvel onglet, permettant de vérifier le rendu avant publication.
+Le bouton « Aperçu de page » affiche la page ouverte à côté de l'éditeur, telle qu'elle serait publiée : même template, mêmes menus, même CSS. L'aperçu suit la frappe, sans rien enregistrer.
+
+- L'accueil et les sections ont aussi leur aperçu. Une section paginée montre la première page de sa liste.
+- Un brouillon s'affiche comme s'il était publié. Les autres brouillons restent absents des menus et des listes.
+- Les liens vers d'autres pages sont désactivés ; ceux qui mènent à un titre de la page fonctionnent.
+- Si la page ne peut pas être générée, par exemple à cause d'une erreur dans un template, le message s'affiche en haut de l'aperçu.
+
+L'aperçu n'est pas disponible sur les petits écrans.
 
 ## Sauvegarde
 

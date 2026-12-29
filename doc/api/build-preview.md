@@ -26,7 +26,7 @@ Le récapitulatif (`Build terminé : N sections, M pages`) est écrit dans les l
 POST /api/preview
 ```
 
-Génère le HTML d'une page en mémoire, sans écrire de fichier. Utile pour prévisualiser les modifications avant sauvegarde.
+Génère le HTML d'une page en mémoire, sans écrire de fichier. Le rendu est celui du build : même template, mêmes menus, mêmes extensions Markdown. Une page en brouillon est rendue comme si elle était publiée ; les autres brouillons sont ignorés.
 
 **Corps :**
 
@@ -38,12 +38,9 @@ Génère le HTML d'une page en mémoire, sans écrire de fichier. Utile pour pr�
 }
 ```
 
-Le champ `markdown` contient le corps à rendre ; `front_matter` (optionnel) sert à renseigner le titre de la page.
+- `path` : fichier de la page, relatif à `content/`. Il détermine le template : `_index.md` pour l'accueil, `blog/_index.md` pour une section, `blog/article-1.md` pour une page.
+- `front_matter` et `markdown` : contenu à afficher, à la place de celui du fichier.
 
-**Réponse :** le HTML rendu, renvoyé directement avec le type `text/html` (et non dans un objet JSON) :
+**Réponse :** la page HTML complète, renvoyée directement avec le type `text/html` (et non dans un objet JSON).
 
-```html
-<p>Contenu en <strong>Markdown</strong> à prévisualiser.</p>
-```
-
-Le rendu utilise les mêmes extensions Markdown que le build (blocs stylés, surlignage, liens, etc.).
+**Erreurs :** `404` si le fichier ne correspond à aucune page du site, `500` si le rendu échoue (template invalide, par exemple), avec le détail dans `error`.

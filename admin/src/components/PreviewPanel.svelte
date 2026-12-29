@@ -9,6 +9,10 @@
   let { visible = false, editorView = null } = $props();
   let loading = $state(false);
   let blobUrl = $state(null);
+  let error = $state(null);
+  let iframeEl = $state(null);
+  let shownPath = null; // page affichée par blobUrl
+  let lastRequest = 0;
   let debounceTimer = null;
 
   // Resize state
@@ -39,37 +43,61 @@
     window.addEventListener('mouseup', onMouseUp);
   }
 
+  /** Script ajouté à la page affichée : garde la position de lecture et neutralise les liens. */
+  function pageScript(scrollY) {
+    return `<script>
+(function() {
+  function restore() { window.scrollTo({ top: ${scrollY}, behavior: 'instant' }); }
+  if (${scrollY} > 0) {
+    document.addEventListener('DOMContentLoaded', restore);
+    window.addEventListener('load', restore);
+  }
+  document.addEventListener('click', function(e) {
+    var link = e.target.closest('a[href]');
+    if (!link) return;
+    e.preventDefault();
+    var href = link.getAttribute('href');
+    if (href.length > 1 && href[0] === '#') {
+      var target = document.getElementById(decodeURIComponent(href.slice(1)));
+      if (target) target.scrollIntoView();
+    }
+  });
+})();
+<\/script>`;
+  }
+
+  function showHtml(html) {
+    if (blobUrl) URL.revokeObjectURL(blobUrl);
+    blobUrl = html === null ? null : URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+  }
+
   async function refresh() {
-    if (!editorState.currentPath || !editorState.frontMatter) return;
+    const path = editorState.currentPath;
+    if (!path || !editorState.frontMatter) return;
+    const request = ++lastRequest;
     loading = true;
     try {
       let body = editorState.body;
       if (editorView) {
         body = serializeMarkdown(editorView.state.doc);
       }
-      let html = await previewPage(editorState.currentPath, editorState.frontMatter, body);
+      const html = await previewPage(path, editorState.frontMatter, body);
+      if (request !== lastRequest) return; // une demande plus récente est en cours
 
-      // Inject <base> tag for assets + script to intercept link clicks
-      const base = `<base href="${window.location.origin}/">`;
-      const linkInterceptScript = `<script>
-document.addEventListener('click', function(e) {
-  var link = e.target.closest('a');
-  if (link && link.href) {
-    e.preventDefault();
-  }
-});
-<\/script>`;
-      html = html.replace('<head>', '<head>' + base + linkInterceptScript);
-
-      // Revoke old blob URL
-      if (blobUrl) {
-        URL.revokeObjectURL(blobUrl);
-      }
-      blobUrl = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+      // <base> pour que les CSS et images de la page soient trouvés
+      const scrollY = path === shownPath ? (iframeEl?.contentWindow?.scrollY ?? 0) : 0;
+      const head = `<base href="${window.location.origin}/">` + pageScript(scrollY);
+      const headTag = /<head(\s[^>]*)?>/i;
+      showHtml(headTag.test(html) ? html.replace(headTag, (tag) => tag + head) : head + html);
+      shownPath = path;
+      error = null;
     } catch (e) {
-      // Silently ignore preview errors
+      if (request !== lastRequest) return;
+      // Le dernier aperçu reste affiché, sauf s'il montre une autre page.
+      if (path !== shownPath) showHtml(null);
+      error = String(e);
     } finally {
-      loading = false;
+      if (request === lastRequest) loading = false;
     }
   }
 
@@ -114,13 +142,16 @@ document.addEventListener('click', function(e) {
   >
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="preview-resize-handle" onmousedown={onResizeStart}></div>
-    {#if loading && !blobUrl}
+    {#if error}
+      <div class="preview-error" role="alert">{t('preview_error', { msg: error })}</div>
+    {/if}
+    {#if loading && !blobUrl && !error}
       <div class="preview-loading">
         <div class="loading-spinner"></div>
       </div>
     {/if}
     {#if blobUrl}
-      <iframe src={blobUrl} title={t('preview_page')}></iframe>
+      <iframe bind:this={iframeEl} src={blobUrl} title={t('preview_page')}></iframe>
     {/if}
   </div>
 {/if}

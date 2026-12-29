@@ -142,6 +142,7 @@ func TestPreviewRendersUnsavedPage(t *testing.T) {
 	if saved.Body != "Contenu" {
 		t.Error("l'aperçu ne doit pas enregistrer la page")
 	}
+	c.call("POST", "/api/preview", `{"path":"blog/absent.md","front_matter":{},"markdown":""}`, 404)
 }
 
 // Sites created before the removal of the site preview may still have a

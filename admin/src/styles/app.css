@@ -1870,6 +1870,14 @@ body {
   border: none;
 }
 
+.preview-error {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--danger, #e53e3e);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
 .preview-panel.resizing iframe {
   pointer-events: none;
 }

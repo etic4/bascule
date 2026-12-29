@@ -5,6 +5,7 @@ export default {
 
   // Preview
   preview_page: "Page preview",
+  preview_error: "Preview failed: {msg}",
   tooltip_preview_page: "Show page preview next to the editor",
 
   // Actions

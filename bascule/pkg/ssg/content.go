@@ -45,7 +45,8 @@ func newMarkdown(config *SiteConfig, knownPaths map[string]bool) (goldmark.Markd
 // Markdown is converted to HTML using goldmark with custom extensions.
 // Drafts are excluded. Pages and sections are sorted by weight.
 // overrides replaces the raw content (front matter and body) of some files; its
-// keys are paths relative to content/, such as "blog/article.md".
+// keys are paths relative to content/, such as "blog/article.md". A page listed
+// there is kept even if it is a draft.
 func LoadContent(root string, config *SiteConfig, overrides map[string]string) ([]Section, error) {
 	contentDir := filepath.Join(root, "content")
 
@@ -130,7 +131,8 @@ func loadSections(dir string, urlPrefix string, md goldmark.Markdown, linkTransf
 
 			pageRelPath, _ := filepath.Rel(contentDir, filePath)
 			var pageData []byte
-			if raw, ok := overrides[pageRelPath]; ok {
+			raw, overridden := overrides[pageRelPath]
+			if overridden {
 				pageData = []byte(raw)
 			} else {
 				pageData, err = os.ReadFile(filePath)
@@ -148,7 +150,7 @@ func loadSections(dir string, urlPrefix string, md goldmark.Markdown, linkTransf
 			if d, ok := fm["draft"].(bool); ok {
 				isDraft = d
 			}
-			if isDraft {
+			if isDraft && !overridden {
 				continue
 			}
 
@@ -396,7 +398,6 @@ func renderMarkdown(md goldmark.Markdown, source string) string {
 }
 
 // RenderMarkdownString converts markdown to HTML with the site's extensions configured.
-// Used for preview rendering.
 func RenderMarkdownString(source string, config *SiteConfig) string {
 	md, _ := newMarkdown(config, nil)
 

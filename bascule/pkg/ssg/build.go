@@ -14,34 +14,17 @@ import (
 
 // Build executes the full static site generation pipeline.
 func Build(root string) error {
-	// 1. Read config
+	// 1-3. Load config, content and templates
 	var configTime time.Time
 	if info, err := os.Stat(filepath.Join(root, "site.toml")); err == nil {
 		configTime = info.ModTime()
 	}
-	config, err := ReadSiteConfig(root)
+	site, err := loadSite(root, nil)
 	if err != nil {
-		return fmt.Errorf("config : %w", err)
+		return err
 	}
-
+	config, sections, tmplSet := site.config, site.sections, site.templates
 	outputDirName := config.Build.OutputDir
-	baseURL := config.BaseURL
-
-	// 2. Load content
-	sections, err := LoadContent(root, config, nil)
-	if err != nil {
-		return fmt.Errorf("contenu : %w", err)
-	}
-
-	// 2b. Collect all tags from content
-	tags := CollectAllTags(sections)
-
-	// 3. Init templates
-	tmplSet, err := NewTemplateSet(root, config)
-	if err != nil {
-		return fmt.Errorf("templates : %w", err)
-	}
-	tmplSet.SetTags(tags)
 
 	// 4. Prepare output directory
 	// Everything is rendered in a temporary directory, which replaces the
@@ -55,14 +38,8 @@ func Build(root string) error {
 	defer output.cleanup()
 	outputDir := output.tmp
 
-	// 5. Load home page (_index.md)
-	homePage := LoadHomePage(root, config, nil)
-
-	// 5b. Resolve content_source references
-	resolveContentSources(sections, homePage)
-
-	// 6. Render index
-	indexHTML, err := tmplSet.RenderIndex(sections, homePage)
+	// 5-6. Render index
+	indexHTML, err := tmplSet.RenderIndex(sections, site.homePage)
 	if err != nil {
 		return fmt.Errorf("rendu index : %w", err)
 	}
@@ -117,7 +94,7 @@ func Build(root string) error {
 	}
 
 	// 11. Generate sitemap.xml and Atom feed.
-	if err := generateSitemap(outputDir, baseURL, sections); err != nil {
+	if err := generateSitemap(outputDir, config.BaseURL, sections); err != nil {
 		return fmt.Errorf("sitemap : %w", err)
 	}
 	if config.Build.GenerateFeed {
@@ -134,6 +111,38 @@ func Build(root string) error {
 		len(sections), countPages(sections), outputDirName)
 
 	return nil
+}
+
+// loadedSite holds everything needed to render the pages of a site.
+type loadedSite struct {
+	config    *SiteConfig
+	sections  []Section
+	homePage  *Page // nil without content/_index.md
+	templates *TemplateSet
+}
+
+// loadSite reads the config, the content and the templates of a site. Builds
+// and previews both use it, so that a preview shows what would be published.
+// See LoadContent for overrides.
+func loadSite(root string, overrides map[string]string) (*loadedSite, error) {
+	config, err := ReadSiteConfig(root)
+	if err != nil {
+		return nil, fmt.Errorf("config : %w", err)
+	}
+	sections, err := LoadContent(root, config, overrides)
+	if err != nil {
+		return nil, fmt.Errorf("contenu : %w", err)
+	}
+	templates, err := NewTemplateSet(root, config)
+	if err != nil {
+		return nil, fmt.Errorf("templates : %w", err)
+	}
+	templates.SetTags(CollectAllTags(sections))
+
+	homePage := LoadHomePage(root, config, overrides)
+	resolveContentSources(sections, homePage)
+
+	return &loadedSite{config, sections, homePage, templates}, nil
 }
 
 // writeFile writes content to a file, creating parent directories as needed.

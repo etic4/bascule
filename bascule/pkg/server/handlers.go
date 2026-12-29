@@ -472,46 +472,18 @@ func (s *Server) HandlePreview(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "JSON invalide"})
 	}
 
-	config, err := ssg.ReadSiteConfig(s.ProjectRoot)
+	raw, err := ssg.SerializeFrontMatter(req.FrontMatter, req.Markdown)
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
+	}
+	html, err := ssg.RenderPreview(s.ProjectRoot, req.Path, raw)
+	if errors.Is(err, ssg.ErrNotAPage) {
+		return c.JSON(http.StatusNotFound, map[string]string{"error": err.Error()})
+	}
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
-
-	sections, err := ssg.LoadContent(s.ProjectRoot, config, nil)
-	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
-	}
-
-	tmplSet, err := ssg.NewTemplateSet(s.ProjectRoot, config)
-	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
-	}
-
-	// Render markdown to HTML
-	htmlContent := ssg.RenderMarkdownString(req.Markdown, config)
-
-	page := ssg.Page{
-		Name:    "preview",
-		Title:   "Preview",
-		Content: htmlContent,
-		FrontMatter: req.FrontMatter,
-	}
-	if t, ok := req.FrontMatter["title"].(string); ok {
-		page.Title = t
-	}
-
-	// Find parent section
-	var parentSection ssg.Section
-	if len(sections) > 0 {
-		parentSection = sections[0]
-	}
-
-	result, err := tmplSet.RenderPage(page, parentSection, sections)
-	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
-	}
-
-	return c.HTML(http.StatusOK, result)
+	return c.HTML(http.StatusOK, html)
 }
 
 // --- Media handlers ---

@@ -5,6 +5,7 @@ export default {
 
   // Preview
   preview_page: "Aperçu de page",
+  preview_error: "Aperçu impossible : {msg}",
   tooltip_preview_page: "Afficher l'aperçu de la page à côté de l'éditeur",
 
   // Actions
