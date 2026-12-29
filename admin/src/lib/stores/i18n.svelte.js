@@ -1,4 +1,7 @@
 import { locales, availableLocales } from '../i18n/index.js';
+import { getCookie, setCookie } from '../cookies.js';
+
+const COOKIE = 'bascule_lang';
 
 let locale = $state('fr');
 
@@ -17,14 +20,14 @@ export function fieldLabel(name) {
 
 export function setLocale(lang) {
   locale = lang;
-  localStorage.setItem('bascule-locale', lang);
+  setCookie(COOKIE, lang);
   document.documentElement.lang = lang;
 }
 
 export function getLocale() { return locale; }
 
 export function initLocale() {
-  const saved = localStorage.getItem('bascule-locale');
+  const saved = getCookie(COOKIE);
   if (saved && locales[saved]) {
     locale = saved;
     document.documentElement.lang = saved;

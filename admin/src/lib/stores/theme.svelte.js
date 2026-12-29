@@ -1,6 +1,8 @@
 import { deriveAccentColors, lightenForContrast } from '../colorUtils.js';
+import { getCookie, removeCookie, setCookie } from '../cookies.js';
 
-const STORAGE_KEY = 'bascule-theme';
+const THEME_COOKIE = 'bascule_theme';
+const accentCookie = (id) => `bascule_accent_${id}`;
 
 /**
  * Thèmes — toutes les couleurs d'accent et presets respectent WCAG AA :
@@ -72,25 +74,17 @@ function applyTheme() {
 }
 
 function persist() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify({
-    theme: currentTheme,
-    accents: customAccents,
-  }));
+  setCookie(THEME_COOKIE, currentTheme);
+  for (const [id, accent] of Object.entries(customAccents)) {
+    if (accent) setCookie(accentCookie(id), accent);
+    else removeCookie(accentCookie(id));
+  }
 }
 
 export function initTheme() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      const data = JSON.parse(saved);
-      if (data.theme && themes.find(t => t.id === data.theme)) {
-        currentTheme = data.theme;
-      }
-      if (data.accents) {
-        customAccents = { ...customAccents, ...data.accents };
-      }
-    }
-  } catch { /* ignore */ }
+  const saved = getCookie(THEME_COOKIE);
+  if (themes.find(t => t.id === saved)) currentTheme = saved;
+  customAccents = Object.fromEntries(themes.map(t => [t.id, getCookie(accentCookie(t.id))]));
   applyTheme();
 }
 

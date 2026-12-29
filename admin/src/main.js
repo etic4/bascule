@@ -1,9 +1,10 @@
 import "../../bascule/ui/static/app.css";
 import App from "./App.svelte";
 import { mount } from "svelte";
-import { migrateLegacyStorage } from "./lib/legacyStorage.js";
+import { setCookie } from "./lib/cookies.js";
 
-migrateLegacyStorage(localStorage);
+// Pour les dates écrites par le serveur
+setCookie("bascule_tz", Intl.DateTimeFormat().resolvedOptions().timeZone);
 
 const app = mount(App, {
   target: document.getElementById("app"),
