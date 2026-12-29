@@ -45,6 +45,15 @@ func TestLoginReturnsToTheEditedPage(t *testing.T) {
 	}
 }
 
+func TestLoginAttemptsAreLimited(t *testing.T) {
+	srv, _ := createServerWithAdmin(t)
+	c := &apiClient{t: t, e: srv.NewEcho(), srv: srv}
+	for range 5 {
+		c.call("POST", "/admin/login", "username=admin&password=faux", 401)
+	}
+	contains(t, string(c.call("POST", "/admin/login", loginBody, 429)), "Trop de tentatives. Réessayez dans une minute.")
+}
+
 func TestLoginOpensOneSession(t *testing.T) {
 	c := newAPIClient(t)
 	if to := c.location("/admin/login"); to != "/admin/" {

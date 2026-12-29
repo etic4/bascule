@@ -123,6 +123,7 @@
   "login_submit": "Se connecter",
   "login_submitting": "Connexion…",
   "login_error": "Identifiants invalides",
+  "too_many_attempts": "Trop de tentatives. Réessayez dans une minute.",
   "login_locked": "Une session est déjà ouverte pour {user} (depuis {since}). Réessayez dans quelques minutes.",
 
   "setup_title": "Configuration initiale",
@@ -130,7 +131,6 @@
   "setup_code": "Code de configuration",
   "setup_code_help": "Il est affiché dans le terminal où Bascule a été lancé.",
   "setup_code_wrong": "Code de configuration incorrect",
-  "setup_too_many": "Trop de tentatives. Réessayez dans une minute.",
   "setup_username": "Nom d'utilisateur",
   "setup_password": "Mot de passe",
   "setup_confirm_password": "Confirmer le mot de passe",

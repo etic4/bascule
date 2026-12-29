@@ -53,6 +53,6 @@ L'authentification utilise des sessions en mémoire :
 - **Session unique** — une seule session active à la fois : une nouvelle connexion est refusée tant qu'une session non expirée existe.
 - **Cookie** — La session est gardée dans un cookie inaccessible au JavaScript, envoyé seulement au site lui-même, et seulement en HTTPS si le site est en HTTPS
 - **Autres sites** — Une modification demandée depuis un autre site est refusée (`403`)
-- **Rate limiting** — 5 tentatives de connexion par minute (par IP)
+- **Rate limiting** — 5 tentatives de connexion par minute (par IP) ; au-delà, l'écran de connexion demande d'attendre une minute
 
 La session est créée au login et invalidée au logout ou après expiration.

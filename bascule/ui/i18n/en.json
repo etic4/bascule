@@ -123,6 +123,7 @@
   "login_submit": "Sign in",
   "login_submitting": "Signing in…",
   "login_error": "Invalid credentials",
+  "too_many_attempts": "Too many attempts. Try again in a minute.",
   "login_locked": "A session is already open for {user} (since {since}). Please retry in a few minutes.",
 
   "setup_title": "Initial setup",
@@ -130,7 +131,6 @@
   "setup_code": "Setup code",
   "setup_code_help": "It is displayed in the terminal where Bascule was started.",
   "setup_code_wrong": "Wrong setup code",
-  "setup_too_many": "Too many attempts. Try again in a minute.",
   "setup_username": "Username",
   "setup_password": "Password",
   "setup_confirm_password": "Confirm password",

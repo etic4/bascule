@@ -40,7 +40,7 @@ func (s *Server) login(c echo.Context) error {
 	form := loginForm{Username: c.FormValue("username"), Edit: c.FormValue("edit"), Error: "login_error"}
 	status := http.StatusUnauthorized
 	if !s.RateLimiter.Allow(c.RealIP()) {
-		status = http.StatusTooManyRequests
+		status, form.Error = http.StatusTooManyRequests, "too_many_attempts"
 	} else if user := s.Users.FindUser(form.Username); user != nil && auth.VerifyPassword(user.Hash, c.FormValue("password")) {
 		// Single session: refused even to the same user. The other one expires
 		// by itself, a few minutes after its browser is closed.
@@ -107,7 +107,7 @@ func (s *Server) setup(c echo.Context) error {
 	status := http.StatusBadRequest
 	switch {
 	case !s.RateLimiter.Allow(c.RealIP()):
-		status, form.Error = http.StatusTooManyRequests, "setup_too_many"
+		status, form.Error = http.StatusTooManyRequests, "too_many_attempts"
 	case !s.isSetupCode(form.Code):
 		status, form.Error = http.StatusForbidden, "setup_code_wrong"
 	case form.Username == "" || password == "":
