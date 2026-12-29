@@ -469,3 +469,26 @@ func readFileStr(t *testing.T, path string) string {
 	}
 	return string(data)
 }
+
+func TestSitemapAndFeedEncodeAddresses(t *testing.T) {
+	dir := t.TempDir()
+	sections := []Section{{Name: "A propos", URL: "/A propos/", FrontMatter: map[string]any{"paginate_by": int64(1)}, Pages: []Page{
+		{Name: "été", URL: "/A propos/été/"},
+		{Name: "b", URL: "/A propos/b/"},
+	}}}
+	if err := generateSitemap(dir, "https://test.fr/", sections); err != nil {
+		t.Fatal(err)
+	}
+	sitemap := readFileStr(t, filepath.Join(dir, "sitemap.xml"))
+	for _, want := range []string{"/", "/A%20propos/", "/A%20propos/page/2/", "/A%20propos/%C3%A9t%C3%A9/", "/A%20propos/b/"} {
+		if !strings.Contains(sitemap, "<loc>https://test.fr"+want+"</loc>") {
+			t.Errorf("adresse %q absente du sitemap :\n%s", want, sitemap)
+		}
+	}
+	if err := generateFeed(dir, &SiteConfig{BaseURL: "https://test.fr"}, sections); err != nil {
+		t.Fatal(err)
+	}
+	if feed := readFileStr(t, filepath.Join(dir, "feed.xml")); !strings.Contains(feed, `href="https://test.fr/A%20propos/%C3%A9t%C3%A9/"`) {
+		t.Errorf("adresse non encodée dans le flux :\n%s", feed)
+	}
+}

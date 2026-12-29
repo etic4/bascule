@@ -4,6 +4,7 @@ import (
 	"encoding/xml"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -395,10 +396,13 @@ type siteURL struct {
 	LastMod string `xml:"lastmod,omitempty"`
 }
 
-func generateSitemap(outputDir, baseURL string, sections []Section) error {
-	// Ensure base_url doesn't end with /
-	baseURL = strings.TrimRight(baseURL, "/")
+// absoluteURL returns the full address of a page. Folder and file names may
+// contain spaces and accents, which are encoded.
+func absoluteURL(baseURL, path string) string {
+	return strings.TrimRight(baseURL, "/") + (&url.URL{Path: path}).EscapedPath()
+}
 
+func generateSitemap(outputDir, baseURL string, sections []Section) error {
 	now := time.Now().Format("2006-01-02")
 
 	urls := urlSet{
@@ -407,7 +411,7 @@ func generateSitemap(outputDir, baseURL string, sections []Section) error {
 
 	// Home page
 	urls.URLs = append(urls.URLs, siteURL{
-		Loc:     baseURL + "/",
+		Loc:     absoluteURL(baseURL, "/"),
 		LastMod: now,
 	})
 
@@ -427,7 +431,7 @@ func generateSitemap(outputDir, baseURL string, sections []Section) error {
 func collectSitemapURLs(urls *urlSet, baseURL, now string, sections []Section) {
 	for _, section := range sections {
 		urls.URLs = append(urls.URLs, siteURL{
-			Loc:     baseURL + section.URL,
+			Loc:     absoluteURL(baseURL, section.URL),
 			LastMod: now,
 		})
 
@@ -436,7 +440,7 @@ func collectSitemapURLs(urls *urlSet, baseURL, now string, sections []Section) {
 			totalPages := (len(section.Pages) + paginateBy - 1) / paginateBy
 			for i := 2; i <= totalPages; i++ {
 				urls.URLs = append(urls.URLs, siteURL{
-					Loc:     baseURL + section.URL + fmt.Sprintf("page/%d/", i),
+					Loc:     absoluteURL(baseURL, section.URL+fmt.Sprintf("page/%d/", i)),
 					LastMod: now,
 				})
 			}
@@ -444,7 +448,7 @@ func collectSitemapURLs(urls *urlSet, baseURL, now string, sections []Section) {
 
 		for _, page := range section.Pages {
 			urls.URLs = append(urls.URLs, siteURL{
-				Loc:     baseURL + page.URL,
+				Loc:     absoluteURL(baseURL, page.URL),
 				LastMod: now,
 			})
 		}

@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
 	"time"
 )
 
@@ -42,14 +41,13 @@ type atomContent struct {
 
 // generateFeed creates an Atom feed (feed.xml) in the output directory.
 func generateFeed(outputDir string, config *SiteConfig, sections []Section) error {
-	baseURL := strings.TrimRight(config.BaseURL, "/")
 	now := time.Now().Format(time.RFC3339)
 
 	feed := atomFeed{
 		XMLNS:   "http://www.w3.org/2005/Atom",
 		Title:   config.Title,
-		Link:    atomLink{Href: baseURL + "/"},
-		ID:      baseURL + "/",
+		Link:    atomLink{Href: absoluteURL(config.BaseURL, "/")},
+		ID:      absoluteURL(config.BaseURL, "/"),
 		Updated: now,
 	}
 
@@ -69,8 +67,8 @@ func generateFeed(outputDir string, config *SiteConfig, sections []Section) erro
 	for _, ps := range allPages {
 		entry := atomEntry{
 			Title:   ps.page.Title,
-			Link:    atomLink{Href: baseURL + ps.page.URL},
-			ID:      baseURL + ps.page.URL,
+			Link:    atomLink{Href: absoluteURL(config.BaseURL, ps.page.URL)},
+			ID:      absoluteURL(config.BaseURL, ps.page.URL),
 			Updated: now,
 		}
 		if ps.page.Content != "" {
