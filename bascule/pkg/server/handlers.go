@@ -280,7 +280,7 @@ func (s *Server) HandleWriteFile(c echo.Context) error {
 		}
 		return editor.WriteFile(s.ProjectRoot, req.Path, req.FrontMatter, req.Body)
 	}
-	err := s.mutate(username, writeFn, fmt.Sprintf("Modification %s par %s", req.Path, username),
+	err := s.mutate(username, writeFn, fmt.Sprintf("Modification %s", req.Path),
 		[]string{filepath.Join("content", req.Path)})
 	if err != nil {
 		if errors.Is(err, editor.ErrConflict) {
@@ -314,14 +314,14 @@ func (s *Server) HandleCreateSection(c echo.Context) error {
 		writeFn = func() error {
 			return editor.CreateSubsection(s.ProjectRoot, req.Parent, req.Slug, req.Title, req.Weight)
 		}
-		message = fmt.Sprintf("Création sous-section %s/%s par %s", req.Parent, req.Slug, username)
-		paths = []string{filepath.Join("content", req.Parent, req.Slug)}
+		message = fmt.Sprintf("Création sous-section %s/%s", req.Parent, req.Slug)
+		paths = []string{filepath.Join("content", req.Parent, req.Slug, "_index.md")}
 	} else {
 		writeFn = func() error {
 			return editor.CreateSection(s.ProjectRoot, req.Slug, req.Title, req.Weight)
 		}
-		message = fmt.Sprintf("Création section %s par %s", req.Slug, username)
-		paths = []string{filepath.Join("content", req.Slug)}
+		message = fmt.Sprintf("Création section %s", req.Slug)
+		paths = []string{filepath.Join("content", req.Slug, "_index.md")}
 	}
 	if err := s.mutate(username, writeFn, message, paths); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
@@ -355,7 +355,7 @@ func (s *Server) HandleCreatePage(c echo.Context) error {
 	writeFn := func() error {
 		return editor.CreatePage(s.ProjectRoot, req.Section, req.Slug, req.Title, req.Weight)
 	}
-	if err := s.mutate(username, writeFn, fmt.Sprintf("Création page %s/%s par %s", req.Section, req.Slug, username),
+	if err := s.mutate(username, writeFn, fmt.Sprintf("Création page %s/%s", req.Section, req.Slug),
 		[]string{filepath.Join("content", req.Section, req.Slug+".md")}); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
@@ -374,7 +374,7 @@ func (s *Server) HandleDeleteContent(c echo.Context) error {
 	writeFn := func() error {
 		return editor.DeleteContent(s.ProjectRoot, path)
 	}
-	if err := s.mutate(username, writeFn, fmt.Sprintf("Suppression %s par %s", path, username),
+	if err := s.mutate(username, writeFn, fmt.Sprintf("Suppression %s", path),
 		[]string{filepath.Join("content", path)}); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
@@ -598,7 +598,7 @@ func (s *Server) HandleUploadMedia(c echo.Context) error {
 		info, err = media.SaveUpload(s.ProjectRoot, filename, src, mediaConfig)
 		return err
 	}
-	if err := s.mutate(username, writeFn, fmt.Sprintf("Upload média %s par %s", filename, username),
+	if err := s.mutate(username, writeFn, fmt.Sprintf("Upload média %s", filename),
 		[]string{filepath.Join("medias", filename)}); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
@@ -622,7 +622,7 @@ func (s *Server) HandleDeleteMedia(c echo.Context) error {
 		}
 		return err
 	}
-	if err := s.mutate(username, writeFn, fmt.Sprintf("Suppression média %s par %s", filename, username),
+	if err := s.mutate(username, writeFn, fmt.Sprintf("Suppression média %s", filename),
 		[]string{filepath.Join("medias", filename)}); err != nil {
 		if err.Error() == "fichier introuvable" {
 			return c.JSON(http.StatusNotFound, map[string]string{"error": err.Error()})
@@ -661,7 +661,7 @@ func (s *Server) HandleEditMedia(c echo.Context) error {
 		info, err = media.EditImage(s.ProjectRoot, filename, req, mediaConfig)
 		return err
 	}
-	if err := s.mutate(username, writeFn, fmt.Sprintf("Édition média %s par %s", saved, username),
+	if err := s.mutate(username, writeFn, fmt.Sprintf("Édition média %s", saved),
 		[]string{filepath.Join("medias", saved)}); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
@@ -673,7 +673,10 @@ func (s *Server) HandleEditMedia(c echo.Context) error {
 
 // HandleActivity — GET /api/activity
 func (s *Server) HandleActivity(c echo.Context) error {
-	entries, err := git.RecentActivity(s.ProjectRoot, 20)
+	if s.snapshots == nil {
+		return c.JSON(http.StatusServiceUnavailable, map[string]string{"error": "historique indisponible"})
+	}
+	entries, err := s.snapshots.store.RecentActivity(20)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
@@ -719,14 +722,21 @@ func (s *Server) loadMediaConfig() (media.Config, error) {
 }
 
 // mutate runs a write operation on the site files, one at a time, commits it
-// if the site is a git repository and schedules a snapshot.
+// if the site is a git repository, records it in the activity log and
+// schedules a snapshot.
 func (s *Server) mutate(username string, writeFn func() error, message string, paths []string) error {
 	s.filesMu.Lock()
 	defer s.filesMu.Unlock()
 	// Even on error, something may have been written.
 	defer s.snapshots.changed(username)
+	var err error
 	if s.GitOps != nil {
-		return s.GitOps.Do(writeFn, message, paths)
+		err = s.GitOps.Do(writeFn, message+" par "+username, paths)
+	} else {
+		err = writeFn()
 	}
-	return writeFn()
+	if err == nil {
+		s.snapshots.record(username, message, paths)
+	}
+	return err
 }

@@ -39,20 +39,6 @@ Ces lignes sont rafraîchies immédiatement après chaque mutation via un refres
 
 Bascule détecte automatiquement si le répertoire du projet est un dépôt Git. Si ce n'est pas le cas, toutes les opérations Git sont silencieusement ignorées. Aucune configuration n'est nécessaire.
 
-## Journal d'activité
-
-L'interface d'administration affiche un journal des dernières modifications. Il est construit à partir de l'historique Git et filtre les commits qui touchent `content/` ou `medias/`.
-
-Chaque entrée affiche :
-
-| Champ | Description |
-|-------|-------------|
-| Hash | Identifiant court du commit |
-| Auteur | Nom de l'auteur du commit |
-| Date | Date et heure |
-| Message | Message de commit |
-| Fichiers | Liste des fichiers modifiés |
-
 ## .gitignore
 
 Bascule crée et maintient automatiquement un `.gitignore` pour exclure les fichiers générés et sensibles :

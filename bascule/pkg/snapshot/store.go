@@ -40,12 +40,15 @@ type Snapshot struct {
 	Author    string    `json:"author"`
 }
 
+// migrations lists the steps that bring the database to the current schema. Its
+// user_version is the number of steps applied: only ever add to the end.
+//
 // A version is the content of a file from snapshot first_id to snapshot
 // last_id included (NULL: still current). An unchanged file therefore costs
 // nothing, however many snapshots are taken.
 //
 // mtime_ns is 0 when the date cannot be trusted to detect a change.
-const schema = `
+var migrations = []string{`
 CREATE TABLE snapshots (
 	id         INTEGER PRIMARY KEY AUTOINCREMENT,
 	created_at INTEGER NOT NULL,
@@ -71,10 +74,15 @@ CREATE TABLE versions (
 CREATE INDEX versions_path ON versions(path, first_id);
 CREATE INDEX versions_blob ON versions(blob_id);
 CREATE UNIQUE INDEX versions_current ON versions(path) WHERE last_id IS NULL;
-PRAGMA user_version = 1;
-`
-
-const schemaVersion = 1
+`, `
+CREATE TABLE activity (
+	id         INTEGER PRIMARY KEY,
+	created_at INTEGER NOT NULL,
+	author     TEXT NOT NULL,
+	message    TEXT NOT NULL,
+	files      TEXT NOT NULL -- JSON array of paths
+);
+`}
 
 // Store gives access to the snapshots of a site.
 type Store struct {
@@ -128,14 +136,19 @@ func migrate(tx *sql.Tx) error {
 	if err := tx.QueryRow("PRAGMA user_version").Scan(&version); err != nil {
 		return err
 	}
-	switch version {
-	case 0:
-		_, err := tx.Exec(schema)
-		return err
-	case schemaVersion:
+	if version > len(migrations) {
+		return fmt.Errorf("version %d inconnue, créée par un bascule plus récent", version)
+	}
+	if version == len(migrations) {
 		return nil
 	}
-	return fmt.Errorf("version %d inconnue, créée par un bascule plus récent", version)
+	for _, step := range migrations[version:] {
+		if _, err := tx.Exec(step); err != nil {
+			return err
+		}
+	}
+	_, err := tx.Exec(fmt.Sprintf("PRAGMA user_version = %d", len(migrations)))
+	return err
 }
 
 func (s *Store) inTx(fn func(*sql.Tx) error) error {

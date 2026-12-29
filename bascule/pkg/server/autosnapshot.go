@@ -129,6 +129,17 @@ func (a *autoSnapshots) changed(author string) {
 	a.timer.Reset(min(a.timing.quiet, a.since.Add(a.timing.max).Sub(now)))
 }
 
+// record adds a change to the activity log. A failure is only logged: the
+// change itself has been made.
+func (a *autoSnapshots) record(author, message string, files []string) {
+	if a == nil {
+		return
+	}
+	if err := a.store.AddActivity(author, message, files); err != nil {
+		log.Printf("journal d'activité : %v", err)
+	}
+}
+
 func (a *autoSnapshots) pending() bool {
 	a.mu.Lock()
 	defer a.mu.Unlock()

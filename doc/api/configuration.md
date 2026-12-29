@@ -46,20 +46,20 @@ Chaque section expose aussi un champ `content_source` (type `select`) injecté a
 GET /api/activity
 ```
 
-Retourne les derniers commits Git touchant `content/` ou `medias/`.
+Retourne les 20 dernières modifications faites depuis l'administration, de la plus récente à la plus ancienne.
 
 **Réponse :**
 
 ```json
 [
   {
-    "hash": "abc1234",
-    "author": "Alice",
+    "id": 12,
+    "author": "alice",
     "date": "2025-03-15T14:30:00+01:00",
-    "message": "Mise à jour de l'article",
+    "message": "Modification blog/article-1.md",
     "files": ["content/blog/article-1.md"]
   }
 ]
 ```
 
-Si le projet n'est pas un dépôt Git, retourne un tableau vide.
+Si l'historique du site (`.bascule/snapshots.db`) n'a pas pu être ouvert au démarrage, retourne une erreur 503.

@@ -59,7 +59,7 @@
       <div class="activity-entry">
         <div class="activity-main">
           <span class="activity-message">{entry.message}</span>
-          <span class="activity-meta">{t('activity_by')} {entry.author} · {relativeDate(entry.date)}</span>
+          <span class="activity-meta">{entry.author ? `${t('activity_by')} ${entry.author} · ` : ''}{relativeDate(entry.date)}</span>
         </div>
         <div class="activity-files">
           {#each entry.files.slice(0, 3) as file}
