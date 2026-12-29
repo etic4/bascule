@@ -11,7 +11,7 @@ Bascule réunit tout dans un seul outil :
 - **Un SSG complet** — Markdown, templates pongo2 (Jinja2), traitement d'images, flux RSS, sitemap
 - **Un éditeur WYSIWYG** — Interface web pour modifier le contenu sans toucher au code
 - **Un système d'authentification** — Gestion des utilisateurs avec rôles (admin, éditeur)
-- **Une intégration Git** — Historique des modifications, synchronisation automatique
+- **Un historique** — Versions précédentes des pages et du site, consultables et restaurables
 
 ## Pour qui ?
 
@@ -27,7 +27,7 @@ Le développeur garde le contrôle sur la structure, les templates et l'héberge
 
 ## Binaire unique
 
-Bascule se compile en un seul exécutable qui embarque l'interface d'administration. Pas de Node.js, pas de base de données, pas de service externe. Un fichier à déployer, une commande pour démarrer.
+Bascule se compile en un seul exécutable qui embarque l'interface d'administration. Pas de Node.js, pas de serveur de base de données, pas de service externe. Un fichier à déployer, une commande pour démarrer.
 
 ## Ce qui le distingue
 
@@ -36,4 +36,4 @@ Bascule se compile en un seul exécutable qui embarque l'interface d'administrat
 | Sites statiques | Oui | Non | Oui |
 | Éditeur visuel | Non | Oui | Oui |
 | Binaire unique | Oui | Non | Oui |
-| Sans base de données | Oui | Non | Oui |
+| Sans serveur de base de données | Oui | Non | Oui |

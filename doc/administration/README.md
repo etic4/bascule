@@ -1,6 +1,6 @@
 # Administration
 
-L'interface d'administration : editeur, medias, utilisateurs et integration Git.
+L'interface d'administration : editeur, medias, utilisateurs et historique.
 
 ## Pages
 
@@ -10,7 +10,6 @@ L'interface d'administration : editeur, medias, utilisateurs et integration Git.
 1. [Gestion des utilisateurs](utilisateurs.md)
 1. [Paramètres](parametres.md)
 1. [Historique du site](snapshots.md)
-1. [Intégration Git](git.md)
 
 ---
 

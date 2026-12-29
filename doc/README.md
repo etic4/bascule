@@ -38,7 +38,7 @@ Le systeme de templates pongo2 : heritage, variables, filtres et blocs styles.
 
 ### [Administration](administration/)
 
-L'interface d'administration : editeur, medias, utilisateurs et integration Git.
+L'interface d'administration : editeur, medias, utilisateurs et historique.
 
 - [Présentation de l'administration](administration/presentation.md)
 - [Éditeur de contenu](administration/editeur.md)
@@ -46,7 +46,6 @@ L'interface d'administration : editeur, medias, utilisateurs et integration Git.
 - [Gestion des utilisateurs](administration/utilisateurs.md)
 - [Paramètres](administration/parametres.md)
 - [Historique du site](administration/snapshots.md)
-- [Intégration Git](administration/git.md)
 
 ### [Publication](publication.md)
 

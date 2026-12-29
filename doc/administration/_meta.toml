@@ -1,5 +1,5 @@
 title = "Administration"
-description = "L'interface d'administration : editeur, medias, utilisateurs et integration Git."
+description = "L'interface d'administration : editeur, medias, utilisateurs et historique."
 
 pages = [
     "presentation",
@@ -8,5 +8,4 @@ pages = [
     "utilisateurs",
     "parametres",
     "snapshots",
-    "git",
 ]

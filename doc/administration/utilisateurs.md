@@ -37,7 +37,7 @@ Les administrateurs peuvent gérer les comptes depuis l'interface :
 
 Les comptes sont stockés dans `.bascule/users.json`. Les mots de passe sont hashés avec bcrypt (coût 12) — aucun mot de passe en clair n'est stocké.
 
-Le fichier `.bascule/` est exclu du dépôt Git via `.gitignore` pour ne pas exposer les hash.
+Si vous placez le site dans un dépôt Git, le `.gitignore` maintenu par Bascule en exclut `.bascule/` pour ne pas exposer les hash.
 
 ## Authentification
 

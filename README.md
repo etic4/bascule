@@ -1,6 +1,6 @@
 # Bascule
 
-Bascule est un outil de creation et d'administration de sites statiques, distribue sous forme d'un binaire unique Go. Il integre un generateur de sites statiques (SSG), un serveur HTTP, une interface d'administration web (administration), un systeme d'authentification et une synchronisation Git automatique.
+Bascule est un outil de creation et d'administration de sites statiques, distribue sous forme d'un binaire unique Go. Il integre un generateur de sites statiques (SSG), un serveur HTTP, une interface d'administration web (administration), un systeme d'authentification et un historique du site.
 
 ---
 
@@ -61,12 +61,12 @@ bascule serve --root mon-site --port 8090
 
 ### Ce qui se passe
 
-- `bascule create-admin` cree un compte admin (username + mot de passe bcrypt) stocke dans `.bascule/users.json` (fichier local, ignore par git).
+- `bascule create-admin` cree un compte admin (username + mot de passe bcrypt) stocke dans `.bascule/users.json` (fichier local).
 - `bascule serve` demarre un serveur HTTP qui expose :
   - L'interface d'administration (SPA Svelte 5, embarquee dans le binaire) sur `/`
   - L'API REST sur `/api/`
 - L'utilisateur se connecte, edite les pages via l'editeur ProseMirror, gere les medias, et declenche les builds depuis l'interface.
-- Chaque sauvegarde ecrit le fichier markdown sur disque, cree un commit Git et pousse en arriere-plan (si un remote est configure).
+- Chaque sauvegarde ecrit le fichier markdown sur disque ; un snapshot du site est pris quelques minutes plus tard.
 
 ### Fonctionnalites de l'administration web
 
@@ -76,6 +76,7 @@ bascule serve --root mon-site --port 8090
 - Upload et gestion des medias (images avec redimensionnement automatique)
 - Preview du rendu en temps reel
 - Build et deploiement depuis l'interface
+- Historique : consultation et restauration des versions precedentes
 - Gestion des utilisateurs (admin uniquement)
 
 ### Visualiser le site build en local
@@ -96,15 +97,15 @@ python -m http.server
 
 ```
 VPS
-├── /opt/sites/monsite.be/            # Clone Git du site
+├── /opt/sites/monsite.be/            # Dossier du site
 │   ├── site.toml
 │   ├── content/
 │   ├── templates/
 │   ├── css/
 │   ├── static/
 │   ├── medias/
-│   ├── .bascule/users.json                    # Comptes locaux (hors git)
-│   └── public/                       # Site genere (hors git)
+│   ├── .bascule/                     # Comptes et historique
+│   └── public/                       # Site genere
 |   └── bascule                         # Binaire Bascule
 ├── /etc/systemd/system/
 │   └── bascule-monsite.service         # Service systemd
@@ -160,11 +161,10 @@ monsite.be {
 - Les fichiers statiques sont servis directement depuis `public/`.
 - Les routes `/api/*`, `/_preview/*` et `/admin`  sont redirigees vers le processus Bascule.
 
-### Synchronisation Git
+### Historique et sauvegarde
 
-- A la connexion de l'utilisateur : `git pull --rebase --autostash` automatique.
-- A chaque sauvegarde : commit + push en arriere-plan.
-- L'authentification Git est deleguee a SSH (cles de deploiement).
+- Bascule prend des snapshots du site apres chaque modification, y compris celles faites par SSH ou rsync.
+- L'historique est sur le meme disque que le site : en copier regulierement une sauvegarde ailleurs avec `bascule backup` (voir [la documentation](doc/administration/snapshots.md)).
 
 ---
 
@@ -173,11 +173,13 @@ monsite.be {
 Margo est l'ancien nom de Bascule. Pour un site existant :
 
 1. Arreter le service `margo` (les deux ne doivent pas tourner en meme temps).
-2. Sauvegarder le dossier du site, y compris `.margo/` (comptes, hors git).
+2. Sauvegarder le dossier du site, y compris `.margo/` (comptes).
 3. Installer le binaire `bascule` et adapter `ExecStart` dans le service systemd.
 4. Demarrer le service. Au premier lancement, `.margo/` devient `.bascule/` et `margo.defaults.toml` devient `bascule.defaults.toml`. Les comptes sont conserves ; il faut se reconnecter.
 
 Si la migration echoue, `bascule` affiche l'erreur et ne demarre pas. Pour revenir a Margo, renommer `.bascule/` en `.margo/`.
+
+Bascule n'utilise plus Git : il ne fait plus ni pull, ni commit, ni push. Avant la migration, verifier que les derniers commits sont pousses et qu'aucun conflit n'est en cours. Le dossier `.git` est laisse tel quel. Les envois automatiques vers le depot distant cessent : prevoir une autre sauvegarde (`bascule backup`).
 
 La configuration Caddy ne change pas si le port reste le meme.
 
@@ -192,6 +194,6 @@ La configuration Caddy ne change pas si le port reste le meme.
 | Authentification | bcrypt, sessions en memoire, rate limiting |
 | Templates | pongo2 (compatible Jinja2) |
 | Front matter | TOML |
-| Synchronisation | Git (pull/push via SSH) |
+| Historique | SQLite (embarque) |
 | Reverse proxy | Caddy (HTTPS automatique) |
 | Services | systemd |

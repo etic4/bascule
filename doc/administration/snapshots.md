@@ -46,7 +46,7 @@ bascule restore --root mon-site 12
 
 Ces commandes fonctionnent pendant que le serveur tourne. Évitez toutefois `bascule restore` pendant que quelqu'un travaille dans l'administration : une page enregistrée au même instant pourrait être écrasée.
 
-La restauration remet les fichiers sources en place ; il faut ensuite publier pour mettre à jour le site public. Si le site est un dépôt Git, la restauration d'un fichier depuis l'administration donne lieu à un commit, mais pas celle du site entier, ni celles faites en ligne de commande.
+La restauration remet les fichiers sources en place ; il faut ensuite publier pour mettre à jour le site public.
 
 ## Sauvegarder
 

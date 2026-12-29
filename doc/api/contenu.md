@@ -91,8 +91,6 @@ Le champ `expected_hash` est optionnel : s'il est fourni et diffère du hash cou
 }
 ```
 
-Si le projet est un dépôt Git, la modification est automatiquement commitée et poussée.
-
 ## Créer une section
 
 ```

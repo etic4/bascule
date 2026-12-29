@@ -47,4 +47,4 @@ Un build complet de prévisualisation est aussi possible : il génère le site e
 
 ## Sauvegarde
 
-Le bouton « Enregistrer » écrit le fichier Markdown (front matter + corps) dans `content/`. Si le projet est un dépôt Git, les modifications sont automatiquement commitées et poussées (voir [Git](git.md)).
+Le bouton « Enregistrer » écrit le fichier Markdown (front matter + corps) dans `content/`. L'[historique](snapshots.md) en garde les versions successives.

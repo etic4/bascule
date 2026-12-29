@@ -71,11 +71,11 @@ Répertoire de sortie du build. Contient le site statique prêt à être déploy
 
 ### `.bascule/`
 
-Répertoire interne de Bascule, créé automatiquement. Contient les comptes utilisateurs (`users.json`). Les mots de passe sont stockés sous forme de hash bcrypt.
+Répertoire interne de Bascule, créé automatiquement. Contient les comptes utilisateurs (`users.json`, mots de passe sous forme de hash bcrypt) et l'[historique du site](../administration/snapshots.md) (`snapshots.db`).
 
 ### `.gitignore`
 
-Bascule crée et maintient automatiquement un `.gitignore` pour exclure les fichiers générés et sensibles :
+Bascule crée et maintient automatiquement un `.gitignore` pour exclure les fichiers générés et sensibles, au cas où vous placeriez le site dans un dépôt Git (Bascule lui-même n'utilise pas Git) :
 
 ```
 public/

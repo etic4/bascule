@@ -81,8 +81,6 @@ Le token doit être envoyé dans les requêtes suivantes via `Authorization: Bea
 
 Si une session est déjà active, la connexion est refusée avec un `423 Locked` (une seule session à la fois).
 
-À la connexion, Bascule exécute un `git pull --rebase` si le projet est un dépôt Git.
-
 ### Se déconnecter
 
 ```
