@@ -70,6 +70,15 @@ func SafePath(root, relPath string) (string, error) {
 	return abs, nil
 }
 
+// checkSlug rejects names that would not designate a single visible entry
+// directly inside their parent directory.
+func checkSlug(slug string) error {
+	if slug == "" || strings.HasPrefix(slug, ".") || slug == "_index" || strings.ContainsAny(slug, "/\\\x00") {
+		return fmt.Errorf("nom invalide : %q", slug)
+	}
+	return nil
+}
+
 // ListContent walks content/ and returns the section/page tree.
 func ListContent(root string) ([]ContentNode, error) {
 	contentDir := ContentDir(root)
@@ -291,6 +300,9 @@ func CreateSection(root, slug, title string, weight int64) error {
 	if IsReservedSlug(slug) {
 		return fmt.Errorf("le nom '%s' est réservé et ne peut pas être utilisé comme section", slug)
 	}
+	if err := checkSlug(slug); err != nil {
+		return err
+	}
 	sectionDir := filepath.Join(ContentDir(root), slug)
 	if _, err := os.Stat(sectionDir); err == nil {
 		return fmt.Errorf("la section '%s' existe déjà", slug)
@@ -311,7 +323,13 @@ func CreateSection(root, slug, title string, weight int64) error {
 
 // CreatePage creates a new page in a section.
 func CreatePage(root, section, slug, title string, weight int64) error {
-	sectionDir := filepath.Join(ContentDir(root), section)
+	if err := checkSlug(slug); err != nil {
+		return err
+	}
+	sectionDir, err := SafePath(root, section)
+	if err != nil {
+		return err
+	}
 	if _, err := os.Stat(sectionDir); os.IsNotExist(err) {
 		return fmt.Errorf("section '%s' introuvable", section)
 	}
@@ -336,6 +354,13 @@ func DeleteContent(root, relPath string) error {
 	if err != nil {
 		return err
 	}
+	contentAbs, err := SafePath(root, ".")
+	if err != nil {
+		return err
+	}
+	if absPath == contentAbs {
+		return fmt.Errorf("suppression interdite : content/ ne peut pas être supprimé")
+	}
 	info, err := os.Stat(absPath)
 	if err != nil {
 		return fmt.Errorf("chemin introuvable : %w", err)
@@ -351,7 +376,13 @@ func CreateSubsection(root, parent, slug, title string, weight int64) error {
 	if IsReservedSlug(slug) {
 		return fmt.Errorf("le nom '%s' est réservé et ne peut pas être utilisé", slug)
 	}
-	parentDir := filepath.Join(ContentDir(root), parent)
+	if err := checkSlug(slug); err != nil {
+		return err
+	}
+	parentDir, err := SafePath(root, parent)
+	if err != nil {
+		return err
+	}
 	if _, err := os.Stat(parentDir); os.IsNotExist(err) {
 		return fmt.Errorf("section parente '%s' introuvable", parent)
 	}
@@ -375,7 +406,13 @@ func CreateSubsection(root, parent, slug, title string, weight int64) error {
 
 // CheckSlugExists returns true if a page or subsection with that slug already exists in the given section.
 func CheckSlugExists(root, section, slug string) bool {
-	sectionDir := filepath.Join(ContentDir(root), section)
+	if checkSlug(slug) != nil {
+		return false
+	}
+	sectionDir, err := SafePath(root, section)
+	if err != nil {
+		return false
+	}
 	// Check as page
 	pagePath := filepath.Join(sectionDir, slug+".md")
 	if _, err := os.Stat(pagePath); err == nil {
