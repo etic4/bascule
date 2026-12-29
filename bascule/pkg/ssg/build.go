@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"bascule/pkg/git"
+	"bascule/pkg/media"
 )
 
 // Build executes the full static site generation pipeline.
@@ -31,6 +32,10 @@ func BuildWithOptions(root string, opts BuildOptions) error {
 	}
 
 	// 1. Read config
+	var configTime time.Time
+	if info, err := os.Stat(filepath.Join(root, "site.toml")); err == nil {
+		configTime = info.ModTime()
+	}
 	config, err := ReadSiteConfig(root)
 	if err != nil {
 		return fmt.Errorf("config : %w", err)
@@ -121,6 +126,14 @@ func BuildWithOptions(root string, opts BuildOptions) error {
 	if info, err := os.Stat(mediasDir); err == nil && info.IsDir() {
 		if err := os.MkdirAll(mediasDest, 0755); err != nil {
 			return fmt.Errorf("création medias/ output : %w", err)
+		}
+		// Variants first: an original with the same name as a variant wins.
+		// Skipped for previews, which are rebuilt while typing.
+		if outputDirName == config.Build.OutputDir {
+			published := filepath.Join(output.final, "medias")
+			if err := media.BuildVariants(root, mediasDest, published, configTime, config.MediaConfig()); err != nil {
+				return fmt.Errorf("variantes d'images : %w", err)
+			}
 		}
 		if err := copyDir(mediasDir, mediasDest); err != nil {
 			return fmt.Errorf("copie medias/ : %w", err)

@@ -6,16 +6,18 @@ Bascule gère les images du site : upload, redimensionnement automatique, géné
 
 Les images sont uploadées via l'interface d'administration et stockées dans le répertoire `medias/` du projet. Les formats supportés sont JPEG et PNG.
 
-L'upload écrit également l'original, ses variantes et sa miniature dans `public/medias/`. Le build, lui, copie le contenu de `medias/` dans `public/medias/`.
+L'upload écrit également l'original, ses variantes et sa miniature dans `public/medias/`. Le build copie le contenu de `medias/` dans `public/medias/` et y génère les variantes et miniatures ; celles déjà publiées sont réutilisées tant que l'image et `site.toml` n'ont pas changé.
 
 ## Traitement automatique
 
-À l'upload (et après chaque édition d'image), Bascule génère automatiquement :
+À l'upload, après chaque édition d'image et au build, Bascule génère automatiquement :
 
 - **Des variantes redimensionnées** — par défaut aux largeurs 320, 640 et 1024 pixels
 - **Une miniature carrée** — par défaut 150×150 pixels, recadrée au centre
 
-Les variantes ne sont créées que si l'image originale est plus large que la largeur cible (pas d'agrandissement).
+Les variantes ne sont créées que si l'image originale est plus large que la largeur cible (pas d'agrandissement). Seules les images placées directement dans `medias/` sont traitées, pas celles de ses sous-dossiers.
+
+Un fichier de `medias/` qui porte déjà le nom d'une variante est conservé tel quel.
 
 ### Nommage des fichiers
 

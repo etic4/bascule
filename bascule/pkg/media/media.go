@@ -95,8 +95,11 @@ func SaveUpload(root string, filename string, reader io.Reader, config Config) (
 
 // ProcessImage generates variants and thumbnail for a media file.
 func ProcessImage(root string, filename string, config Config) (*MediaInfo, error) {
+	return processImageTo(ProcessedDir(root), root, filename, config)
+}
+
+func processImageTo(outDir string, root string, filename string, config Config) (*MediaInfo, error) {
 	srcPath := filepath.Join(MediaDir(root), filename)
-	outDir := ProcessedDir(root)
 	if err := os.MkdirAll(outDir, 0755); err != nil {
 		return nil, fmt.Errorf("création medias output : %w", err)
 	}
@@ -166,44 +169,6 @@ func ProcessImage(root string, filename string, config Config) (*MediaInfo, erro
 	info.Thumbnail = "/medias/" + thumbName
 
 	return info, nil
-}
-
-// ProcessAll processes all images in medias/ that haven't been processed yet.
-func ProcessAll(root string, config Config) ([]MediaInfo, error) {
-	mediaDir := MediaDir(root)
-	if _, err := os.Stat(mediaDir); os.IsNotExist(err) {
-		return nil, nil
-	}
-
-	entries, err := os.ReadDir(mediaDir)
-	if err != nil {
-		return nil, fmt.Errorf("lecture medias/ : %w", err)
-	}
-
-	outDir := ProcessedDir(root)
-
-	var results []MediaInfo
-	for _, e := range entries {
-		if e.IsDir() {
-			continue
-		}
-		filename := e.Name()
-
-		// Check if already processed (compare modification times)
-		srcPath := filepath.Join(mediaDir, filename)
-		dstPath := filepath.Join(outDir, filename)
-		if isUpToDate(srcPath, dstPath) {
-			continue
-		}
-
-		info, err := ProcessImage(root, filename, config)
-		if err != nil {
-			return nil, fmt.Errorf("traitement %s : %w", filename, err)
-		}
-		results = append(results, *info)
-	}
-
-	return results, nil
 }
 
 // ListMedias returns all media files in medias/.
@@ -397,16 +362,4 @@ func copyOriginal(src, dst string) error {
 
 	_, err = io.Copy(out, in)
 	return err
-}
-
-func isUpToDate(src, dst string) bool {
-	srcInfo, err := os.Stat(src)
-	if err != nil {
-		return false
-	}
-	dstInfo, err := os.Stat(dst)
-	if err != nil {
-		return false
-	}
-	return dstInfo.ModTime().After(srcInfo.ModTime())
 }

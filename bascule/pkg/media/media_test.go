@@ -211,20 +211,3 @@ func TestSanitizeFilename(t *testing.T) {
 		}
 	}
 }
-
-func TestIsUpToDate(t *testing.T) {
-	dir := t.TempDir()
-	src := filepath.Join(dir, "src.txt")
-	dst := filepath.Join(dir, "dst.txt")
-
-	// Neither exists
-	if isUpToDate(src, dst) {
-		t.Error("should not be up to date when files don't exist")
-	}
-
-	// Only src exists
-	os.WriteFile(src, []byte("a"), 0644)
-	if isUpToDate(src, dst) {
-		t.Error("should not be up to date when dst doesn't exist")
-	}
-}
