@@ -1,5 +1,4 @@
 // history.js — Page Historique : fichiers modifiés par un snapshot et leurs versions, liste à jour.
-import { openHistory } from './page-history.js';
 
 const snapshots = document.getElementById('snapshots');
 
@@ -8,6 +7,7 @@ snapshots.addEventListener('click', async (e) => {
   if (file) {
     const { versions: path, snapshot } = file.dataset;
     const url = `/admin/history?${new URLSearchParams({ ok: 'history_file_restored', path })}`;
+    const { openHistory } = await import('./page-history.js'); // charge l'éditeur, inutile avant
     return openHistory({ path, snapshot, onRestored: () => { location.href = url; } });
   }
   const toggle = e.target.closest('.snapshot-toggle');
