@@ -84,11 +84,3 @@ Tous les champs sont optionnels. Les opérations sont appliquées dans l'ordre :
 Si `save_as` est spécifié, le résultat est enregistré sous un nouveau nom. Sinon, l'original est remplacé.
 
 Les variantes et la miniature sont regénérées automatiquement.
-
-## Supprimer une image
-
-```
-DELETE /api/medias/:filename
-```
-
-Supprime l'image originale dans `medias/`.

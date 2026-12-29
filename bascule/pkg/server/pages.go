@@ -33,6 +33,7 @@ func (s *Server) registerPages(e *echo.Echo) {
 	pages.GET("/activity", s.pageActivity)
 	pages.GET("/history", s.pageHistory)
 	pages.POST("/history", s.takeNamedSnapshot)
+	pages.GET("/medias", s.pageMedias)
 	pages.GET("/preferences", s.pagePreferences)
 	pages.POST("/preferences", s.savePreferences)
 
@@ -44,9 +45,12 @@ func (s *Server) registerPages(e *echo.Echo) {
 
 	// Parts of pages, asked by the scripts
 	parts := g.Group("", auth.RequireAuth(s.Sessions))
-	parts.GET("/snapshot-status", s.partSnapshotStatus)
 	parts.POST("/content", s.createContent)
 	parts.POST("/content/reorder", s.reorderContent)
+	parts.GET("/medias/list", s.partMedias)
+	parts.POST("/medias", s.uploadMedias)
+	parts.POST("/medias/delete", s.deleteMedia)
+	parts.GET("/snapshot-status", s.partSnapshotStatus)
 	parts.POST("/snapshots", s.partTakeSnapshot)
 	parts.GET("/snapshots/:id/changes", s.partSnapshotChanges, s.requireHistory)
 }

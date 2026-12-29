@@ -164,7 +164,6 @@ func (s *Server) RegisterRoutes(g *echo.Group) {
 	protected.POST("/preview", s.HandlePreview)
 	protected.GET("/medias", s.HandleListMedias)
 	protected.POST("/medias", s.HandleUploadMedia)
-	protected.DELETE("/medias/:filename", s.HandleDeleteMedia)
 	protected.POST("/medias/:filename/edit", s.HandleEditMedia)
 
 	// Admin-only routes
@@ -234,7 +233,7 @@ func rejectCrossOrigin(next echo.HandlerFunc) echo.HandlerFunc {
 }
 
 // redirectHome sends to the pages of the server, unless the address is that of a
-// screen still in the SPA: /?edit=…, /?new=…, /?view=….
+// screen still in the SPA: /?edit=…, /?history=….
 func (s *Server) redirectHome(next echo.HandlerFunc) echo.HandlerFunc {
 	return func(c echo.Context) error {
 		if url := c.Request().URL; url.Path == "/" && (url.RawQuery == "" || !s.Users.HasUsers()) {

@@ -11,7 +11,6 @@
   import LoginScreen from "./components/LoginScreen.svelte";
   import ChangePasswordDialog from "./components/ChangePasswordDialog.svelte";
   import PageHistoryDialog from "./components/PageHistoryDialog.svelte";
-  import AdminMediasPage from "./components/AdminMediasPage.svelte";
   import { readFile, writeFile, deleteContent, buildSite } from "./lib/api.js";
   import { sourceToFilePath } from "./lib/contentUtils.js";
   import { getEditorState, setCurrentFile, setSaving, setClean, updateHash } from "./lib/stores/editor.svelte.js";
@@ -63,12 +62,11 @@
   });
 
   // Liens venant des pages générées par le serveur :
-  // /?view=…, /?edit=…, /?new=…&section=…, /?history=…&snapshot=…
+  // /?edit=…, /?history=…&snapshot=…
   $effect(() => {
     if (!auth.isAuthenticated) return;
     untrack(() => {
       const params = new URLSearchParams(location.search);
-      if (params.has('view')) activeView = params.get('view');
       if (params.has('edit')) handleFileNavigate(params.get('edit'));
       if (params.has('history')) fileHistory = { path: params.get('history'), snapshotId: Number(params.get('snapshot')) };
       if (params.size) history.replaceState(null, '', '/');
@@ -127,19 +125,9 @@
     linkEditRequest = null;
   }
 
-  // Active view
-  let activeView = $state('editor'); // 'editor' | 'admin:medias'
-
   async function handleFileNavigate(filePath) {
     const editorPath = filePath.startsWith('content/') ? filePath.slice('content/'.length) : filePath;
-    activeView = 'editor';
     await handleSelect(editorPath);
-  }
-
-  function handleAdminNavigate(view) {
-    activeView = view;
-    setCurrentFile(null, null, '');
-    if (isMobile) sidebarOpen = false;
   }
 
   // User menu
@@ -356,9 +344,7 @@
       <div class="sidebar-overlay" onclick={() => sidebarOpen = false}></div>
     {/if}
     <Sidebar
-      onSelect={(path) => { activeView = 'editor'; if (isMobile) sidebarOpen = false; handleSelect(path); }}
-      onAdminNavigate={handleAdminNavigate}
-      {activeView}
+      onSelect={(path) => { if (isMobile) sidebarOpen = false; handleSelect(path); }}
       {isMobile}
       onNewContent={handleNewContent}
       open={sidebarOpen}
@@ -370,35 +356,31 @@
         <button class="sidebar-toggle" title={t('tooltip_toggle_sidebar')} onclick={() => sidebarOpen = !sidebarOpen}>
           <Icon name="menu" />
         </button>
-        {#if activeView === 'editor'}
-          <button class="btn" class:active={showPreview} title={t('tooltip_preview_page')} onclick={() => showPreview = !showPreview} disabled={!editorState.currentPath}>
-            <Icon name="layout-right-2" size={16} />
-            <span class="btn-label">{t('preview_page')}</span>
-          </button>
-          <button class="btn" title={t('tooltip_page_history')} onclick={() => showHistory = true} disabled={!editorState.currentPath} data-testid="history-btn">
-            <Icon name="history" size={16} />
-            <span class="btn-label">{t('page_history')}</span>
-          </button>
-          <button class="btn btn-publish" title={t('tooltip_publish')} onclick={handlePublish} data-testid="publish-btn">
-            <Icon name="send-plane" size={16} />
-            <span class="btn-label">{t('publish')}</span>
-            {#if publishStatus.pendingCount > 0}
-              <span
-                class="publish-pending-count"
-                data-testid="publish-pending-count"
-                title={publishStatus.pendingCount === 1
-                  ? t('publish_pending_count').replace('{count}', publishStatus.pendingCount)
-                  : t('publish_pending_count_plural').replace('{count}', publishStatus.pendingCount)}
-              >{publishStatus.pendingCount}</span>
-            {/if}
-          </button>
-        {/if}
+        <button class="btn" class:active={showPreview} title={t('tooltip_preview_page')} onclick={() => showPreview = !showPreview} disabled={!editorState.currentPath}>
+          <Icon name="layout-right-2" size={16} />
+          <span class="btn-label">{t('preview_page')}</span>
+        </button>
+        <button class="btn" title={t('tooltip_page_history')} onclick={() => showHistory = true} disabled={!editorState.currentPath} data-testid="history-btn">
+          <Icon name="history" size={16} />
+          <span class="btn-label">{t('page_history')}</span>
+        </button>
+        <button class="btn btn-publish" title={t('tooltip_publish')} onclick={handlePublish} data-testid="publish-btn">
+          <Icon name="send-plane" size={16} />
+          <span class="btn-label">{t('publish')}</span>
+          {#if publishStatus.pendingCount > 0}
+            <span
+              class="publish-pending-count"
+              data-testid="publish-pending-count"
+              title={publishStatus.pendingCount === 1
+                ? t('publish_pending_count').replace('{count}', publishStatus.pendingCount)
+                : t('publish_pending_count_plural').replace('{count}', publishStatus.pendingCount)}
+            >{publishStatus.pendingCount}</span>
+          {/if}
+        </button>
 
         <div class="spacer"></div>
 
-        {#if activeView === 'editor'}
-          <PublishTimestamps />
-        {/if}
+        <PublishTimestamps />
 
         {#if statusMessage}
           <span class="status-text" class:error={statusIsError}>{statusMessage}</span>
@@ -430,44 +412,40 @@
         </div>
       </div>
 
-      {#if activeView === 'admin:medias'}
-        <AdminMediasPage />
-      {:else}
-        <div class="editor-and-preview">
-          <div class="editor-column">
-            <FrontMatterForm onSave={handleSave} onDelete={handleDelete} onNavigate={handleFileNavigate} />
-            {#if !editorState.frontMatter?.content_source}
-              <Toolbar view={editorView} {txCount} linkEdit={linkEditRequest} onLinkEditHandled={handleLinkEditHandled} />
-              <Editor bind:editorView bind:txCount onLinkClick={handleLinkClick} />
-            {:else}
+      <div class="editor-and-preview">
+        <div class="editor-column">
+          <FrontMatterForm onSave={handleSave} onDelete={handleDelete} onNavigate={handleFileNavigate} />
+          {#if !editorState.frontMatter?.content_source}
+            <Toolbar view={editorView} {txCount} linkEdit={linkEditRequest} onLinkEditHandled={handleLinkEditHandled} />
+            <Editor bind:editorView bind:txCount onLinkClick={handleLinkClick} />
+          {:else}
+            <div class="content-source-notice">
+              <Icon name="link" size={24} />
+              <p>{t('content_source_notice')}</p>
+            </div>
+            {#if sourceBody}
+              <ReadOnlyEditor body={sourceBody} />
+            {:else if sourceBody === ""}
               <div class="content-source-notice">
-                <Icon name="link" size={24} />
-                <p>{t('content_source_notice')}</p>
+                <p>{t('content_source_empty')}</p>
               </div>
-              {#if sourceBody}
-                <ReadOnlyEditor body={sourceBody} />
-              {:else if sourceBody === ""}
-                <div class="content-source-notice">
-                  <p>{t('content_source_empty')}</p>
-                </div>
-              {/if}
             {/if}
-          </div>
-          <PreviewPanel visible={showPreview} editorView={editorView} />
+          {/if}
         </div>
+        <PreviewPanel visible={showPreview} editorView={editorView} />
+      </div>
 
-        <BuildPanel />
+      <BuildPanel />
 
-        {#if linkTooltipData}
-          <LinkTooltip
-            href={linkTooltipData.href}
-            title={linkTooltipData.title}
-            coords={linkTooltipData.coords}
-            onEdit={handleLinkEdit}
-            onRemove={handleLinkRemove}
-            onClose={() => linkTooltipData = null}
-          />
-        {/if}
+      {#if linkTooltipData}
+        <LinkTooltip
+          href={linkTooltipData.href}
+          title={linkTooltipData.title}
+          coords={linkTooltipData.coords}
+          onEdit={handleLinkEdit}
+          onRemove={handleLinkRemove}
+          onClose={() => linkTooltipData = null}
+        />
       {/if}
     </div>
   </div>

@@ -156,10 +156,6 @@ export async function uploadMedia(file) {
   return JSON.parse(text);
 }
 
-export function deleteMedia(filename) {
-  return request('DELETE', `/medias/${encodeURIComponent(filename)}`);
-}
-
 export function editMedia(filename, options) {
   return request('POST', `/medias/${encodeURIComponent(filename)}/edit`, options);
 }

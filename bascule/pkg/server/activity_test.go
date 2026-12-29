@@ -27,8 +27,8 @@ func TestActivityFollowsChanges(t *testing.T) {
 	c.upload("ma photo.png", pngBytes(t, 40, 20))
 	c.call("POST", "/api/medias/ma-photo.png/edit", `{"rotate":90}`, 200)
 	c.call("POST", "/api/medias/ma-photo.png/edit", `{"rotate":90,"save_as":"ma copie.png"}`, 200)
-	c.call("DELETE", "/api/medias/ma-photo.png", "", 200)
-	c.call("DELETE", "/api/medias/ma-photo.png", "", 404)
+	c.call("POST", "/admin/medias/delete", "name=ma-photo.png", 200)
+	c.call("POST", "/admin/medias/delete", "name=ma-photo.png", 404)
 	c.call("DELETE", "/api/content/docs/", "", 200)
 
 	want := [][2]string{

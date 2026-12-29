@@ -15,7 +15,7 @@
   import { formatRelative } from "../lib/utils/relativeTime.js";
   import Icon from "./Icon.svelte";
 
-  const { onSelect, onAdminNavigate, activeView = 'editor', onNewContent, open = true, onClose, isMobile = false } = $props();
+  const { onSelect, onNewContent, open = true, onClose, isMobile = false } = $props();
 
   // Éviter animation au chargement initial
   let initialRender = $state(true);
@@ -36,8 +36,6 @@
     const folds = { ...expandedSections, 'menu:content': contentExpanded, 'menu:admin': adminExpanded };
     sessionStorage.setItem(STATE_KEY, JSON.stringify({ ...savedState(), folds }));
   });
-
-  let isAdminView = $derived(activeView.startsWith('admin'));
 
   /** Page générée par le serveur */
   async function openPage(name) {
@@ -259,7 +257,7 @@
     </div>
 
     <!-- Admin nav entry (toggle) -->
-    <button class="sidebar-nav-item" class:active={isAdminView} onclick={() => { adminExpanded = !adminExpanded; openPage(''); }}>
+    <button class="sidebar-nav-item" onclick={() => { adminExpanded = !adminExpanded; openPage(''); }}>
       <Icon name="dashboard" size={16} />
       {t('admin')}
       <span class="section-chevron" class:open={adminExpanded}>›</span>
@@ -274,7 +272,7 @@
         <Icon name="history" size={14} />
         {t('admin_history')}
       </button>
-      <button class="sidebar-sub-item" class:active={activeView === 'admin:medias'} onclick={() => onAdminNavigate?.('admin:medias')}>
+      <button class="sidebar-sub-item" onclick={() => openPage('medias')}>
         <Icon name="image" size={14} />
         {t('admin_medias')}
       </button>
@@ -291,7 +289,7 @@
     {/if}
 
     <!-- Content nav entry (toggle) -->
-    <button class="sidebar-nav-item" class:active={activeView === 'editor'} onclick={toggleContentTree}>
+    <button class="sidebar-nav-item active" onclick={toggleContentTree}>
       <Icon name="folder-3" size={16} />
       {t('content')}
       <span class="section-chevron" class:open={contentExpanded}>›</span>

@@ -70,3 +70,53 @@
   </div>
 </dialog>
 {{- end}}
+
+{{/* Opened by image-editor.js */}}
+{{define "image-editor" -}}
+<dialog class="dialog-overlay" id="image-editor" data-error="{{t "error"}}" data-replace-confirm="{{t "media_replace_confirm"}}">
+  <div class="dialog image-editor-dialog">
+    <h2>{{t "media_edit"}}</h2>
+    <div class="editor-preview">
+      <img class="preview-image" alt="">
+      <div class="crop-container" hidden>
+        <img class="crop-image" alt="" draggable="false">
+        <div class="crop-selection">
+          <div class="crop-handle nw" data-handle="nw"></div>
+          <div class="crop-handle ne" data-handle="ne"></div>
+          <div class="crop-handle sw" data-handle="sw"></div>
+          <div class="crop-handle se" data-handle="se"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="editor-tools">
+      <span class="tools-label">{{t "media_tools"}}</span>
+      <button type="button" class="btn btn-small" title="{{t "media_crop"}}" data-tool="crop">{{icon "crop-line" 14}} {{t "media_crop"}}</button>
+      <button type="button" class="btn btn-small" title="{{t "media_rotate"}}" data-tool="rotate">{{icon "rotate-right" 14}} <span></span></button>
+      <button type="button" class="btn btn-small" title="{{t "media_flip_h"}}" data-tool="flip-h">{{icon "flip-horizontal" 14}}</button>
+      <button type="button" class="btn btn-small" title="{{t "media_flip_v"}}" data-tool="flip-v">{{icon "flip-vertical" 14}}</button>
+    </div>
+
+    <div class="editor-dimensions">
+      <label>{{t "media_width"}} <input type="number" name="width" min="1"></label>
+      <span class="dim-sep">&times;</span>
+      <label>{{t "media_height"}} <input type="number" name="height" min="1"></label>
+      <button type="button" class="btn btn-small ratio-btn" title="{{t "media_keep_ratio"}}" data-tool="ratio">{{icon "link" 14}}</button>
+    </div>
+
+    <div class="editor-sliders">
+      <span class="tools-label">{{t "media_adjustments"}}</span>
+      <label>{{t "media_brightness"}} <input type="range" name="brightness" min="-100" max="100"><span class="slider-value"></span></label>
+      <label>{{t "media_contrast"}} <input type="range" name="contrast" min="-100" max="100"><span class="slider-value"></span></label>
+      <label>{{t "media_saturation"}} <input type="range" name="saturation" min="-100" max="100"><span class="slider-value"></span></label>
+    </div>
+
+    <div class="form-error" hidden></div>
+    <div class="dialog-actions">
+      <button type="button" class="btn" data-close>{{t "cancel"}}</button>
+      <button type="button" class="btn" data-tool="copy">{{t "media_save_copy"}}</button>
+      <button type="button" class="btn btn-primary" data-tool="replace">{{t "media_replace"}}</button>
+    </div>
+  </div>
+</dialog>
+{{- end}}

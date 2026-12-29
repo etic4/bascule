@@ -17,7 +17,7 @@ test.describe('Médias', () => {
       { name: 'Été à la mer.png', mimeType: 'image/png', buffer: makePng(120, 80) },
       { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('bonjour') },
     ]);
-    await expect(page.locator('.media-item')).toHaveCount(2);
+    await expect(page.locator('.media-item:visible')).toHaveCount(2);
     expect(readSiteFile('medias/notes.txt')).toBe('bonjour');
     const image = page.locator('.media-item', { has: page.locator('.media-dims') });
     await expect(image.locator('.media-dims')).toHaveText('120×80');
@@ -25,21 +25,24 @@ test.describe('Médias', () => {
     expect(siteFileExists(`medias/${name}`)).toBe(true);
 
     await page.getByPlaceholder('Rechercher…').fill('NOTES');
-    await expect(page.locator('.media-item')).toHaveCount(1);
+    await expect(page.locator('.media-item:visible')).toHaveCount(1);
     await expect(item(page, 'notes.txt').getByTitle('Prévisualiser')).toHaveCount(0);
     await page.getByPlaceholder('Rechercher…').fill('');
 
     await image.getByTitle('Prévisualiser').click();
     await expect(page.locator('.media-lightbox img')).toBeVisible();
     await page.locator('.media-lightbox').click();
-    await expect(page.locator('.media-lightbox')).toHaveCount(0);
+    await expect(page.locator('.media-lightbox')).toBeHidden();
 
     page.once('dialog', (d) => d.dismiss());
     await item(page, 'notes.txt').locator('.btn-danger').click();
-    await expect(page.locator('.media-item')).toHaveCount(2);
+    await expect(page.locator('.media-item:visible')).toHaveCount(2);
     page.once('dialog', (d) => d.accept());
+    await page.getByPlaceholder('Rechercher…').fill('notes');
     await item(page, 'notes.txt').locator('.btn-danger').click();
-    await expect(page.locator('.media-item')).toHaveCount(1);
+    await expect(page.locator('.medias-empty')).toBeVisible(); // la recherche est gardée
+    await page.getByPlaceholder('Rechercher…').fill('');
+    await expect(page.locator('.media-item:visible')).toHaveCount(1);
     expect(siteFileExists('medias/notes.txt')).toBe(false);
   });
 
@@ -61,7 +64,7 @@ test.describe('Médias', () => {
     await expect(dialog.getByLabel('Hauteur')).toHaveValue('40'); // proportions conservées
     await dialog.getByTitle('Rotation 90°').click();
     await dialog.getByRole('button', { name: 'Copie' }).click();
-    await expect(dialog).toHaveCount(0);
+    await expect(dialog).toBeHidden();
     await expect(item(page, 'photo-edit.png')).toBeVisible();
     const { width, height } = sitePngSize('medias/photo-edit.png');
     expect([width, height].sort()).toEqual([40, 60]);
@@ -83,7 +86,7 @@ test.describe('Médias', () => {
 
     page.once('dialog', (d) => d.accept());
     await dialog.getByRole('button', { name: 'Remplacer' }).click();
-    await expect(dialog).toHaveCount(0);
+    await expect(dialog).toBeHidden();
     const { width, height } = sitePngSize('medias/photo.png');
     expect(Math.abs(width - 200)).toBeLessThanOrEqual(3);
     expect(Math.abs(height - 100)).toBeLessThanOrEqual(3);
@@ -95,7 +98,7 @@ test.describe('Médias', () => {
     await item(page, 'photo.png').getByTitle('Modifier l\'image').click();
     await page.locator('.image-editor-dialog').getByTitle('Retourner horizontalement').click();
     await page.keyboard.press('Escape');
-    await expect(page.locator('.image-editor-dialog')).toHaveCount(0);
+    await expect(page.locator('.image-editor-dialog')).toBeHidden();
     expect(siteFileExists('medias/photo-edit.png')).toBe(false);
   });
 });

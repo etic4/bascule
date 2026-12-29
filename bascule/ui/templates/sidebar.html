@@ -13,7 +13,7 @@
   <div data-fold="menu:admin">
     <a class="sidebar-sub-item{{if eq .Active "activity"}} active{{end}}" href="/admin/activity">{{icon "time" 14}} {{t "admin_activity"}}</a>
     <a class="sidebar-sub-item{{if eq .Active "history"}} active{{end}}" href="/admin/history">{{icon "history" 14}} {{t "admin_history"}}</a>
-    <a class="sidebar-sub-item{{if eq .Active "medias"}} active{{end}}" href="/?view=admin:medias">{{icon "image" 14}} {{t "admin_medias"}}</a>
+    <a class="sidebar-sub-item{{if eq .Active "medias"}} active{{end}}" href="/admin/medias">{{icon "image" 14}} {{t "admin_medias"}}</a>
     {{if .IsAdmin}}
     <a class="sidebar-sub-item{{if eq .Active "users"}} active{{end}}" href="/admin/users">{{icon "group" 14}} {{t "admin_users"}}</a>
     {{end}}

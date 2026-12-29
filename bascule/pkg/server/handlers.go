@@ -299,65 +299,18 @@ func (s *Server) HandleUploadMedia(c echo.Context) error {
 	if err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "fichier requis"})
 	}
-
-	src, err := file.Open()
-	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "erreur ouverture fichier"})
-	}
-	defer src.Close()
-
-	mediaConfig, err := s.loadMediaConfig()
-	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
-	}
-
 	username, _ := c.Get("username").(string)
-	filename := media.SanitizeFilename(file.Filename)
-	var info *media.MediaInfo
-	writeFn := func() error {
-		var err error
-		info, err = media.SaveUpload(s.ProjectRoot, filename, src, mediaConfig)
-		return err
-	}
-	if err := s.mutate(username, writeFn, fmt.Sprintf("Upload média %s", filename),
-		[]string{filepath.Join("medias", filename)}); err != nil {
+	info, err := s.saveMedia(username, file)
+	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
-
 	return c.JSON(http.StatusCreated, info)
-}
-
-// HandleDeleteMedia — DELETE /api/medias/:filename
-func (s *Server) HandleDeleteMedia(c echo.Context) error {
-	filename := c.Param("filename")
-	if filename == "" || filename == "." || filename == ".." || filename != filepath.Base(filename) {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "nom de fichier invalide"})
-	}
-
-	username, _ := c.Get("username").(string)
-	writeFn := func() error {
-		mediaPath := filepath.Join(media.MediaDir(s.ProjectRoot), filename)
-		err := os.Remove(mediaPath)
-		if os.IsNotExist(err) {
-			return fmt.Errorf("fichier introuvable")
-		}
-		return err
-	}
-	if err := s.mutate(username, writeFn, fmt.Sprintf("Suppression média %s", filename),
-		[]string{filepath.Join("medias", filename)}); err != nil {
-		if err.Error() == "fichier introuvable" {
-			return c.JSON(http.StatusNotFound, map[string]string{"error": err.Error()})
-		}
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
-	}
-
-	return c.JSON(http.StatusOK, map[string]string{"status": "ok"})
 }
 
 // HandleEditMedia — POST /api/medias/:filename/edit
 func (s *Server) HandleEditMedia(c echo.Context) error {
 	filename := c.Param("filename")
-	if filename == "" || filename == "." || filename == ".." || filename != filepath.Base(filename) {
+	if !validMediaName(filename) {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "nom de fichier invalide"})
 	}
 

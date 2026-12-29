@@ -1,0 +1,113 @@
+package server
+
+import (
+	"errors"
+	"fmt"
+	"io/fs"
+	"mime/multipart"
+	"net/http"
+	"os"
+	"path"
+	"path/filepath"
+	"slices"
+	"strings"
+
+	"github.com/labstack/echo/v4"
+
+	"bascule/pkg/media"
+)
+
+// mediaItem is a file of the media library.
+type mediaItem struct{ media.MediaInfo }
+
+func (m mediaItem) IsImage() bool {
+	return slices.Contains([]string{".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg", ".avif"}, strings.ToLower(path.Ext(m.Name)))
+}
+
+// Editable tells if the server can decode the image, so retouch it.
+func (m mediaItem) Editable() bool { return m.IsImage() && m.Width > 0 }
+
+func (s *Server) mediaItems() ([]mediaItem, error) {
+	list, err := media.ListMedias(s.ProjectRoot)
+	items := make([]mediaItem, len(list))
+	for i, info := range list {
+		items[i] = mediaItem{info}
+	}
+	return items, err
+}
+
+// pageMedias — GET /admin/medias
+func (s *Server) pageMedias(c echo.Context) error {
+	var data struct {
+		Medias []mediaItem
+		Error  error
+	}
+	data.Medias, data.Error = s.mediaItems()
+	return s.renderPage(c, http.StatusOK, "medias", data)
+}
+
+// partMedias — GET /admin/medias/list, and the answer when the list changes.
+func (s *Server) partMedias(c echo.Context) error {
+	items, err := s.mediaItems()
+	if err != nil {
+		return c.String(http.StatusInternalServerError, err.Error())
+	}
+	return s.UI.RenderPart(c.Response(), c.Request(), http.StatusOK, "medias", "media-list", items)
+}
+
+// uploadMedias — POST /admin/medias
+func (s *Server) uploadMedias(c echo.Context) error {
+	form, err := c.MultipartForm()
+	if err != nil || len(form.File["file"]) == 0 {
+		return c.String(http.StatusBadRequest, "fichier requis")
+	}
+	username, _ := c.Get("username").(string)
+	for _, file := range form.File["file"] {
+		if _, err := s.saveMedia(username, file); err != nil {
+			return c.String(http.StatusInternalServerError, err.Error())
+		}
+	}
+	return s.partMedias(c)
+}
+
+func (s *Server) saveMedia(username string, file *multipart.FileHeader) (info *media.MediaInfo, err error) {
+	src, err := file.Open()
+	if err != nil {
+		return nil, err
+	}
+	defer src.Close()
+	config, err := s.loadMediaConfig()
+	if err != nil {
+		return nil, err
+	}
+	name := media.SanitizeFilename(file.Filename)
+	err = s.mutate(username, func() error {
+		info, err = media.SaveUpload(s.ProjectRoot, name, src, config)
+		return err
+	}, fmt.Sprintf("Upload média %s", name), []string{path.Join("medias", name)})
+	return info, err
+}
+
+// deleteMedia — POST /admin/medias/delete
+func (s *Server) deleteMedia(c echo.Context) error {
+	name := c.FormValue("name")
+	if !validMediaName(name) {
+		return c.String(http.StatusBadRequest, "nom de fichier invalide")
+	}
+	username, _ := c.Get("username").(string)
+	err := s.mutate(username, func() error {
+		return os.Remove(filepath.Join(media.MediaDir(s.ProjectRoot), name))
+	}, fmt.Sprintf("Suppression média %s", name), []string{path.Join("medias", name)})
+	if errors.Is(err, fs.ErrNotExist) {
+		return c.String(http.StatusNotFound, "fichier introuvable")
+	}
+	if err != nil {
+		return c.String(http.StatusInternalServerError, err.Error())
+	}
+	return s.partMedias(c)
+}
+
+// validMediaName rejects the names that lead out of medias/.
+func validMediaName(name string) bool {
+	return name != "" && name != "." && name != ".." && name == filepath.Base(name)
+}

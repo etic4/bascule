@@ -4,7 +4,7 @@ L'interface d'administration inclut un gestionnaire de médias pour uploader, mo
 
 ## Upload
 
-Les images sont uploadées par glisser-déposer ou via un bouton de sélection. Elles sont sauvegardées dans le répertoire `medias/` du projet.
+Les fichiers sont envoyés par le bouton « Importer » de la page Médias, plusieurs à la fois si besoin. Ils sont sauvegardés dans le répertoire `medias/` du projet.
 
 À l'upload, Bascule traite automatiquement chaque image :
 

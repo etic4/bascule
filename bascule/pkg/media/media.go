@@ -195,12 +195,7 @@ func ListMedias(root string) ([]MediaInfo, error) {
 			URL:  "/medias/" + name,
 		}
 		// Read dimensions for image files
-		imgPath := filepath.Join(mediaDir, name)
-		if img, err := imaging.Open(imgPath); err == nil {
-			bounds := img.Bounds()
-			info.Width = bounds.Dx()
-			info.Height = bounds.Dy()
-		}
+		info.Width, info.Height = imageSize(filepath.Join(mediaDir, name))
 		result = append(result, info)
 	}
 
@@ -209,6 +204,20 @@ func ListMedias(root string) ([]MediaInfo, error) {
 	})
 
 	return result, nil
+}
+
+// imageSize reads only the header of the file, zero if it is not an image.
+func imageSize(path string) (width, height int) {
+	file, err := os.Open(path)
+	if err != nil {
+		return 0, 0
+	}
+	defer file.Close()
+	config, _, err := image.DecodeConfig(file)
+	if err != nil {
+		return 0, 0
+	}
+	return config.Width, config.Height
 }
 
 // EditRequest describes image editing operations to apply.

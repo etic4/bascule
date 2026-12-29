@@ -221,7 +221,4 @@ func TestMediaLifecycle(t *testing.T) {
 	if len(list) != 2 || list[0].Name != "ma-photo.png" || list[0].Width != 400 || list[1].Name != "recadree.png" {
 		t.Errorf("l'original doit être conservé à côté de la copie : %+v", list)
 	}
-
-	c.call("DELETE", "/api/medias/ma-photo.png", "", 200)
-	c.call("DELETE", "/api/medias/ma-photo.png", "", 404)
 }
