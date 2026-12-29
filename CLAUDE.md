@@ -15,9 +15,14 @@ Générateur de sites statiques avec interface d'administration, en un seul bina
 
 ## Feuille de route
 
-1. Renommage margo → bascule, avec migration automatique des sites existants au lancement.
-2. Compléter les tests Go de l'administration et corriger les bugs repérés.
-3. Remplacer git par des snapshots dans une base SQLite (différés après modification, ou sur demande).
-4. Supprimer l'aperçu du site entier ; garder et améliorer l'aperçu par page.
+Remplacer la SPA Svelte de `admin/` par des pages générées par le serveur (`html/template`), pour que `go build` suffise, sans Node ni npm. ProseMirror est gardé, figé dans le dépôt ; Echo est gardé. Écran par écran, Bascule restant utilisable à chaque commit.
 
-Reporté à un projet ultérieur : remplacer la SPA par du HTML généré par le serveur. À faire à cette occasion : ne plus laisser l'administration ouverte à tous tant qu'aucun compte n'existe.
+1. Compléter les tests e2e et prendre des captures de référence de l'interface actuelle.
+2. Session par cookie.
+3. Socle : templates, traductions, thèmes, barre latérale.
+4. Écrans simples : connexion, comptes, préférences, activité, historique. L'administration n'est plus ouverte à tous tant qu'aucun compte n'existe.
+5. Contenu et médias.
+6. Éditeur.
+7. Supprimer la SPA et les routes de l'API devenues inutiles (seule la SPA s'en sert).
+
+L'apparence générale et les comportements actuels sont conservés, défauts compris : noter les défauts dans `admin/DEFAUTS.md`, ne pas les corriger. Exception : ceux qui abîment le contenu du site (ordre des sections et des pages, retrait des tags) sont corrigés en réécrivant l'écran. La migration des sites margo vient après.
