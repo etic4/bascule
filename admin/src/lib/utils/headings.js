@@ -1,4 +1,4 @@
-import { slugify } from './slugify.js';
+import { slugify } from '../../../../bascule/ui/static/slugify.js';
 
 /**
  * Extract headings from a ProseMirror document with computed slugs.

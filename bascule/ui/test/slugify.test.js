@@ -1,9 +1,10 @@
-import { describe, it, expect } from 'vitest';
-import { slugify } from './slugify.js';
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { slugify } from '../static/slugify.js';
 
 // Test vectors shared with bascule/pkg/ssg/extensions/slugify_test.go
 // to guarantee Go/JS parity.
-describe('slugify', () => {
+test('slugify', () => {
   const vectors = [
     ['Déploiement', 'deploiement'],
     ['À propos de nous', 'a-propos-de-nous'],
@@ -22,9 +23,5 @@ describe('slugify', () => {
     ['Retour\r\nchariot', 'retour-chariot'],                        // CRLF
   ];
 
-  vectors.forEach(([input, expected]) => {
-    it(`"${input}" → "${expected}"`, () => {
-      expect(slugify(input)).toBe(expected);
-    });
-  });
+  for (const [input, expected] of vectors) assert.equal(slugify(input), expected);
 });

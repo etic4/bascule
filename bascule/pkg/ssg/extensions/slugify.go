@@ -8,7 +8,7 @@ import (
 )
 
 // Slugify generates a URL-safe slug from text.
-// Mirrors the JS implementation in admin/src/lib/utils/slugify.js:
+// Mirrors the JS implementation in bascule/ui/static/slugify.js:
 // NFD normalize, strip combining diacritical marks, lowercase,
 // keep only a-z 0-9 space hyphen, spaces→hyphen, collapse hyphens, trim hyphens.
 func Slugify(text string) string {

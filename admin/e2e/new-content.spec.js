@@ -1,6 +1,6 @@
 // new-content.spec.js — Tests E2E de la création de contenu (menu contextuel + dialogue)
 import { test, expect } from './helpers.js';
-import { resetContent, loginViaUI, waitForSidebar, clickSection, apiGet, addContent } from './helpers.js';
+import { resetContent, loginViaUI, waitForSidebar, clickSection, apiGet, addContent, readSiteFile, openSpa, fillNewContentDialog } from './helpers.js';
 
 test.describe('Création de contenu — Menu contextuel et dialogue', () => {
   test.beforeEach(async ({ page }) => {
@@ -16,9 +16,9 @@ test.describe('Création de contenu — Menu contextuel et dialogue', () => {
     await section.locator('.sidebar-section-add').click();
     const menu = page.locator('.sidebar-context-menu');
     await expect(menu).toBeVisible();
-    await expect(menu.locator('a')).toHaveCount(2);
-    await expect(menu.locator('a').nth(0)).toContainText('Nouvelle page');
-    await expect(menu.locator('a').nth(1)).toContainText('Nouvelle sous-section');
+    await expect(menu.getByRole('button')).toHaveCount(2);
+    await expect(menu.getByRole('button').nth(0)).toContainText('Nouvelle page');
+    await expect(menu.getByRole('button').nth(1)).toContainText('Nouvelle sous-section');
   });
 
   test('le menu se ferme au clic extérieur', async ({ page }) => {
@@ -36,19 +36,19 @@ test.describe('Création de contenu — Menu contextuel et dialogue', () => {
 
   test('menu "Nouvelle page" ouvre le dialogue', async ({ page }) => {
     await addContent(page, 'Articles', 'Nouvelle page');
-    const dialog = page.locator('.dialog');
+    const dialog = page.locator('.dialog:visible');
     await expect(dialog).toBeVisible();
     await expect(dialog.locator('h2')).toHaveText('Nouvelle page');
   });
 
   test('le dialogue n\'a pas de sélecteur de section', async ({ page }) => {
     await addContent(page, 'Articles', 'Nouvelle page');
-    await expect(page.locator('.dialog select')).toHaveCount(0);
+    await expect(page.locator('.dialog:visible select')).toHaveCount(0);
   });
 
   test('le titre est le premier champ du dialogue', async ({ page }) => {
     await addContent(page, 'Articles', 'Nouvelle page');
-    const dialog = page.locator('.dialog');
+    const dialog = page.locator('.dialog:visible');
     const firstInput = dialog.locator('input[type="text"]').first();
     // Le label du premier champ devrait être "Titre"
     await expect(dialog.locator('.form-group').first().locator('label')).toContainText('Titre');
@@ -58,7 +58,7 @@ test.describe('Création de contenu — Menu contextuel et dialogue', () => {
 
   test('le slug est auto-généré depuis le titre', async ({ page }) => {
     await addContent(page, 'Articles', 'Nouvelle page');
-    const dialog = page.locator('.dialog');
+    const dialog = page.locator('.dialog:visible');
     await dialog.locator('input[type="text"]').first().fill('Mon Bel Article');
     // Le slug devrait être auto-calculé
     await expect(dialog.locator('input[type="text"]').nth(1)).toHaveValue('mon-bel-article');
@@ -66,17 +66,17 @@ test.describe('Création de contenu — Menu contextuel et dialogue', () => {
 
   test('le slug gère les accents et caractères spéciaux', async ({ page }) => {
     await addContent(page, 'Articles', 'Nouvelle page');
-    const dialog = page.locator('.dialog');
+    const dialog = page.locator('.dialog:visible');
     await dialog.locator('input[type="text"]').first().fill('À propos de l\'été');
     await expect(dialog.locator('input[type="text"]').nth(1)).toHaveValue('a-propos-de-lete');
   });
 
   test('créer une nouvelle page dans une section', async ({ page }) => {
     await addContent(page, 'Articles', 'Nouvelle page');
-    const dialog = page.locator('.dialog');
+    const dialog = page.locator('.dialog:visible');
     await dialog.locator('input[type="text"]').first().fill('Nouveau Sujet');
     await dialog.locator('button:has-text("Créer")').click();
-    await expect(page.locator('.dialog-overlay')).toHaveCount(0);
+    await expect(page.locator('.dialog-overlay:visible')).toHaveCount(0);
 
     // Vérifier via l'API que la page existe
     const content = await apiGet('/content');
@@ -89,7 +89,7 @@ test.describe('Création de contenu — Menu contextuel et dialogue', () => {
 
   test('validation — titre requis', async ({ page }) => {
     await addContent(page, 'Articles', 'Nouvelle page');
-    const dialog = page.locator('.dialog');
+    const dialog = page.locator('.dialog:visible');
     // Ne rien remplir, cliquer Créer
     await dialog.locator('button:has-text("Créer")').click();
     // Erreur affichée
@@ -99,34 +99,34 @@ test.describe('Création de contenu — Menu contextuel et dialogue', () => {
 
   test('annuler ferme le dialogue', async ({ page }) => {
     await addContent(page, 'Articles', 'Nouvelle page');
-    await expect(page.locator('.dialog')).toBeVisible();
-    await page.click('.dialog button:has-text("Annuler")');
-    await expect(page.locator('.dialog-overlay')).toHaveCount(0);
+    await expect(page.locator('.dialog:visible')).toBeVisible();
+    await page.click('.dialog:visible button:has-text("Annuler")');
+    await expect(page.locator('.dialog-overlay:visible')).toHaveCount(0);
   });
 
   test('cliquer sur l\'overlay ferme le dialogue', async ({ page }) => {
     await addContent(page, 'Articles', 'Nouvelle page');
-    await expect(page.locator('.dialog')).toBeVisible();
-    await page.locator('.dialog-overlay').click({ position: { x: 10, y: 10 } });
-    await expect(page.locator('.dialog-overlay')).toHaveCount(0);
+    await expect(page.locator('.dialog:visible')).toBeVisible();
+    await page.locator('.dialog-overlay:visible').click({ position: { x: 10, y: 10 } });
+    await expect(page.locator('.dialog-overlay:visible')).toHaveCount(0);
   });
 
   // --- Sous-sections ---
 
   test('menu "Nouvelle sous-section" ouvre le dialogue', async ({ page }) => {
     await addContent(page, 'Articles', 'Nouvelle sous-section');
-    const dialog = page.locator('.dialog');
+    const dialog = page.locator('.dialog:visible');
     await expect(dialog).toBeVisible();
     await expect(dialog.locator('h2')).toHaveText('Nouvelle sous-section');
   });
 
   test('créer une sous-section', async ({ page }) => {
     await addContent(page, 'Articles', 'Nouvelle sous-section');
-    const dialog = page.locator('.dialog');
+    const dialog = page.locator('.dialog:visible');
     await dialog.locator('input[type="text"]').first().fill('Actualités');
     await expect(dialog.locator('input[type="text"]').nth(1)).toHaveValue('actualites');
     await dialog.locator('button:has-text("Créer")').click();
-    await expect(page.locator('.dialog-overlay')).toHaveCount(0);
+    await expect(page.locator('.dialog-overlay:visible')).toHaveCount(0);
 
     // Vérifier via l'API
     const content = await apiGet('/content');
@@ -139,10 +139,10 @@ test.describe('Création de contenu — Menu contextuel et dialogue', () => {
   test('la sous-section apparaît dans la sidebar', async ({ page }) => {
     // Créer la sous-section
     await addContent(page, 'Articles', 'Nouvelle sous-section');
-    const dialog = page.locator('.dialog');
+    const dialog = page.locator('.dialog:visible');
     await dialog.locator('input[type="text"]').first().fill('Actualités');
     await dialog.locator('button:has-text("Créer")').click();
-    await expect(page.locator('.dialog-overlay')).toHaveCount(0);
+    await expect(page.locator('.dialog-overlay:visible')).toHaveCount(0);
 
     // Ouvrir Articles
     await clickSection(page, 'Articles');
@@ -152,10 +152,10 @@ test.describe('Création de contenu — Menu contextuel et dialogue', () => {
   test('le + sur une sous-section ne propose que Nouvelle page', async ({ page }) => {
     // Créer d'abord une sous-section
     await addContent(page, 'Articles', 'Nouvelle sous-section');
-    const dialog = page.locator('.dialog');
+    const dialog = page.locator('.dialog:visible');
     await dialog.locator('input[type="text"]').first().fill('Actualités');
     await dialog.locator('button:has-text("Créer")').click();
-    await expect(page.locator('.dialog-overlay')).toHaveCount(0);
+    await expect(page.locator('.dialog-overlay:visible')).toHaveCount(0);
 
     // Ouvrir Articles pour voir la sous-section
     await clickSection(page, 'Articles');
@@ -168,6 +168,31 @@ test.describe('Création de contenu — Menu contextuel et dialogue', () => {
     // Seule "Nouvelle page" doit être proposée
     await expect(menu.getByRole('button')).toHaveCount(1);
     await expect(menu.getByRole('button').first()).toContainText('Nouvelle page');
+  });
+
+  test('un slug déjà pris bloque la création', async ({ page }) => {
+    await addContent(page, 'Articles', 'Nouvelle page');
+    const dialog = page.locator('.dialog:visible');
+    const [title, slug] = [dialog.locator('input[type="text"]').nth(0), dialog.locator('input[type="text"]').nth(1)];
+    await title.fill('Premier article');
+    await expect(dialog).toContainText('existe déjà');
+    await expect(dialog.getByRole('button', { name: 'Créer' })).toBeDisabled();
+    await slug.fill('autre-adresse');
+    await title.fill('Premier article bis');
+    await expect(slug).toHaveValue('autre-adresse'); // choisi à la main
+    await dialog.getByRole('button', { name: 'Créer' }).click();
+    await expect(page.locator('.dialog-overlay:visible')).toHaveCount(0);
+    expect(readSiteFile('content/articles/autre-adresse.md')).toContain('title = "Premier article bis"');
+  });
+
+  test('créer une page depuis l\'éditeur garde le texte en cours', async ({ page }) => {
+    await openSpa(page);
+    await page.locator('.ProseMirror').click();
+    await page.keyboard.type('Pas encore enregistré');
+    await addContent(page, 'Articles', 'Nouvelle page');
+    await fillNewContentDialog(page, 'Depuis l’éditeur');
+    expect(readSiteFile('content/articles/depuis-lediteur.md')).toContain('Depuis l’éditeur');
+    await expect(page.locator('.ProseMirror')).toContainText('Pas encore enregistré');
   });
 
   test('icône info slug affiche un tooltip', async ({ page }) => {

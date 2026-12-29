@@ -2,7 +2,7 @@ package extensions
 
 import "testing"
 
-// Test vectors shared with admin/src/lib/utils/slugify.test.js
+// Test vectors shared with bascule/ui/test/slugify.test.js
 // to guarantee Go/JS parity.
 func TestSlugify(t *testing.T) {
 	tests := []struct {

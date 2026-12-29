@@ -52,7 +52,7 @@ func TestLoginOpensOneSession(t *testing.T) {
 func TestSiteIsClosedWithoutAccount(t *testing.T) {
 	c := newSiteWithoutAccount(t)
 	c.call("GET", "/api/content", "", 401)
-	c.call("POST", "/api/content/page", `{"section":"blog","slug":"x","title":"X"}`, 401)
+	c.call("POST", "/admin/content", "type=page&parent=blog&title=X", 401)
 	if to := c.location("/admin/"); to != "/admin/login" {
 		t.Errorf("redirection vers %q", to)
 	}

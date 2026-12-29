@@ -70,7 +70,6 @@
       const params = new URLSearchParams(location.search);
       if (params.has('view')) activeView = params.get('view');
       if (params.has('edit')) handleFileNavigate(params.get('edit'));
-      if (params.has('new')) handleNewContent(params.get('section'), params.get('new'));
       if (params.has('history')) fileHistory = { path: params.get('history'), snapshotId: Number(params.get('snapshot')) };
       if (params.size) history.replaceState(null, '', '/');
     });

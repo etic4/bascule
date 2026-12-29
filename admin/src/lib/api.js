@@ -101,12 +101,22 @@ export function writeFile(path, frontMatter, body, expectedHash = '') {
   return request('POST', '/content/write', payload);
 }
 
-export function createSection(slug, title, weight, parent = '') {
-  return request('POST', '/content/section', { slug, title, weight, parent });
+/** Envoie un formulaire à une page du serveur. */
+async function post(path, params) {
+  const res = await fetch(`/admin${path}`, { method: 'POST', body: new URLSearchParams(params) });
+  const text = await res.text();
+  if (!res.ok) throw text;
+  triggerPublishStatusRefresh();
 }
 
-export function createPage(section, slug, title, weight) {
-  return request('POST', '/content/page', { section, slug, title, weight });
+/** type : « page » ou « subsection » */
+export function createContent(type, parent, title, slug) {
+  return post('/content', { type, parent, title, slug });
+}
+
+/** Fichiers d'une même liste, dans leur nouvel ordre */
+export function reorderContent(paths) {
+  return post('/content/reorder', paths.map((path) => ['path', path]));
 }
 
 export function checkSlug(section, slug) {
@@ -117,23 +127,6 @@ export function deleteContent(path) {
   // Encoder chaque segment du chemin individuellement (préserver les /)
   const encoded = path.split('/').map(encodeURIComponent).join('/');
   return request('DELETE', `/content/${encoded}`);
-}
-
-// --- Reorder ---
-
-export async function reorderItems(items) {
-  // items: [{path, weight}]
-  const results = await Promise.allSettled(
-    items.map(async ({ path, weight }) => {
-      const file = await readFile(path);
-      const updatedFm = { ...file.front_matter, weight };
-      return writeFile(path, updatedFm, file.body);
-    })
-  );
-  const failed = results.filter(r => r.status === 'rejected');
-  if (failed.length > 0) {
-    throw failed[0].reason;
-  }
 }
 
 // --- Medias ---

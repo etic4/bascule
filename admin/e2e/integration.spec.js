@@ -11,10 +11,10 @@ test.describe('Intégration — Flux complets', () => {
   test('flux complet : créer sous-section + page + éditer + build', async ({ page }) => {
     // 1. Créer une sous-section "projets" dans "Articles"
     await addContent(page, 'Articles', 'Nouvelle sous-section');
-    let dialog = page.locator('.dialog');
+    let dialog = page.locator('.dialog:visible');
     await dialog.locator('input[type="text"]').first().fill('Projets');
     await dialog.locator('button:has-text("Créer")').click();
-    await expect(page.locator('.dialog-overlay')).toHaveCount(0);
+    await expect(page.locator('.dialog-overlay:visible')).toHaveCount(0);
 
     // 2. Ouvrir Articles pour voir la sous-section
     await clickSection(page, 'Articles');
@@ -26,10 +26,10 @@ test.describe('Intégration — Flux complets', () => {
     await page.locator('.sidebar-context-menu').waitFor({ state: 'visible' });
     await page.locator('.sidebar-context-menu button:has-text("Nouvelle page")').click();
 
-    dialog = page.locator('.dialog');
+    dialog = page.locator('.dialog:visible');
     await dialog.locator('input[type="text"]').first().fill('Mon Projet');
     await dialog.locator('button:has-text("Créer")').click();
-    await expect(page.locator('.dialog-overlay')).toHaveCount(0);
+    await expect(page.locator('.dialog-overlay:visible')).toHaveCount(0);
 
     // 4. Ouvrir la sous-section et naviguer vers la page
     await page.locator('.sidebar-subsection-title:has-text("Projets")').click();
@@ -77,10 +77,10 @@ test.describe('Intégration — Flux complets', () => {
   test('créer plusieurs pages et vérifier l\'ordre par poids', async ({ page }) => {
     // Créer page dans Articles via menu +
     await addContent(page, 'Articles', 'Nouvelle page');
-    const dialog = page.locator('.dialog');
+    const dialog = page.locator('.dialog:visible');
     await dialog.locator('input[type="text"]').first().fill('Page C');
     await dialog.locator('button:has-text("Créer")').click();
-    await expect(page.locator('.dialog-overlay')).toHaveCount(0);
+    await expect(page.locator('.dialog-overlay:visible')).toHaveCount(0);
 
     // Vérifier l'arbre via l'API
     const content = await apiGet('/content');

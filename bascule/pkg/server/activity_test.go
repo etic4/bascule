@@ -19,10 +19,10 @@ func (c *apiClient) activity() []snapshot.Activity {
 
 func TestActivityFollowsChanges(t *testing.T) {
 	c := newSnapshotClient(t, snapshotTiming{quiet: never, max: never, check: never, prune: never})
-	c.call("POST", "/api/content/section", `{"slug":"docs","title":"Docs","weight":2}`, 200)
-	c.call("POST", "/api/content/section", `{"slug":"guide","title":"Guide","weight":1,"parent":"docs"}`, 200)
-	c.call("POST", "/api/content/page", `{"section":"docs","slug":"debut","title":"Début","weight":1}`, 200)
-	c.call("POST", "/api/content/page", `{"section":"docs","slug":"debut","title":"Doublon","weight":1}`, 500)
+	c.call("POST", "/admin/content", "type=subsection&slug=docs&title=Docs", 200)
+	c.call("POST", "/admin/content", "type=subsection&parent=docs&title=Guide", 200)
+	c.call("POST", "/admin/content", "type=page&parent=docs&title=Début", 200)
+	c.call("POST", "/admin/content", "type=page&parent=docs&slug=debut&title=Doublon", 409)
 	c.save("un")
 	c.upload("ma photo.png", pngBytes(t, 40, 20))
 	c.call("POST", "/api/medias/ma-photo.png/edit", `{"rotate":90}`, 200)

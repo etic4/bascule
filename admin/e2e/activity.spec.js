@@ -1,11 +1,11 @@
 // activity.spec.js — Journal d'activité
 import { test, expect } from './helpers.js';
-import { resetContent, loginViaUI, apiPost } from './helpers.js';
+import { resetContent, loginViaUI, createPage } from './helpers.js';
 
 test('le journal montre les modifications et ouvre la page concernée', async ({ page }) => {
   resetContent();
   await loginViaUI(page);
-  await apiPost('/content/page', { section: 'articles', slug: 'journal', title: 'Page du journal', weight: 9 });
+  await createPage('articles', 'Journal');
   await page.reload();
 
   const entry = page.locator('.activity-entry').first();

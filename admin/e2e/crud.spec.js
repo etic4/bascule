@@ -11,13 +11,13 @@ test.describe('CRUD — Cycle complet', () => {
   test('ajouter une page via le menu +, éditer, sauvegarder, supprimer', async ({ page }) => {
     // 1. Créer une page dans "Articles" via le menu contextuel
     await addContent(page, 'Articles', 'Nouvelle page');
-    const dialog = page.locator('.dialog');
+    const dialog = page.locator('.dialog:visible');
     await expect(dialog).toBeVisible();
     await dialog.locator('input[type="text"]').first().fill('Mon Post');
     // Le slug doit être auto-généré
     await expect(dialog.locator('input[type="text"]').nth(1)).toHaveValue('mon-post');
     await dialog.locator('button:has-text("Créer")').click();
-    await expect(page.locator('.dialog-overlay')).toHaveCount(0);
+    await expect(page.locator('.dialog-overlay:visible')).toHaveCount(0);
 
     // 2. Naviguer vers la page créée
     await clickSection(page, 'Articles');

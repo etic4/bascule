@@ -66,7 +66,11 @@
       .classList.toggle('open', open);
   }
 
-  for (const [key, open] of Object.entries(state.folds)) fold(key, open);
+  function restoreFolds() {
+    for (const [key, open] of Object.entries(state.folds)) fold(key, open);
+  }
+  restoreFolds();
+  document.addEventListener('bascule:tree', restoreFolds); // arbre remplacé (content.js)
 
   sidebar.addEventListener('click', (e) => {
     const toggle = e.target.closest('[data-toggle]');
@@ -78,17 +82,15 @@
     save();
   });
 
-  // --- Menu « + » d'une section ---
+  // --- Menu « + » d'une section (ses choix : content.js) ---
 
   const menu = document.getElementById('add-menu');
   sidebar.addEventListener('click', (e) => {
     const button = e.target.closest('[data-add]');
     if (!button) return;
     const section = button.dataset.add;
-    for (const link of menu.querySelectorAll('a')) {
-      link.href = `/?new=${link.dataset.type}&section=${encodeURIComponent(section)}`;
-      link.hidden = link.dataset.type === 'subsection' && section.includes('/');
-    }
+    menu.dataset.parent = section;
+    menu.querySelector('[data-type="subsection"]').hidden = section.includes('/');
     const { right, top } = button.getBoundingClientRect();
     menu.style.left = `${right + 4}px`;
     menu.style.top = `${top}px`;

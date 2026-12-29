@@ -11,8 +11,8 @@ import {
   listContent,
   readFile,
   writeFile,
-  createSection,
-  createPage,
+  createContent,
+  reorderContent,
   deleteContent,
   buildSite,
   previewPage,
@@ -87,36 +87,20 @@ describe('writeFile', () => {
   });
 });
 
-describe('createSection', () => {
-  it('sends slug, title, weight', async () => {
-    globalThis.fetch.mockResolvedValue(mockResponse({ ok: true }));
-
-    await createSection('ma-section', 'Ma Section', 5);
-
-    expect(globalThis.fetch).toHaveBeenCalledWith('/api/content/section', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ slug: 'ma-section', title: 'Ma Section', weight: 5, parent: '' }),
-    });
+describe('createContent', () => {
+  it('envoie un formulaire et lance le texte de l\'erreur', async () => {
+    globalThis.fetch.mockResolvedValue({ ok: false, text: async () => 'déjà pris' });
+    await expect(createContent('page', 'blog', 'Été', 'ete')).rejects.toBe('déjà pris');
+    const [url, { method, body }] = globalThis.fetch.mock.calls[0];
+    expect([url, method, body.toString()]).toEqual(['/admin/content', 'POST', 'type=page&parent=blog&title=%C3%89t%C3%A9&slug=ete']);
   });
 });
 
-describe('createPage', () => {
-  it('sends section, slug, title, weight', async () => {
-    globalThis.fetch.mockResolvedValue(mockResponse({ ok: true }));
-
-    await createPage('publications', 'mon-article', 'Mon Article', 3);
-
-    expect(globalThis.fetch).toHaveBeenCalledWith('/api/content/page', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        section: 'publications',
-        slug: 'mon-article',
-        title: 'Mon Article',
-        weight: 3,
-      }),
-    });
+describe('reorderContent', () => {
+  it('envoie les fichiers dans l\'ordre', async () => {
+    globalThis.fetch.mockResolvedValue({ ok: true, text: async () => '' });
+    await reorderContent(['blog/b.md', 'blog/a.md']);
+    expect(globalThis.fetch.mock.calls[0][1].body.toString()).toBe('path=blog%2Fb.md&path=blog%2Fa.md');
   });
 });
 

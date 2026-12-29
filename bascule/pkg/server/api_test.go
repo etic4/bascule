@@ -92,10 +92,9 @@ func TestContentReadWrite(t *testing.T) {
 func TestContentCreateAndDelete(t *testing.T) {
 	c := newAPIClient(t)
 
-	c.call("POST", "/api/content/section", `{"slug":"docs","title":"Docs","weight":2}`, 200)
-	c.call("POST", "/api/content/section", `{"slug":"guide","title":"Guide","weight":1,"parent":"docs"}`, 200)
-	c.call("POST", "/api/content/page", `{"section":"docs/guide","slug":"debut","title":"Début","weight":1}`, 200)
-	c.call("POST", "/api/content/page", `{"section":"docs/guide","slug":"debut","title":"Doublon","weight":1}`, 500)
+	c.call("POST", "/admin/content", "type=subsection&slug=docs&title=Docs", 200)
+	c.call("POST", "/admin/content", "type=subsection&parent=docs&title=Guide", 200)
+	c.call("POST", "/admin/content", "type=page&parent=docs/guide&title=Début", 200)
 
 	exists := func(slug string) bool {
 		return decode[map[string]bool](t, c.call("GET", "/api/content/check-slug?section=docs/guide&slug="+slug, "", 200))["exists"]
@@ -123,8 +122,6 @@ func TestContentRejectsInvalidRequests(t *testing.T) {
 	c.call("GET", "/api/content/read?path=../site.toml", "", 500)
 	c.call("POST", "/api/content/write", `{`, 400)
 	c.call("POST", "/api/content/write", `{"path":"../evade.md","body":"x"}`, 500)
-	c.call("POST", "/api/content/section", `{`, 400)
-	c.call("POST", "/api/content/page", `{`, 400)
 	if _, err := os.Stat(filepath.Join(c.dir, "evade.md")); !os.IsNotExist(err) {
 		t.Error("fichier écrit hors de content/")
 	}

@@ -45,6 +45,8 @@ func (s *Server) registerPages(e *echo.Echo) {
 	// Parts of pages, asked by the scripts
 	parts := g.Group("", auth.RequireAuth(s.Sessions))
 	parts.GET("/snapshot-status", s.partSnapshotStatus)
+	parts.POST("/content", s.createContent)
+	parts.POST("/content/reorder", s.reorderContent)
 	parts.POST("/snapshots", s.partTakeSnapshot)
 	parts.GET("/snapshots/:id/changes", s.partSnapshotChanges, s.requireHistory)
 }

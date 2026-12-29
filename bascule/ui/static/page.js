@@ -1,4 +1,5 @@
 // page.js — Commun à toutes les pages : session, menu utilisateur, snapshots.
+import './content.js';
 import { showError } from './forms.js';
 import { startHeartbeat } from './heartbeat.js';
 

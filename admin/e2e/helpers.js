@@ -105,6 +105,17 @@ export async function apiPost(path, body) {
   return res.json();
 }
 
+/** Crée une page comme le fait la barre latérale */
+export async function createPage(section, title) {
+  if (!authCookie) await apiLogin();
+  const res = await fetch(`${BASE_URL}/admin/content`, {
+    method: 'POST',
+    headers: { Cookie: authCookie },
+    body: new URLSearchParams({ type: 'page', parent: section, title }),
+  });
+  if (!res.ok) throw new Error(`création de ${title} : ${res.status}`);
+}
+
 export async function apiDelete(path) {
   if (!authCookie) await apiLogin();
   const res = await fetch(`${API}${path}`, {
@@ -142,10 +153,11 @@ export async function waitForEditor(page) {
   await page.waitForSelector('.ProseMirror', { timeout: 5000 });
 }
 
-/** Ouvre un écran encore dans la SPA */
+/** Ouvre l'éditeur, encore dans la SPA, sur la page d'accueil du site */
 export async function openSpa(page) {
-  await page.goto('/?view=admin:medias');
+  await page.goto('/?edit=_index.md');
   await waitForSidebar(page);
+  await waitForEditor(page);
 }
 
 /** Récupère le texte du front matter (champ titre) */
@@ -168,10 +180,10 @@ export async function addContent(page, sectionTitle, action) {
 
 /** Remplit le dialogue de création de contenu (titre → slug auto-généré) */
 export async function fillNewContentDialog(page, title) {
-  const dialog = page.locator('.dialog');
+  const dialog = page.locator('.dialog:visible');
   await dialog.locator('input[type="text"]').first().fill(title);
   await dialog.locator('button:has-text("Créer")').click();
-  await expect(page.locator('.dialog-overlay')).toHaveCount(0);
+  await expect(page.locator('.dialog-overlay:visible')).toHaveCount(0);
 }
 
 // --- Fichiers du site ---

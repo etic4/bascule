@@ -5,8 +5,7 @@ a.btn,
 a.sidebar-nav-item,
 a.sidebar-sub-item,
 a.sidebar-home,
-a.sidebar-page,
-.sidebar-context-menu a {
+a.sidebar-page {
   line-height: normal; /* comme les boutons */
   text-decoration: none;
 }
@@ -47,28 +46,8 @@ a.sidebar-section-label::after {
   z-index: 1;
 }
 
-/* Provisoire : le glisser-déposer arrive avec les écrans de contenu */
-.drag-handle {
-  visibility: hidden;
-}
-
-.sidebar-context-menu a {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  color: var(--text);
-  font-size: var(--font-size-sm);
-  border-radius: var(--radius);
-  transition: background var(--transition-fast);
-}
-
-.sidebar-context-menu a[hidden] {
+.sidebar-context-menu button[hidden] {
   display: none;
-}
-
-.sidebar-context-menu a:hover {
-  background: var(--bg-hover);
 }
 
 @media (min-width: 769px) {

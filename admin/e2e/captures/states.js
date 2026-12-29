@@ -120,8 +120,8 @@ export const EDITOR = {
   'nouvelle-page': async (p) => {
     await EDITOR['menu-ajouter'](p);
     await p.locator('.sidebar-context-menu :is(a, button)').first().click();
-    await p.locator('.dialog input[type="text"]').first().fill('Semis');
-    await expect(p.locator('.dialog .form-error')).toBeVisible();
+    await p.locator('.dialog:visible input[type="text"]').first().fill('Semis');
+    await expect(p.locator('.dialog .form-error:visible')).toBeVisible();
   },
   'editeur-bas-de-page': async (p) => { await semis(p); await editor(p).locator('hr').scrollIntoViewIfNeeded(); },
   'tags-suggestions': async (p) => { await semis(p); await p.locator('.btn-preferences').click(); await p.locator('.tag-input').click(); },

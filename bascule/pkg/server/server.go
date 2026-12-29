@@ -157,8 +157,6 @@ func (s *Server) RegisterRoutes(g *echo.Group) {
 	protected.GET("/content/read", s.HandleReadFile)
 	protected.POST("/content/write", s.HandleWriteFile)
 	protected.GET("/content/check-slug", s.HandleCheckSlug)
-	protected.POST("/content/section", s.HandleCreateSection)
-	protected.POST("/content/page", s.HandleCreatePage)
 	protected.DELETE("/content/*", s.HandleDeleteContent)
 	protected.GET("/site-info", s.HandleSiteInfo)
 	protected.POST("/build", s.HandleBuild)

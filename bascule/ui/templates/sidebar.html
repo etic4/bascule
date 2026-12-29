@@ -23,42 +23,11 @@
   <button type="button" class="sidebar-nav-item{{if eq .Active "editor"}} active{{end}}" data-toggle="menu:content">
     {{icon "folder-3" 16}} {{t "content"}} <span class="section-chevron">›</span>
   </button>
-  <div data-fold="menu:content" hidden>
-    {{if .TreeErr}}<div class="sidebar-error">{{.TreeErr}}</div>{{end}}
-    {{range .Tree}}
-      {{if .Home}}
-      <a class="sidebar-section-title sidebar-home{{if .Active}} active{{end}}" href="{{.EditURL}}">
-        {{icon "home" 14}} {{.Title}} {{if .Pending}}{{template "pending-dot"}}{{end}}
-      </a>
-      {{else}}
-      <div class="sidebar-section">
-        <div class="sidebar-section-title{{if .Active}} active{{end}}">
-          <span class="drag-handle">⠿</span>
-          {{template "section-title" .}}
-        </div>
-        <div data-fold="{{.Key}}" hidden>
-          {{range .Pages}}
-          <a class="sidebar-page{{if .Active}} active{{end}}{{if .Draft}} draft{{end}}" href="{{.EditURL}}">
-            <span class="drag-handle">⠿</span> {{.Title}} {{if .Pending}}{{template "pending-dot"}}{{end}}</a>
-          {{end}}
-          {{range .Sections}}
-          <div class="sidebar-subsection-title{{if .Active}} active{{end}}">{{template "section-title" .}}</div>
-          <div data-fold="{{.Key}}" hidden>
-            {{range .Pages}}
-            <a class="sidebar-page sidebar-subsection-page{{if .Active}} active{{end}}{{if .Draft}} draft{{end}}" href="{{.EditURL}}">
-              {{.Title}} {{if .Pending}}{{template "pending-dot"}}{{end}}</a>
-            {{end}}
-          </div>
-          {{end}}
-        </div>
-      </div>
-      {{end}}
-    {{end}}
-  </div>
+  <div class="content-tree" data-fold="menu:content" hidden>{{template "content-tree" .}}</div>
 
   <div class="sidebar-context-menu" id="add-menu" popover>
-    <a data-type="page">{{icon "file-add" 14}} {{t "new_page_ctx"}}</a>
-    <a data-type="subsection">{{icon "folder-add" 14}} {{t "new_subsection_ctx"}}</a>
+    <button type="button" data-type="page" data-title="{{t "new_page_title"}}">{{icon "file-add" 14}} {{t "new_page_ctx"}}</button>
+    <button type="button" data-type="subsection" data-title="{{t "new_subsection_title"}}">{{icon "folder-add" 14}} {{t "new_subsection_ctx"}}</button>
   </div>
 
   {{template "snapshot-status" .Snapshot}}
@@ -68,8 +37,43 @@
 <script src="/admin/static/sidebar.js"></script>
 {{end}}
 
+{{/* Elements with the same data-order can be dragged among them (content.js). */}}
+{{define "content-tree" -}}
+{{if .TreeErr}}<div class="sidebar-error">{{.TreeErr}}</div>{{end}}
+{{range .Tree}}
+  {{if .Home}}
+  <a class="sidebar-section-title sidebar-home{{if .Active}} active{{end}}" href="{{.EditURL}}">
+    {{icon "home" 14}} {{.Title}} {{if .Pending}}{{template "pending-dot"}}{{end}}
+  </a>
+  {{else}}
+  <div class="sidebar-section">
+    <div class="sidebar-section-title{{if .Active}} active{{end}}" draggable="true" data-order="sections" data-path="{{.Path}}">
+      <span class="drag-handle">⠿</span>
+      {{template "section-title" .}}
+    </div>
+    <div data-fold="{{.Key}}" hidden>
+      {{$section := .Key}}
+      {{range .Pages}}
+      <a class="sidebar-page{{if .Active}} active{{end}}{{if .Draft}} draft{{end}}" href="{{.EditURL}}" data-order="{{$section}}/" data-path="{{.Path}}">
+        <span class="drag-handle">⠿</span> {{.Title}} {{if .Pending}}{{template "pending-dot"}}{{end}}</a>
+      {{end}}
+      {{range .Sections}}
+      <div class="sidebar-subsection-title{{if .Active}} active{{end}}">{{template "section-title" .}}</div>
+      <div data-fold="{{.Key}}" hidden>
+        {{range .Pages}}
+        <a class="sidebar-page sidebar-subsection-page{{if .Active}} active{{end}}{{if .Draft}} draft{{end}}" href="{{.EditURL}}">
+          {{.Title}} {{if .Pending}}{{template "pending-dot"}}{{end}}</a>
+        {{end}}
+      </div>
+      {{end}}
+    </div>
+  </div>
+  {{end}}
+{{end}}
+{{- end}}
+
 {{define "section-title" -}}
-<a class="sidebar-section-label" href="{{.EditURL}}" data-toggle="{{.Key}}">{{.Title}}</a>
+<a class="sidebar-section-label" draggable="false" href="{{.EditURL}}" data-toggle="{{.Key}}">{{.Title}}</a>
 {{if .Count}}<span class="section-badge">{{.Count}}</span>{{end}}
 {{if .Pending}}<span class="sidebar-pending-badge" title="{{if eq .Pending 1}}{{t "publish_pending_count" "count" .Pending}}{{else}}{{t "publish_pending_count_plural" "count" .Pending}}{{end}}">{{.Pending}}</span>{{end}}
 <button type="button" class="sidebar-section-add" title="{{t "tooltip_add_content"}}" data-add="{{.Key}}">{{icon "add" 18}}</button>

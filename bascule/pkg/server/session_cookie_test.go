@@ -55,10 +55,10 @@ func TestLogoutClearsCookie(t *testing.T) {
 
 func TestCrossOriginWritesAreRejected(t *testing.T) {
 	c := newAPIClient(t)
-	const page = `{"section":"blog","slug":"piege","title":"Piège","weight":1}`
+	const page = "type=page&parent=blog&title=Piège"
 	send := func(header, value string, want int) {
 		t.Helper()
-		req := authedRequest("POST", "/api/content/page", page, c.token)
+		req := authedRequest("POST", "/admin/content", page, c.token)
 		req.Header.Set(header, value)
 		c.do(req, want)
 	}

@@ -137,7 +137,7 @@ func TestRestoreFileAPI(t *testing.T) {
 	c.save("bon texte")
 	good := c.snapshot("", 201)
 	c.save("erreur")
-	c.call("POST", "/api/content/page", `{"section":"blog","slug":"autre","title":"Autre","weight":1}`, 200)
+	c.call("POST", "/admin/content", "type=page&parent=blog&title=Autre", 200)
 
 	url := fmt.Sprintf("/api/snapshots/%d/restore-file", good.ID)
 	c.asEditor().call("POST", url, `{"path":"content/blog/article.md"}`, 200)
@@ -179,7 +179,7 @@ func TestRestoreSiteAPI(t *testing.T) {
 	original := c.readSite("content/blog/article.md")
 	start := c.snapshotList()[0]
 	c.save("erreur")
-	c.call("POST", "/api/content/section", `{"slug":"docs","title":"Docs","weight":2}`, 200)
+	c.call("POST", "/admin/content", "type=subsection&slug=docs&title=Docs", 200)
 
 	c.call("POST", "/admin/history/restore", fmt.Sprintf("id=%d", start.ID), 303)
 	if got := c.readSite("content/blog/article.md"); got != original {

@@ -1,5 +1,5 @@
 // server-pages.spec.js — Pages générées par le serveur, sous /admin/
-import { test, expect, resetContent, login, apiPost, openAdminPage } from './helpers.js';
+import { test, expect, resetContent, login, apiPost, createPage, openAdminPage } from './helpers.js';
 
 const fold = (page, key) => page.locator(`[data-fold="${key}"]`);
 
@@ -46,17 +46,17 @@ test.describe('Pages du serveur', () => {
     const add = page.locator('.sidebar-section-title', { hasText: 'Articles' }).locator('.sidebar-section-add');
     const menu = page.locator('.sidebar-context-menu');
     await add.click();
-    await expect(menu.locator('a:visible')).toHaveCount(2);
+    await expect(menu.getByRole('button')).toHaveCount(2);
     await page.keyboard.press('Escape');
     await expect(menu).toBeHidden();
     await expect(page).toHaveURL('/admin/');
     await add.click();
-    await menu.locator('a').first().click();
-    await expect(page.locator('.dialog')).toBeVisible();
+    await menu.getByRole('button').first().click();
+    await expect(page.locator('#content-dialog')).toBeVisible();
   });
 
   test('prendre un snapshot sans quitter la page', async ({ page }) => {
-    await apiPost('/content/page', { section: 'articles', slug: 'neuve', title: 'Neuve', weight: 1 });
+    await createPage('articles', 'Neuve');
     const status = page.locator('.sidebar-snapshot');
     await status.getByRole('button').click();
     await expect(status).toContainText('Snapshot enregistré');
@@ -79,7 +79,7 @@ test.describe('Pages du serveur', () => {
   });
 
   test('l\'historique suit les snapshots sans refermer ce qui est ouvert', async ({ page }) => {
-    await apiPost('/content/page', { section: 'articles', slug: 'neuve', title: 'Neuve', weight: 1 });
+    await createPage('articles', 'Neuve');
     await apiPost('/snapshots', {});
     await openAdminPage(page, 'Historique');
     const entries = page.locator('.snapshot-entry');
@@ -89,7 +89,7 @@ test.describe('Pages du serveur', () => {
     await expect(page.locator('.change-path')).toHaveText('content/articles/neuve.md');
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
 
-    await apiPost('/content/page', { section: 'articles', slug: 'autre', title: 'Autre', weight: 1 });
+    await createPage('articles', 'Autre');
     await page.locator('.sidebar-snapshot').getByRole('button').click();
     await expect(entries).toHaveCount(count + 1);
     await expect(entries.nth(1).locator('.change-path')).toHaveText('content/articles/neuve.md');

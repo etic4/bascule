@@ -1,6 +1,6 @@
 // snapshots.spec.js — Historique : consultation, restauration, snapshot sur demande
 import { test, expect } from './helpers.js';
-import { resetContent, loginViaUI, clickSection, clickPage, apiGet, apiPost, apiDelete } from './helpers.js';
+import { resetContent, loginViaUI, clickSection, clickPage, apiGet, apiPost, apiDelete, createPage } from './helpers.js';
 
 const PAGE = 'articles/premier-article.md';
 
@@ -92,7 +92,7 @@ test.describe('Historique', () => {
     const entry = page.locator('.snapshot-entry').first();
     await expect(entry.locator('.snapshot-label')).toHaveText('avant refonte');
 
-    await apiPost('/content/page', { section: 'articles', slug: 'en-trop', title: 'En trop', weight: 9 });
+    await createPage('articles', 'En trop');
     await entry.locator('.snapshot-restore').click();
     await page.locator('.confirm-dialog').getByRole('button', { name: 'Restaurer' }).click();
     await expect(page.locator('.snapshot-message')).toContainText('Site remis dans');

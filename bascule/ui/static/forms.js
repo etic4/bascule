@@ -24,7 +24,11 @@ document.addEventListener('submit', (e) => {
 
 /** Montre un message dans l'emplacement prévu par le formulaire. */
 export function showError(form, text) {
-  const box = form.querySelector('.form-error, .login-error');
+  setError(form.querySelector('.form-error, .login-error'), text);
+}
+
+/** Écrit un message dans son emplacement, caché s'il est vide. */
+export function setError(box, text) {
   box.textContent = text;
   box.hidden = !text;
 }

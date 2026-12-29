@@ -91,51 +91,6 @@ Le champ `expected_hash` est optionnel : s'il est fourni et diffère du hash cou
 }
 ```
 
-## Créer une section
-
-```
-POST /api/content/section
-```
-
-**Corps :**
-
-```json
-{
-  "slug": "projets",
-  "title": "Nos projets",
-  "weight": 1,
-  "parent": ""
-}
-```
-
-| Champ | Description |
-|-------|-------------|
-| `slug` | Slug du dossier (utilisé dans l'URL) |
-| `title` | Titre de la section |
-| `weight` | Ordre de tri |
-| `parent` | Section parente (vide pour une section racine ; non vide pour une sous-section) |
-
-Crée le dossier et un `_index.md` avec le titre.
-
-## Créer une page
-
-```
-POST /api/content/page
-```
-
-**Corps :**
-
-```json
-{
-  "section": "blog",
-  "slug": "nouvel-article",
-  "title": "Nouvel article",
-  "weight": 1
-}
-```
-
-Crée le fichier Markdown avec un front matter minimal (title, weight).
-
 ## Vérifier un slug
 
 ```

@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"sort"
@@ -293,6 +294,32 @@ func WriteFile(root, relPath string, fm map[string]any, body string) error {
 		return err
 	}
 	return os.WriteFile(absPath, []byte(content), 0644)
+}
+
+// Reorder gives the files increasing weights, in the order of paths. Nothing is
+// written if one of them cannot be read. A section may have lost its _index.md:
+// it has no weight.
+func Reorder(root string, paths []string) error {
+	changed := map[string]FileContent{}
+	for i, path := range paths {
+		file, err := ReadFile(root, path)
+		if errors.Is(err, fs.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		if weight := int64(i+1) * 10; file.FrontMatter["weight"] != weight {
+			file.FrontMatter["weight"] = weight
+			changed[path] = file
+		}
+	}
+	for path, file := range changed {
+		if err := WriteFile(root, path, file.FrontMatter, strings.TrimSuffix(file.Body, "\n")); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // CreateSection creates a new section (directory + _index.md).

@@ -1,14 +1,11 @@
 <script>
-  import { createSection, createPage, checkSlug } from "../lib/api.js";
+  import { createContent, checkSlug } from "../lib/api.js";
   import { refreshContent } from "../lib/stores/content.svelte.js";
-  import { getContentTree } from "../lib/stores/content.svelte.js";
   import { t } from "../lib/stores/i18n.svelte.js";
-  import { slugify } from "../lib/utils/slugify.js";
+  import { slugify } from "../../../bascule/ui/static/slugify.js";
   import Icon from "./Icon.svelte";
 
   const { mode, parentSection, onClose } = $props();
-
-  const content = getContentTree();
 
   let title = $state("");
   let slug = $state("");
@@ -47,16 +44,6 @@
     slugManuallyEdited = true;
   }
 
-  // Find parent in content tree (supports nested paths like "blog/actualites")
-  function findSection(tree, path) {
-    const parts = path.split('/');
-    let node = tree.find(s => s.name === parts[0]);
-    if (node && parts.length > 1) {
-      node = node.children?.find(c => c.is_section && c.name === parts[1]);
-    }
-    return node;
-  }
-
   async function handleSubmit() {
     error = "";
     if (!title.trim()) {
@@ -71,16 +58,7 @@
     if (slugError) return;
 
     try {
-      const parent = findSection(content.tree, parentSection);
-      if (mode === "subsection") {
-        const subCount = parent?.children?.filter(c => c.is_section)?.length || 0;
-        const autoWeight = (subCount + 1) * 10;
-        await createSection(finalSlug, title.trim(), autoWeight, parentSection);
-      } else {
-        const pageCount = parent?.children?.filter(c => !c.is_section)?.length || 0;
-        const autoWeight = (pageCount + 1) * 10;
-        await createPage(parentSection, finalSlug, title.trim(), autoWeight);
-      }
+      await createContent(mode, parentSection, title.trim(), finalSlug);
       await refreshContent();
       onClose?.();
     } catch (e) {

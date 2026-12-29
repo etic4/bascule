@@ -135,74 +135,12 @@ func (s *Server) HandleWriteFile(c echo.Context) error {
 	return c.JSON(http.StatusOK, map[string]string{"status": "ok", "hash": newHash})
 }
 
-type createSectionRequest struct {
-	Slug   string `json:"slug"`
-	Title  string `json:"title"`
-	Weight int64  `json:"weight"`
-	Parent string `json:"parent"`
-}
-
-// HandleCreateSection — POST /api/content/section
-func (s *Server) HandleCreateSection(c echo.Context) error {
-	var req createSectionRequest
-	if err := c.Bind(&req); err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "JSON invalide"})
-	}
-	username, _ := c.Get("username").(string)
-	var writeFn func() error
-	var message string
-	var paths []string
-	if req.Parent != "" {
-		writeFn = func() error {
-			return editor.CreateSubsection(s.ProjectRoot, req.Parent, req.Slug, req.Title, req.Weight)
-		}
-		message = fmt.Sprintf("Création sous-section %s/%s", req.Parent, req.Slug)
-		paths = []string{filepath.Join("content", req.Parent, req.Slug, "_index.md")}
-	} else {
-		writeFn = func() error {
-			return editor.CreateSection(s.ProjectRoot, req.Slug, req.Title, req.Weight)
-		}
-		message = fmt.Sprintf("Création section %s", req.Slug)
-		paths = []string{filepath.Join("content", req.Slug, "_index.md")}
-	}
-	if err := s.mutate(username, writeFn, message, paths); err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
-	}
-	return c.JSON(http.StatusOK, map[string]string{"status": "ok"})
-}
-
 // HandleCheckSlug — GET /api/content/check-slug?section=X&slug=Y
 func (s *Server) HandleCheckSlug(c echo.Context) error {
 	section := c.QueryParam("section")
 	slug := c.QueryParam("slug")
 	exists := editor.CheckSlugExists(s.ProjectRoot, section, slug)
 	return c.JSON(http.StatusOK, map[string]bool{"exists": exists})
-}
-
-type createPageRequest struct {
-	Section string `json:"section"`
-	Slug    string `json:"slug"`
-	Title   string `json:"title"`
-	Weight  int64  `json:"weight"`
-}
-
-// HandleCreatePage — POST /api/content/page
-func (s *Server) HandleCreatePage(c echo.Context) error {
-	var req createPageRequest
-	if err := c.Bind(&req); err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "JSON invalide"})
-	}
-	username, _ := c.Get("username").(string)
-
-	writeFn := func() error {
-		return editor.CreatePage(s.ProjectRoot, req.Section, req.Slug, req.Title, req.Weight)
-	}
-	if err := s.mutate(username, writeFn, fmt.Sprintf("Création page %s/%s", req.Section, req.Slug),
-		[]string{filepath.Join("content", req.Section, req.Slug+".md")}); err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
-	}
-
-	return c.JSON(http.StatusOK, map[string]string{"status": "ok"})
 }
 
 // HandleDeleteContent — DELETE /api/content/*
