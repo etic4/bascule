@@ -128,16 +128,4 @@ Page à propos.
       stdio: 'pipe',
     });
   }
-
-  // Versionner le site en git pour que les tests voient GitOps activé
-  // (= sidebar affiche "Sauvegardé le …" + chaque mutation déclenche un commit).
-  try {
-    execSync('git init -q', { cwd: TEST_DIR });
-    execSync('git config user.email "e2e@test.local"', { cwd: TEST_DIR });
-    execSync('git config user.name "E2E Test"', { cwd: TEST_DIR });
-    execSync('git add .', { cwd: TEST_DIR });
-    execSync('git commit -qm "initial E2E state"', { cwd: TEST_DIR });
-  } catch (e) {
-    console.warn('[globalSetup] git init skipped:', e.message);
-  }
 }

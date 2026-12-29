@@ -2,7 +2,7 @@
 import { test, expect } from './helpers.js';
 import { resetContent, loginViaUI, waitForSidebar } from './helpers.js';
 
-const TRACKED = /\/api\/(ping|git\/status|publish-status)(\?|$)/;
+const TRACKED = /\/api\/(ping|snapshots\/status|publish-status)(\?|$)/;
 
 test.describe('Arrêt des pollings au logout', () => {
   test.beforeEach(() => {
@@ -10,7 +10,7 @@ test.describe('Arrêt des pollings au logout', () => {
   });
 
   // 2 × 12 s d'attente → on augmente le timeout par défaut (15 s → 45 s).
-  test('aucune requête ping/git-status/publish-status après logout', async ({ page }) => {
+  test('aucune requête ping/snapshots/publish-status après logout', async ({ page }) => {
     test.setTimeout(45_000);
     const requests = [];
     page.on('request', (req) => {

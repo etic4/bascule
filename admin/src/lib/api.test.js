@@ -1,11 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-// Mock du store gitStatus : intercepte l'import dynamique depuis api.js.
+// Mock du store publishStatus : intercepte l'import dynamique depuis api.js.
 // Doit être déclaré AVANT l'import de ./api.js (vi.mock est hoisté au top du fichier).
-const refreshMock = vi.fn();
-vi.mock('./stores/gitStatus.svelte.js', () => ({
-  gitStatus: { refresh: refreshMock },
-}));
 const publishRefreshMock = vi.fn();
 vi.mock('./stores/publishStatus.svelte.js', () => ({
   publishStatus: { refresh: publishRefreshMock },
@@ -214,31 +210,28 @@ describe('empty response', () => {
   });
 });
 
-describe('gitStatus refresh event-driven', () => {
+describe('publishStatus refresh event-driven', () => {
   beforeEach(() => {
-    refreshMock.mockClear();
+    publishRefreshMock.mockClear();
   });
 
-  // Laisse le temps aux imports dynamiques fire-and-forget de résoudre.
-  // 50ms : seuil confortable pour les deux imports (gitStatus + publishStatus)
-  // + l'appel .refresh() subséquent dans jsdom.
+  // Laisse le temps à l'import dynamique fire-and-forget de résoudre, puis à .refresh().
   async function flushAsync() {
     await new Promise(r => setTimeout(r, 50));
   }
 
-  it('déclenche le suivi de push après un POST réussi sur /content/write', async () => {
+  it('déclenche le refresh après un POST réussi sur /content/write', async () => {
     globalThis.fetch.mockResolvedValue(mockResponse({ ok: true }));
     await writeFile('p.md', {}, 'body');
-    await flushAsync();
-    expect(refreshMock).toHaveBeenCalledOnce();
-    expect(refreshMock).toHaveBeenCalledWith({ trackPush: true });
+    // Le premier import du store peut être lent sur une machine chargée.
+    await vi.waitFor(() => expect(publishRefreshMock).toHaveBeenCalledOnce(), { timeout: 4000 });
   });
 
   it('ne déclenche PAS le refresh sur un GET', async () => {
     globalThis.fetch.mockResolvedValue(mockResponse([]));
     await listContent();
     await flushAsync();
-    expect(refreshMock).not.toHaveBeenCalled();
+    expect(publishRefreshMock).not.toHaveBeenCalled();
   });
 
   it('ne déclenche PAS le refresh sur /login', async () => {
@@ -246,7 +239,7 @@ describe('gitStatus refresh event-driven', () => {
     globalThis.fetch.mockResolvedValue(mockResponse({ token: 't', username: 'a', role: 'admin' }));
     await login('a', 'b');
     await flushAsync();
-    expect(refreshMock).not.toHaveBeenCalled();
+    expect(publishRefreshMock).not.toHaveBeenCalled();
   });
 
   it('ne déclenche PAS le refresh sur /setup', async () => {
@@ -254,14 +247,21 @@ describe('gitStatus refresh event-driven', () => {
     globalThis.fetch.mockResolvedValue(mockResponse({ ok: true }));
     await setupFirstUser('a', 'b');
     await flushAsync();
-    expect(refreshMock).not.toHaveBeenCalled();
+    expect(publishRefreshMock).not.toHaveBeenCalled();
   });
 
   it('ne déclenche PAS le refresh en cas d\'échec HTTP', async () => {
     globalThis.fetch.mockResolvedValue(mockResponse('boom', { ok: false, status: 500 }));
     try { await writeFile('p.md', {}, 'body'); } catch {}
     await flushAsync();
-    expect(refreshMock).not.toHaveBeenCalled();
+    expect(publishRefreshMock).not.toHaveBeenCalled();
+  });
+
+  it('ne déclenche PAS le refresh sur un GET de /publish-status', async () => {
+    globalThis.fetch.mockResolvedValue(mockResponse({ last_publish_at: null, pending_count: 0, pending_paths: [] }));
+    await getPublishStatus();
+    await flushAsync();
+    expect(publishRefreshMock).not.toHaveBeenCalled();
   });
 });
 
@@ -275,30 +275,5 @@ describe('getPublishStatus', () => {
       headers: { 'Content-Type': 'application/json' },
     });
     expect(result).toEqual(data);
-  });
-});
-
-describe('publishStatus refresh event-driven', () => {
-  beforeEach(() => {
-    publishRefreshMock.mockClear();
-  });
-  async function flushAsync() {
-    for (let i = 0; i < 5; i++) {
-      await new Promise(r => setTimeout(r, 0));
-    }
-  }
-
-  it('déclenche publishStatus.refresh() après un POST sur /content/write', async () => {
-    globalThis.fetch.mockResolvedValue(mockResponse({ ok: true }));
-    await writeFile('p.md', {}, 'body');
-    await flushAsync();
-    expect(publishRefreshMock).toHaveBeenCalledOnce();
-  });
-
-  it('ne déclenche PAS le refresh sur un GET de /publish-status', async () => {
-    globalThis.fetch.mockResolvedValue(mockResponse({ last_publish_at: null, pending_count: 0, pending_paths: [] }));
-    await getPublishStatus();
-    await flushAsync();
-    expect(publishRefreshMock).not.toHaveBeenCalled();
   });
 });

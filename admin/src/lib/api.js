@@ -9,22 +9,9 @@ export function setTokenGetter(fn) {
   tokenGetter = fn;
 }
 
-// Chemins qui ne doivent PAS déclencher le refresh /api/git/status
+// Chemins qui ne doivent PAS déclencher le refresh /api/publish-status
 // (éviter boucles, éviter refresh inutiles).
-const REFRESH_EXCLUDED_PATHS = /^\/(login|logout|setup|me|git\/status|ping)/;
-
-let _gitStatusStore = null;
-async function triggerGitStatusRefresh() {
-  try {
-    if (!_gitStatusStore) {
-      const mod = await import('./stores/gitStatus.svelte.js');
-      _gitStatusStore = mod.gitStatus;
-    }
-    _gitStatusStore.refresh({ trackPush: true });
-  } catch {
-    // noyer toute erreur : le refresh est un nice-to-have, pas bloquant.
-  }
-}
+const REFRESH_EXCLUDED_PATHS = /^\/(login|logout|setup|me|ping)/;
 
 let _publishStatusStore = null;
 async function triggerPublishStatusRefresh() {
@@ -66,7 +53,6 @@ async function request(method, path, body) {
 
   // Refresh event-driven après toute mutation réussie (hors exclusions).
   if (method !== 'GET' && !REFRESH_EXCLUDED_PATHS.test(path)) {
-    triggerGitStatusRefresh();
     triggerPublishStatusRefresh();
   }
 
@@ -210,8 +196,6 @@ export async function uploadMedia(file) {
       throw text;
     }
   }
-  // Upload ne passe pas par request() — on trigger manuellement le refresh.
-  triggerGitStatusRefresh();
   return JSON.parse(text);
 }
 
@@ -263,12 +247,6 @@ export function restoreFile(id, path) {
 
 export function restoreSite(id) {
   return request('POST', `/snapshots/${id}/restore-site`);
-}
-
-// --- Git status ---
-
-export function getGitStatus() {
-  return request('GET', '/git/status');
 }
 
 // --- Publish status ---

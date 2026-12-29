@@ -29,7 +29,6 @@
   import { t, initLocale } from "./lib/stores/i18n.svelte.js";
   import { initTheme } from "./lib/stores/theme.svelte.js";
   import { publishStatus } from "./lib/stores/publishStatus.svelte.js";
-  import { gitStatus } from "./lib/stores/gitStatus.svelte.js";
   import { snapshotStatus } from "./lib/stores/snapshotStatus.svelte.js";
   import { startHeartbeat, stopHeartbeat } from "./lib/stores/heartbeat.svelte.js";
   import PublishTimestamps from "./components/PublishTimestamps.svelte";
@@ -54,18 +53,16 @@
   });
 
   // Charger les données quand l'utilisateur est authentifié.
-  // Les pollings (publishStatus, gitStatus, snapshotStatus, heartbeat) sont pilotés
+  // Les pollings (publishStatus, snapshotStatus, heartbeat) sont pilotés
   // ici au niveau app pour être strictement alignés sur l'état de session.
   $effect(() => {
     if (auth.isAuthenticated) {
       loadSiteInfo();
       const stopPublishStatus = publishStatus.startPolling();
-      const stopGitStatus = gitStatus.startPolling();
       const stopSnapshotStatus = snapshotStatus.startPolling();
       startHeartbeat();
       return () => {
         stopPublishStatus?.();
-        stopGitStatus?.();
         stopSnapshotStatus?.();
         stopHeartbeat();
       };
