@@ -193,13 +193,7 @@ func (s *Server) NewEcho(frontendDir string, embeddedFS fs.FS) *echo.Echo {
 		},
 	}))
 	e.Use(middleware.Recover())
-	e.Use(middleware.CORSWithConfig(middleware.CORSConfig{
-		AllowOriginFunc: func(origin string) (bool, error) {
-			return strings.HasPrefix(origin, "http://localhost:"), nil
-		},
-		AllowMethods: []string{"GET", "POST", "PUT", "DELETE"},
-		AllowHeaders: []string{"Content-Type", "Authorization"},
-	}))
+	e.Use(rejectCrossOrigin)
 
 	api := e.Group("/api")
 	s.RegisterRoutes(api)
@@ -225,6 +219,18 @@ func (s *Server) NewEcho(frontendDir string, embeddedFS fs.FS) *echo.Echo {
 	}
 
 	return e
+}
+
+// rejectCrossOrigin refuses the writes that another site asks the browser to
+// send: the browser would add the session cookie to them.
+func rejectCrossOrigin(next echo.HandlerFunc) echo.HandlerFunc {
+	protection := http.NewCrossOriginProtection()
+	return func(c echo.Context) error {
+		if err := protection.Check(c.Request()); err != nil {
+			return c.JSON(http.StatusForbidden, map[string]string{"error": "requête venant d'un autre site"})
+		}
+		return next(c)
+	}
 }
 
 // spaRouteHandler serves SPA files from a directory with fallback to index.html.

@@ -52,3 +52,18 @@ func TestLogoutClearsCookie(t *testing.T) {
 	}
 	c.call("GET", "/api/me", "", 401)
 }
+
+func TestCrossOriginWritesAreRejected(t *testing.T) {
+	c := newAPIClient(t)
+	const page = `{"section":"blog","slug":"piege","title":"Piège","weight":1}`
+	send := func(header, value string, want int) {
+		t.Helper()
+		req := authedRequest("POST", "/api/content/page", page, c.token)
+		req.Header.Set(header, value)
+		c.do(req, want)
+	}
+	send("Sec-Fetch-Site", "cross-site", 403)
+	send("Sec-Fetch-Site", "same-site", 403)
+	send("Origin", "http://ailleurs.example", 403)
+	send("Sec-Fetch-Site", "same-origin", 200)
+}

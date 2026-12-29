@@ -46,6 +46,7 @@ L'authentification utilise des sessions en mémoire :
 - **Durée de session** — 5 minutes, prolongées tant que le client envoie un heartbeat (`POST /api/ping`, toutes les 60 s). Sans ping pendant 5 minutes, la session expire.
 - **Session unique** — une seule session active à la fois : une nouvelle connexion est refusée (`423 Locked`) tant qu'une session non expirée existe.
 - **Cookie** — La session est gardée dans un cookie inaccessible au JavaScript, envoyé seulement au site lui-même, et seulement en HTTPS si le site est en HTTPS
+- **Autres sites** — Une modification demandée depuis un autre site est refusée (`403`)
 - **Rate limiting** — 5 tentatives de connexion par minute (par IP)
 
 La session est créée au login et invalidée au logout ou après expiration.
