@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ouvrir l&#39;administration — Bascule</title>
+    <meta name="description" content="Quelqu&#39;un d&#39;autre va écrire des articles, sans installer d&#39;éditeur ni apprendre le TOML.
+Lancer et créer un compte
+bascule serve
+
+Ouvrez http://localhost:8090. …">
+    <link rel="stylesheet" href="/bascule/css/style.css">
+</head>
+<body>
+    <header class="entete">
+        <a href="/bascule/">Bascule</a>
+
+        <button type="button" popovertarget="menu">Menu</button>
+    </header>
+    <div class="cadre">
+        <nav id="menu" class="menu" popover aria-label="Documentation">
+
+<a class="section" href="/bascule/premiers-pas/">Premiers pas</a>
+<ul>
+
+    <li><a href="/bascule/premiers-pas/comprendre/">Comprendre</a></li>
+
+    <li><a href="/bascule/premiers-pas/installer/">Installer</a></li>
+
+    <li><a href="/bascule/premiers-pas/premier-site/">Un premier site</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/tutoriel/">Tutoriel</a>
+<ul>
+
+    <li><a href="/bascule/tutoriel/site-minimal/">Le plus petit site possible</a></li>
+
+    <li><a href="/bascule/tutoriel/pages/">Écrire des pages</a></li>
+
+    <li><a href="/bascule/tutoriel/templates-communs/">Mettre les templates en commun</a></li>
+
+    <li><a href="/bascule/tutoriel/champs-et-listes/">Des champs, des listes, des thèmes</a></li>
+
+    <li><a href="/bascule/tutoriel/administration/" aria-current="page">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/tutoriel/mise-en-ligne/">Préparer la mise en ligne</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/demarrer/">Démarrer un projet</a>
+<ul>
+
+    <li><a href="/bascule/demarrer/point-de-depart/">Choisir un point de départ</a></li>
+
+    <li><a href="/bascule/demarrer/organiser/">Organiser le contenu</a></li>
+
+    <li><a href="/bascule/demarrer/regler/">Régler le site</a></li>
+
+    <li><a href="/bascule/demarrer/git/">Utiliser Git</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/contenu/">Écrire le contenu</a>
+<ul>
+
+    <li><a href="/bascule/contenu/pages/">Écrire une page</a></li>
+
+    <li><a href="/bascule/contenu/markdown/">Mettre en forme</a></li>
+
+    <li><a href="/bascule/contenu/liens/">Faire des liens</a></li>
+
+    <li><a href="/bascule/contenu/images/">Images</a></li>
+
+    <li><a href="/bascule/contenu/listes/">Ordre, listes et thèmes</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/templates/">Écrire les templates</a>
+<ul>
+
+    <li><a href="/bascule/templates/fonctionnement/">Comment un template est choisi</a></li>
+
+    <li><a href="/bascule/templates/heritage/">Héritage et fragments</a></li>
+
+    <li><a href="/bascule/templates/menus-et-listes/">Menus et listes</a></li>
+
+    <li><a href="/bascule/templates/style/">Le style</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/administration/">Confier l&#39;édition</a>
+<ul>
+
+    <li><a href="/bascule/administration/ouvrir/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/administration/editer/">Écrire dans l&#39;éditeur</a></li>
+
+    <li><a href="/bascule/administration/formulaires/">Préparer les formulaires</a></li>
+
+    <li><a href="/bascule/administration/images/">Gérer les images</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/mise-en-ligne/">Mettre en ligne</a>
+<ul>
+
+    <li><a href="/bascule/mise-en-ligne/publier/">Publier</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/hebergement-statique/">Héberger les fichiers</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/serveur/">Installer l&#39;administration sur un serveur</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/faire-evoluer/">Faire évoluer un site</a>
+<ul>
+
+    <li><a href="/bascule/faire-evoluer/lire-un-site/">Lire un site existant</a></li>
+
+    <li><a href="/bascule/faire-evoluer/modifier-les-templates/">Modifier les templates</a></li>
+
+    <li><a href="/bascule/faire-evoluer/deplacer/">Déplacer du contenu</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/maintenance/">Maintenir</a>
+<ul>
+
+    <li><a href="/bascule/maintenance/verifier/">Vérifier un site</a></li>
+
+    <li><a href="/bascule/maintenance/historique/">L&#39;historique</a></li>
+
+    <li><a href="/bascule/maintenance/sauvegarder/">Sauvegarder</a></li>
+
+    <li><a href="/bascule/maintenance/mettre-a-jour/">Mettre Bascule à jour</a></li>
+
+    <li><a href="/bascule/maintenance/depanner/">Dépanner</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/reference/">Référence</a>
+<ul>
+
+    <li><a href="/bascule/reference/commandes/">Commandes</a></li>
+
+    <li><a href="/bascule/reference/site-toml/">site.toml</a></li>
+
+    <li><a href="/bascule/reference/champs/">Champs</a></li>
+
+    <li><a href="/bascule/reference/schema-toml/">_schema.toml</a></li>
+
+    <li><a href="/bascule/reference/markdown/">Markdown</a></li>
+
+    <li><a href="/bascule/reference/variables/">Variables des templates</a></li>
+
+    <li><a href="/bascule/reference/filtres/">Filtres et instructions</a></li>
+
+    <li><a href="/bascule/reference/fichiers/">Fichiers et dossiers</a></li>
+
+    <li><a href="/bascule/reference/limites/">Limites</a></li>
+
+</ul>
+
+        </nav>
+        <main>
+
+<p class="chemin">
+    <a href="/bascule/">Accueil</a>
+
+    / <a href="/bascule/tutoriel/">Tutoriel</a>
+</p>
+
+<article>
+    <h1>Ouvrir l&#39;administration</h1>
+
+    <p>Quelqu'un d'autre va écrire des articles, sans installer d'éditeur ni apprendre le TOML.</p>
+<h2 id="lancer-et-creer-un-compte">Lancer et créer un compte</h2>
+<pre><code>bascule serve
+</code></pre>
+<p>Ouvrez <a href="http://localhost:8090" target="_blank" rel="noopener">http://localhost:8090</a>. Le premier compte demande le code affiché dans le terminal : cela évite qu'un inconnu le crée avant vous, si le site est déjà en ligne.</p>
+<p>Dans « Contenu », ouvrez « Régler ses freins ». L'éditeur montre le texte mis en forme, et le bloc « Astuce d'atelier » figure dans la barre d'outils, sous « Bloc stylé » ou « Blocs » selon la largeur de la fenêtre. « Aperçu de page » affiche à côté la page avec vos templates, à mesure que vous tapez.</p>
+<h2 id="aider-a-remplir-les-champs">Aider à remplir les champs</h2>
+<p>La roue dentée (« Paramètres »), à côté du titre, ouvre les champs de la page. Bascule les a trouvés en lisant les articles, et a deviné leur type : un nombre pour <code>duree</code>, une liste pour <code>tags</code>. Il ne peut pas deviner que <code>niveau</code> n'a que trois valeurs, ni qu'une date est indispensable. On le lui dit. Fichier <code>content/journal/_schema.toml</code> :</p>
+<pre><code class="language-toml">[fields.date]
+label = &quot;Date&quot;
+type = &quot;date&quot;
+required = true
+
+[fields.duree]
+label = &quot;Durée, en minutes&quot;
+type = &quot;number&quot;
+
+[fields.niveau]
+label = &quot;Difficulté&quot;
+type = &quot;select&quot;
+default = &quot;facile&quot;
+options = [
+    { value = &quot;facile&quot;, label = &quot;Facile&quot; },
+    { value = &quot;moyen&quot;, label = &quot;Moyen&quot; },
+    { value = &quot;difficile&quot;, label = &quot;Difficile&quot; },
+]
+
+[fields.tags]
+label = &quot;Thèmes&quot;
+type = &quot;tags&quot;
+</code></pre>
+<p>Ce fichier est lu au démarrage et à chaque publication. Cliquez sur « Publier », puis rouvrez l'article : la difficulté est un menu déroulant.</p>
+<p>Le schéma ne vaut pas que pour l'administration. <code>bascule validate</code> l'applique aussi aux fichiers écrits à la main : <code>niveau = &quot;facil&quot;</code> devient une erreur.</p>
+<h2 id="ecrire-un-article">Écrire un article</h2>
+<p>Dans l'arbre du contenu, cliquez sur le <code>+</code> à droite de « Journal », puis sur « Nouvelle page ». Donnez-lui un titre, écrivez deux lignes, enregistrez. Regardez ensuite <code>content/journal/</code> : un fichier est apparu, avec la date du jour et la difficulté par défaut. Il n'y a rien d'autre à savoir : l'administration et votre éditeur de texte travaillent sur les mêmes fichiers.</p>
+<p>Le site public, lui, ne change qu'après « Publier ».</p>
+<p>Arrêtez le serveur avec <code>Ctrl+C</code>.</p>
+<p>Suite : <a href="/bascule/tutoriel/mise-en-ligne/">Préparer la mise en ligne</a>.</p>
+
+</article>
+
+<nav class="voisines" aria-label="Pages voisines">
+
+    <a href="/bascule/tutoriel/champs-et-listes/"><span>Page précédente</span>Des champs, des listes, des thèmes</a>
+    <a class="suivante" href="/bascule/tutoriel/mise-en-ligne/"><span>Page suivante</span>Préparer la mise en ligne</a>
+
+</nav>
+
+            <footer class="pied">Documentation sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, site construit avec Bascule. <a href="https://github.com/etic4/bascule">Code source</a></footer>
+        </main>
+
+<nav class="sommaire" aria-label="Sur cette page" hidden></nav>
+<script src="/bascule/static/sommaire.js" defer></script>
+
+    </div>
+</body>
+</html>

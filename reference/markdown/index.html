@@ -1,0 +1,339 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Markdown — Bascule</title>
+    <meta name="description" content="Le texte suit CommonMark, plus ce qui suit.
+Tableaux
+| Gauche | Centré | Droite |
+|--------|:------:|-------:|
+| a      | b      | c      |
+
+Surlignage et souli…">
+    <link rel="stylesheet" href="/bascule/css/style.css">
+</head>
+<body>
+    <header class="entete">
+        <a href="/bascule/">Bascule</a>
+
+        <button type="button" popovertarget="menu">Menu</button>
+    </header>
+    <div class="cadre">
+        <nav id="menu" class="menu" popover aria-label="Documentation">
+
+<a class="section" href="/bascule/premiers-pas/">Premiers pas</a>
+<ul>
+
+    <li><a href="/bascule/premiers-pas/comprendre/">Comprendre</a></li>
+
+    <li><a href="/bascule/premiers-pas/installer/">Installer</a></li>
+
+    <li><a href="/bascule/premiers-pas/premier-site/">Un premier site</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/tutoriel/">Tutoriel</a>
+<ul>
+
+    <li><a href="/bascule/tutoriel/site-minimal/">Le plus petit site possible</a></li>
+
+    <li><a href="/bascule/tutoriel/pages/">Écrire des pages</a></li>
+
+    <li><a href="/bascule/tutoriel/templates-communs/">Mettre les templates en commun</a></li>
+
+    <li><a href="/bascule/tutoriel/champs-et-listes/">Des champs, des listes, des thèmes</a></li>
+
+    <li><a href="/bascule/tutoriel/administration/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/tutoriel/mise-en-ligne/">Préparer la mise en ligne</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/demarrer/">Démarrer un projet</a>
+<ul>
+
+    <li><a href="/bascule/demarrer/point-de-depart/">Choisir un point de départ</a></li>
+
+    <li><a href="/bascule/demarrer/organiser/">Organiser le contenu</a></li>
+
+    <li><a href="/bascule/demarrer/regler/">Régler le site</a></li>
+
+    <li><a href="/bascule/demarrer/git/">Utiliser Git</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/contenu/">Écrire le contenu</a>
+<ul>
+
+    <li><a href="/bascule/contenu/pages/">Écrire une page</a></li>
+
+    <li><a href="/bascule/contenu/markdown/">Mettre en forme</a></li>
+
+    <li><a href="/bascule/contenu/liens/">Faire des liens</a></li>
+
+    <li><a href="/bascule/contenu/images/">Images</a></li>
+
+    <li><a href="/bascule/contenu/listes/">Ordre, listes et thèmes</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/templates/">Écrire les templates</a>
+<ul>
+
+    <li><a href="/bascule/templates/fonctionnement/">Comment un template est choisi</a></li>
+
+    <li><a href="/bascule/templates/heritage/">Héritage et fragments</a></li>
+
+    <li><a href="/bascule/templates/menus-et-listes/">Menus et listes</a></li>
+
+    <li><a href="/bascule/templates/style/">Le style</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/administration/">Confier l&#39;édition</a>
+<ul>
+
+    <li><a href="/bascule/administration/ouvrir/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/administration/editer/">Écrire dans l&#39;éditeur</a></li>
+
+    <li><a href="/bascule/administration/formulaires/">Préparer les formulaires</a></li>
+
+    <li><a href="/bascule/administration/images/">Gérer les images</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/mise-en-ligne/">Mettre en ligne</a>
+<ul>
+
+    <li><a href="/bascule/mise-en-ligne/publier/">Publier</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/hebergement-statique/">Héberger les fichiers</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/serveur/">Installer l&#39;administration sur un serveur</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/faire-evoluer/">Faire évoluer un site</a>
+<ul>
+
+    <li><a href="/bascule/faire-evoluer/lire-un-site/">Lire un site existant</a></li>
+
+    <li><a href="/bascule/faire-evoluer/modifier-les-templates/">Modifier les templates</a></li>
+
+    <li><a href="/bascule/faire-evoluer/deplacer/">Déplacer du contenu</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/maintenance/">Maintenir</a>
+<ul>
+
+    <li><a href="/bascule/maintenance/verifier/">Vérifier un site</a></li>
+
+    <li><a href="/bascule/maintenance/historique/">L&#39;historique</a></li>
+
+    <li><a href="/bascule/maintenance/sauvegarder/">Sauvegarder</a></li>
+
+    <li><a href="/bascule/maintenance/mettre-a-jour/">Mettre Bascule à jour</a></li>
+
+    <li><a href="/bascule/maintenance/depanner/">Dépanner</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/reference/">Référence</a>
+<ul>
+
+    <li><a href="/bascule/reference/commandes/">Commandes</a></li>
+
+    <li><a href="/bascule/reference/site-toml/">site.toml</a></li>
+
+    <li><a href="/bascule/reference/champs/">Champs</a></li>
+
+    <li><a href="/bascule/reference/schema-toml/">_schema.toml</a></li>
+
+    <li><a href="/bascule/reference/markdown/" aria-current="page">Markdown</a></li>
+
+    <li><a href="/bascule/reference/variables/">Variables des templates</a></li>
+
+    <li><a href="/bascule/reference/filtres/">Filtres et instructions</a></li>
+
+    <li><a href="/bascule/reference/fichiers/">Fichiers et dossiers</a></li>
+
+    <li><a href="/bascule/reference/limites/">Limites</a></li>
+
+</ul>
+
+        </nav>
+        <main>
+
+<p class="chemin">
+    <a href="/bascule/">Accueil</a>
+
+    / <a href="/bascule/reference/">Référence</a>
+</p>
+
+<article>
+    <h1>Markdown</h1>
+
+    <p>Le texte suit <a href="https://spec.commonmark.org/" target="_blank" rel="noopener">CommonMark</a>, plus ce qui suit.</p>
+<h2 id="tableaux">Tableaux</h2>
+<pre><code class="language-markdown">| Gauche | Centré | Droite |
+|--------|:------:|-------:|
+| a      | b      | c      |
+</code></pre>
+<h2 id="surlignage-et-soulignement">Surlignage et soulignement</h2>
+<table>
+<thead>
+<tr>
+<th>Écriture</th>
+<th>HTML</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>==texte==</code></td>
+<td><code>&lt;mark style=&quot;background-color: #fef08a&quot;&gt;texte&lt;/mark&gt;</code></td>
+</tr>
+<tr>
+<td><code>==texte=={#bbf7d0}</code></td>
+<td>la même chose, avec cette couleur</td>
+</tr>
+<tr>
+<td><code>++texte++</code></td>
+<td><code>&lt;u&gt;texte&lt;/u&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<p>Pour le surlignage, une couleur s'écrit <code>#rgb</code>, <code>#rrggbb</code> ou <code>rgb(…)</code>. Les encadrés acceptent aussi les noms courants, comme <code>red</code>. La transparence est ignorée.</p>
+<h2 id="blocs">Blocs</h2>
+<pre><code class="language-markdown">:::astuce
+Du Markdown.
+:::
+</code></pre>
+<p>Donne <code>&lt;div class=&quot;…&quot;&gt;</code>, avec la classe déclarée dans <a href="/bascule/reference/site-toml/"><code>site.toml</code></a>. Pour un nom non déclaré, la classe est le nom lui-même, et <code>validate</code> le signale. Un bloc ne peut pas en contenir un autre.</p>
+<h2 id="encadres">Encadrés</h2>
+<pre><code class="language-markdown">:::callout bg=#eef4fa border=#0b57a4
+Du Markdown.
+:::
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Attribut</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bg</code></td>
+<td>couleur du fond</td>
+</tr>
+<tr>
+<td><code>text</code></td>
+<td>couleur du texte</td>
+</tr>
+<tr>
+<td><code>border</code></td>
+<td>couleur de la bordure de gauche</td>
+</tr>
+<tr>
+<td><code>gradient</code></td>
+<td>dégradé : <code>direction,couleur,couleur</code>, par exemple <code>to-right,#fff,#eef4fa</code></td>
+</tr>
+<tr>
+<td><code>bgimage</code></td>
+<td>image de fond, dans <code>/medias/</code></td>
+</tr>
+</tbody>
+</table>
+<p>Le HTML est un <code>&lt;div class=&quot;callout&quot;&gt;</code> avec un attribut <code>style</code>.</p>
+<h2 id="attributs-dimage">Attributs d'image</h2>
+<pre><code class="language-markdown">![Description](/medias/patin.jpg &quot;Infobulle&quot;){width=&quot;300px&quot; align=&quot;center&quot;}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Attribut</th>
+<th>Valeur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>width</code></td>
+<td>longueur CSS avec unité</td>
+</tr>
+<tr>
+<td><code>align</code></td>
+<td><code>left</code>, <code>center</code> ou <code>right</code></td>
+</tr>
+<tr>
+<td><code>filter</code></td>
+<td>filtre CSS, par exemple <code>grayscale(1)</code></td>
+</tr>
+<tr>
+<td><code>transform</code></td>
+<td>transformation CSS, par exemple <code>rotate(2deg)</code></td>
+</tr>
+</tbody>
+</table>
+<p>Les autres attributs sont ignorés.</p>
+<h2 id="alignement">Alignement</h2>
+<pre><code class="language-markdown">&lt;p style=&quot;text-align: center&quot;&gt;Du **Markdown**.&lt;/p&gt;
+
+&lt;h2 style=&quot;text-align: right&quot;&gt;Un titre&lt;/h2&gt;
+</code></pre>
+<p>C'est le seul HTML accepté dans un texte.</p>
+<h2 id="liens-internes">Liens internes</h2>
+<table>
+<thead>
+<tr>
+<th>Écriture</th>
+<th>Adresse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@/</code></td>
+<td><code>/</code></td>
+</tr>
+<tr>
+<td><code>@/journal</code></td>
+<td><code>/journal/</code></td>
+</tr>
+<tr>
+<td><code>@/journal/freins</code></td>
+<td><code>/journal/freins/</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>@/…#titre</code> n'est pas accepté : écrire <code>/journal/freins/#titre</code>.</p>
+<h2 id="identifiants-des-titres">Identifiants des titres</h2>
+<p>Le texte visible, en minuscules, sans accents ni ponctuation, les espaces remplacées par des tirets. En cas de doublon, un numéro est ajouté : <code>usure</code>, <code>usure-1</code>.</p>
+<h2 id="retire">Retiré</h2>
+<ul>
+<li>Les balises HTML, sauf l'alignement ci-dessus.</li>
+<li>Les adresses <code>javascript:</code>, <code>vbscript:</code>, <code>file:</code> et <code>data:</code>, sauf les images <code>data:</code> en PNG, GIF, JPEG et WebP.</li>
+</ul>
+<h2 id="non-pris-en-charge">Non pris en charge</h2>
+<p>Texte barré, listes de tâches, notes de bas de page, listes de définitions, adresses transformées en liens sans <code>&lt;…&gt;</code>, typographie automatique, coloration du code, attributs de titre <code>{#id}</code>.</p>
+
+</article>
+
+<nav class="voisines" aria-label="Pages voisines">
+
+    <a href="/bascule/reference/schema-toml/"><span>Page précédente</span>_schema.toml</a>
+    <a class="suivante" href="/bascule/reference/variables/"><span>Page suivante</span>Variables des templates</a>
+
+</nav>
+
+            <footer class="pied">Documentation sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, site construit avec Bascule. <a href="https://github.com/etic4/bascule">Code source</a></footer>
+        </main>
+
+<nav class="sommaire" aria-label="Sur cette page" hidden></nav>
+<script src="/bascule/static/sommaire.js" defer></script>
+
+    </div>
+</body>
+</html>

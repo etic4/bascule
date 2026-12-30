@@ -1,0 +1,323 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Comprendre — Bascule</title>
+    <meta name="description" content="Un site WordPress fabrique chaque page au moment où un visiteur la demande : un programme interroge une base de données, assemble du HTML et l&#39;envoie. Un généra…">
+    <link rel="stylesheet" href="/bascule/css/style.css">
+</head>
+<body>
+    <header class="entete">
+        <a href="/bascule/">Bascule</a>
+
+        <button type="button" popovertarget="menu">Menu</button>
+    </header>
+    <div class="cadre">
+        <nav id="menu" class="menu" popover aria-label="Documentation">
+
+<a class="section" href="/bascule/premiers-pas/">Premiers pas</a>
+<ul>
+
+    <li><a href="/bascule/premiers-pas/comprendre/" aria-current="page">Comprendre</a></li>
+
+    <li><a href="/bascule/premiers-pas/installer/">Installer</a></li>
+
+    <li><a href="/bascule/premiers-pas/premier-site/">Un premier site</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/tutoriel/">Tutoriel</a>
+<ul>
+
+    <li><a href="/bascule/tutoriel/site-minimal/">Le plus petit site possible</a></li>
+
+    <li><a href="/bascule/tutoriel/pages/">Écrire des pages</a></li>
+
+    <li><a href="/bascule/tutoriel/templates-communs/">Mettre les templates en commun</a></li>
+
+    <li><a href="/bascule/tutoriel/champs-et-listes/">Des champs, des listes, des thèmes</a></li>
+
+    <li><a href="/bascule/tutoriel/administration/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/tutoriel/mise-en-ligne/">Préparer la mise en ligne</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/demarrer/">Démarrer un projet</a>
+<ul>
+
+    <li><a href="/bascule/demarrer/point-de-depart/">Choisir un point de départ</a></li>
+
+    <li><a href="/bascule/demarrer/organiser/">Organiser le contenu</a></li>
+
+    <li><a href="/bascule/demarrer/regler/">Régler le site</a></li>
+
+    <li><a href="/bascule/demarrer/git/">Utiliser Git</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/contenu/">Écrire le contenu</a>
+<ul>
+
+    <li><a href="/bascule/contenu/pages/">Écrire une page</a></li>
+
+    <li><a href="/bascule/contenu/markdown/">Mettre en forme</a></li>
+
+    <li><a href="/bascule/contenu/liens/">Faire des liens</a></li>
+
+    <li><a href="/bascule/contenu/images/">Images</a></li>
+
+    <li><a href="/bascule/contenu/listes/">Ordre, listes et thèmes</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/templates/">Écrire les templates</a>
+<ul>
+
+    <li><a href="/bascule/templates/fonctionnement/">Comment un template est choisi</a></li>
+
+    <li><a href="/bascule/templates/heritage/">Héritage et fragments</a></li>
+
+    <li><a href="/bascule/templates/menus-et-listes/">Menus et listes</a></li>
+
+    <li><a href="/bascule/templates/style/">Le style</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/administration/">Confier l&#39;édition</a>
+<ul>
+
+    <li><a href="/bascule/administration/ouvrir/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/administration/editer/">Écrire dans l&#39;éditeur</a></li>
+
+    <li><a href="/bascule/administration/formulaires/">Préparer les formulaires</a></li>
+
+    <li><a href="/bascule/administration/images/">Gérer les images</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/mise-en-ligne/">Mettre en ligne</a>
+<ul>
+
+    <li><a href="/bascule/mise-en-ligne/publier/">Publier</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/hebergement-statique/">Héberger les fichiers</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/serveur/">Installer l&#39;administration sur un serveur</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/faire-evoluer/">Faire évoluer un site</a>
+<ul>
+
+    <li><a href="/bascule/faire-evoluer/lire-un-site/">Lire un site existant</a></li>
+
+    <li><a href="/bascule/faire-evoluer/modifier-les-templates/">Modifier les templates</a></li>
+
+    <li><a href="/bascule/faire-evoluer/deplacer/">Déplacer du contenu</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/maintenance/">Maintenir</a>
+<ul>
+
+    <li><a href="/bascule/maintenance/verifier/">Vérifier un site</a></li>
+
+    <li><a href="/bascule/maintenance/historique/">L&#39;historique</a></li>
+
+    <li><a href="/bascule/maintenance/sauvegarder/">Sauvegarder</a></li>
+
+    <li><a href="/bascule/maintenance/mettre-a-jour/">Mettre Bascule à jour</a></li>
+
+    <li><a href="/bascule/maintenance/depanner/">Dépanner</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/reference/">Référence</a>
+<ul>
+
+    <li><a href="/bascule/reference/commandes/">Commandes</a></li>
+
+    <li><a href="/bascule/reference/site-toml/">site.toml</a></li>
+
+    <li><a href="/bascule/reference/champs/">Champs</a></li>
+
+    <li><a href="/bascule/reference/schema-toml/">_schema.toml</a></li>
+
+    <li><a href="/bascule/reference/markdown/">Markdown</a></li>
+
+    <li><a href="/bascule/reference/variables/">Variables des templates</a></li>
+
+    <li><a href="/bascule/reference/filtres/">Filtres et instructions</a></li>
+
+    <li><a href="/bascule/reference/fichiers/">Fichiers et dossiers</a></li>
+
+    <li><a href="/bascule/reference/limites/">Limites</a></li>
+
+</ul>
+
+        </nav>
+        <main>
+
+<p class="chemin">
+    <a href="/bascule/">Accueil</a>
+
+    / <a href="/bascule/premiers-pas/">Premiers pas</a>
+</p>
+
+<article>
+    <h1>Comprendre</h1>
+
+    <p>Un site WordPress fabrique chaque page au moment où un visiteur la demande : un programme interroge une base de données, assemble du HTML et l'envoie. Un générateur de site statique (SSG, <em>static site generator</em>) fait ce travail une seule fois, à l'avance. Le résultat est un dossier de fichiers HTML que n'importe quel serveur web sait distribuer.</p>
+<p>Ce qu'on y gagne : rien à exécuter pour servir le site, donc peu de choses à surveiller, à mettre à jour ou à attaquer. Ce qu'on y perd : tout ce qui dépend du visiteur (panier, commentaires, recherche côté serveur) doit venir d'ailleurs, et une modification n'est visible qu'après une nouvelle génération.</p>
+<h2 id="ce-qui-entre-ce-qui-sort">Ce qui entre, ce qui sort</h2>
+<pre><code>content/     vos textes, en Markdown      ─┐
+templates/   la structure des pages, HTML  ├─  bascule build  ─→  public/
+css/, static/, medias/   copiés tels quels ─┘
+</code></pre>
+<p>La génération, ou <em>build</em>, fait trois choses :</p>
+<ol>
+<li>lire les textes de <code>content/</code> et les convertir en HTML ;</li>
+<li>placer chaque texte dans un template, c'est-à-dire une page HTML à trous ;</li>
+<li>écrire le tout dans <code>public/</code>, avec les fichiers à copier.</li>
+</ol>
+<p>On ne modifie jamais <code>public/</code> à la main : son contenu est remplacé à chaque build.</p>
+<h2 id="le-vocabulaire">Le vocabulaire</h2>
+<ul>
+<li><strong>Page</strong> : un fichier Markdown. <code>content/journal/freins.md</code> devient <code>/journal/freins/</code>.</li>
+<li><strong>Section</strong> : un dossier de <code>content/</code>. Il regroupe des pages et a sa propre adresse, <code>/journal/</code>. Son titre et son texte viennent du fichier <code>_index.md</code> qu'il contient.</li>
+<li><strong>Champ</strong> : une donnée sur la page plutôt que dans son texte, comme le titre, la date ou l'auteur. Les champs sont écrits en tête de fichier, entre deux lignes <code>+++</code>. Ce bloc s'appelle le <em>front matter</em>.</li>
+<li><strong>Template</strong> : un fichier HTML avec des emplacements comme <code>{{ page.title }}</code>, remplis au build.</li>
+<li><strong>Build</strong>, ou <strong>publication</strong> : la génération de <code>public/</code>. La commande s'appelle <code>build</code> et le bouton de l'administration « Publier », pour la même opération.</li>
+</ul>
+<p>Une page complète ressemble à ceci :</p>
+<pre><code class="language-markdown">+++
+title = &quot;Régler ses freins&quot;
+date = &quot;2026-03-14&quot;
++++
+
+Commencez par vérifier l'usure des **patins**.
+</code></pre>
+<p>Et le template qui l'affiche, à ceci :</p>
+<pre><code class="language-html">&lt;h1&gt;{{ page.title }}&lt;/h1&gt;
+{{ page.content|safe }}
+</code></pre>
+<h2 id="une-adresse-par-fichier">Une adresse par fichier</h2>
+<p>Il n'y a ni base de données ni table de routage : l'arborescence de <code>content/</code> est celle du site.</p>
+<table>
+<thead>
+<tr>
+<th>Fichier</th>
+<th>Adresse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>content/_index.md</code></td>
+<td><code>/</code></td>
+</tr>
+<tr>
+<td><code>content/journal/_index.md</code></td>
+<td><code>/journal/</code></td>
+</tr>
+<tr>
+<td><code>content/journal/freins.md</code></td>
+<td><code>/journal/freins/</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="ladministration">L'administration</h2>
+<p>Bascule contient aussi un serveur, <code>bascule serve</code>, qui affiche une interface pour modifier les textes et les images dans un navigateur. Elle lit et écrit les mêmes fichiers que vous. On peut s'en passer entièrement, l'ouvrir de temps en temps en local, ou l'installer sur un serveur pour des personnes qui n'écrivent pas de Markdown. C'est ce que font Decap CMS ou CloudCannon à côté d'un générateur ; ici, les deux sont dans le même programme.</p>
+<h2 id="si-vous-connaissez-un-autre-generateur">Si vous connaissez un autre générateur</h2>
+<p>Bascule doit beaucoup à Zola et à Hugo, et les idées sont les mêmes.</p>
+<table>
+<thead>
+<tr>
+<th>Bascule</th>
+<th>Zola</th>
+<th>Hugo</th>
+<th>Jekyll</th>
+<th>Eleventy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>site.toml</code></td>
+<td><code>config.toml</code></td>
+<td><code>hugo.toml</code></td>
+<td><code>_config.yml</code></td>
+<td><code>eleventy.config.js</code></td>
+</tr>
+<tr>
+<td><code>content/journal/_index.md</code></td>
+<td>identique</td>
+<td>identique</td>
+<td>pas d'équivalent direct</td>
+<td>fichiers de données</td>
+</tr>
+<tr>
+<td>champs en TOML, entre <code>+++</code></td>
+<td>TOML ou YAML</td>
+<td>TOML, YAML ou JSON</td>
+<td>YAML</td>
+<td>YAML, JSON ou JS</td>
+</tr>
+<tr>
+<td><code>templates/</code></td>
+<td><code>templates/</code></td>
+<td><code>layouts/</code></td>
+<td><code>_layouts/</code>, <code>_includes/</code></td>
+<td><code>_includes/</code></td>
+</tr>
+<tr>
+<td>pongo2 (syntaxe Django)</td>
+<td>Tera</td>
+<td>templates Go</td>
+<td>Liquid</td>
+<td>Nunjucks, Liquid, etc.</td>
+</tr>
+<tr>
+<td><code>@/journal/freins</code></td>
+<td><code>@/journal/freins.md</code></td>
+<td><code>relref</code></td>
+<td><code>post_url</code>, <code>link</code></td>
+<td>filtre <code>url</code></td>
+</tr>
+<tr>
+<td><code>public/</code></td>
+<td><code>public/</code></td>
+<td><code>public/</code></td>
+<td><code>_site/</code></td>
+<td><code>_site/</code></td>
+</tr>
+</tbody>
+</table>
+<p>Les différences qui surprennent le plus :</p>
+<ul>
+<li>le template d'une section est choisi d'après son nom : <code>journal.html</code> pour la section <code>journal</code>, sans rien déclarer ;</li>
+<li>les champs personnels sont au même niveau que les autres, sans table <code>[extra]</code> ni <code>params</code> ;</li>
+<li>il n'y a ni shortcodes, ni taxonomies, ni thèmes, ni rechargement automatique du navigateur. La page <a href="/bascule/reference/limites/">Limites</a> en donne la liste, avec ce qu'on fait à la place.</li>
+</ul>
+<p>Hugo ou Zola conviennent mieux à un site de plusieurs milliers de pages, multilingue, ou qui a besoin d'un thème tout fait. Bascule vise les petits sites aux templates écrits sur mesure, dont le contenu est tenu par quelqu'un d'autre que la personne qui l'a développé.</p>
+<p>Suite : <a href="/bascule/premiers-pas/installer/">Installer</a>.</p>
+
+</article>
+
+<nav class="voisines" aria-label="Pages voisines">
+
+    <a class="suivante" href="/bascule/premiers-pas/installer/"><span>Page suivante</span>Installer</a>
+
+</nav>
+
+            <footer class="pied">Documentation sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, site construit avec Bascule. <a href="https://github.com/etic4/bascule">Code source</a></footer>
+        </main>
+
+<nav class="sommaire" aria-label="Sur cette page" hidden></nav>
+<script src="/bascule/static/sommaire.js" defer></script>
+
+    </div>
+</body>
+</html>

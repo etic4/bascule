@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Régler le site — Bascule</title>
+    <meta name="description" content="Les réglages sont dans site.toml. La liste complète est dans la référence ; voici ce qui mérite réflexion au départ.
+À remplir tout de suite
+title = &quot;Atelier du…">
+    <link rel="stylesheet" href="/bascule/css/style.css">
+</head>
+<body>
+    <header class="entete">
+        <a href="/bascule/">Bascule</a>
+
+        <button type="button" popovertarget="menu">Menu</button>
+    </header>
+    <div class="cadre">
+        <nav id="menu" class="menu" popover aria-label="Documentation">
+
+<a class="section" href="/bascule/premiers-pas/">Premiers pas</a>
+<ul>
+
+    <li><a href="/bascule/premiers-pas/comprendre/">Comprendre</a></li>
+
+    <li><a href="/bascule/premiers-pas/installer/">Installer</a></li>
+
+    <li><a href="/bascule/premiers-pas/premier-site/">Un premier site</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/tutoriel/">Tutoriel</a>
+<ul>
+
+    <li><a href="/bascule/tutoriel/site-minimal/">Le plus petit site possible</a></li>
+
+    <li><a href="/bascule/tutoriel/pages/">Écrire des pages</a></li>
+
+    <li><a href="/bascule/tutoriel/templates-communs/">Mettre les templates en commun</a></li>
+
+    <li><a href="/bascule/tutoriel/champs-et-listes/">Des champs, des listes, des thèmes</a></li>
+
+    <li><a href="/bascule/tutoriel/administration/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/tutoriel/mise-en-ligne/">Préparer la mise en ligne</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/demarrer/">Démarrer un projet</a>
+<ul>
+
+    <li><a href="/bascule/demarrer/point-de-depart/">Choisir un point de départ</a></li>
+
+    <li><a href="/bascule/demarrer/organiser/">Organiser le contenu</a></li>
+
+    <li><a href="/bascule/demarrer/regler/" aria-current="page">Régler le site</a></li>
+
+    <li><a href="/bascule/demarrer/git/">Utiliser Git</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/contenu/">Écrire le contenu</a>
+<ul>
+
+    <li><a href="/bascule/contenu/pages/">Écrire une page</a></li>
+
+    <li><a href="/bascule/contenu/markdown/">Mettre en forme</a></li>
+
+    <li><a href="/bascule/contenu/liens/">Faire des liens</a></li>
+
+    <li><a href="/bascule/contenu/images/">Images</a></li>
+
+    <li><a href="/bascule/contenu/listes/">Ordre, listes et thèmes</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/templates/">Écrire les templates</a>
+<ul>
+
+    <li><a href="/bascule/templates/fonctionnement/">Comment un template est choisi</a></li>
+
+    <li><a href="/bascule/templates/heritage/">Héritage et fragments</a></li>
+
+    <li><a href="/bascule/templates/menus-et-listes/">Menus et listes</a></li>
+
+    <li><a href="/bascule/templates/style/">Le style</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/administration/">Confier l&#39;édition</a>
+<ul>
+
+    <li><a href="/bascule/administration/ouvrir/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/administration/editer/">Écrire dans l&#39;éditeur</a></li>
+
+    <li><a href="/bascule/administration/formulaires/">Préparer les formulaires</a></li>
+
+    <li><a href="/bascule/administration/images/">Gérer les images</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/mise-en-ligne/">Mettre en ligne</a>
+<ul>
+
+    <li><a href="/bascule/mise-en-ligne/publier/">Publier</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/hebergement-statique/">Héberger les fichiers</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/serveur/">Installer l&#39;administration sur un serveur</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/faire-evoluer/">Faire évoluer un site</a>
+<ul>
+
+    <li><a href="/bascule/faire-evoluer/lire-un-site/">Lire un site existant</a></li>
+
+    <li><a href="/bascule/faire-evoluer/modifier-les-templates/">Modifier les templates</a></li>
+
+    <li><a href="/bascule/faire-evoluer/deplacer/">Déplacer du contenu</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/maintenance/">Maintenir</a>
+<ul>
+
+    <li><a href="/bascule/maintenance/verifier/">Vérifier un site</a></li>
+
+    <li><a href="/bascule/maintenance/historique/">L&#39;historique</a></li>
+
+    <li><a href="/bascule/maintenance/sauvegarder/">Sauvegarder</a></li>
+
+    <li><a href="/bascule/maintenance/mettre-a-jour/">Mettre Bascule à jour</a></li>
+
+    <li><a href="/bascule/maintenance/depanner/">Dépanner</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/reference/">Référence</a>
+<ul>
+
+    <li><a href="/bascule/reference/commandes/">Commandes</a></li>
+
+    <li><a href="/bascule/reference/site-toml/">site.toml</a></li>
+
+    <li><a href="/bascule/reference/champs/">Champs</a></li>
+
+    <li><a href="/bascule/reference/schema-toml/">_schema.toml</a></li>
+
+    <li><a href="/bascule/reference/markdown/">Markdown</a></li>
+
+    <li><a href="/bascule/reference/variables/">Variables des templates</a></li>
+
+    <li><a href="/bascule/reference/filtres/">Filtres et instructions</a></li>
+
+    <li><a href="/bascule/reference/fichiers/">Fichiers et dossiers</a></li>
+
+    <li><a href="/bascule/reference/limites/">Limites</a></li>
+
+</ul>
+
+        </nav>
+        <main>
+
+<p class="chemin">
+    <a href="/bascule/">Accueil</a>
+
+    / <a href="/bascule/demarrer/">Démarrer un projet</a>
+</p>
+
+<article>
+    <h1>Régler le site</h1>
+
+    <p>Les réglages sont dans <code>site.toml</code>. La liste complète est dans la <a href="/bascule/reference/site-toml/">référence</a> ; voici ce qui mérite réflexion au départ.</p>
+<h2 id="a-remplir-tout-de-suite">À remplir tout de suite</h2>
+<pre><code class="language-toml">title = &quot;Atelier du Pignon&quot;
+base_url = &quot;https://atelier-du-pignon.example&quot;
+description = &quot;Réparation de vélos et journal d'atelier&quot;
+language = &quot;fr&quot;
+</code></pre>
+<p><code>base_url</code> sert à produire les adresses complètes de <code>sitemap.xml</code> et de <code>feed.xml</code>. Si l'adresse définitive n'est pas connue, laissez <code>https://example.com</code> : le reste du site fonctionne sans elle. Un sous-dossier, comme dans <code>https://moi.github.io/atelier</code>, compte en revanche : le build l'ajoute à tous les liens.</p>
+<p>Ces liens ont une conséquence : le site doit se trouver à la racine d'un domaine ou d'un sous-domaine. <code>https://blog.example.com/</code> convient, pas <code>https://example.com/blog/</code>.</p>
+<h2 id="a-decider-avec-les-templates">À décider avec les templates</h2>
+<p><strong>Le nombre de sections du menu.</strong> Un menu horizontal finit par déborder. Si l'administration est confiée à quelqu'un d'autre, fixez la limite que votre CSS supporte :</p>
+<pre><code class="language-toml">[menu]
+max_sections = 6
+</code></pre>
+<p>Au-delà, l'administration ne propose plus de créer de section, et <code>validate</code> signale une erreur.</p>
+<p><strong>La taille des images.</strong> Les miniatures sont des carrés de 150 pixels. Si vos templates les affichent en plus grand, augmentez cette valeur plutôt que d'étirer l'image :</p>
+<pre><code class="language-toml">[medias]
+thumbnail_width = 480
+</code></pre>
+<p><strong>Les blocs du texte.</strong> Ce que l'éditeur pourra insérer en plus du Markdown ordinaire : voir <a href="/bascule/templates/style/">Le style</a>.</p>
+<h2 id="a-savoir">À savoir</h2>
+<ul>
+<li>Les liens vers d'autres sites s'ouvrent dans un nouvel onglet. Pour l'éviter : <code>external_links_target_blank = false</code>, dans <code>[build]</code>.</li>
+<li><code>language</code> ne traduit rien. La valeur est mise à la disposition des templates, pour <code>&lt;html lang=&quot;…&quot;&gt;</code>.</li>
+<li>Un réglage mal orthographié n'a pas d'effet, mais <code>bascule validate</code> le signale et propose le nom correct.</li>
+<li>Un champ inventé dans <code>site.toml</code> n'est pas transmis aux templates. Pour un numéro de téléphone affiché partout, utilisez un champ de l'accueil ou écrivez-le dans <code>base.html</code>.</li>
+</ul>
+
+</article>
+
+<nav class="voisines" aria-label="Pages voisines">
+
+    <a href="/bascule/demarrer/organiser/"><span>Page précédente</span>Organiser le contenu</a>
+    <a class="suivante" href="/bascule/demarrer/git/"><span>Page suivante</span>Utiliser Git</a>
+
+</nav>
+
+            <footer class="pied">Documentation sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, site construit avec Bascule. <a href="https://github.com/etic4/bascule">Code source</a></footer>
+        </main>
+
+<nav class="sommaire" aria-label="Sur cette page" hidden></nav>
+<script src="/bascule/static/sommaire.js" defer></script>
+
+    </div>
+</body>
+</html>

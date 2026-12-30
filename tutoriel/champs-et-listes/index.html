@@ -1,0 +1,335 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Des champs, des listes, des thèmes — Bascule</title>
+    <meta name="description" content="Inventer des champs
+Pour chaque réparation, on voudrait un temps, une difficulté et des thèmes. Il suffit de les écrire. Fichier content/journal/regler-ses-frei…">
+    <link rel="stylesheet" href="/bascule/css/style.css">
+</head>
+<body>
+    <header class="entete">
+        <a href="/bascule/">Bascule</a>
+
+        <button type="button" popovertarget="menu">Menu</button>
+    </header>
+    <div class="cadre">
+        <nav id="menu" class="menu" popover aria-label="Documentation">
+
+<a class="section" href="/bascule/premiers-pas/">Premiers pas</a>
+<ul>
+
+    <li><a href="/bascule/premiers-pas/comprendre/">Comprendre</a></li>
+
+    <li><a href="/bascule/premiers-pas/installer/">Installer</a></li>
+
+    <li><a href="/bascule/premiers-pas/premier-site/">Un premier site</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/tutoriel/">Tutoriel</a>
+<ul>
+
+    <li><a href="/bascule/tutoriel/site-minimal/">Le plus petit site possible</a></li>
+
+    <li><a href="/bascule/tutoriel/pages/">Écrire des pages</a></li>
+
+    <li><a href="/bascule/tutoriel/templates-communs/">Mettre les templates en commun</a></li>
+
+    <li><a href="/bascule/tutoriel/champs-et-listes/" aria-current="page">Des champs, des listes, des thèmes</a></li>
+
+    <li><a href="/bascule/tutoriel/administration/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/tutoriel/mise-en-ligne/">Préparer la mise en ligne</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/demarrer/">Démarrer un projet</a>
+<ul>
+
+    <li><a href="/bascule/demarrer/point-de-depart/">Choisir un point de départ</a></li>
+
+    <li><a href="/bascule/demarrer/organiser/">Organiser le contenu</a></li>
+
+    <li><a href="/bascule/demarrer/regler/">Régler le site</a></li>
+
+    <li><a href="/bascule/demarrer/git/">Utiliser Git</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/contenu/">Écrire le contenu</a>
+<ul>
+
+    <li><a href="/bascule/contenu/pages/">Écrire une page</a></li>
+
+    <li><a href="/bascule/contenu/markdown/">Mettre en forme</a></li>
+
+    <li><a href="/bascule/contenu/liens/">Faire des liens</a></li>
+
+    <li><a href="/bascule/contenu/images/">Images</a></li>
+
+    <li><a href="/bascule/contenu/listes/">Ordre, listes et thèmes</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/templates/">Écrire les templates</a>
+<ul>
+
+    <li><a href="/bascule/templates/fonctionnement/">Comment un template est choisi</a></li>
+
+    <li><a href="/bascule/templates/heritage/">Héritage et fragments</a></li>
+
+    <li><a href="/bascule/templates/menus-et-listes/">Menus et listes</a></li>
+
+    <li><a href="/bascule/templates/style/">Le style</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/administration/">Confier l&#39;édition</a>
+<ul>
+
+    <li><a href="/bascule/administration/ouvrir/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/administration/editer/">Écrire dans l&#39;éditeur</a></li>
+
+    <li><a href="/bascule/administration/formulaires/">Préparer les formulaires</a></li>
+
+    <li><a href="/bascule/administration/images/">Gérer les images</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/mise-en-ligne/">Mettre en ligne</a>
+<ul>
+
+    <li><a href="/bascule/mise-en-ligne/publier/">Publier</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/hebergement-statique/">Héberger les fichiers</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/serveur/">Installer l&#39;administration sur un serveur</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/faire-evoluer/">Faire évoluer un site</a>
+<ul>
+
+    <li><a href="/bascule/faire-evoluer/lire-un-site/">Lire un site existant</a></li>
+
+    <li><a href="/bascule/faire-evoluer/modifier-les-templates/">Modifier les templates</a></li>
+
+    <li><a href="/bascule/faire-evoluer/deplacer/">Déplacer du contenu</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/maintenance/">Maintenir</a>
+<ul>
+
+    <li><a href="/bascule/maintenance/verifier/">Vérifier un site</a></li>
+
+    <li><a href="/bascule/maintenance/historique/">L&#39;historique</a></li>
+
+    <li><a href="/bascule/maintenance/sauvegarder/">Sauvegarder</a></li>
+
+    <li><a href="/bascule/maintenance/mettre-a-jour/">Mettre Bascule à jour</a></li>
+
+    <li><a href="/bascule/maintenance/depanner/">Dépanner</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/reference/">Référence</a>
+<ul>
+
+    <li><a href="/bascule/reference/commandes/">Commandes</a></li>
+
+    <li><a href="/bascule/reference/site-toml/">site.toml</a></li>
+
+    <li><a href="/bascule/reference/champs/">Champs</a></li>
+
+    <li><a href="/bascule/reference/schema-toml/">_schema.toml</a></li>
+
+    <li><a href="/bascule/reference/markdown/">Markdown</a></li>
+
+    <li><a href="/bascule/reference/variables/">Variables des templates</a></li>
+
+    <li><a href="/bascule/reference/filtres/">Filtres et instructions</a></li>
+
+    <li><a href="/bascule/reference/fichiers/">Fichiers et dossiers</a></li>
+
+    <li><a href="/bascule/reference/limites/">Limites</a></li>
+
+</ul>
+
+        </nav>
+        <main>
+
+<p class="chemin">
+    <a href="/bascule/">Accueil</a>
+
+    / <a href="/bascule/tutoriel/">Tutoriel</a>
+</p>
+
+<article>
+    <h1>Des champs, des listes, des thèmes</h1>
+
+    <h2 id="inventer-des-champs">Inventer des champs</h2>
+<p>Pour chaque réparation, on voudrait un temps, une difficulté et des thèmes. Il suffit de les écrire. Fichier <code>content/journal/regler-ses-freins.md</code> :</p>
+<pre><code class="language-markdown">+++
+title = &quot;Régler ses freins&quot;
+date = &quot;2026-03-14&quot;
+duree = 20
+niveau = &quot;facile&quot;
+tags = [&quot;freins&quot;, &quot;entretien&quot;]
++++
+
+Un frein qui couine n'est pas forcément usé. Avant de tout démonter :
+
+1. regarder si les patins touchent la jante **bien à plat** ;
+2. nettoyer la jante à l'alcool ;
+3. retendre le câble d'un quart de tour.
+
+:::astuce
+Un quart de tour à la fois, puis on essaie.
+:::
+
+## Quand changer les patins
+
+Quand les rainures ont disparu.
+</code></pre>
+<p>Fichier <code>content/journal/reparer-une-crevaison.md</code> :</p>
+<pre><code class="language-markdown">+++
+title = &quot;Réparer une crevaison&quot;
+date = &quot;2026-04-02&quot;
+duree = 10
+niveau = &quot;facile&quot;
+tags = [&quot;roues&quot;]
++++
+
+Il faut deux démonte-pneus, une rustine et dix minutes. Profitez-en pour [régler vos freins](@/journal/regler-ses-freins).
+</code></pre>
+<p><code>duree</code> et <code>niveau</code> n'ont de sens que pour nos templates. <code>tags</code> est un peu à part : Bascule en rassemble toutes les valeurs dans <code>site.tags</code>.</p>
+<h2 id="un-bloc-a-soi">Un bloc à soi</h2>
+<p>Les lignes <code>:::astuce</code> et <code>:::</code> entourent un bloc. Le nom est lié à une classe CSS, à déclarer dans <code>site.toml</code> :</p>
+<pre><code class="language-toml">title = &quot;Atelier du Pignon&quot;
+base_url = &quot;https://example.com&quot;
+description = &quot;Réparation de vélos et journal d'atelier&quot;
+language = &quot;fr&quot;
+
+[[block_styles]]
+name = &quot;astuce&quot;
+label = &quot;Astuce d'atelier&quot;
+class = &quot;astuce&quot;
+</code></pre>
+<p>Le bloc devient <code>&lt;div class=&quot;astuce&quot;&gt;</code>. Il reste à lui donner une apparence. Ajoutez à la fin du CSS :</p>
+<pre><code class="language-css">.astuce { padding: 0.5rem 1rem; border-left: 4px solid #a3340b; background: #fbf1ec; }
+</code></pre>
+<p>Pourquoi ne pas écrire le <code>&lt;div&gt;</code> dans le Markdown ? Parce que Bascule retire le HTML des textes. Le contenu reste ainsi indépendant de l'apparence, et l'éditeur de l'administration peut proposer le bloc par son nom.</p>
+<h2 id="un-fragment-reutilisable">Un fragment réutilisable</h2>
+<p>La date, la durée et le niveau doivent apparaître sur la page, dans la liste et sur l'accueil. Un fragment évite de l'écrire trois fois. Fichier <code>templates/partials/infos.html</code> :</p>
+<pre><code class="language-html">&lt;p class=&quot;infos&quot;&gt;
+    {{ p.date|slice:&quot;8:10&quot; }}/{{ p.date|slice:&quot;5:7&quot; }}/{{ p.date|slice:&quot;:4&quot; }}
+    {% if p.duree %}· {{ p.duree }} min{% endif %}
+    {% if p.niveau %}· {{ p.niveau }}{% endif %}
+&lt;/p&gt;
+</code></pre>
+<p>Une valeur suivie de <code>|</code> passe dans un filtre. <code>slice</code> découpe : <code>2026-03-14</code> devient ici <code>14/03/2026</code>.</p>
+<p>Le fragment lit une page nommée <code>p</code>. Fichier <code>templates/section.html</code> :</p>
+<pre><code class="language-html">{% extends &quot;base.html&quot; %}
+
+{% block title %}{{ section.title }} — {{ site.title }}{% endblock %}
+
+{% block content %}
+&lt;h1&gt;{{ section.title }}&lt;/h1&gt;
+{{ section.content|safe }}
+{% for p in section.pages %}
+&lt;h2&gt;&lt;a href=&quot;{{ p.url }}&quot;&gt;{{ p.title }}&lt;/a&gt;&lt;/h2&gt;
+{% include &quot;partials/infos.html&quot; %}
+{% endfor %}
+{% endblock %}
+</code></pre>
+<p>Dans une page, <code>p</code> n'existe pas : on le donne avec <code>with</code>. Fichier <code>templates/page.html</code> :</p>
+<pre><code class="language-html">{% extends &quot;base.html&quot; %}
+
+{% block title %}{{ page.title }} — {{ site.title }}{% endblock %}
+
+{% block content %}
+&lt;article&gt;
+    &lt;h1&gt;{{ page.title }}&lt;/h1&gt;
+    {% include &quot;partials/infos.html&quot; with p=page %}
+    {{ page.content|safe }}
+    {% if page.tags %}
+    &lt;p&gt;Thèmes : {% for t in page.tags %}&lt;a href=&quot;/themes/#{{ t }}&quot;&gt;{{ t }}&lt;/a&gt; {% endfor %}&lt;/p&gt;
+    {% endif %}
+&lt;/article&gt;
+&lt;p&gt;&lt;a href=&quot;{{ section.url }}&quot;&gt;{{ section.title }}&lt;/a&gt;&lt;/p&gt;
+{% endblock %}
+</code></pre>
+<h2 id="les-derniers-articles-sur-laccueil">Les derniers articles sur l'accueil</h2>
+<p>Depuis l'accueil, on atteint les articles par <code>nav.sections</code>. Fichier <code>templates/index.html</code> :</p>
+<pre><code class="language-html">{% extends &quot;base.html&quot; %}
+
+{% block content %}
+&lt;h1&gt;{{ site.title }}&lt;/h1&gt;
+{{ page.content|safe }}
+
+{% for s in nav.sections %}
+{% if s.name == &quot;journal&quot; %}
+{% for p in s.pages|slice:&quot;:3&quot; %}
+&lt;h2&gt;&lt;a href=&quot;{{ p.url }}&quot;&gt;{{ p.title }}&lt;/a&gt;&lt;/h2&gt;
+{% include &quot;partials/infos.html&quot; %}
+&lt;p&gt;{{ p.content|excerpt:120 }}&lt;/p&gt;
+{% endfor %}
+{% endif %}
+{% endfor %}
+{% endblock %}
+</code></pre>
+<p><code>s.name</code> est le nom du dossier. On le préfère au titre, que quelqu'un pourra changer sans savoir qu'un template en dépend.</p>
+<h2 id="la-page-des-themes">La page des thèmes</h2>
+<p>Hugo ou Zola créeraient une page par thème. Bascule n'a pas ce mécanisme, mais une section avec son propre template fait l'affaire. Fichier <code>content/themes/_index.md</code> :</p>
+<pre><code class="language-markdown">+++
+title = &quot;Thèmes&quot;
+weight = 20
++++
+</code></pre>
+<p>Bascule cherche d'abord un template au nom de la section, et prend <code>section.html</code> à défaut. Fichier <code>templates/themes.html</code> :</p>
+<pre><code class="language-html">{% extends &quot;base.html&quot; %}
+
+{% block title %}{{ section.title }} — {{ site.title }}{% endblock %}
+
+{% block content %}
+&lt;h1&gt;{{ section.title }}&lt;/h1&gt;
+{% for t in site.tags %}
+&lt;h2 id=&quot;{{ t }}&quot;&gt;{{ t }}&lt;/h2&gt;
+&lt;ul&gt;
+    {% for s in nav.sections %}
+    {% for p in s.pages %}
+    {% if p.tags and t in p.tags %}&lt;li&gt;&lt;a href=&quot;{{ p.url }}&quot;&gt;{{ p.title }}&lt;/a&gt;&lt;/li&gt;{% endif %}
+    {% endfor %}
+    {% endfor %}
+&lt;/ul&gt;
+{% endfor %}
+{% endblock %}
+</code></pre>
+<pre><code class="language-bash">bascule build
+</code></pre>
+<p>Le site est complet. Tout ce qui suit consiste à le confier et à le publier.</p>
+<p>Suite : <a href="/bascule/tutoriel/administration/">Ouvrir l'administration</a>.</p>
+
+</article>
+
+<nav class="voisines" aria-label="Pages voisines">
+
+    <a href="/bascule/tutoriel/templates-communs/"><span>Page précédente</span>Mettre les templates en commun</a>
+    <a class="suivante" href="/bascule/tutoriel/administration/"><span>Page suivante</span>Ouvrir l&#39;administration</a>
+
+</nav>
+
+            <footer class="pied">Documentation sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, site construit avec Bascule. <a href="https://github.com/etic4/bascule">Code source</a></footer>
+        </main>
+
+<nav class="sommaire" aria-label="Sur cette page" hidden></nav>
+<script src="/bascule/static/sommaire.js" defer></script>
+
+    </div>
+</body>
+</html>

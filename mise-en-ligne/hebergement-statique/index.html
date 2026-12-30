@@ -1,0 +1,256 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Héberger les fichiers — Bascule</title>
+    <meta name="description" content="public/ se dépose partout où l&#39;on peut mettre des fichiers.
+Sur un serveur, avec rsync
+bascule validate &amp;&amp; bascule build
+rsync -av --delete public/ moi@serveur:…">
+    <link rel="stylesheet" href="/bascule/css/style.css">
+</head>
+<body>
+    <header class="entete">
+        <a href="/bascule/">Bascule</a>
+
+        <button type="button" popovertarget="menu">Menu</button>
+    </header>
+    <div class="cadre">
+        <nav id="menu" class="menu" popover aria-label="Documentation">
+
+<a class="section" href="/bascule/premiers-pas/">Premiers pas</a>
+<ul>
+
+    <li><a href="/bascule/premiers-pas/comprendre/">Comprendre</a></li>
+
+    <li><a href="/bascule/premiers-pas/installer/">Installer</a></li>
+
+    <li><a href="/bascule/premiers-pas/premier-site/">Un premier site</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/tutoriel/">Tutoriel</a>
+<ul>
+
+    <li><a href="/bascule/tutoriel/site-minimal/">Le plus petit site possible</a></li>
+
+    <li><a href="/bascule/tutoriel/pages/">Écrire des pages</a></li>
+
+    <li><a href="/bascule/tutoriel/templates-communs/">Mettre les templates en commun</a></li>
+
+    <li><a href="/bascule/tutoriel/champs-et-listes/">Des champs, des listes, des thèmes</a></li>
+
+    <li><a href="/bascule/tutoriel/administration/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/tutoriel/mise-en-ligne/">Préparer la mise en ligne</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/demarrer/">Démarrer un projet</a>
+<ul>
+
+    <li><a href="/bascule/demarrer/point-de-depart/">Choisir un point de départ</a></li>
+
+    <li><a href="/bascule/demarrer/organiser/">Organiser le contenu</a></li>
+
+    <li><a href="/bascule/demarrer/regler/">Régler le site</a></li>
+
+    <li><a href="/bascule/demarrer/git/">Utiliser Git</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/contenu/">Écrire le contenu</a>
+<ul>
+
+    <li><a href="/bascule/contenu/pages/">Écrire une page</a></li>
+
+    <li><a href="/bascule/contenu/markdown/">Mettre en forme</a></li>
+
+    <li><a href="/bascule/contenu/liens/">Faire des liens</a></li>
+
+    <li><a href="/bascule/contenu/images/">Images</a></li>
+
+    <li><a href="/bascule/contenu/listes/">Ordre, listes et thèmes</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/templates/">Écrire les templates</a>
+<ul>
+
+    <li><a href="/bascule/templates/fonctionnement/">Comment un template est choisi</a></li>
+
+    <li><a href="/bascule/templates/heritage/">Héritage et fragments</a></li>
+
+    <li><a href="/bascule/templates/menus-et-listes/">Menus et listes</a></li>
+
+    <li><a href="/bascule/templates/style/">Le style</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/administration/">Confier l&#39;édition</a>
+<ul>
+
+    <li><a href="/bascule/administration/ouvrir/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/administration/editer/">Écrire dans l&#39;éditeur</a></li>
+
+    <li><a href="/bascule/administration/formulaires/">Préparer les formulaires</a></li>
+
+    <li><a href="/bascule/administration/images/">Gérer les images</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/mise-en-ligne/">Mettre en ligne</a>
+<ul>
+
+    <li><a href="/bascule/mise-en-ligne/publier/">Publier</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/hebergement-statique/" aria-current="page">Héberger les fichiers</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/serveur/">Installer l&#39;administration sur un serveur</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/faire-evoluer/">Faire évoluer un site</a>
+<ul>
+
+    <li><a href="/bascule/faire-evoluer/lire-un-site/">Lire un site existant</a></li>
+
+    <li><a href="/bascule/faire-evoluer/modifier-les-templates/">Modifier les templates</a></li>
+
+    <li><a href="/bascule/faire-evoluer/deplacer/">Déplacer du contenu</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/maintenance/">Maintenir</a>
+<ul>
+
+    <li><a href="/bascule/maintenance/verifier/">Vérifier un site</a></li>
+
+    <li><a href="/bascule/maintenance/historique/">L&#39;historique</a></li>
+
+    <li><a href="/bascule/maintenance/sauvegarder/">Sauvegarder</a></li>
+
+    <li><a href="/bascule/maintenance/mettre-a-jour/">Mettre Bascule à jour</a></li>
+
+    <li><a href="/bascule/maintenance/depanner/">Dépanner</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/reference/">Référence</a>
+<ul>
+
+    <li><a href="/bascule/reference/commandes/">Commandes</a></li>
+
+    <li><a href="/bascule/reference/site-toml/">site.toml</a></li>
+
+    <li><a href="/bascule/reference/champs/">Champs</a></li>
+
+    <li><a href="/bascule/reference/schema-toml/">_schema.toml</a></li>
+
+    <li><a href="/bascule/reference/markdown/">Markdown</a></li>
+
+    <li><a href="/bascule/reference/variables/">Variables des templates</a></li>
+
+    <li><a href="/bascule/reference/filtres/">Filtres et instructions</a></li>
+
+    <li><a href="/bascule/reference/fichiers/">Fichiers et dossiers</a></li>
+
+    <li><a href="/bascule/reference/limites/">Limites</a></li>
+
+</ul>
+
+        </nav>
+        <main>
+
+<p class="chemin">
+    <a href="/bascule/">Accueil</a>
+
+    / <a href="/bascule/mise-en-ligne/">Mettre en ligne</a>
+</p>
+
+<article>
+    <h1>Héberger les fichiers</h1>
+
+    <p><code>public/</code> se dépose partout où l'on peut mettre des fichiers.</p>
+<h2 id="sur-un-serveur-avec-rsync">Sur un serveur, avec rsync</h2>
+<pre><code class="language-bash">bascule validate &amp;&amp; bascule build
+rsync -av --delete public/ moi@serveur:/var/www/atelier/
+</code></pre>
+<p><code>--delete</code> retire du serveur les pages qui n'existent plus. Vérifiez bien le dossier d'arrivée la première fois, en ajoutant <code>--dry-run</code>.</p>
+<p>Avec <a href="https://caddyserver.com" target="_blank" rel="noopener">Caddy</a>, la configuration tient en quatre lignes, HTTPS compris :</p>
+<pre><code class="language-caddy">atelier-du-pignon.example {
+	root * /var/www/atelier
+	encode zstd gzip
+	file_server
+}
+</code></pre>
+<h2 id="chez-un-hebergeur-de-sites-statiques">Chez un hébergeur de sites statiques</h2>
+<p>Netlify, Cloudflare Pages, GitLab Pages et les autres savent construire le site à chaque <code>git push</code>. Bascule n'y est pas installé d'avance : il faut que l'exécutable soit disponible pendant la construction, compilé dans une étape précédente ou téléchargé depuis un endroit à vous. La commande est ensuite <code>bascule validate &amp;&amp; bascule build</code>, et le dossier à publier, <code>public</code>.</p>
+<p>Un exemple pour GitLab Pages, où le dépôt du site contient l'exécutable dans <code>outils/</code> :</p>
+<pre><code class="language-yaml">pages:
+  image: debian:stable-slim
+  script:
+    - ./outils/bascule validate
+    - ./outils/bascule build
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+</code></pre>
+<p><code>make build</code> produit un exécutable sans dépendance, qui fonctionne dans toute image Linux de la même architecture.</p>
+<h2 id="dans-un-sous-dossier-du-domaine">Dans un sous-dossier du domaine</h2>
+<p>Sur GitHub Pages, GitLab Pages ou Codeberg Pages, un site de projet est servi par défaut dans un sous-dossier, comme <code>moi.github.io/atelier/</code>. Indiquez l'adresse complète dans <code>site.toml</code> :</p>
+<pre><code class="language-toml">base_url = &quot;https://moi.github.io/atelier&quot;
+</code></pre>
+<p>Rien d'autre ne change. Dans les pages et les templates, les liens s'écrivent toujours depuis la racine du site (<code>/journal/</code>, <code>/css/style.css</code>) : le build ajoute <code>/atelier</code> dans les fichiers qu'il produit. Le site construit ne fonctionne alors que dans ce sous-dossier.</p>
+<p>Le build corrige les liens du HTML, ceux des balises <code>&lt;style&gt;</code> et ceux des fichiers <code>.css</code>. Il ne touche pas aux scripts : si l'un d'eux a besoin d'une adresse, donnez-la-lui dans la page, par un attribut <code>data-src</code> ou <code>data-href</code>, qui est corrigé comme les autres.</p>
+<pre><code class="language-html">&lt;div id=&quot;carte&quot; data-src=&quot;/static/points.json&quot;&gt;&lt;/div&gt;
+</code></pre>
+<h2 id="des-fichiers-a-la-racine">Des fichiers à la racine</h2>
+<p>Certains services attendent un fichier précis à la racine du site. Mettez-le dans un dossier <code>racine/</code>, à côté de <code>static/</code> : son contenu est copié tel quel dans <code>public/</code>, sous-dossiers et fichiers cachés compris.</p>
+<pre><code>racine/
+├── robots.txt
+├── .nojekyll                 GitHub Pages : publier sans passer par Jekyll
+├── _redirects                Netlify, Cloudflare Pages, Codeberg Pages
+└── .well-known/security.txt
+</code></pre>
+<p>Un élément qui porte le nom d'une section ou d'un fichier produit par le build, comme <code>index.html</code>, n'est pas copié. <code>bascule validate</code> le signale.</p>
+<h2 id="la-page-introuvable">La page « introuvable »</h2>
+<p>Si <code>templates/404.html</code> existe, le build en fait <code>public/404.html</code>. Le template reçoit <code>site</code> et <code>nav</code>, comme l'accueil, mais pas <code>page</code> :</p>
+<pre><code class="language-django">{% extends &quot;base.html&quot; %}
+
+{% block content %}
+&lt;h1&gt;Page introuvable&lt;/h1&gt;
+&lt;p&gt;&lt;a href=&quot;/&quot;&gt;Retour à l'accueil&lt;/a&gt;&lt;/p&gt;
+{% endblock %}
+</code></pre>
+<p>GitHub Pages, GitLab Pages, Codeberg Pages, Netlify et Cloudflare Pages l'affichent d'eux-mêmes. Caddy a besoin de ces lignes, dans le bloc du site :</p>
+<pre><code class="language-caddy">handle_errors 404 {
+	root * /var/www/atelier
+	rewrite * /404.html
+	file_server
+}
+</code></pre>
+
+</article>
+
+<nav class="voisines" aria-label="Pages voisines">
+
+    <a href="/bascule/mise-en-ligne/publier/"><span>Page précédente</span>Publier</a>
+    <a class="suivante" href="/bascule/mise-en-ligne/serveur/"><span>Page suivante</span>Installer l&#39;administration sur un serveur</a>
+
+</nav>
+
+            <footer class="pied">Documentation sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, site construit avec Bascule. <a href="https://github.com/etic4/bascule">Code source</a></footer>
+        </main>
+
+<nav class="sommaire" aria-label="Sur cette page" hidden></nav>
+<script src="/bascule/static/sommaire.js" defer></script>
+
+    </div>
+</body>
+</html>

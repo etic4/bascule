@@ -1,0 +1,267 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Menus et listes — Bascule</title>
+    <meta name="description" content="Des recettes à copier et à adapter. Elles reposent toutes sur une boucle dans nav.sections ou section.pages.
+Le menu principal
+&lt;nav&gt;
+    {% for s in nav.section…">
+    <link rel="stylesheet" href="/bascule/css/style.css">
+</head>
+<body>
+    <header class="entete">
+        <a href="/bascule/">Bascule</a>
+
+        <button type="button" popovertarget="menu">Menu</button>
+    </header>
+    <div class="cadre">
+        <nav id="menu" class="menu" popover aria-label="Documentation">
+
+<a class="section" href="/bascule/premiers-pas/">Premiers pas</a>
+<ul>
+
+    <li><a href="/bascule/premiers-pas/comprendre/">Comprendre</a></li>
+
+    <li><a href="/bascule/premiers-pas/installer/">Installer</a></li>
+
+    <li><a href="/bascule/premiers-pas/premier-site/">Un premier site</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/tutoriel/">Tutoriel</a>
+<ul>
+
+    <li><a href="/bascule/tutoriel/site-minimal/">Le plus petit site possible</a></li>
+
+    <li><a href="/bascule/tutoriel/pages/">Écrire des pages</a></li>
+
+    <li><a href="/bascule/tutoriel/templates-communs/">Mettre les templates en commun</a></li>
+
+    <li><a href="/bascule/tutoriel/champs-et-listes/">Des champs, des listes, des thèmes</a></li>
+
+    <li><a href="/bascule/tutoriel/administration/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/tutoriel/mise-en-ligne/">Préparer la mise en ligne</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/demarrer/">Démarrer un projet</a>
+<ul>
+
+    <li><a href="/bascule/demarrer/point-de-depart/">Choisir un point de départ</a></li>
+
+    <li><a href="/bascule/demarrer/organiser/">Organiser le contenu</a></li>
+
+    <li><a href="/bascule/demarrer/regler/">Régler le site</a></li>
+
+    <li><a href="/bascule/demarrer/git/">Utiliser Git</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/contenu/">Écrire le contenu</a>
+<ul>
+
+    <li><a href="/bascule/contenu/pages/">Écrire une page</a></li>
+
+    <li><a href="/bascule/contenu/markdown/">Mettre en forme</a></li>
+
+    <li><a href="/bascule/contenu/liens/">Faire des liens</a></li>
+
+    <li><a href="/bascule/contenu/images/">Images</a></li>
+
+    <li><a href="/bascule/contenu/listes/">Ordre, listes et thèmes</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/templates/">Écrire les templates</a>
+<ul>
+
+    <li><a href="/bascule/templates/fonctionnement/">Comment un template est choisi</a></li>
+
+    <li><a href="/bascule/templates/heritage/">Héritage et fragments</a></li>
+
+    <li><a href="/bascule/templates/menus-et-listes/" aria-current="page">Menus et listes</a></li>
+
+    <li><a href="/bascule/templates/style/">Le style</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/administration/">Confier l&#39;édition</a>
+<ul>
+
+    <li><a href="/bascule/administration/ouvrir/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/administration/editer/">Écrire dans l&#39;éditeur</a></li>
+
+    <li><a href="/bascule/administration/formulaires/">Préparer les formulaires</a></li>
+
+    <li><a href="/bascule/administration/images/">Gérer les images</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/mise-en-ligne/">Mettre en ligne</a>
+<ul>
+
+    <li><a href="/bascule/mise-en-ligne/publier/">Publier</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/hebergement-statique/">Héberger les fichiers</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/serveur/">Installer l&#39;administration sur un serveur</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/faire-evoluer/">Faire évoluer un site</a>
+<ul>
+
+    <li><a href="/bascule/faire-evoluer/lire-un-site/">Lire un site existant</a></li>
+
+    <li><a href="/bascule/faire-evoluer/modifier-les-templates/">Modifier les templates</a></li>
+
+    <li><a href="/bascule/faire-evoluer/deplacer/">Déplacer du contenu</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/maintenance/">Maintenir</a>
+<ul>
+
+    <li><a href="/bascule/maintenance/verifier/">Vérifier un site</a></li>
+
+    <li><a href="/bascule/maintenance/historique/">L&#39;historique</a></li>
+
+    <li><a href="/bascule/maintenance/sauvegarder/">Sauvegarder</a></li>
+
+    <li><a href="/bascule/maintenance/mettre-a-jour/">Mettre Bascule à jour</a></li>
+
+    <li><a href="/bascule/maintenance/depanner/">Dépanner</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/reference/">Référence</a>
+<ul>
+
+    <li><a href="/bascule/reference/commandes/">Commandes</a></li>
+
+    <li><a href="/bascule/reference/site-toml/">site.toml</a></li>
+
+    <li><a href="/bascule/reference/champs/">Champs</a></li>
+
+    <li><a href="/bascule/reference/schema-toml/">_schema.toml</a></li>
+
+    <li><a href="/bascule/reference/markdown/">Markdown</a></li>
+
+    <li><a href="/bascule/reference/variables/">Variables des templates</a></li>
+
+    <li><a href="/bascule/reference/filtres/">Filtres et instructions</a></li>
+
+    <li><a href="/bascule/reference/fichiers/">Fichiers et dossiers</a></li>
+
+    <li><a href="/bascule/reference/limites/">Limites</a></li>
+
+</ul>
+
+        </nav>
+        <main>
+
+<p class="chemin">
+    <a href="/bascule/">Accueil</a>
+
+    / <a href="/bascule/templates/">Écrire les templates</a>
+</p>
+
+<article>
+    <h1>Menus et listes</h1>
+
+    <p>Des recettes à copier et à adapter. Elles reposent toutes sur une boucle dans <code>nav.sections</code> ou <code>section.pages</code>.</p>
+<h2 id="le-menu-principal">Le menu principal</h2>
+<pre><code class="language-html">&lt;nav&gt;
+    {% for s in nav.sections %}
+    &lt;a href=&quot;{{ s.url }}&quot;{% if s.url == section.url %} aria-current=&quot;true&quot;{% endif %}&gt;{{ s.title }}&lt;/a&gt;
+    {% endfor %}
+&lt;/nav&gt;
+</code></pre>
+<p><code>section</code> désigne aussi la section d'une page : l'entrée reste donc marquée quand on lit un article.</p>
+<p>Pour garder une section hors du menu, inventez un champ, <code>menu = false</code>, dans son <code>_index.md</code> :</p>
+<pre><code class="language-html">{% for s in nav.sections %}
+{% if s.menu != false %}&lt;a href=&quot;{{ s.url }}&quot;&gt;{{ s.title }}&lt;/a&gt;{% endif %}
+{% endfor %}
+</code></pre>
+<h2 id="un-menu-a-deux-niveaux">Un menu à deux niveaux</h2>
+<pre><code class="language-html">{% for s in nav.sections %}
+&lt;a href=&quot;{{ s.url }}&quot;&gt;{{ s.title }}&lt;/a&gt;
+&lt;ul&gt;
+    {% for p in s.pages %}&lt;li&gt;&lt;a href=&quot;{{ p.url }}&quot;&gt;{{ p.title }}&lt;/a&gt;&lt;/li&gt;{% endfor %}
+    {% for sous in s.subsections %}&lt;li&gt;&lt;a href=&quot;{{ sous.url }}&quot;&gt;{{ sous.title }}&lt;/a&gt;&lt;/li&gt;{% endfor %}
+&lt;/ul&gt;
+{% endfor %}
+</code></pre>
+<p>Une sous-section a elle aussi <code>pages</code> et <code>subsections</code>. L'exemple <code>doc</code> de <code>bascule init</code> en tire un menu latéral complet.</p>
+<h2 id="les-derniers-articles">Les derniers articles</h2>
+<pre><code class="language-html">{% for s in nav.sections %}
+{% if s.name == &quot;journal&quot; %}
+{% for p in s.pages|slice:&quot;:3&quot; %}
+&lt;h2&gt;&lt;a href=&quot;{{ p.url }}&quot;&gt;{{ p.title }}&lt;/a&gt;&lt;/h2&gt;
+{% endfor %}
+{% endif %}
+{% endfor %}
+</code></pre>
+<p><code>slice:&quot;:3&quot;</code> garde les trois premiers, dans l'ordre de la section.</p>
+<h2 id="la-pagination">La pagination</h2>
+<p>Avec <code>paginate_by = 10</code> dans <code>_index.md</code>, le template reçoit <code>paginator</code> :</p>
+<pre><code class="language-html">{% for p in paginator.pages %}
+&lt;h2&gt;&lt;a href=&quot;{{ p.url }}&quot;&gt;{{ p.title }}&lt;/a&gt;&lt;/h2&gt;
+{% endfor %}
+
+{% if paginator.total_pages &gt; 1 %}
+&lt;nav aria-label=&quot;Pagination&quot;&gt;
+    {% if paginator.previous %}&lt;a href=&quot;{{ paginator.previous }}&quot;&gt;Plus récents&lt;/a&gt;{% endif %}
+    Page {{ paginator.current_index }} sur {{ paginator.total_pages }}
+    {% if paginator.next %}&lt;a href=&quot;{{ paginator.next }}&quot;&gt;Plus anciens&lt;/a&gt;{% endif %}
+&lt;/nav&gt;
+{% endif %}
+</code></pre>
+<p>Si le même template sert à des sections paginées et à d'autres qui ne le sont pas, testez <code>{% if paginator %}</code>.</p>
+<h2 id="page-precedente-page-suivante">Page précédente, page suivante</h2>
+<p>Bascule ne fournit pas les voisines d'une page. On la cherche dans sa section, puis on prend celles d'à côté :</p>
+<pre><code class="language-html">{% for p in section.pages %}
+{% if p.url == page.url %}
+{% if not forloop.First %}{% with v=section.pages[forloop.Counter0-1] %}&lt;a href=&quot;{{ v.url }}&quot;&gt;← {{ v.title }}&lt;/a&gt;{% endwith %}{% endif %}
+{% if not forloop.Last %}{% with v=section.pages[forloop.Counter] %}&lt;a href=&quot;{{ v.url }}&quot;&gt;{{ v.title }} →&lt;/a&gt;{% endwith %}{% endif %}
+{% endif %}
+{% endfor %}
+</code></pre>
+<p><code>Counter0</code> compte à partir de 0, <code>Counter</code> à partir de 1 : le second est donc la position de la page suivante.</p>
+<h2 id="une-date-lisible">Une date lisible</h2>
+<p>Une date entre guillemets est un texte, qu'on découpe :</p>
+<pre><code class="language-html">&lt;time datetime=&quot;{{ page.date }}&quot;&gt;{{ page.date|slice:&quot;8:10&quot; }}/{{ page.date|slice:&quot;5:7&quot; }}/{{ page.date|slice:&quot;:4&quot; }}&lt;/time&gt;
+</code></pre>
+<p>Le filtre <code>date</code> de pongo2 existe, mais il n'accepte que les dates TOML sans guillemets, et arrête le build devant un texte. L'exemple <code>blog</code> contient un fragment, <code>partials/infos.html</code>, qui accepte les deux.</p>
+<h2 id="un-fil-dariane">Un fil d'Ariane</h2>
+<pre><code class="language-html">&lt;a href=&quot;/&quot;&gt;Accueil&lt;/a&gt;
+{% for s in nav.sections %}{% for sous in s.subsections %}
+{% if sous.url == section.url %}/ &lt;a href=&quot;{{ s.url }}&quot;&gt;{{ s.title }}&lt;/a&gt;{% endif %}
+{% endfor %}{% endfor %}
+/ &lt;a href=&quot;{{ section.url }}&quot;&gt;{{ section.title }}&lt;/a&gt;
+</code></pre>
+<p>Une section ne connaît pas sa parente : c'est pourquoi on la cherche depuis le haut.</p>
+
+</article>
+
+<nav class="voisines" aria-label="Pages voisines">
+
+    <a href="/bascule/templates/heritage/"><span>Page précédente</span>Héritage et fragments</a>
+    <a class="suivante" href="/bascule/templates/style/"><span>Page suivante</span>Le style</a>
+
+</nav>
+
+            <footer class="pied">Documentation sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, site construit avec Bascule. <a href="https://github.com/etic4/bascule">Code source</a></footer>
+        </main>
+
+<nav class="sommaire" aria-label="Sur cette page" hidden></nav>
+<script src="/bascule/static/sommaire.js" defer></script>
+
+    </div>
+</body>
+</html>

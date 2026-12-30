@@ -1,0 +1,277 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Le plus petit site possible — Bascule</title>
+    <meta name="description" content="Un site Bascule est un dossier. Créez-le, avec les deux sous-dossiers indispensables :
+mkdir atelier
+cd atelier
+mkdir -p content/journal templates
+
+Les réglages…">
+    <link rel="stylesheet" href="/bascule/css/style.css">
+</head>
+<body>
+    <header class="entete">
+        <a href="/bascule/">Bascule</a>
+
+        <button type="button" popovertarget="menu">Menu</button>
+    </header>
+    <div class="cadre">
+        <nav id="menu" class="menu" popover aria-label="Documentation">
+
+<a class="section" href="/bascule/premiers-pas/">Premiers pas</a>
+<ul>
+
+    <li><a href="/bascule/premiers-pas/comprendre/">Comprendre</a></li>
+
+    <li><a href="/bascule/premiers-pas/installer/">Installer</a></li>
+
+    <li><a href="/bascule/premiers-pas/premier-site/">Un premier site</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/tutoriel/">Tutoriel</a>
+<ul>
+
+    <li><a href="/bascule/tutoriel/site-minimal/" aria-current="page">Le plus petit site possible</a></li>
+
+    <li><a href="/bascule/tutoriel/pages/">Écrire des pages</a></li>
+
+    <li><a href="/bascule/tutoriel/templates-communs/">Mettre les templates en commun</a></li>
+
+    <li><a href="/bascule/tutoriel/champs-et-listes/">Des champs, des listes, des thèmes</a></li>
+
+    <li><a href="/bascule/tutoriel/administration/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/tutoriel/mise-en-ligne/">Préparer la mise en ligne</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/demarrer/">Démarrer un projet</a>
+<ul>
+
+    <li><a href="/bascule/demarrer/point-de-depart/">Choisir un point de départ</a></li>
+
+    <li><a href="/bascule/demarrer/organiser/">Organiser le contenu</a></li>
+
+    <li><a href="/bascule/demarrer/regler/">Régler le site</a></li>
+
+    <li><a href="/bascule/demarrer/git/">Utiliser Git</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/contenu/">Écrire le contenu</a>
+<ul>
+
+    <li><a href="/bascule/contenu/pages/">Écrire une page</a></li>
+
+    <li><a href="/bascule/contenu/markdown/">Mettre en forme</a></li>
+
+    <li><a href="/bascule/contenu/liens/">Faire des liens</a></li>
+
+    <li><a href="/bascule/contenu/images/">Images</a></li>
+
+    <li><a href="/bascule/contenu/listes/">Ordre, listes et thèmes</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/templates/">Écrire les templates</a>
+<ul>
+
+    <li><a href="/bascule/templates/fonctionnement/">Comment un template est choisi</a></li>
+
+    <li><a href="/bascule/templates/heritage/">Héritage et fragments</a></li>
+
+    <li><a href="/bascule/templates/menus-et-listes/">Menus et listes</a></li>
+
+    <li><a href="/bascule/templates/style/">Le style</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/administration/">Confier l&#39;édition</a>
+<ul>
+
+    <li><a href="/bascule/administration/ouvrir/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/administration/editer/">Écrire dans l&#39;éditeur</a></li>
+
+    <li><a href="/bascule/administration/formulaires/">Préparer les formulaires</a></li>
+
+    <li><a href="/bascule/administration/images/">Gérer les images</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/mise-en-ligne/">Mettre en ligne</a>
+<ul>
+
+    <li><a href="/bascule/mise-en-ligne/publier/">Publier</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/hebergement-statique/">Héberger les fichiers</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/serveur/">Installer l&#39;administration sur un serveur</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/faire-evoluer/">Faire évoluer un site</a>
+<ul>
+
+    <li><a href="/bascule/faire-evoluer/lire-un-site/">Lire un site existant</a></li>
+
+    <li><a href="/bascule/faire-evoluer/modifier-les-templates/">Modifier les templates</a></li>
+
+    <li><a href="/bascule/faire-evoluer/deplacer/">Déplacer du contenu</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/maintenance/">Maintenir</a>
+<ul>
+
+    <li><a href="/bascule/maintenance/verifier/">Vérifier un site</a></li>
+
+    <li><a href="/bascule/maintenance/historique/">L&#39;historique</a></li>
+
+    <li><a href="/bascule/maintenance/sauvegarder/">Sauvegarder</a></li>
+
+    <li><a href="/bascule/maintenance/mettre-a-jour/">Mettre Bascule à jour</a></li>
+
+    <li><a href="/bascule/maintenance/depanner/">Dépanner</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/reference/">Référence</a>
+<ul>
+
+    <li><a href="/bascule/reference/commandes/">Commandes</a></li>
+
+    <li><a href="/bascule/reference/site-toml/">site.toml</a></li>
+
+    <li><a href="/bascule/reference/champs/">Champs</a></li>
+
+    <li><a href="/bascule/reference/schema-toml/">_schema.toml</a></li>
+
+    <li><a href="/bascule/reference/markdown/">Markdown</a></li>
+
+    <li><a href="/bascule/reference/variables/">Variables des templates</a></li>
+
+    <li><a href="/bascule/reference/filtres/">Filtres et instructions</a></li>
+
+    <li><a href="/bascule/reference/fichiers/">Fichiers et dossiers</a></li>
+
+    <li><a href="/bascule/reference/limites/">Limites</a></li>
+
+</ul>
+
+        </nav>
+        <main>
+
+<p class="chemin">
+    <a href="/bascule/">Accueil</a>
+
+    / <a href="/bascule/tutoriel/">Tutoriel</a>
+</p>
+
+<article>
+    <h1>Le plus petit site possible</h1>
+
+    <p>Un site Bascule est un dossier. Créez-le, avec les deux sous-dossiers indispensables :</p>
+<pre><code class="language-bash">mkdir atelier
+cd atelier
+mkdir -p content/journal templates
+</code></pre>
+<h2 id="les-reglages">Les réglages</h2>
+<p>Fichier <code>site.toml</code> :</p>
+<pre><code class="language-toml">title = &quot;Atelier du Pignon&quot;
+base_url = &quot;https://example.com&quot;
+description = &quot;Réparation de vélos et journal d'atelier&quot;
+language = &quot;fr&quot;
+</code></pre>
+<p><code>base_url</code> est l'adresse publique du site. Elle ne sert qu'à quelques fichiers destinés aux robots : on la corrigera à la fin.</p>
+<h2 id="le-contenu">Le contenu</h2>
+<p>Il faut un accueil et au moins une section. Fichier <code>content/_index.md</code> :</p>
+<pre><code class="language-markdown">+++
+title = &quot;Accueil&quot;
++++
+
+On répare, on explique, on prête les outils.
+</code></pre>
+<p>Fichier <code>content/journal/_index.md</code> :</p>
+<pre><code class="language-markdown">+++
+title = &quot;Journal&quot;
+weight = 10
++++
+
+Ce qui passe sur le pied d'atelier.
+</code></pre>
+<p>Au-dessus du deuxième <code>+++</code> se trouvent les champs, en <a href="https://toml.io/fr/" target="_blank" rel="noopener">TOML</a>. En dessous, le texte, en Markdown. <code>weight</code> donne la place de la section dans le menu : on numérote de dix en dix pour pouvoir en intercaler une sans tout renuméroter.</p>
+<h2 id="demander-ce-qui-manque">Demander ce qui manque</h2>
+<pre><code class="language-bash">bascule validate
+</code></pre>
+<pre><code>templates/index.html : erreur : template introuvable, nécessaire pour la page d'accueil
+    → créer ce fichier ; « bascule init » en donne des exemples
+templates/section.html : erreur : template introuvable, nécessaire pour la section journal
+    → créer ce fichier ; « bascule init » en donne des exemples
+
+2 erreurs, 0 avertissement
+</code></pre>
+<p>Bascule n'a pas de HTML par défaut. Il sait quoi afficher, mais pas comment : c'est le rôle des templates.</p>
+<h2 id="deux-templates">Deux templates</h2>
+<p>Fichier <code>templates/index.html</code> :</p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;utf-8&quot;&gt;
+    &lt;title&gt;{{ site.title }}&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;{{ site.title }}&lt;/h1&gt;
+    {{ page.content|safe }}
+    &lt;a href=&quot;/journal/&quot;&gt;Journal&lt;/a&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<p>Fichier <code>templates/section.html</code> :</p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;utf-8&quot;&gt;
+    &lt;title&gt;{{ section.title }}&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;{{ section.title }}&lt;/h1&gt;
+    {{ section.content|safe }}
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<p><code>{{ … }}</code> affiche une valeur. <code>site</code> contient les réglages, <code>page</code> la page affichée, <code>section</code> la section affichée.</p>
+<p><code>safe</code> mérite une explication. Par précaution, un template échappe tout ce qu'il affiche : <code>&lt;b&gt;</code> devient <code>&amp;lt;b&amp;gt;</code> et s'affiche tel quel, au lieu de mettre en gras. C'est ce qu'on veut pour un titre. Mais <code>page.content</code> est déjà du HTML, produit à partir du Markdown : <code>safe</code> indique de le laisser intact. En pratique, on ne l'utilise que sur <code>content</code>.</p>
+<h2 id="construire">Construire</h2>
+<pre><code class="language-bash">bascule build
+</code></pre>
+<pre><code>Build terminé : 1 sections, 0 pages → public/
+</code></pre>
+<p>Regardez ce qui a été écrit dans <code>public/</code> : <code>index.html</code>, <code>journal/index.html</code> et <code>sitemap.xml</code>. Pour voir le site, lancez dans un autre terminal, depuis <code>atelier</code> :</p>
+<pre><code class="language-bash">python3 -m http.server --directory public
+</code></pre>
+<p>Il est sur <a href="http://localhost:8000" target="_blank" rel="noopener">http://localhost:8000</a>, sans mise en forme, mais complet. Ce serveur peut rester ouvert jusqu'à la fin du tutoriel : après chaque <code>bascule build</code>, il suffit de recharger la page.</p>
+<p>Suite : <a href="/bascule/tutoriel/pages/">Écrire des pages</a>.</p>
+
+</article>
+
+<nav class="voisines" aria-label="Pages voisines">
+
+    <a class="suivante" href="/bascule/tutoriel/pages/"><span>Page suivante</span>Écrire des pages</a>
+
+</nav>
+
+            <footer class="pied">Documentation sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, site construit avec Bascule. <a href="https://github.com/etic4/bascule">Code source</a></footer>
+        </main>
+
+<nav class="sommaire" aria-label="Sur cette page" hidden></nav>
+<script src="/bascule/static/sommaire.js" defer></script>
+
+    </div>
+</body>
+</html>

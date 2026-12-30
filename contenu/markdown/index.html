@@ -1,0 +1,248 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mettre en forme — Bascule</title>
+    <meta name="description" content="Bascule suit CommonMark, la version normalisée de Markdown, et y ajoute les tableaux et quelques notations. Cette page donne l&#39;essentiel ; la référence donne la…">
+    <link rel="stylesheet" href="/bascule/css/style.css">
+</head>
+<body>
+    <header class="entete">
+        <a href="/bascule/">Bascule</a>
+
+        <button type="button" popovertarget="menu">Menu</button>
+    </header>
+    <div class="cadre">
+        <nav id="menu" class="menu" popover aria-label="Documentation">
+
+<a class="section" href="/bascule/premiers-pas/">Premiers pas</a>
+<ul>
+
+    <li><a href="/bascule/premiers-pas/comprendre/">Comprendre</a></li>
+
+    <li><a href="/bascule/premiers-pas/installer/">Installer</a></li>
+
+    <li><a href="/bascule/premiers-pas/premier-site/">Un premier site</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/tutoriel/">Tutoriel</a>
+<ul>
+
+    <li><a href="/bascule/tutoriel/site-minimal/">Le plus petit site possible</a></li>
+
+    <li><a href="/bascule/tutoriel/pages/">Écrire des pages</a></li>
+
+    <li><a href="/bascule/tutoriel/templates-communs/">Mettre les templates en commun</a></li>
+
+    <li><a href="/bascule/tutoriel/champs-et-listes/">Des champs, des listes, des thèmes</a></li>
+
+    <li><a href="/bascule/tutoriel/administration/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/tutoriel/mise-en-ligne/">Préparer la mise en ligne</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/demarrer/">Démarrer un projet</a>
+<ul>
+
+    <li><a href="/bascule/demarrer/point-de-depart/">Choisir un point de départ</a></li>
+
+    <li><a href="/bascule/demarrer/organiser/">Organiser le contenu</a></li>
+
+    <li><a href="/bascule/demarrer/regler/">Régler le site</a></li>
+
+    <li><a href="/bascule/demarrer/git/">Utiliser Git</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/contenu/">Écrire le contenu</a>
+<ul>
+
+    <li><a href="/bascule/contenu/pages/">Écrire une page</a></li>
+
+    <li><a href="/bascule/contenu/markdown/" aria-current="page">Mettre en forme</a></li>
+
+    <li><a href="/bascule/contenu/liens/">Faire des liens</a></li>
+
+    <li><a href="/bascule/contenu/images/">Images</a></li>
+
+    <li><a href="/bascule/contenu/listes/">Ordre, listes et thèmes</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/templates/">Écrire les templates</a>
+<ul>
+
+    <li><a href="/bascule/templates/fonctionnement/">Comment un template est choisi</a></li>
+
+    <li><a href="/bascule/templates/heritage/">Héritage et fragments</a></li>
+
+    <li><a href="/bascule/templates/menus-et-listes/">Menus et listes</a></li>
+
+    <li><a href="/bascule/templates/style/">Le style</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/administration/">Confier l&#39;édition</a>
+<ul>
+
+    <li><a href="/bascule/administration/ouvrir/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/administration/editer/">Écrire dans l&#39;éditeur</a></li>
+
+    <li><a href="/bascule/administration/formulaires/">Préparer les formulaires</a></li>
+
+    <li><a href="/bascule/administration/images/">Gérer les images</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/mise-en-ligne/">Mettre en ligne</a>
+<ul>
+
+    <li><a href="/bascule/mise-en-ligne/publier/">Publier</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/hebergement-statique/">Héberger les fichiers</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/serveur/">Installer l&#39;administration sur un serveur</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/faire-evoluer/">Faire évoluer un site</a>
+<ul>
+
+    <li><a href="/bascule/faire-evoluer/lire-un-site/">Lire un site existant</a></li>
+
+    <li><a href="/bascule/faire-evoluer/modifier-les-templates/">Modifier les templates</a></li>
+
+    <li><a href="/bascule/faire-evoluer/deplacer/">Déplacer du contenu</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/maintenance/">Maintenir</a>
+<ul>
+
+    <li><a href="/bascule/maintenance/verifier/">Vérifier un site</a></li>
+
+    <li><a href="/bascule/maintenance/historique/">L&#39;historique</a></li>
+
+    <li><a href="/bascule/maintenance/sauvegarder/">Sauvegarder</a></li>
+
+    <li><a href="/bascule/maintenance/mettre-a-jour/">Mettre Bascule à jour</a></li>
+
+    <li><a href="/bascule/maintenance/depanner/">Dépanner</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/reference/">Référence</a>
+<ul>
+
+    <li><a href="/bascule/reference/commandes/">Commandes</a></li>
+
+    <li><a href="/bascule/reference/site-toml/">site.toml</a></li>
+
+    <li><a href="/bascule/reference/champs/">Champs</a></li>
+
+    <li><a href="/bascule/reference/schema-toml/">_schema.toml</a></li>
+
+    <li><a href="/bascule/reference/markdown/">Markdown</a></li>
+
+    <li><a href="/bascule/reference/variables/">Variables des templates</a></li>
+
+    <li><a href="/bascule/reference/filtres/">Filtres et instructions</a></li>
+
+    <li><a href="/bascule/reference/fichiers/">Fichiers et dossiers</a></li>
+
+    <li><a href="/bascule/reference/limites/">Limites</a></li>
+
+</ul>
+
+        </nav>
+        <main>
+
+<p class="chemin">
+    <a href="/bascule/">Accueil</a>
+
+    / <a href="/bascule/contenu/">Écrire le contenu</a>
+</p>
+
+<article>
+    <h1>Mettre en forme</h1>
+
+    <p>Bascule suit <a href="https://commonmark.org/help/" target="_blank" rel="noopener">CommonMark</a>, la version normalisée de Markdown, et y ajoute les tableaux et quelques notations. Cette page donne l'essentiel ; la <a href="/bascule/reference/markdown/">référence</a> donne la syntaxe exacte et le HTML produit.</p>
+<h2 id="lordinaire">L'ordinaire</h2>
+<pre><code class="language-markdown">## Un titre
+
+Un paragraphe avec du **gras**, de l'*italique* et du `code`.
+
+- une liste
+- à puces
+
+1. une liste
+2. numérotée
+
+&gt; Une citation.
+</code></pre>
+<p>Une ligne vide sépare deux paragraphes. Un simple retour à la ligne n'en crée pas.</p>
+<p>Un tableau :</p>
+<pre><code class="language-markdown">| Pièce  |  Prix |
+|--------|------:|
+| Patins | 8 €   |
+| Câble  | 4 €   |
+</code></pre>
+<p>Les deux-points de la deuxième ligne règlent l'alignement.</p>
+<p>Du code, entre deux lignes de trois accents graves, avec le langage si on veut :</p>
+<pre><code class="language-markdown">```bash
+bascule build
+```
+</code></pre>
+<p>Le langage devient une classe, <code>language-bash</code>. Bascule ne colore pas le code : ajoutez pour cela un script comme Prism ou highlight.js dans vos templates.</p>
+<h2 id="surligner-souligner">Surligner, souligner</h2>
+<pre><code class="language-markdown">==surligné==, ==en vert=={#bbf7d0} et ++souligné++
+</code></pre>
+<h2 id="encadres-et-blocs">Encadrés et blocs</h2>
+<p>Deux notations se ressemblent, avec des usages différents.</p>
+<p>Un <strong>bloc stylé</strong> porte un nom défini par le site :</p>
+<pre><code class="language-markdown">:::astuce
+Un quart de tour à la fois.
+:::
+</code></pre>
+<p>Son apparence est dans le CSS : la changer à un endroit change tous les blocs. C'est le bon choix pour ce qui revient souvent.</p>
+<p>Un <strong>encadré</strong> porte ses couleurs avec lui :</p>
+<pre><code class="language-markdown">:::callout bg=#fdf0d9 border=#b86e00
+Fermé le 1er mai.
+:::
+</code></pre>
+<p>Il ne demande rien au site, mais chacun est à modifier un par un. À garder pour les cas uniques.</p>
+<p>Les deux acceptent du Markdown à l'intérieur, mais pas un autre bloc. Pour définir un bloc stylé, voir <a href="/bascule/templates/style/">Le style</a>.</p>
+<h2 id="pas-de-html">Pas de HTML</h2>
+<p>Les balises écrites dans un texte sont retirées, et <code>validate</code> les signale. C'est un choix : un texte sans HTML reste lisible dans l'éditeur visuel, et personne ne peut casser la mise en page ou insérer un script depuis l'administration. Une seule exception, l'alignement :</p>
+<pre><code class="language-markdown">&lt;p style=&quot;text-align: center&quot;&gt;Un paragraphe centré, avec du **gras**.&lt;/p&gt;
+</code></pre>
+<p>Pour tout le reste (vidéo, formulaire, carte), mettez le HTML dans un template et ce qui varie dans un champ :</p>
+<pre><code class="language-html">{% if page.video %}
+&lt;video src=&quot;{{ page.video|media_url }}&quot; controls&gt;&lt;/video&gt;
+{% endif %}
+</code></pre>
+<p>C'est ce qui remplace ici les shortcodes de Hugo et de Zola.</p>
+
+</article>
+
+<nav class="voisines" aria-label="Pages voisines">
+
+    <a href="/bascule/contenu/pages/"><span>Page précédente</span>Écrire une page</a>
+    <a class="suivante" href="/bascule/contenu/liens/"><span>Page suivante</span>Faire des liens</a>
+
+</nav>
+
+            <footer class="pied">Documentation sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, site construit avec Bascule. <a href="https://github.com/etic4/bascule">Code source</a></footer>
+        </main>
+
+<nav class="sommaire" aria-label="Sur cette page" hidden></nav>
+<script src="/bascule/static/sommaire.js" defer></script>
+
+    </div>
+</body>
+</html>

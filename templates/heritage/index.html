@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Héritage et fragments — Bascule</title>
+    <meta name="description" content="Deux mécanismes évitent de se répéter. L&#39;héritage sert à la structure de la page, les fragments aux morceaux qu&#39;on retrouve à plusieurs endroits.
+L&#39;héritage
+bas…">
+    <link rel="stylesheet" href="/bascule/css/style.css">
+</head>
+<body>
+    <header class="entete">
+        <a href="/bascule/">Bascule</a>
+
+        <button type="button" popovertarget="menu">Menu</button>
+    </header>
+    <div class="cadre">
+        <nav id="menu" class="menu" popover aria-label="Documentation">
+
+<a class="section" href="/bascule/premiers-pas/">Premiers pas</a>
+<ul>
+
+    <li><a href="/bascule/premiers-pas/comprendre/">Comprendre</a></li>
+
+    <li><a href="/bascule/premiers-pas/installer/">Installer</a></li>
+
+    <li><a href="/bascule/premiers-pas/premier-site/">Un premier site</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/tutoriel/">Tutoriel</a>
+<ul>
+
+    <li><a href="/bascule/tutoriel/site-minimal/">Le plus petit site possible</a></li>
+
+    <li><a href="/bascule/tutoriel/pages/">Écrire des pages</a></li>
+
+    <li><a href="/bascule/tutoriel/templates-communs/">Mettre les templates en commun</a></li>
+
+    <li><a href="/bascule/tutoriel/champs-et-listes/">Des champs, des listes, des thèmes</a></li>
+
+    <li><a href="/bascule/tutoriel/administration/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/tutoriel/mise-en-ligne/">Préparer la mise en ligne</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/demarrer/">Démarrer un projet</a>
+<ul>
+
+    <li><a href="/bascule/demarrer/point-de-depart/">Choisir un point de départ</a></li>
+
+    <li><a href="/bascule/demarrer/organiser/">Organiser le contenu</a></li>
+
+    <li><a href="/bascule/demarrer/regler/">Régler le site</a></li>
+
+    <li><a href="/bascule/demarrer/git/">Utiliser Git</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/contenu/">Écrire le contenu</a>
+<ul>
+
+    <li><a href="/bascule/contenu/pages/">Écrire une page</a></li>
+
+    <li><a href="/bascule/contenu/markdown/">Mettre en forme</a></li>
+
+    <li><a href="/bascule/contenu/liens/">Faire des liens</a></li>
+
+    <li><a href="/bascule/contenu/images/">Images</a></li>
+
+    <li><a href="/bascule/contenu/listes/">Ordre, listes et thèmes</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/templates/">Écrire les templates</a>
+<ul>
+
+    <li><a href="/bascule/templates/fonctionnement/">Comment un template est choisi</a></li>
+
+    <li><a href="/bascule/templates/heritage/" aria-current="page">Héritage et fragments</a></li>
+
+    <li><a href="/bascule/templates/menus-et-listes/">Menus et listes</a></li>
+
+    <li><a href="/bascule/templates/style/">Le style</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/administration/">Confier l&#39;édition</a>
+<ul>
+
+    <li><a href="/bascule/administration/ouvrir/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/administration/editer/">Écrire dans l&#39;éditeur</a></li>
+
+    <li><a href="/bascule/administration/formulaires/">Préparer les formulaires</a></li>
+
+    <li><a href="/bascule/administration/images/">Gérer les images</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/mise-en-ligne/">Mettre en ligne</a>
+<ul>
+
+    <li><a href="/bascule/mise-en-ligne/publier/">Publier</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/hebergement-statique/">Héberger les fichiers</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/serveur/">Installer l&#39;administration sur un serveur</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/faire-evoluer/">Faire évoluer un site</a>
+<ul>
+
+    <li><a href="/bascule/faire-evoluer/lire-un-site/">Lire un site existant</a></li>
+
+    <li><a href="/bascule/faire-evoluer/modifier-les-templates/">Modifier les templates</a></li>
+
+    <li><a href="/bascule/faire-evoluer/deplacer/">Déplacer du contenu</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/maintenance/">Maintenir</a>
+<ul>
+
+    <li><a href="/bascule/maintenance/verifier/">Vérifier un site</a></li>
+
+    <li><a href="/bascule/maintenance/historique/">L&#39;historique</a></li>
+
+    <li><a href="/bascule/maintenance/sauvegarder/">Sauvegarder</a></li>
+
+    <li><a href="/bascule/maintenance/mettre-a-jour/">Mettre Bascule à jour</a></li>
+
+    <li><a href="/bascule/maintenance/depanner/">Dépanner</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/reference/">Référence</a>
+<ul>
+
+    <li><a href="/bascule/reference/commandes/">Commandes</a></li>
+
+    <li><a href="/bascule/reference/site-toml/">site.toml</a></li>
+
+    <li><a href="/bascule/reference/champs/">Champs</a></li>
+
+    <li><a href="/bascule/reference/schema-toml/">_schema.toml</a></li>
+
+    <li><a href="/bascule/reference/markdown/">Markdown</a></li>
+
+    <li><a href="/bascule/reference/variables/">Variables des templates</a></li>
+
+    <li><a href="/bascule/reference/filtres/">Filtres et instructions</a></li>
+
+    <li><a href="/bascule/reference/fichiers/">Fichiers et dossiers</a></li>
+
+    <li><a href="/bascule/reference/limites/">Limites</a></li>
+
+</ul>
+
+        </nav>
+        <main>
+
+<p class="chemin">
+    <a href="/bascule/">Accueil</a>
+
+    / <a href="/bascule/templates/">Écrire les templates</a>
+</p>
+
+<article>
+    <h1>Héritage et fragments</h1>
+
+    <p>Deux mécanismes évitent de se répéter. L'héritage sert à la structure de la page, les fragments aux morceaux qu'on retrouve à plusieurs endroits.</p>
+<h2 id="lheritage">L'héritage</h2>
+<p><code>base.html</code> contient la structure et des emplacements nommés :</p>
+<pre><code class="language-html">&lt;title&gt;{% block title %}{{ site.title }}{% endblock %}&lt;/title&gt;
+…
+&lt;main&gt;{% block content %}{% endblock %}&lt;/main&gt;
+</code></pre>
+<p>Les autres templates le désignent et remplissent les emplacements :</p>
+<pre><code class="language-html">{% extends &quot;base.html&quot; %}
+
+{% block title %}{{ page.title }} — {{ site.title }}{% endblock %}
+
+{% block content %}
+&lt;h1&gt;{{ page.title }}&lt;/h1&gt;
+{{ page.content|safe }}
+{% endblock %}
+</code></pre>
+<ul>
+<li>Un bloc qu'on ne remplit pas garde le contenu de <code>base.html</code>.</li>
+<li><code>extends</code> vient en premier, et ce qui est écrit hors d'un bloc est ignoré.</li>
+<li><code>base.html</code> est un nom d'usage. Un site peut avoir plusieurs structures, par exemple une avec colonne latérale.</li>
+</ul>
+<p>Prévoyez dès le départ des blocs <code>title</code> et <code>description</code>, pour les moteurs de recherche, et <code>content</code>. Le reste s'ajoute au besoin.</p>
+<h2 id="les-fragments">Les fragments</h2>
+<pre><code class="language-html">{% for p in section.pages %}
+{% include &quot;partials/carte.html&quot; %}
+{% endfor %}
+</code></pre>
+<p>Un fragment voit les variables de l'endroit qui l'appelle, ici <code>p</code>. On peut lui en donner d'autres, ou lui donner le nom qu'il attend :</p>
+<pre><code class="language-html">{% include &quot;partials/carte.html&quot; with p=page grande=1 %}
+</code></pre>
+<p>Le chemin part de <code>templates/</code>, où que se trouve le fichier qui inclut. <code>partials/</code> n'est qu'une habitude, mais elle évite une confusion : un fichier <code>templates/carte.html</code> serait aussi le template d'une section nommée <code>carte</code>.</p>
+<p>Notez en commentaire, en tête du fragment, les variables qu'il attend. La personne suivante, peut-être vous, n'aura pas à chercher qui l'appelle.</p>
+<h2 id="lequel-choisir">Lequel choisir</h2>
+<p>Si vous vous demandez « que change cette page dans la structure ? », c'est un bloc. Si c'est « où ai-je déjà écrit ce morceau ? », c'est un fragment. Un fragment utilisé une seule fois n'apporte rien : laissez-le dans le template.</p>
+
+</article>
+
+<nav class="voisines" aria-label="Pages voisines">
+
+    <a href="/bascule/templates/fonctionnement/"><span>Page précédente</span>Comment un template est choisi</a>
+    <a class="suivante" href="/bascule/templates/menus-et-listes/"><span>Page suivante</span>Menus et listes</a>
+
+</nav>
+
+            <footer class="pied">Documentation sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, site construit avec Bascule. <a href="https://github.com/etic4/bascule">Code source</a></footer>
+        </main>
+
+<nav class="sommaire" aria-label="Sur cette page" hidden></nav>
+<script src="/bascule/static/sommaire.js" defer></script>
+
+    </div>
+</body>
+</html>

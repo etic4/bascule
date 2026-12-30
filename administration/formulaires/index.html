@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Préparer les formulaires — Bascule</title>
+    <meta name="description" content="Dans la fenêtre « Paramètres » de l&#39;éditeur, chaque champ d&#39;une page a sa case. Bascule les déduit du contenu : il lit toutes les pages d&#39;une section et retient…">
+    <link rel="stylesheet" href="/bascule/css/style.css">
+</head>
+<body>
+    <header class="entete">
+        <a href="/bascule/">Bascule</a>
+
+        <button type="button" popovertarget="menu">Menu</button>
+    </header>
+    <div class="cadre">
+        <nav id="menu" class="menu" popover aria-label="Documentation">
+
+<a class="section" href="/bascule/premiers-pas/">Premiers pas</a>
+<ul>
+
+    <li><a href="/bascule/premiers-pas/comprendre/">Comprendre</a></li>
+
+    <li><a href="/bascule/premiers-pas/installer/">Installer</a></li>
+
+    <li><a href="/bascule/premiers-pas/premier-site/">Un premier site</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/tutoriel/">Tutoriel</a>
+<ul>
+
+    <li><a href="/bascule/tutoriel/site-minimal/">Le plus petit site possible</a></li>
+
+    <li><a href="/bascule/tutoriel/pages/">Écrire des pages</a></li>
+
+    <li><a href="/bascule/tutoriel/templates-communs/">Mettre les templates en commun</a></li>
+
+    <li><a href="/bascule/tutoriel/champs-et-listes/">Des champs, des listes, des thèmes</a></li>
+
+    <li><a href="/bascule/tutoriel/administration/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/tutoriel/mise-en-ligne/">Préparer la mise en ligne</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/demarrer/">Démarrer un projet</a>
+<ul>
+
+    <li><a href="/bascule/demarrer/point-de-depart/">Choisir un point de départ</a></li>
+
+    <li><a href="/bascule/demarrer/organiser/">Organiser le contenu</a></li>
+
+    <li><a href="/bascule/demarrer/regler/">Régler le site</a></li>
+
+    <li><a href="/bascule/demarrer/git/">Utiliser Git</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/contenu/">Écrire le contenu</a>
+<ul>
+
+    <li><a href="/bascule/contenu/pages/">Écrire une page</a></li>
+
+    <li><a href="/bascule/contenu/markdown/">Mettre en forme</a></li>
+
+    <li><a href="/bascule/contenu/liens/">Faire des liens</a></li>
+
+    <li><a href="/bascule/contenu/images/">Images</a></li>
+
+    <li><a href="/bascule/contenu/listes/">Ordre, listes et thèmes</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/templates/">Écrire les templates</a>
+<ul>
+
+    <li><a href="/bascule/templates/fonctionnement/">Comment un template est choisi</a></li>
+
+    <li><a href="/bascule/templates/heritage/">Héritage et fragments</a></li>
+
+    <li><a href="/bascule/templates/menus-et-listes/">Menus et listes</a></li>
+
+    <li><a href="/bascule/templates/style/">Le style</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/administration/">Confier l&#39;édition</a>
+<ul>
+
+    <li><a href="/bascule/administration/ouvrir/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/administration/editer/">Écrire dans l&#39;éditeur</a></li>
+
+    <li><a href="/bascule/administration/formulaires/" aria-current="page">Préparer les formulaires</a></li>
+
+    <li><a href="/bascule/administration/images/">Gérer les images</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/mise-en-ligne/">Mettre en ligne</a>
+<ul>
+
+    <li><a href="/bascule/mise-en-ligne/publier/">Publier</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/hebergement-statique/">Héberger les fichiers</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/serveur/">Installer l&#39;administration sur un serveur</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/faire-evoluer/">Faire évoluer un site</a>
+<ul>
+
+    <li><a href="/bascule/faire-evoluer/lire-un-site/">Lire un site existant</a></li>
+
+    <li><a href="/bascule/faire-evoluer/modifier-les-templates/">Modifier les templates</a></li>
+
+    <li><a href="/bascule/faire-evoluer/deplacer/">Déplacer du contenu</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/maintenance/">Maintenir</a>
+<ul>
+
+    <li><a href="/bascule/maintenance/verifier/">Vérifier un site</a></li>
+
+    <li><a href="/bascule/maintenance/historique/">L&#39;historique</a></li>
+
+    <li><a href="/bascule/maintenance/sauvegarder/">Sauvegarder</a></li>
+
+    <li><a href="/bascule/maintenance/mettre-a-jour/">Mettre Bascule à jour</a></li>
+
+    <li><a href="/bascule/maintenance/depanner/">Dépanner</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/reference/">Référence</a>
+<ul>
+
+    <li><a href="/bascule/reference/commandes/">Commandes</a></li>
+
+    <li><a href="/bascule/reference/site-toml/">site.toml</a></li>
+
+    <li><a href="/bascule/reference/champs/">Champs</a></li>
+
+    <li><a href="/bascule/reference/schema-toml/">_schema.toml</a></li>
+
+    <li><a href="/bascule/reference/markdown/">Markdown</a></li>
+
+    <li><a href="/bascule/reference/variables/">Variables des templates</a></li>
+
+    <li><a href="/bascule/reference/filtres/">Filtres et instructions</a></li>
+
+    <li><a href="/bascule/reference/fichiers/">Fichiers et dossiers</a></li>
+
+    <li><a href="/bascule/reference/limites/">Limites</a></li>
+
+</ul>
+
+        </nav>
+        <main>
+
+<p class="chemin">
+    <a href="/bascule/">Accueil</a>
+
+    / <a href="/bascule/administration/">Confier l&#39;édition</a>
+</p>
+
+<article>
+    <h1>Préparer les formulaires</h1>
+
+    <p>Dans la fenêtre « Paramètres » de l'éditeur, chaque champ d'une page a sa case. Bascule les déduit du contenu : il lit toutes les pages d'une section et retient les champs qu'il y trouve, avec leur type. Rien n'est à faire pour que cela fonctionne, mais le résultat est brut : <code>resume</code> au lieu de « Résumé », un champ libre là où trois valeurs sont possibles.</p>
+<p>Un fichier <code>_schema.toml</code>, dans le dossier de la section, complète ce qui a été déduit :</p>
+<pre><code class="language-toml">[fields.resume]
+label = &quot;Résumé&quot;
+help = &quot;Deux phrases, affichées dans les listes&quot;
+
+[fields.date]
+type = &quot;date&quot;
+required = true
+
+[fields.image]
+type = &quot;image&quot;
+
+[fields.niveau]
+label = &quot;Difficulté&quot;
+type = &quot;select&quot;
+default = &quot;facile&quot;
+options = [
+    { value = &quot;facile&quot;, label = &quot;Facile&quot; },
+    { value = &quot;difficile&quot;, label = &quot;Difficile&quot; },
+]
+</code></pre>
+<p>On n'écrit que ce qu'on veut changer. Un champ absent des pages existantes est ajouté au formulaire. La <a href="/bascule/reference/schema-toml/">référence</a> donne tous les types et toutes les propriétés.</p>
+<h2 id="ce-qui-merite-detre-decrit">Ce qui mérite d'être décrit</h2>
+<ul>
+<li><strong>Les images et les choix</strong> : les types <code>image</code> et <code>select</code> ne se devinent pas.</li>
+<li><strong>Ce dont un template dépend.</strong> Si <code>articles.html</code> suppose une date, <code>required = true</code> évite une page bancale.</li>
+<li><strong>Ce qui n'est pas évident</strong>, avec <code>help</code>. Une phrase dans le formulaire vaut mieux qu'une page de mode d'emploi.</li>
+<li><strong>Ce qu'on ne doit pas toucher</strong>, avec <code>hidden = true</code>.</li>
+</ul>
+<h2 id="bon-a-savoir">Bon à savoir</h2>
+<ul>
+<li>Le fichier vaut pour toute la section, sous-sections comprises. Il est ignoré dans une sous-section.</li>
+<li><code>default</code> remplit les nouvelles pages créées dans l'administration. Les anciennes ne changent pas.</li>
+<li>Le schéma est lu au lancement de <code>serve</code> et à chaque publication.</li>
+<li><code>bascule validate</code> l'applique à toutes les pages. Rendre un champ obligatoire donne donc la liste de celles où il manque : c'est un bon moyen de compléter un site existant.</li>
+<li><code>bascule serve</code> écrit ce qu'il a déduit dans <code>bascule.defaults.toml</code>. Ce fichier est là pour information, et réécrit à chaque fois.</li>
+</ul>
+
+</article>
+
+<nav class="voisines" aria-label="Pages voisines">
+
+    <a href="/bascule/administration/editer/"><span>Page précédente</span>Écrire dans l&#39;éditeur</a>
+    <a class="suivante" href="/bascule/administration/images/"><span>Page suivante</span>Gérer les images</a>
+
+</nav>
+
+            <footer class="pied">Documentation sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, site construit avec Bascule. <a href="https://github.com/etic4/bascule">Code source</a></footer>
+        </main>
+
+<nav class="sommaire" aria-label="Sur cette page" hidden></nav>
+<script src="/bascule/static/sommaire.js" defer></script>
+
+    </div>
+</body>
+</html>

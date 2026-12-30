@@ -1,0 +1,225 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>L&#39;historique — Bascule</title>
+    <meta name="description" content="Bascule garde des snapshots : l&#39;état complet du site à un moment donné. Ils sont dans .bascule/snapshots.db, une base SQLite où seuls les fichiers modifiés pren…">
+    <link rel="stylesheet" href="/bascule/css/style.css">
+</head>
+<body>
+    <header class="entete">
+        <a href="/bascule/">Bascule</a>
+
+        <button type="button" popovertarget="menu">Menu</button>
+    </header>
+    <div class="cadre">
+        <nav id="menu" class="menu" popover aria-label="Documentation">
+
+<a class="section" href="/bascule/premiers-pas/">Premiers pas</a>
+<ul>
+
+    <li><a href="/bascule/premiers-pas/comprendre/">Comprendre</a></li>
+
+    <li><a href="/bascule/premiers-pas/installer/">Installer</a></li>
+
+    <li><a href="/bascule/premiers-pas/premier-site/">Un premier site</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/tutoriel/">Tutoriel</a>
+<ul>
+
+    <li><a href="/bascule/tutoriel/site-minimal/">Le plus petit site possible</a></li>
+
+    <li><a href="/bascule/tutoriel/pages/">Écrire des pages</a></li>
+
+    <li><a href="/bascule/tutoriel/templates-communs/">Mettre les templates en commun</a></li>
+
+    <li><a href="/bascule/tutoriel/champs-et-listes/">Des champs, des listes, des thèmes</a></li>
+
+    <li><a href="/bascule/tutoriel/administration/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/tutoriel/mise-en-ligne/">Préparer la mise en ligne</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/demarrer/">Démarrer un projet</a>
+<ul>
+
+    <li><a href="/bascule/demarrer/point-de-depart/">Choisir un point de départ</a></li>
+
+    <li><a href="/bascule/demarrer/organiser/">Organiser le contenu</a></li>
+
+    <li><a href="/bascule/demarrer/regler/">Régler le site</a></li>
+
+    <li><a href="/bascule/demarrer/git/">Utiliser Git</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/contenu/">Écrire le contenu</a>
+<ul>
+
+    <li><a href="/bascule/contenu/pages/">Écrire une page</a></li>
+
+    <li><a href="/bascule/contenu/markdown/">Mettre en forme</a></li>
+
+    <li><a href="/bascule/contenu/liens/">Faire des liens</a></li>
+
+    <li><a href="/bascule/contenu/images/">Images</a></li>
+
+    <li><a href="/bascule/contenu/listes/">Ordre, listes et thèmes</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/templates/">Écrire les templates</a>
+<ul>
+
+    <li><a href="/bascule/templates/fonctionnement/">Comment un template est choisi</a></li>
+
+    <li><a href="/bascule/templates/heritage/">Héritage et fragments</a></li>
+
+    <li><a href="/bascule/templates/menus-et-listes/">Menus et listes</a></li>
+
+    <li><a href="/bascule/templates/style/">Le style</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/administration/">Confier l&#39;édition</a>
+<ul>
+
+    <li><a href="/bascule/administration/ouvrir/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/administration/editer/">Écrire dans l&#39;éditeur</a></li>
+
+    <li><a href="/bascule/administration/formulaires/">Préparer les formulaires</a></li>
+
+    <li><a href="/bascule/administration/images/">Gérer les images</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/mise-en-ligne/">Mettre en ligne</a>
+<ul>
+
+    <li><a href="/bascule/mise-en-ligne/publier/">Publier</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/hebergement-statique/">Héberger les fichiers</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/serveur/">Installer l&#39;administration sur un serveur</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/faire-evoluer/">Faire évoluer un site</a>
+<ul>
+
+    <li><a href="/bascule/faire-evoluer/lire-un-site/">Lire un site existant</a></li>
+
+    <li><a href="/bascule/faire-evoluer/modifier-les-templates/">Modifier les templates</a></li>
+
+    <li><a href="/bascule/faire-evoluer/deplacer/">Déplacer du contenu</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/maintenance/">Maintenir</a>
+<ul>
+
+    <li><a href="/bascule/maintenance/verifier/">Vérifier un site</a></li>
+
+    <li><a href="/bascule/maintenance/historique/" aria-current="page">L&#39;historique</a></li>
+
+    <li><a href="/bascule/maintenance/sauvegarder/">Sauvegarder</a></li>
+
+    <li><a href="/bascule/maintenance/mettre-a-jour/">Mettre Bascule à jour</a></li>
+
+    <li><a href="/bascule/maintenance/depanner/">Dépanner</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/reference/">Référence</a>
+<ul>
+
+    <li><a href="/bascule/reference/commandes/">Commandes</a></li>
+
+    <li><a href="/bascule/reference/site-toml/">site.toml</a></li>
+
+    <li><a href="/bascule/reference/champs/">Champs</a></li>
+
+    <li><a href="/bascule/reference/schema-toml/">_schema.toml</a></li>
+
+    <li><a href="/bascule/reference/markdown/">Markdown</a></li>
+
+    <li><a href="/bascule/reference/variables/">Variables des templates</a></li>
+
+    <li><a href="/bascule/reference/filtres/">Filtres et instructions</a></li>
+
+    <li><a href="/bascule/reference/fichiers/">Fichiers et dossiers</a></li>
+
+    <li><a href="/bascule/reference/limites/">Limites</a></li>
+
+</ul>
+
+        </nav>
+        <main>
+
+<p class="chemin">
+    <a href="/bascule/">Accueil</a>
+
+    / <a href="/bascule/maintenance/">Maintenir</a>
+</p>
+
+<article>
+    <h1>L&#39;historique</h1>
+
+    <p>Bascule garde des snapshots : l'état complet du site à un moment donné. Ils sont dans <code>.bascule/snapshots.db</code>, une base SQLite où seuls les fichiers modifiés prennent de la place.</p>
+<p>Un snapshot contient <code>site.toml</code>, <code>content/</code>, <code>medias/</code>, <code>templates/</code>, <code>css/</code>, <code>static/</code> et <code>racine/</code>. Il ne contient ni <code>public/</code>, qu'on peut reconstruire, ni les comptes, pour qu'une restauration ne ramène pas un ancien mot de passe. Les fichiers de plus de 200 Mo et les liens symboliques sont laissés de côté.</p>
+<h2 id="quand-ils-sont-pris">Quand ils sont pris</h2>
+<p>Quand <code>bascule serve</code> tourne :</p>
+<ul>
+<li>deux minutes après une modification, ou quinze minutes au plus si elles s'enchaînent ;</li>
+<li>toutes les dix minutes, si des fichiers ont changé en dehors de l'administration ;</li>
+<li>avant chaque publication depuis l'administration, avant et après chaque restauration.</li>
+</ul>
+<p>Si rien n'a changé, rien n'est ajouté. Sans serveur, c'est à vous de le demander :</p>
+<pre><code class="language-bash">bascule snapshot --name &quot;avant refonte&quot;
+</code></pre>
+<p>Donner un nom n'est pas obligatoire, mais un snapshot nommé n'est jamais effacé.</p>
+<p>Le build en ligne de commande ne prend pas de snapshot.</p>
+<h2 id="chercher-une-version">Chercher une version</h2>
+<pre><code class="language-bash">bascule snapshot list
+bascule snapshot list --file content/journal/freins.md
+</code></pre>
+<p>La deuxième forme ne montre que les snapshots où ce fichier a changé. Dans l'administration, « Historique » donne la même liste, avec le contenu des pages.</p>
+<h2 id="restaurer">Restaurer</h2>
+<pre><code class="language-bash">bascule restore --file content/journal/freins.md 12
+bascule restore 12
+</code></pre>
+<p><code>12</code> est le numéro du snapshot. Les options se placent avant lui. La première commande remet un fichier, la seconde tout le site : les fichiers ajoutés depuis sont alors supprimés.</p>
+<p>L'état d'avant est enregistré d'abord, donc une restauration s'annule de la même façon. Il faut ensuite publier pour que le site public change.</p>
+<p>On peut lancer ces commandes pendant que le serveur tourne. Évitez de restaurer pendant que quelqu'un écrit : une page enregistrée au même instant serait écrasée.</p>
+<h2 id="combien-de-temps">Combien de temps</h2>
+<p>Les snapshots de plus de 30 jours sont effacés, sauf ceux qui ont un nom et le plus récent des anciens. Pour changer cette durée :</p>
+<pre><code class="language-toml">[snapshots]
+keep_days = 90
+</code></pre>
+<p><code>0</code> garde tout.</p>
+<p>L'historique est sur le même disque que le site. Il protège d'une erreur, pas d'une panne : il faut aussi <a href="/bascule/maintenance/sauvegarder/">sauvegarder</a>.</p>
+
+</article>
+
+<nav class="voisines" aria-label="Pages voisines">
+
+    <a href="/bascule/maintenance/verifier/"><span>Page précédente</span>Vérifier un site</a>
+    <a class="suivante" href="/bascule/maintenance/sauvegarder/"><span>Page suivante</span>Sauvegarder</a>
+
+</nav>
+
+            <footer class="pied">Documentation sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, site construit avec Bascule. <a href="https://github.com/etic4/bascule">Code source</a></footer>
+        </main>
+
+<nav class="sommaire" aria-label="Sur cette page" hidden></nav>
+<script src="/bascule/static/sommaire.js" defer></script>
+
+    </div>
+</body>
+</html>

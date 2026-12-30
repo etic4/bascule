@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Écrire une page — Bascule</title>
+    <meta name="description" content="Une page est un fichier .md dans le dossier d&#39;une section.
++++
+title = &quot;Régler ses freins&quot;
+date = &quot;2026-03-14&quot;
+weight = 20
+niveau = &quot;facile&quot;
++++
+
+Le texte comme…">
+    <link rel="stylesheet" href="/bascule/css/style.css">
+</head>
+<body>
+    <header class="entete">
+        <a href="/bascule/">Bascule</a>
+
+        <button type="button" popovertarget="menu">Menu</button>
+    </header>
+    <div class="cadre">
+        <nav id="menu" class="menu" popover aria-label="Documentation">
+
+<a class="section" href="/bascule/premiers-pas/">Premiers pas</a>
+<ul>
+
+    <li><a href="/bascule/premiers-pas/comprendre/">Comprendre</a></li>
+
+    <li><a href="/bascule/premiers-pas/installer/">Installer</a></li>
+
+    <li><a href="/bascule/premiers-pas/premier-site/">Un premier site</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/tutoriel/">Tutoriel</a>
+<ul>
+
+    <li><a href="/bascule/tutoriel/site-minimal/">Le plus petit site possible</a></li>
+
+    <li><a href="/bascule/tutoriel/pages/">Écrire des pages</a></li>
+
+    <li><a href="/bascule/tutoriel/templates-communs/">Mettre les templates en commun</a></li>
+
+    <li><a href="/bascule/tutoriel/champs-et-listes/">Des champs, des listes, des thèmes</a></li>
+
+    <li><a href="/bascule/tutoriel/administration/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/tutoriel/mise-en-ligne/">Préparer la mise en ligne</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/demarrer/">Démarrer un projet</a>
+<ul>
+
+    <li><a href="/bascule/demarrer/point-de-depart/">Choisir un point de départ</a></li>
+
+    <li><a href="/bascule/demarrer/organiser/">Organiser le contenu</a></li>
+
+    <li><a href="/bascule/demarrer/regler/">Régler le site</a></li>
+
+    <li><a href="/bascule/demarrer/git/">Utiliser Git</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/contenu/">Écrire le contenu</a>
+<ul>
+
+    <li><a href="/bascule/contenu/pages/" aria-current="page">Écrire une page</a></li>
+
+    <li><a href="/bascule/contenu/markdown/">Mettre en forme</a></li>
+
+    <li><a href="/bascule/contenu/liens/">Faire des liens</a></li>
+
+    <li><a href="/bascule/contenu/images/">Images</a></li>
+
+    <li><a href="/bascule/contenu/listes/">Ordre, listes et thèmes</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/templates/">Écrire les templates</a>
+<ul>
+
+    <li><a href="/bascule/templates/fonctionnement/">Comment un template est choisi</a></li>
+
+    <li><a href="/bascule/templates/heritage/">Héritage et fragments</a></li>
+
+    <li><a href="/bascule/templates/menus-et-listes/">Menus et listes</a></li>
+
+    <li><a href="/bascule/templates/style/">Le style</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/administration/">Confier l&#39;édition</a>
+<ul>
+
+    <li><a href="/bascule/administration/ouvrir/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/administration/editer/">Écrire dans l&#39;éditeur</a></li>
+
+    <li><a href="/bascule/administration/formulaires/">Préparer les formulaires</a></li>
+
+    <li><a href="/bascule/administration/images/">Gérer les images</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/mise-en-ligne/">Mettre en ligne</a>
+<ul>
+
+    <li><a href="/bascule/mise-en-ligne/publier/">Publier</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/hebergement-statique/">Héberger les fichiers</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/serveur/">Installer l&#39;administration sur un serveur</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/faire-evoluer/">Faire évoluer un site</a>
+<ul>
+
+    <li><a href="/bascule/faire-evoluer/lire-un-site/">Lire un site existant</a></li>
+
+    <li><a href="/bascule/faire-evoluer/modifier-les-templates/">Modifier les templates</a></li>
+
+    <li><a href="/bascule/faire-evoluer/deplacer/">Déplacer du contenu</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/maintenance/">Maintenir</a>
+<ul>
+
+    <li><a href="/bascule/maintenance/verifier/">Vérifier un site</a></li>
+
+    <li><a href="/bascule/maintenance/historique/">L&#39;historique</a></li>
+
+    <li><a href="/bascule/maintenance/sauvegarder/">Sauvegarder</a></li>
+
+    <li><a href="/bascule/maintenance/mettre-a-jour/">Mettre Bascule à jour</a></li>
+
+    <li><a href="/bascule/maintenance/depanner/">Dépanner</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/reference/">Référence</a>
+<ul>
+
+    <li><a href="/bascule/reference/commandes/">Commandes</a></li>
+
+    <li><a href="/bascule/reference/site-toml/">site.toml</a></li>
+
+    <li><a href="/bascule/reference/champs/">Champs</a></li>
+
+    <li><a href="/bascule/reference/schema-toml/">_schema.toml</a></li>
+
+    <li><a href="/bascule/reference/markdown/">Markdown</a></li>
+
+    <li><a href="/bascule/reference/variables/">Variables des templates</a></li>
+
+    <li><a href="/bascule/reference/filtres/">Filtres et instructions</a></li>
+
+    <li><a href="/bascule/reference/fichiers/">Fichiers et dossiers</a></li>
+
+    <li><a href="/bascule/reference/limites/">Limites</a></li>
+
+</ul>
+
+        </nav>
+        <main>
+
+<p class="chemin">
+    <a href="/bascule/">Accueil</a>
+
+    / <a href="/bascule/contenu/">Écrire le contenu</a>
+</p>
+
+<article>
+    <h1>Écrire une page</h1>
+
+    <p>Une page est un fichier <code>.md</code> dans le dossier d'une section.</p>
+<pre><code class="language-markdown">+++
+title = &quot;Régler ses freins&quot;
+date = &quot;2026-03-14&quot;
+weight = 20
+niveau = &quot;facile&quot;
++++
+
+Le texte commence ici.
+</code></pre>
+<h2 id="les-champs">Les champs</h2>
+<p>Entre les lignes <code>+++</code>, chaque ligne est un champ en TOML. Cinq formes suffisent presque toujours :</p>
+<pre><code class="language-toml">title = &quot;Un texte, entre guillemets&quot;
+duree = 20
+draft = true
+tags = [&quot;une&quot;, &quot;liste&quot;]
+date = &quot;2026-03-14&quot;
+</code></pre>
+<p>Bascule en connaît <a href="/bascule/reference/champs/">quelques-uns</a>, comme <code>title</code>, <code>weight</code> ou <code>draft</code>. Les autres sont à vous : un template lit <code>niveau</code> avec <code>page.niveau</code>.</p>
+<p>Les erreurs courantes sont des erreurs de type. <code>weight = &quot;20&quot;</code>, avec des guillemets, est un texte : l'ordre serait ignoré. <code>validate</code> le signale.</p>
+<p>Écrivez les dates entre guillemets, <code>&quot;2026-03-14&quot;</code>. TOML a aussi un type pour les dates, sans guillemets, que Bascule accepte, mais l'administration écrit des textes, et mélanger les deux complique les templates.</p>
+<h2 id="le-titre">Le titre</h2>
+<p><code>title</code> est affiché par le template, en général dans un <code>&lt;h1&gt;</code>. Dans le texte, commencez donc au deuxième niveau, <code>##</code>. Sans <code>title</code>, c'est le nom du fichier qui s'affiche.</p>
+<h2 id="le-texte-dune-section">Le texte d'une section</h2>
+<p><code>_index.md</code> s'écrit de la même façon et donne le titre et l'introduction de la section. L'accueil est <code>content/_index.md</code>.</p>
+<h2 id="ne-pas-publier-tout-de-suite">Ne pas publier tout de suite</h2>
+<p>Avec <code>draft = true</code>, une page n'est ni publiée, ni listée, ni mise dans le flux. L'administration continue de l'afficher, aperçu compris.</p>
+<p>Une section n'a pas de brouillon : pour la préparer en silence, mettez <code>draft</code> dans chacune de ses pages, ou gardez son dossier hors de <code>content/</code>.</p>
+<p>Il n'y a pas de publication programmée. Une date future ne retarde rien, contrairement à Hugo.</p>
+<h2 id="afficher-un-meme-texte-a-deux-endroits">Afficher un même texte à deux endroits</h2>
+<p><code>content_source</code> remplace le texte d'une page par celui d'une autre :</p>
+<pre><code class="language-markdown">+++
+title = &quot;Contact&quot;
+content_source = &quot;a-propos&quot;
++++
+</code></pre>
+<p>La valeur est le chemin dans <code>content/</code>, sans extension : <code>a-propos</code> pour une section, <code>journal/freins</code> pour une page, <code>_index</code> pour l'accueil. Seul le texte est repris, pas les champs.</p>
+
+</article>
+
+<nav class="voisines" aria-label="Pages voisines">
+
+    <a class="suivante" href="/bascule/contenu/markdown/"><span>Page suivante</span>Mettre en forme</a>
+
+</nav>
+
+            <footer class="pied">Documentation sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, site construit avec Bascule. <a href="https://github.com/etic4/bascule">Code source</a></footer>
+        </main>
+
+<nav class="sommaire" aria-label="Sur cette page" hidden></nav>
+<script src="/bascule/static/sommaire.js" defer></script>
+
+    </div>
+</body>
+</html>

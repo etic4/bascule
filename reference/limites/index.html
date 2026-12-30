@@ -1,0 +1,331 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Limites — Bascule</title>
+    <meta name="description" content="Ce que Bascule ne fait pas, et ce qu&#39;on peut faire à la place. Mieux vaut le savoir avant de commencer.
+Construction
+
+Absent
+À la place
+
+Rechargement autom…">
+    <link rel="stylesheet" href="/bascule/css/style.css">
+</head>
+<body>
+    <header class="entete">
+        <a href="/bascule/">Bascule</a>
+
+        <button type="button" popovertarget="menu">Menu</button>
+    </header>
+    <div class="cadre">
+        <nav id="menu" class="menu" popover aria-label="Documentation">
+
+<a class="section" href="/bascule/premiers-pas/">Premiers pas</a>
+<ul>
+
+    <li><a href="/bascule/premiers-pas/comprendre/">Comprendre</a></li>
+
+    <li><a href="/bascule/premiers-pas/installer/">Installer</a></li>
+
+    <li><a href="/bascule/premiers-pas/premier-site/">Un premier site</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/tutoriel/">Tutoriel</a>
+<ul>
+
+    <li><a href="/bascule/tutoriel/site-minimal/">Le plus petit site possible</a></li>
+
+    <li><a href="/bascule/tutoriel/pages/">Écrire des pages</a></li>
+
+    <li><a href="/bascule/tutoriel/templates-communs/">Mettre les templates en commun</a></li>
+
+    <li><a href="/bascule/tutoriel/champs-et-listes/">Des champs, des listes, des thèmes</a></li>
+
+    <li><a href="/bascule/tutoriel/administration/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/tutoriel/mise-en-ligne/">Préparer la mise en ligne</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/demarrer/">Démarrer un projet</a>
+<ul>
+
+    <li><a href="/bascule/demarrer/point-de-depart/">Choisir un point de départ</a></li>
+
+    <li><a href="/bascule/demarrer/organiser/">Organiser le contenu</a></li>
+
+    <li><a href="/bascule/demarrer/regler/">Régler le site</a></li>
+
+    <li><a href="/bascule/demarrer/git/">Utiliser Git</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/contenu/">Écrire le contenu</a>
+<ul>
+
+    <li><a href="/bascule/contenu/pages/">Écrire une page</a></li>
+
+    <li><a href="/bascule/contenu/markdown/">Mettre en forme</a></li>
+
+    <li><a href="/bascule/contenu/liens/">Faire des liens</a></li>
+
+    <li><a href="/bascule/contenu/images/">Images</a></li>
+
+    <li><a href="/bascule/contenu/listes/">Ordre, listes et thèmes</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/templates/">Écrire les templates</a>
+<ul>
+
+    <li><a href="/bascule/templates/fonctionnement/">Comment un template est choisi</a></li>
+
+    <li><a href="/bascule/templates/heritage/">Héritage et fragments</a></li>
+
+    <li><a href="/bascule/templates/menus-et-listes/">Menus et listes</a></li>
+
+    <li><a href="/bascule/templates/style/">Le style</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/administration/">Confier l&#39;édition</a>
+<ul>
+
+    <li><a href="/bascule/administration/ouvrir/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/administration/editer/">Écrire dans l&#39;éditeur</a></li>
+
+    <li><a href="/bascule/administration/formulaires/">Préparer les formulaires</a></li>
+
+    <li><a href="/bascule/administration/images/">Gérer les images</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/mise-en-ligne/">Mettre en ligne</a>
+<ul>
+
+    <li><a href="/bascule/mise-en-ligne/publier/">Publier</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/hebergement-statique/">Héberger les fichiers</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/serveur/">Installer l&#39;administration sur un serveur</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/faire-evoluer/">Faire évoluer un site</a>
+<ul>
+
+    <li><a href="/bascule/faire-evoluer/lire-un-site/">Lire un site existant</a></li>
+
+    <li><a href="/bascule/faire-evoluer/modifier-les-templates/">Modifier les templates</a></li>
+
+    <li><a href="/bascule/faire-evoluer/deplacer/">Déplacer du contenu</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/maintenance/">Maintenir</a>
+<ul>
+
+    <li><a href="/bascule/maintenance/verifier/">Vérifier un site</a></li>
+
+    <li><a href="/bascule/maintenance/historique/">L&#39;historique</a></li>
+
+    <li><a href="/bascule/maintenance/sauvegarder/">Sauvegarder</a></li>
+
+    <li><a href="/bascule/maintenance/mettre-a-jour/">Mettre Bascule à jour</a></li>
+
+    <li><a href="/bascule/maintenance/depanner/">Dépanner</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/reference/">Référence</a>
+<ul>
+
+    <li><a href="/bascule/reference/commandes/">Commandes</a></li>
+
+    <li><a href="/bascule/reference/site-toml/">site.toml</a></li>
+
+    <li><a href="/bascule/reference/champs/">Champs</a></li>
+
+    <li><a href="/bascule/reference/schema-toml/">_schema.toml</a></li>
+
+    <li><a href="/bascule/reference/markdown/">Markdown</a></li>
+
+    <li><a href="/bascule/reference/variables/">Variables des templates</a></li>
+
+    <li><a href="/bascule/reference/filtres/">Filtres et instructions</a></li>
+
+    <li><a href="/bascule/reference/fichiers/">Fichiers et dossiers</a></li>
+
+    <li><a href="/bascule/reference/limites/" aria-current="page">Limites</a></li>
+
+</ul>
+
+        </nav>
+        <main>
+
+<p class="chemin">
+    <a href="/bascule/">Accueil</a>
+
+    / <a href="/bascule/reference/">Référence</a>
+</p>
+
+<article>
+    <h1>Limites</h1>
+
+    <p>Ce que Bascule ne fait pas, et ce qu'on peut faire à la place. Mieux vaut le savoir avant de commencer.</p>
+<h2 id="construction">Construction</h2>
+<table>
+<thead>
+<tr>
+<th>Absent</th>
+<th>À la place</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rechargement automatique du navigateur</td>
+<td>l'aperçu de l'administration, ou un outil comme <code>entr</code> : voir <a href="/bascule/templates/style/">Le style</a></td>
+</tr>
+<tr>
+<td>Construction partielle</td>
+<td>tout est refait à chaque fois, ce qui convient à quelques centaines de pages</td>
+</tr>
+<tr>
+<td>Sass, minification, empreintes</td>
+<td>un outil lancé avant <code>bascule build</code></td>
+</tr>
+<tr>
+<td>Redirections, <code>aliases</code></td>
+<td>le serveur web, ou un fichier <code>racine/_redirects</code> si l'hébergeur le lit : voir <a href="/bascule/faire-evoluer/deplacer/">Déplacer du contenu</a></td>
+</tr>
+<tr>
+<td>Publication programmée</td>
+<td><code>draft</code>, puis une publication à la main</td>
+</tr>
+</tbody>
+</table>
+<h2 id="contenu">Contenu</h2>
+<table>
+<thead>
+<tr>
+<th>Absent</th>
+<th>À la place</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Taxonomies</td>
+<td><code>tags</code>, et une page qui les regroupe</td>
+</tr>
+<tr>
+<td>Plusieurs langues</td>
+<td>un site par langue</td>
+</tr>
+<tr>
+<td>Shortcodes</td>
+<td>un bloc stylé, ou un champ lu par le template</td>
+</tr>
+<tr>
+<td>HTML dans les textes</td>
+<td>un template</td>
+</tr>
+<tr>
+<td>Fichiers de données (<code>data/</code>)</td>
+<td>des champs</td>
+</tr>
+<tr>
+<td>Notes de bas de page, coloration du code</td>
+<td>un script dans le template pour la seconde</td>
+</tr>
+<tr>
+<td>Recherche</td>
+<td>un outil comme <a href="https://pagefind.app" target="_blank" rel="noopener">Pagefind</a>, lancé sur <code>public/</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="templates">Templates</h2>
+<table>
+<thead>
+<tr>
+<th>Absent</th>
+<th>À la place</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Thèmes installables</td>
+<td>les <a href="/bascule/demarrer/point-de-depart/">exemples</a>, à copier et modifier</td>
+</tr>
+<tr>
+<td>Choix du template dans une page</td>
+<td>une section, ou une condition sur un champ</td>
+</tr>
+<tr>
+<td>Filtres personnels</td>
+<td>modifier le code de Bascule</td>
+</tr>
+</tbody>
+</table>
+<h2 id="administration">Administration</h2>
+<table>
+<thead>
+<tr>
+<th>Absent</th>
+<th>À la place</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Être servie dans un sous-dossier du domaine</td>
+<td>un domaine ou un sous-domaine ; le site publié, lui, peut l'être</td>
+</tr>
+<tr>
+<td>Plusieurs personnes en même temps</td>
+<td>une session à la fois</td>
+</tr>
+<tr>
+<td>Déplacer ou renommer une page</td>
+<td>le faire dans les fichiers</td>
+</tr>
+<tr>
+<td>Sous-sections au-delà du deuxième niveau</td>
+<td>les modifier dans les fichiers</td>
+</tr>
+<tr>
+<td>Modifier les templates et les réglages</td>
+<td>le faire dans les fichiers</td>
+</tr>
+<tr>
+<td>Relecture avant publication</td>
+<td><code>draft</code>, et une convention entre vous</td>
+</tr>
+<tr>
+<td>Récupération du mot de passe</td>
+<td>un autre administrateur, ou <code>create-admin</code></td>
+</tr>
+</tbody>
+</table>
+<p>Si plusieurs de ces points sont des besoins, regardez Hugo ou Zola pour la construction, Decap CMS pour l'édition au-dessus de Git, ou un CMS classique pour une équipe.</p>
+
+</article>
+
+<nav class="voisines" aria-label="Pages voisines">
+
+    <a href="/bascule/reference/fichiers/"><span>Page précédente</span>Fichiers et dossiers</a>
+
+</nav>
+
+            <footer class="pied">Documentation sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, site construit avec Bascule. <a href="https://github.com/etic4/bascule">Code source</a></footer>
+        </main>
+
+<nav class="sommaire" aria-label="Sur cette page" hidden></nav>
+<script src="/bascule/static/sommaire.js" defer></script>
+
+    </div>
+</body>
+</html>

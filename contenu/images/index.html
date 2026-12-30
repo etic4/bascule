@@ -1,0 +1,246 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Images — Bascule</title>
+    <meta name="description" content="Les images vont dans medias/, à la racine du projet, à côté de content/. Ce dossier est copié dans public/medias/.
+Dans un texte
+![Un patin usé, rainures dispar…">
+    <link rel="stylesheet" href="/bascule/css/style.css">
+</head>
+<body>
+    <header class="entete">
+        <a href="/bascule/">Bascule</a>
+
+        <button type="button" popovertarget="menu">Menu</button>
+    </header>
+    <div class="cadre">
+        <nav id="menu" class="menu" popover aria-label="Documentation">
+
+<a class="section" href="/bascule/premiers-pas/">Premiers pas</a>
+<ul>
+
+    <li><a href="/bascule/premiers-pas/comprendre/">Comprendre</a></li>
+
+    <li><a href="/bascule/premiers-pas/installer/">Installer</a></li>
+
+    <li><a href="/bascule/premiers-pas/premier-site/">Un premier site</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/tutoriel/">Tutoriel</a>
+<ul>
+
+    <li><a href="/bascule/tutoriel/site-minimal/">Le plus petit site possible</a></li>
+
+    <li><a href="/bascule/tutoriel/pages/">Écrire des pages</a></li>
+
+    <li><a href="/bascule/tutoriel/templates-communs/">Mettre les templates en commun</a></li>
+
+    <li><a href="/bascule/tutoriel/champs-et-listes/">Des champs, des listes, des thèmes</a></li>
+
+    <li><a href="/bascule/tutoriel/administration/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/tutoriel/mise-en-ligne/">Préparer la mise en ligne</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/demarrer/">Démarrer un projet</a>
+<ul>
+
+    <li><a href="/bascule/demarrer/point-de-depart/">Choisir un point de départ</a></li>
+
+    <li><a href="/bascule/demarrer/organiser/">Organiser le contenu</a></li>
+
+    <li><a href="/bascule/demarrer/regler/">Régler le site</a></li>
+
+    <li><a href="/bascule/demarrer/git/">Utiliser Git</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/contenu/">Écrire le contenu</a>
+<ul>
+
+    <li><a href="/bascule/contenu/pages/">Écrire une page</a></li>
+
+    <li><a href="/bascule/contenu/markdown/">Mettre en forme</a></li>
+
+    <li><a href="/bascule/contenu/liens/">Faire des liens</a></li>
+
+    <li><a href="/bascule/contenu/images/" aria-current="page">Images</a></li>
+
+    <li><a href="/bascule/contenu/listes/">Ordre, listes et thèmes</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/templates/">Écrire les templates</a>
+<ul>
+
+    <li><a href="/bascule/templates/fonctionnement/">Comment un template est choisi</a></li>
+
+    <li><a href="/bascule/templates/heritage/">Héritage et fragments</a></li>
+
+    <li><a href="/bascule/templates/menus-et-listes/">Menus et listes</a></li>
+
+    <li><a href="/bascule/templates/style/">Le style</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/administration/">Confier l&#39;édition</a>
+<ul>
+
+    <li><a href="/bascule/administration/ouvrir/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/administration/editer/">Écrire dans l&#39;éditeur</a></li>
+
+    <li><a href="/bascule/administration/formulaires/">Préparer les formulaires</a></li>
+
+    <li><a href="/bascule/administration/images/">Gérer les images</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/mise-en-ligne/">Mettre en ligne</a>
+<ul>
+
+    <li><a href="/bascule/mise-en-ligne/publier/">Publier</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/hebergement-statique/">Héberger les fichiers</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/serveur/">Installer l&#39;administration sur un serveur</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/faire-evoluer/">Faire évoluer un site</a>
+<ul>
+
+    <li><a href="/bascule/faire-evoluer/lire-un-site/">Lire un site existant</a></li>
+
+    <li><a href="/bascule/faire-evoluer/modifier-les-templates/">Modifier les templates</a></li>
+
+    <li><a href="/bascule/faire-evoluer/deplacer/">Déplacer du contenu</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/maintenance/">Maintenir</a>
+<ul>
+
+    <li><a href="/bascule/maintenance/verifier/">Vérifier un site</a></li>
+
+    <li><a href="/bascule/maintenance/historique/">L&#39;historique</a></li>
+
+    <li><a href="/bascule/maintenance/sauvegarder/">Sauvegarder</a></li>
+
+    <li><a href="/bascule/maintenance/mettre-a-jour/">Mettre Bascule à jour</a></li>
+
+    <li><a href="/bascule/maintenance/depanner/">Dépanner</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/reference/">Référence</a>
+<ul>
+
+    <li><a href="/bascule/reference/commandes/">Commandes</a></li>
+
+    <li><a href="/bascule/reference/site-toml/">site.toml</a></li>
+
+    <li><a href="/bascule/reference/champs/">Champs</a></li>
+
+    <li><a href="/bascule/reference/schema-toml/">_schema.toml</a></li>
+
+    <li><a href="/bascule/reference/markdown/">Markdown</a></li>
+
+    <li><a href="/bascule/reference/variables/">Variables des templates</a></li>
+
+    <li><a href="/bascule/reference/filtres/">Filtres et instructions</a></li>
+
+    <li><a href="/bascule/reference/fichiers/">Fichiers et dossiers</a></li>
+
+    <li><a href="/bascule/reference/limites/">Limites</a></li>
+
+</ul>
+
+        </nav>
+        <main>
+
+<p class="chemin">
+    <a href="/bascule/">Accueil</a>
+
+    / <a href="/bascule/contenu/">Écrire le contenu</a>
+</p>
+
+<article>
+    <h1>Images</h1>
+
+    <p>Les images vont dans <code>medias/</code>, à la racine du projet, à côté de <code>content/</code>. Ce dossier est copié dans <code>public/medias/</code>.</p>
+<h2 id="dans-un-texte">Dans un texte</h2>
+<pre><code class="language-markdown">![Un patin usé, rainures disparues](/medias/patin.jpg)
+</code></pre>
+<p>L'adresse commence par <code>/medias/</code>. Le texte entre crochets remplace l'image pour les personnes qui ne la voient pas : décrivez ce qu'elle apporte, ou laissez-le vide si elle est décorative.</p>
+<p>On peut préciser une largeur et un alignement :</p>
+<pre><code class="language-markdown">![Un patin usé](/medias/patin.jpg){width=&quot;300px&quot; align=&quot;center&quot;}
+</code></pre>
+<p>La largeur a besoin d'une unité (<code>px</code>, <code>%</code>, <code>rem</code>). <code>width=&quot;300&quot;</code> n'a pas d'effet, et <code>validate</code> le dit.</p>
+<h2 id="dans-un-champ">Dans un champ</h2>
+<p>Pour une image toujours placée au même endroit, comme l'illustration d'un article, préférez un champ : le template décide alors de sa taille et de sa position.</p>
+<pre><code class="language-toml">image = &quot;patin.jpg&quot;
+</code></pre>
+<pre><code class="language-html">{% if page.image %}&lt;img src=&quot;{{ page.image|media_url }}&quot; alt=&quot;&quot;&gt;{% endif %}
+</code></pre>
+<p>Dans un champ, on écrit le nom seul : le filtre <code>media_url</code> ajoute <code>/medias/</code>.</p>
+<h2 id="ce-que-bascule-fabrique">Ce que Bascule fabrique</h2>
+<p>Au build, chaque image JPEG ou PNG posée directement dans <code>medias/</code> donne des copies plus petites :</p>
+<table>
+<thead>
+<tr>
+<th>Fichier</th>
+<th>Contenu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patin.jpg</code></td>
+<td>l'original</td>
+</tr>
+<tr>
+<td><code>patin-320w.jpg</code>, <code>patin-640w.jpg</code>, <code>patin-1024w.jpg</code></td>
+<td>réductions, seulement si l'original est plus large</td>
+</tr>
+<tr>
+<td><code>patin-thumb.jpg</code></td>
+<td>miniature carrée de 150 pixels, recadrée au centre</td>
+</tr>
+</tbody>
+</table>
+<p>Les tailles se règlent dans <a href="/bascule/reference/site-toml/"><code>site.toml</code></a>. Ces copies n'existent que dans <code>public/</code> : <code>medias/</code> ne contient que vos originaux.</p>
+<p>Une image dans un sous-dossier de <code>medias/</code>, ou d'un autre format (SVG, WebP, AVIF), est copiée sans réduction ni miniature.</p>
+<p>Le filtre <code>thumb_url</code> donne l'adresse de la miniature :</p>
+<pre><code class="language-html">&lt;img src=&quot;{{ p.image|thumb_url }}&quot; alt=&quot;&quot;&gt;
+</code></pre>
+<p>Les réductions ne sont pas utilisées d'elles-mêmes : c'est au template de les proposer au navigateur. Voir <a href="/bascule/templates/style/">Le style</a>.</p>
+<h2 id="poids">Poids</h2>
+<p>Un original de 6 Mo est publié tel quel si un texte l'affiche directement. Réduisez les photos avant de les ajouter, ou fixez une limite pour celles qui passent par l'administration :</p>
+<pre><code class="language-toml">[medias]
+max_original_width = 2000
+</code></pre>
+<p>Cette réduction a lieu à l'envoi et remplace l'original. Elle ne s'applique pas aux fichiers copiés à la main.</p>
+
+</article>
+
+<nav class="voisines" aria-label="Pages voisines">
+
+    <a href="/bascule/contenu/liens/"><span>Page précédente</span>Faire des liens</a>
+    <a class="suivante" href="/bascule/contenu/listes/"><span>Page suivante</span>Ordre, listes et thèmes</a>
+
+</nav>
+
+            <footer class="pied">Documentation sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, site construit avec Bascule. <a href="https://github.com/etic4/bascule">Code source</a></footer>
+        </main>
+
+<nav class="sommaire" aria-label="Sur cette page" hidden></nav>
+<script src="/bascule/static/sommaire.js" defer></script>
+
+    </div>
+</body>
+</html>

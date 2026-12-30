@@ -1,0 +1,306 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Comment un template est choisi — Bascule</title>
+    <meta name="description" content="La règle
+
+Pour afficher
+Bascule cherche
+puis, à défaut
+
+l&#39;accueil
+index.html
+
+la section journal
+journal.html
+section.html
+
+une page de la section journ…">
+    <link rel="stylesheet" href="/bascule/css/style.css">
+</head>
+<body>
+    <header class="entete">
+        <a href="/bascule/">Bascule</a>
+
+        <button type="button" popovertarget="menu">Menu</button>
+    </header>
+    <div class="cadre">
+        <nav id="menu" class="menu" popover aria-label="Documentation">
+
+<a class="section" href="/bascule/premiers-pas/">Premiers pas</a>
+<ul>
+
+    <li><a href="/bascule/premiers-pas/comprendre/">Comprendre</a></li>
+
+    <li><a href="/bascule/premiers-pas/installer/">Installer</a></li>
+
+    <li><a href="/bascule/premiers-pas/premier-site/">Un premier site</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/tutoriel/">Tutoriel</a>
+<ul>
+
+    <li><a href="/bascule/tutoriel/site-minimal/">Le plus petit site possible</a></li>
+
+    <li><a href="/bascule/tutoriel/pages/">Écrire des pages</a></li>
+
+    <li><a href="/bascule/tutoriel/templates-communs/">Mettre les templates en commun</a></li>
+
+    <li><a href="/bascule/tutoriel/champs-et-listes/">Des champs, des listes, des thèmes</a></li>
+
+    <li><a href="/bascule/tutoriel/administration/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/tutoriel/mise-en-ligne/">Préparer la mise en ligne</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/demarrer/">Démarrer un projet</a>
+<ul>
+
+    <li><a href="/bascule/demarrer/point-de-depart/">Choisir un point de départ</a></li>
+
+    <li><a href="/bascule/demarrer/organiser/">Organiser le contenu</a></li>
+
+    <li><a href="/bascule/demarrer/regler/">Régler le site</a></li>
+
+    <li><a href="/bascule/demarrer/git/">Utiliser Git</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/contenu/">Écrire le contenu</a>
+<ul>
+
+    <li><a href="/bascule/contenu/pages/">Écrire une page</a></li>
+
+    <li><a href="/bascule/contenu/markdown/">Mettre en forme</a></li>
+
+    <li><a href="/bascule/contenu/liens/">Faire des liens</a></li>
+
+    <li><a href="/bascule/contenu/images/">Images</a></li>
+
+    <li><a href="/bascule/contenu/listes/">Ordre, listes et thèmes</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/templates/">Écrire les templates</a>
+<ul>
+
+    <li><a href="/bascule/templates/fonctionnement/" aria-current="page">Comment un template est choisi</a></li>
+
+    <li><a href="/bascule/templates/heritage/">Héritage et fragments</a></li>
+
+    <li><a href="/bascule/templates/menus-et-listes/">Menus et listes</a></li>
+
+    <li><a href="/bascule/templates/style/">Le style</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/administration/">Confier l&#39;édition</a>
+<ul>
+
+    <li><a href="/bascule/administration/ouvrir/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/administration/editer/">Écrire dans l&#39;éditeur</a></li>
+
+    <li><a href="/bascule/administration/formulaires/">Préparer les formulaires</a></li>
+
+    <li><a href="/bascule/administration/images/">Gérer les images</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/mise-en-ligne/">Mettre en ligne</a>
+<ul>
+
+    <li><a href="/bascule/mise-en-ligne/publier/">Publier</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/hebergement-statique/">Héberger les fichiers</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/serveur/">Installer l&#39;administration sur un serveur</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/faire-evoluer/">Faire évoluer un site</a>
+<ul>
+
+    <li><a href="/bascule/faire-evoluer/lire-un-site/">Lire un site existant</a></li>
+
+    <li><a href="/bascule/faire-evoluer/modifier-les-templates/">Modifier les templates</a></li>
+
+    <li><a href="/bascule/faire-evoluer/deplacer/">Déplacer du contenu</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/maintenance/">Maintenir</a>
+<ul>
+
+    <li><a href="/bascule/maintenance/verifier/">Vérifier un site</a></li>
+
+    <li><a href="/bascule/maintenance/historique/">L&#39;historique</a></li>
+
+    <li><a href="/bascule/maintenance/sauvegarder/">Sauvegarder</a></li>
+
+    <li><a href="/bascule/maintenance/mettre-a-jour/">Mettre Bascule à jour</a></li>
+
+    <li><a href="/bascule/maintenance/depanner/">Dépanner</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/reference/">Référence</a>
+<ul>
+
+    <li><a href="/bascule/reference/commandes/">Commandes</a></li>
+
+    <li><a href="/bascule/reference/site-toml/">site.toml</a></li>
+
+    <li><a href="/bascule/reference/champs/">Champs</a></li>
+
+    <li><a href="/bascule/reference/schema-toml/">_schema.toml</a></li>
+
+    <li><a href="/bascule/reference/markdown/">Markdown</a></li>
+
+    <li><a href="/bascule/reference/variables/">Variables des templates</a></li>
+
+    <li><a href="/bascule/reference/filtres/">Filtres et instructions</a></li>
+
+    <li><a href="/bascule/reference/fichiers/">Fichiers et dossiers</a></li>
+
+    <li><a href="/bascule/reference/limites/">Limites</a></li>
+
+</ul>
+
+        </nav>
+        <main>
+
+<p class="chemin">
+    <a href="/bascule/">Accueil</a>
+
+    / <a href="/bascule/templates/">Écrire les templates</a>
+</p>
+
+<article>
+    <h1>Comment un template est choisi</h1>
+
+    <h2 id="la-regle">La règle</h2>
+<table>
+<thead>
+<tr>
+<th>Pour afficher</th>
+<th>Bascule cherche</th>
+<th>puis, à défaut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>l'accueil</td>
+<td><code>index.html</code></td>
+<td></td>
+</tr>
+<tr>
+<td>la section <code>journal</code></td>
+<td><code>journal.html</code></td>
+<td><code>section.html</code></td>
+</tr>
+<tr>
+<td>une page de la section <code>journal</code></td>
+<td><code>journal-page.html</code></td>
+<td><code>page.html</code></td>
+</tr>
+</tbody>
+</table>
+<p>Rien d'autre. Il n'y a pas de champ <code>template</code> à remplir dans une page, et l'ordre de recherche de Hugo, qui compte une douzaine d'étapes, tient ici en deux.</p>
+<p>On commence donc avec <code>index.html</code>, <code>section.html</code> et <code>page.html</code>, et on ajoute un template au nom d'une section quand elle doit être différente. Si une seule page doit l'être, testez un champ dans le template : <code>{% if page.large %}</code>.</p>
+<p>Le nom est celui du dossier qui contient la page. Pour <code>content/manuel/roues/</code>, c'est <code>roues.html</code>.</p>
+<h2 id="les-donnees-disponibles">Les données disponibles</h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th style="text-align:center">Accueil</th>
+<th style="text-align:center">Section</th>
+<th style="text-align:center">Page</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>site</code>, les réglages</td>
+<td style="text-align:center">oui</td>
+<td style="text-align:center">oui</td>
+<td style="text-align:center">oui</td>
+</tr>
+<tr>
+<td><code>nav.sections</code>, tout le contenu</td>
+<td style="text-align:center">oui</td>
+<td style="text-align:center">oui</td>
+<td style="text-align:center">oui</td>
+</tr>
+<tr>
+<td><code>page</code>, la page affichée</td>
+<td style="text-align:center">l'accueil</td>
+<td style="text-align:center"></td>
+<td style="text-align:center">oui</td>
+</tr>
+<tr>
+<td><code>section</code>, la section affichée</td>
+<td style="text-align:center"></td>
+<td style="text-align:center">oui</td>
+<td style="text-align:center">celle de la page</td>
+</tr>
+<tr>
+<td><code>paginator</code>, une partie de liste</td>
+<td style="text-align:center"></td>
+<td style="text-align:center">si <code>paginate_by</code></td>
+<td style="text-align:center"></td>
+</tr>
+</tbody>
+</table>
+<p>La <a href="/bascule/reference/variables/">référence</a> détaille chacune. Les champs que vous inventez s'y ajoutent : <code>page.niveau</code>, <code>section.couleur</code>.</p>
+<p><code>nav.sections</code> donne accès à tout le site, textes compris, depuis n'importe quel template. C'est par là que l'accueil affiche les derniers articles.</p>
+<h2 id="le-langage-en-deux-minutes">Le langage en deux minutes</h2>
+<p>Afficher, avec ou sans filtre :</p>
+<pre><code class="language-html">{{ page.title }}
+{{ page.title|upper }}
+{{ page.content|excerpt:150 }}
+</code></pre>
+<p>L'argument d'un filtre suit deux-points, sans parenthèses.</p>
+<p>Tester :</p>
+<pre><code class="language-html">{% if page.image %} … {% elif section.image %} … {% else %} … {% endif %}
+{% if section.name == &quot;journal&quot; and not page.draft %} … {% endif %}
+</code></pre>
+<p>Répéter :</p>
+<pre><code class="language-html">{% for p in section.pages %}
+    {{ forloop.Counter }}. {{ p.title }}
+{% empty %}
+    Rien pour l'instant.
+{% endfor %}
+</code></pre>
+<p>Commenter : <code>{# invisible dans le HTML #}</code>.</p>
+<h2 id="ce-qui-surprend">Ce qui surprend</h2>
+<p><strong>Le texte s'affiche avec ses balises.</strong> <code>page.content</code> et <code>section.content</code> contiennent du HTML et demandent <code>|safe</code>. N'ajoutez pas <code>safe</code> ailleurs : un titre avec <code>&lt;</code> ou <code>&amp;</code> casserait la page.</p>
+<p><strong>Un nom inconnu n'est pas une erreur.</strong> <code>{{ page.titel }}</code> n'affiche rien, sans prévenir. Quand une valeur manque, vérifiez d'abord l'orthographe.</p>
+<p><strong><code>forloop.Counter</code> prend une majuscule</strong>, comme <code>forloop.First</code> et <code>forloop.Last</code>. Écrit en minuscules, comme dans Django, il n'affiche rien.</p>
+<p><strong>Une variable modifiée dans une boucle garde son ancienne valeur dehors.</strong> <code>{% set %}</code> dans un <code>for</code> ne permet pas de compter ni d'accumuler.</p>
+<p><strong>Un nombre décimal s'affiche avec six décimales</strong> : <code>12.500000</code>. Écrivez <code>{{ page.prix|floatformat:2 }}</code>.</p>
+<p><strong>Un élément précis d'une liste</strong> s'écrit <code>section.pages.0</code>, pas <code>section.pages[0]</code>. Les crochets ne sont acceptés que dans une instruction, comme <code>{% with p=section.pages[0] %}</code>.</p>
+<p><strong>Un template illisible peut être remplacé en silence.</strong> Si <code>journal.html</code> contient une erreur de syntaxe, la section s'affiche avec <code>section.html</code>. Lisez la sortie du build, qui donne le fichier et la ligne.</p>
+
+</article>
+
+<nav class="voisines" aria-label="Pages voisines">
+
+    <a class="suivante" href="/bascule/templates/heritage/"><span>Page suivante</span>Héritage et fragments</a>
+
+</nav>
+
+            <footer class="pied">Documentation sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, site construit avec Bascule. <a href="https://github.com/etic4/bascule">Code source</a></footer>
+        </main>
+
+<nav class="sommaire" aria-label="Sur cette page" hidden></nav>
+<script src="/bascule/static/sommaire.js" defer></script>
+
+    </div>
+</body>
+</html>

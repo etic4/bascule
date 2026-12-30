@@ -1,0 +1,256 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Modifier les templates — Bascule</title>
+    <meta name="description" content="Un template s&#39;applique à toutes les pages d&#39;une section, dont certaines écrites il y a des années. Le risque n&#39;est pas de rater la page qu&#39;on regarde, mais cell…">
+    <link rel="stylesheet" href="/bascule/css/style.css">
+</head>
+<body>
+    <header class="entete">
+        <a href="/bascule/">Bascule</a>
+
+        <button type="button" popovertarget="menu">Menu</button>
+    </header>
+    <div class="cadre">
+        <nav id="menu" class="menu" popover aria-label="Documentation">
+
+<a class="section" href="/bascule/premiers-pas/">Premiers pas</a>
+<ul>
+
+    <li><a href="/bascule/premiers-pas/comprendre/">Comprendre</a></li>
+
+    <li><a href="/bascule/premiers-pas/installer/">Installer</a></li>
+
+    <li><a href="/bascule/premiers-pas/premier-site/">Un premier site</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/tutoriel/">Tutoriel</a>
+<ul>
+
+    <li><a href="/bascule/tutoriel/site-minimal/">Le plus petit site possible</a></li>
+
+    <li><a href="/bascule/tutoriel/pages/">Écrire des pages</a></li>
+
+    <li><a href="/bascule/tutoriel/templates-communs/">Mettre les templates en commun</a></li>
+
+    <li><a href="/bascule/tutoriel/champs-et-listes/">Des champs, des listes, des thèmes</a></li>
+
+    <li><a href="/bascule/tutoriel/administration/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/tutoriel/mise-en-ligne/">Préparer la mise en ligne</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/demarrer/">Démarrer un projet</a>
+<ul>
+
+    <li><a href="/bascule/demarrer/point-de-depart/">Choisir un point de départ</a></li>
+
+    <li><a href="/bascule/demarrer/organiser/">Organiser le contenu</a></li>
+
+    <li><a href="/bascule/demarrer/regler/">Régler le site</a></li>
+
+    <li><a href="/bascule/demarrer/git/">Utiliser Git</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/contenu/">Écrire le contenu</a>
+<ul>
+
+    <li><a href="/bascule/contenu/pages/">Écrire une page</a></li>
+
+    <li><a href="/bascule/contenu/markdown/">Mettre en forme</a></li>
+
+    <li><a href="/bascule/contenu/liens/">Faire des liens</a></li>
+
+    <li><a href="/bascule/contenu/images/">Images</a></li>
+
+    <li><a href="/bascule/contenu/listes/">Ordre, listes et thèmes</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/templates/">Écrire les templates</a>
+<ul>
+
+    <li><a href="/bascule/templates/fonctionnement/">Comment un template est choisi</a></li>
+
+    <li><a href="/bascule/templates/heritage/">Héritage et fragments</a></li>
+
+    <li><a href="/bascule/templates/menus-et-listes/">Menus et listes</a></li>
+
+    <li><a href="/bascule/templates/style/">Le style</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/administration/">Confier l&#39;édition</a>
+<ul>
+
+    <li><a href="/bascule/administration/ouvrir/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/administration/editer/">Écrire dans l&#39;éditeur</a></li>
+
+    <li><a href="/bascule/administration/formulaires/">Préparer les formulaires</a></li>
+
+    <li><a href="/bascule/administration/images/">Gérer les images</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/mise-en-ligne/">Mettre en ligne</a>
+<ul>
+
+    <li><a href="/bascule/mise-en-ligne/publier/">Publier</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/hebergement-statique/">Héberger les fichiers</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/serveur/">Installer l&#39;administration sur un serveur</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/faire-evoluer/">Faire évoluer un site</a>
+<ul>
+
+    <li><a href="/bascule/faire-evoluer/lire-un-site/">Lire un site existant</a></li>
+
+    <li><a href="/bascule/faire-evoluer/modifier-les-templates/" aria-current="page">Modifier les templates</a></li>
+
+    <li><a href="/bascule/faire-evoluer/deplacer/">Déplacer du contenu</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/maintenance/">Maintenir</a>
+<ul>
+
+    <li><a href="/bascule/maintenance/verifier/">Vérifier un site</a></li>
+
+    <li><a href="/bascule/maintenance/historique/">L&#39;historique</a></li>
+
+    <li><a href="/bascule/maintenance/sauvegarder/">Sauvegarder</a></li>
+
+    <li><a href="/bascule/maintenance/mettre-a-jour/">Mettre Bascule à jour</a></li>
+
+    <li><a href="/bascule/maintenance/depanner/">Dépanner</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/reference/">Référence</a>
+<ul>
+
+    <li><a href="/bascule/reference/commandes/">Commandes</a></li>
+
+    <li><a href="/bascule/reference/site-toml/">site.toml</a></li>
+
+    <li><a href="/bascule/reference/champs/">Champs</a></li>
+
+    <li><a href="/bascule/reference/schema-toml/">_schema.toml</a></li>
+
+    <li><a href="/bascule/reference/markdown/">Markdown</a></li>
+
+    <li><a href="/bascule/reference/variables/">Variables des templates</a></li>
+
+    <li><a href="/bascule/reference/filtres/">Filtres et instructions</a></li>
+
+    <li><a href="/bascule/reference/fichiers/">Fichiers et dossiers</a></li>
+
+    <li><a href="/bascule/reference/limites/">Limites</a></li>
+
+</ul>
+
+        </nav>
+        <main>
+
+<p class="chemin">
+    <a href="/bascule/">Accueil</a>
+
+    / <a href="/bascule/faire-evoluer/">Faire évoluer un site</a>
+</p>
+
+<article>
+    <h1>Modifier les templates</h1>
+
+    <p>Un template s'applique à toutes les pages d'une section, dont certaines écrites il y a des années. Le risque n'est pas de rater la page qu'on regarde, mais celles qu'on ne regarde pas. La méthode qui suit consiste à les comparer toutes.</p>
+<h2 id="1-figer-letat-de-depart">1. Figer l'état de départ</h2>
+<p>Travaillez sur une <a href="/bascule/faire-evoluer/lire-un-site/">copie récente</a> du site, avec le vrai contenu, et gardez le résultat actuel à côté :</p>
+<pre><code class="language-bash">bascule build
+cp -r public ../avant
+</code></pre>
+<h2 id="2-modifier-par-petites-etapes">2. Modifier par petites étapes</h2>
+<p>Après chaque étape :</p>
+<pre><code class="language-bash">bascule build
+diff -r ../avant public
+</code></pre>
+<p><code>diff</code> montre toutes les pages touchées, avec les lignes qui ont changé. Ne tenez pas compte des dates de <code>sitemap.xml</code> et de <code>feed.xml</code>.</p>
+<p>L'outil devient précieux quand on range sans vouloir rien changer, par exemple pour sortir un fragment d'un template : <code>diff</code> ne doit alors rien afficher d'autre que ces dates. Faites ce rangement séparément des vrais changements.</p>
+<p>Quand il y a trop de différences pour tout lire, comptez-les :</p>
+<pre><code class="language-bash">diff -rq ../avant public | wc -l
+</code></pre>
+<p>Un nombre inattendu est un signal. Vous vouliez modifier l'agenda et l'accueil a changé aussi ? Le fragment servait aux deux.</p>
+<h2 id="des-cas-frequents">Des cas fréquents</h2>
+<h3 id="changer-len-tete-le-pied-le-menu">Changer l'en-tête, le pied, le menu</h3>
+<p>Dans <code>base.html</code>. Toutes les pages changent : regardez-en une de chaque sorte (accueil, section, page, section paginée).</p>
+<h3 id="donner-sa-propre-presentation-a-une-section">Donner sa propre présentation à une section</h3>
+<p>Copiez le template utilisé jusque-là, puis modifiez la copie :</p>
+<pre><code class="language-bash">cp templates/section.html templates/agenda.html
+cp templates/page.html templates/agenda-page.html
+</code></pre>
+<p>Avant la moindre modification, un build doit donner exactement le même site. Les autres sections ne risquent rien.</p>
+<p>Si la copie et l'original restent presque identiques, préférez un bloc ou un fragment commun.</p>
+<h3 id="ajouter-un-champ">Ajouter un champ</h3>
+<p>Les pages existantes ne l'ont pas. Prévoyez ce cas dans le template :</p>
+<pre><code class="language-html">{% if page.lieu %}&lt;p&gt;Lieu : {{ page.lieu }}&lt;/p&gt;{% endif %}
+</code></pre>
+<p>Décrivez ensuite le champ dans <a href="/bascule/administration/formulaires/"><code>_schema.toml</code></a>. S'il est indispensable, ajoutez <code>required = true</code> : <code>bascule validate</code> donnera la liste des pages à compléter.</p>
+<h3 id="renommer-un-champ">Renommer un champ</h3>
+<p>Le nouveau nom doit apparaître à trois endroits : les templates, <code>_schema.toml</code> et les pages.</p>
+<pre><code class="language-bash">grep -rl &quot;^auteur = &quot; content/journal | xargs sed -i 's/^auteur = /author = /'
+</code></pre>
+<p>Relisez avec <code>diff</code> : le site ne doit pas avoir changé.</p>
+<h3 id="changer-lapparence-dun-bloc">Changer l'apparence d'un bloc</h3>
+<p>Pour un <a href="/bascule/templates/style/">bloc stylé</a>, modifiez sa classe dans le CSS, et tous les textes suivent. Ne supprimez pas un bloc de <code>site.toml</code> tant qu'il est utilisé ; cette commande donne les pages concernées :</p>
+<pre><code class="language-bash">grep -rln &quot;^::: *astuce&quot; content
+</code></pre>
+<h3 id="refaire-toute-lapparence">Refaire toute l'apparence</h3>
+<p>Gardez les noms, changez le reste. Le contenu dépend des noms de champs, des noms de blocs et des noms de sections ; tant qu'ils restent, on peut remplacer tous les templates et tout le CSS sans toucher à un texte. Une façon sûre de procéder est de repartir de <code>base.html</code>, puis d'adapter les templates un par un, le site restant constructible à chaque étape.</p>
+<h2 id="3-mettre-en-ligne">3. Mettre en ligne</h2>
+<p>Si le contenu se modifie dans une administration en ligne, il a peut-être changé depuis votre copie. N'envoyez que ce que vous avez modifié, jamais <code>content/</code> ni <code>medias/</code>.</p>
+<p>Sur le serveur, prenez d'abord un snapshot :</p>
+<pre><code class="language-bash">sudo -u atelier bascule snapshot --root /srv/atelier/site --name &quot;avant nouveaux templates&quot;
+</code></pre>
+<p>Depuis votre machine, envoyez les fichiers :</p>
+<pre><code class="language-bash">rsync -av templates css static site.toml moi@serveur:nouveau/
+</code></pre>
+<p>Puis, sur le serveur, mettez-les en place et construisez :</p>
+<pre><code class="language-bash">sudo cp -r ~/nouveau/. /srv/atelier/site/
+sudo chown -R atelier: /srv/atelier/site
+sudo -u atelier bascule validate --root /srv/atelier/site
+sudo -u atelier bascule build --root /srv/atelier/site
+</code></pre>
+<p>Faites ces deux dernières étapes à la suite. Entre la copie et le build, le site public ne change pas, mais si quelqu'un clique sur « Publier », c'est avec vos templates. Et si <code>_schema.toml</code> a changé, copiez-le aussi : c'est le seul fichier de <code>content/</code> qui vous appartient. L'administration le lira à la prochaine publication faite depuis l'interface, ou au redémarrage du service.</p>
+<p>Cette copie ajoute et remplace, sans rien retirer : si vous avez supprimé un template, supprimez-le aussi sur le serveur. Un <code>agenda.html</code> oublié continuerait de servir.</p>
+<p>Si <code>validate</code> montre une erreur que vous n'aviez pas, elle vient d'une page écrite depuis votre copie. Pour revenir en arrière :</p>
+<pre><code class="language-bash">sudo -u atelier bascule snapshot list --root /srv/atelier/site
+sudo -u atelier bascule restore --root /srv/atelier/site --file templates/base.html 42
+</code></pre>
+<p>Sans <code>--file</code>, <code>restore</code> remet tout le site dans l'état du snapshot, textes compris.</p>
+
+</article>
+
+<nav class="voisines" aria-label="Pages voisines">
+
+    <a href="/bascule/faire-evoluer/lire-un-site/"><span>Page précédente</span>Lire un site existant</a>
+    <a class="suivante" href="/bascule/faire-evoluer/deplacer/"><span>Page suivante</span>Déplacer du contenu</a>
+
+</nav>
+
+            <footer class="pied">Documentation sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, site construit avec Bascule. <a href="https://github.com/etic4/bascule">Code source</a></footer>
+        </main>
+
+<nav class="sommaire" aria-label="Sur cette page" hidden></nav>
+<script src="/bascule/static/sommaire.js" defer></script>
+
+    </div>
+</body>
+</html>

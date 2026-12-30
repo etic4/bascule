@@ -1,0 +1,289 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mettre les templates en commun — Bascule</title>
+    <meta name="description" content="Nos trois templates répètent le même squelette. Ajouter un menu demanderait de le copier trois fois, et de penser aux trois à chaque changement.
+Un squelette av…">
+    <link rel="stylesheet" href="/bascule/css/style.css">
+</head>
+<body>
+    <header class="entete">
+        <a href="/bascule/">Bascule</a>
+
+        <button type="button" popovertarget="menu">Menu</button>
+    </header>
+    <div class="cadre">
+        <nav id="menu" class="menu" popover aria-label="Documentation">
+
+<a class="section" href="/bascule/premiers-pas/">Premiers pas</a>
+<ul>
+
+    <li><a href="/bascule/premiers-pas/comprendre/">Comprendre</a></li>
+
+    <li><a href="/bascule/premiers-pas/installer/">Installer</a></li>
+
+    <li><a href="/bascule/premiers-pas/premier-site/">Un premier site</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/tutoriel/">Tutoriel</a>
+<ul>
+
+    <li><a href="/bascule/tutoriel/site-minimal/">Le plus petit site possible</a></li>
+
+    <li><a href="/bascule/tutoriel/pages/">Écrire des pages</a></li>
+
+    <li><a href="/bascule/tutoriel/templates-communs/" aria-current="page">Mettre les templates en commun</a></li>
+
+    <li><a href="/bascule/tutoriel/champs-et-listes/">Des champs, des listes, des thèmes</a></li>
+
+    <li><a href="/bascule/tutoriel/administration/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/tutoriel/mise-en-ligne/">Préparer la mise en ligne</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/demarrer/">Démarrer un projet</a>
+<ul>
+
+    <li><a href="/bascule/demarrer/point-de-depart/">Choisir un point de départ</a></li>
+
+    <li><a href="/bascule/demarrer/organiser/">Organiser le contenu</a></li>
+
+    <li><a href="/bascule/demarrer/regler/">Régler le site</a></li>
+
+    <li><a href="/bascule/demarrer/git/">Utiliser Git</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/contenu/">Écrire le contenu</a>
+<ul>
+
+    <li><a href="/bascule/contenu/pages/">Écrire une page</a></li>
+
+    <li><a href="/bascule/contenu/markdown/">Mettre en forme</a></li>
+
+    <li><a href="/bascule/contenu/liens/">Faire des liens</a></li>
+
+    <li><a href="/bascule/contenu/images/">Images</a></li>
+
+    <li><a href="/bascule/contenu/listes/">Ordre, listes et thèmes</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/templates/">Écrire les templates</a>
+<ul>
+
+    <li><a href="/bascule/templates/fonctionnement/">Comment un template est choisi</a></li>
+
+    <li><a href="/bascule/templates/heritage/">Héritage et fragments</a></li>
+
+    <li><a href="/bascule/templates/menus-et-listes/">Menus et listes</a></li>
+
+    <li><a href="/bascule/templates/style/">Le style</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/administration/">Confier l&#39;édition</a>
+<ul>
+
+    <li><a href="/bascule/administration/ouvrir/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/administration/editer/">Écrire dans l&#39;éditeur</a></li>
+
+    <li><a href="/bascule/administration/formulaires/">Préparer les formulaires</a></li>
+
+    <li><a href="/bascule/administration/images/">Gérer les images</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/mise-en-ligne/">Mettre en ligne</a>
+<ul>
+
+    <li><a href="/bascule/mise-en-ligne/publier/">Publier</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/hebergement-statique/">Héberger les fichiers</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/serveur/">Installer l&#39;administration sur un serveur</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/faire-evoluer/">Faire évoluer un site</a>
+<ul>
+
+    <li><a href="/bascule/faire-evoluer/lire-un-site/">Lire un site existant</a></li>
+
+    <li><a href="/bascule/faire-evoluer/modifier-les-templates/">Modifier les templates</a></li>
+
+    <li><a href="/bascule/faire-evoluer/deplacer/">Déplacer du contenu</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/maintenance/">Maintenir</a>
+<ul>
+
+    <li><a href="/bascule/maintenance/verifier/">Vérifier un site</a></li>
+
+    <li><a href="/bascule/maintenance/historique/">L&#39;historique</a></li>
+
+    <li><a href="/bascule/maintenance/sauvegarder/">Sauvegarder</a></li>
+
+    <li><a href="/bascule/maintenance/mettre-a-jour/">Mettre Bascule à jour</a></li>
+
+    <li><a href="/bascule/maintenance/depanner/">Dépanner</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/reference/">Référence</a>
+<ul>
+
+    <li><a href="/bascule/reference/commandes/">Commandes</a></li>
+
+    <li><a href="/bascule/reference/site-toml/">site.toml</a></li>
+
+    <li><a href="/bascule/reference/champs/">Champs</a></li>
+
+    <li><a href="/bascule/reference/schema-toml/">_schema.toml</a></li>
+
+    <li><a href="/bascule/reference/markdown/">Markdown</a></li>
+
+    <li><a href="/bascule/reference/variables/">Variables des templates</a></li>
+
+    <li><a href="/bascule/reference/filtres/">Filtres et instructions</a></li>
+
+    <li><a href="/bascule/reference/fichiers/">Fichiers et dossiers</a></li>
+
+    <li><a href="/bascule/reference/limites/">Limites</a></li>
+
+</ul>
+
+        </nav>
+        <main>
+
+<p class="chemin">
+    <a href="/bascule/">Accueil</a>
+
+    / <a href="/bascule/tutoriel/">Tutoriel</a>
+</p>
+
+<article>
+    <h1>Mettre les templates en commun</h1>
+
+    <p>Nos trois templates répètent le même squelette. Ajouter un menu demanderait de le copier trois fois, et de penser aux trois à chaque changement.</p>
+<h2 id="un-squelette-avec-des-trous">Un squelette avec des trous</h2>
+<p>Fichier <code>templates/base.html</code> :</p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;{{ site.language }}&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;utf-8&quot;&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+    &lt;title&gt;{% block title %}{{ site.title }}{% endblock %}&lt;/title&gt;
+    &lt;meta name=&quot;description&quot; content=&quot;{{ site.description }}&quot;&gt;
+    &lt;link rel=&quot;stylesheet&quot; href=&quot;/css/style.css&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;header&gt;
+        &lt;a href=&quot;/&quot;&gt;{{ site.title }}&lt;/a&gt;
+        &lt;nav&gt;
+            {% for s in nav.sections %}
+            &lt;a href=&quot;{{ s.url }}&quot;{% if s.url == section.url %} aria-current=&quot;true&quot;{% endif %}&gt;{{ s.title }}&lt;/a&gt;
+            {% endfor %}
+        &lt;/nav&gt;
+    &lt;/header&gt;
+    &lt;main&gt;
+        {% block content %}{% endblock %}
+    &lt;/main&gt;
+    &lt;footer&gt;{{ site.description }}&lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<p>Un <code>block</code> est un emplacement que les autres templates peuvent remplir. <code>title</code> a un contenu par défaut, <code>content</code> est vide.</p>
+<p>Le menu parcourt <code>nav.sections</code>, les sections du site triées par <code>weight</code>. Une nouvelle section y entrera d'elle-même. La condition repère celle où l'on se trouve : le CSS pourra la souligner, et les lecteurs d'écran l'annoncer. Sur l'accueil, <code>section</code> n'existe pas ; un nom inconnu vaut simplement « vide », sans erreur.</p>
+<h2 id="trois-templates-alleges">Trois templates allégés</h2>
+<p><code>extends</code> indique le squelette, et les blocs ce qu'on y met. Fichier <code>templates/index.html</code> :</p>
+<pre><code class="language-html">{% extends &quot;base.html&quot; %}
+
+{% block content %}
+&lt;h1&gt;{{ site.title }}&lt;/h1&gt;
+{{ page.content|safe }}
+{% endblock %}
+</code></pre>
+<p>Fichier <code>templates/section.html</code> :</p>
+<pre><code class="language-html">{% extends &quot;base.html&quot; %}
+
+{% block title %}{{ section.title }} — {{ site.title }}{% endblock %}
+
+{% block content %}
+&lt;h1&gt;{{ section.title }}&lt;/h1&gt;
+{{ section.content|safe }}
+&lt;ul&gt;
+    {% for p in section.pages %}
+    &lt;li&gt;&lt;a href=&quot;{{ p.url }}&quot;&gt;{{ p.title }}&lt;/a&gt;&lt;/li&gt;
+    {% endfor %}
+&lt;/ul&gt;
+{% endblock %}
+</code></pre>
+<p>Fichier <code>templates/page.html</code> :</p>
+<pre><code class="language-html">{% extends &quot;base.html&quot; %}
+
+{% block title %}{{ page.title }} — {{ site.title }}{% endblock %}
+
+{% block content %}
+&lt;article&gt;
+    &lt;h1&gt;{{ page.title }}&lt;/h1&gt;
+    &lt;p&gt;{{ page.date }}&lt;/p&gt;
+    {{ page.content|safe }}
+&lt;/article&gt;
+&lt;p&gt;&lt;a href=&quot;{{ section.url }}&quot;&gt;{{ section.title }}&lt;/a&gt;&lt;/p&gt;
+{% endblock %}
+</code></pre>
+<p>Attention à un piège : dans un template qui commence par <code>extends</code>, ce qui est écrit hors d'un <code>block</code> n'est pas affiché.</p>
+<h2 id="le-style">Le style</h2>
+<p>Le squelette appelle <code>/css/style.css</code>. Tout le dossier <code>css/</code> est copié dans <code>public/</code>. Fichier <code>css/style.css</code> :</p>
+<pre><code class="language-css">body {
+    max-width: 42rem;
+    margin: 0 auto;
+    padding: 1.5rem;
+    font: 1.0625rem/1.6 system-ui, sans-serif;
+}
+
+header { display: flex; justify-content: space-between; }
+nav a[aria-current] { font-weight: bold; }
+a { color: #a3340b; }
+.infos { color: #666; font-size: 0.9rem; }
+</code></pre>
+<h2 id="une-page-a-propos">Une page « À propos »</h2>
+<p>Une page doit se trouver dans une section : <code>content/a-propos.md</code> serait ignoré. Pour une page seule, on crée une section sans page. Fichier <code>content/a-propos/_index.md</code> :</p>
+<pre><code class="language-markdown">+++
+title = &quot;À propos&quot;
+weight = 30
++++
+
+L'atelier est ouvert le samedi de 14 h à 18 h.
+</code></pre>
+<pre><code class="language-bash">bascule build
+</code></pre>
+<p>Elle est dans le menu, à droite du journal, et utilise <code>section.html</code> : la liste de ses pages est vide.</p>
+<p>Suite : <a href="/bascule/tutoriel/champs-et-listes/">Des champs, des listes, des thèmes</a>.</p>
+
+</article>
+
+<nav class="voisines" aria-label="Pages voisines">
+
+    <a href="/bascule/tutoriel/pages/"><span>Page précédente</span>Écrire des pages</a>
+    <a class="suivante" href="/bascule/tutoriel/champs-et-listes/"><span>Page suivante</span>Des champs, des listes, des thèmes</a>
+
+</nav>
+
+            <footer class="pied">Documentation sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, site construit avec Bascule. <a href="https://github.com/etic4/bascule">Code source</a></footer>
+        </main>
+
+<nav class="sommaire" aria-label="Sur cette page" hidden></nav>
+<script src="/bascule/static/sommaire.js" defer></script>
+
+    </div>
+</body>
+</html>

@@ -1,0 +1,273 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Un premier site — Bascule</title>
+    <meta name="description" content="Créer
+bascule init mon-site
+cd mon-site
+
+init copie un petit site d&#39;exemple. Il contient ceci :
+mon-site/
+├── site.toml               réglages du site
+├── conte…">
+    <link rel="stylesheet" href="/bascule/css/style.css">
+</head>
+<body>
+    <header class="entete">
+        <a href="/bascule/">Bascule</a>
+
+        <button type="button" popovertarget="menu">Menu</button>
+    </header>
+    <div class="cadre">
+        <nav id="menu" class="menu" popover aria-label="Documentation">
+
+<a class="section" href="/bascule/premiers-pas/">Premiers pas</a>
+<ul>
+
+    <li><a href="/bascule/premiers-pas/comprendre/">Comprendre</a></li>
+
+    <li><a href="/bascule/premiers-pas/installer/">Installer</a></li>
+
+    <li><a href="/bascule/premiers-pas/premier-site/" aria-current="page">Un premier site</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/tutoriel/">Tutoriel</a>
+<ul>
+
+    <li><a href="/bascule/tutoriel/site-minimal/">Le plus petit site possible</a></li>
+
+    <li><a href="/bascule/tutoriel/pages/">Écrire des pages</a></li>
+
+    <li><a href="/bascule/tutoriel/templates-communs/">Mettre les templates en commun</a></li>
+
+    <li><a href="/bascule/tutoriel/champs-et-listes/">Des champs, des listes, des thèmes</a></li>
+
+    <li><a href="/bascule/tutoriel/administration/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/tutoriel/mise-en-ligne/">Préparer la mise en ligne</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/demarrer/">Démarrer un projet</a>
+<ul>
+
+    <li><a href="/bascule/demarrer/point-de-depart/">Choisir un point de départ</a></li>
+
+    <li><a href="/bascule/demarrer/organiser/">Organiser le contenu</a></li>
+
+    <li><a href="/bascule/demarrer/regler/">Régler le site</a></li>
+
+    <li><a href="/bascule/demarrer/git/">Utiliser Git</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/contenu/">Écrire le contenu</a>
+<ul>
+
+    <li><a href="/bascule/contenu/pages/">Écrire une page</a></li>
+
+    <li><a href="/bascule/contenu/markdown/">Mettre en forme</a></li>
+
+    <li><a href="/bascule/contenu/liens/">Faire des liens</a></li>
+
+    <li><a href="/bascule/contenu/images/">Images</a></li>
+
+    <li><a href="/bascule/contenu/listes/">Ordre, listes et thèmes</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/templates/">Écrire les templates</a>
+<ul>
+
+    <li><a href="/bascule/templates/fonctionnement/">Comment un template est choisi</a></li>
+
+    <li><a href="/bascule/templates/heritage/">Héritage et fragments</a></li>
+
+    <li><a href="/bascule/templates/menus-et-listes/">Menus et listes</a></li>
+
+    <li><a href="/bascule/templates/style/">Le style</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/administration/">Confier l&#39;édition</a>
+<ul>
+
+    <li><a href="/bascule/administration/ouvrir/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/administration/editer/">Écrire dans l&#39;éditeur</a></li>
+
+    <li><a href="/bascule/administration/formulaires/">Préparer les formulaires</a></li>
+
+    <li><a href="/bascule/administration/images/">Gérer les images</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/mise-en-ligne/">Mettre en ligne</a>
+<ul>
+
+    <li><a href="/bascule/mise-en-ligne/publier/">Publier</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/hebergement-statique/">Héberger les fichiers</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/serveur/">Installer l&#39;administration sur un serveur</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/faire-evoluer/">Faire évoluer un site</a>
+<ul>
+
+    <li><a href="/bascule/faire-evoluer/lire-un-site/">Lire un site existant</a></li>
+
+    <li><a href="/bascule/faire-evoluer/modifier-les-templates/">Modifier les templates</a></li>
+
+    <li><a href="/bascule/faire-evoluer/deplacer/">Déplacer du contenu</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/maintenance/">Maintenir</a>
+<ul>
+
+    <li><a href="/bascule/maintenance/verifier/">Vérifier un site</a></li>
+
+    <li><a href="/bascule/maintenance/historique/">L&#39;historique</a></li>
+
+    <li><a href="/bascule/maintenance/sauvegarder/">Sauvegarder</a></li>
+
+    <li><a href="/bascule/maintenance/mettre-a-jour/">Mettre Bascule à jour</a></li>
+
+    <li><a href="/bascule/maintenance/depanner/">Dépanner</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/reference/">Référence</a>
+<ul>
+
+    <li><a href="/bascule/reference/commandes/">Commandes</a></li>
+
+    <li><a href="/bascule/reference/site-toml/">site.toml</a></li>
+
+    <li><a href="/bascule/reference/champs/">Champs</a></li>
+
+    <li><a href="/bascule/reference/schema-toml/">_schema.toml</a></li>
+
+    <li><a href="/bascule/reference/markdown/">Markdown</a></li>
+
+    <li><a href="/bascule/reference/variables/">Variables des templates</a></li>
+
+    <li><a href="/bascule/reference/filtres/">Filtres et instructions</a></li>
+
+    <li><a href="/bascule/reference/fichiers/">Fichiers et dossiers</a></li>
+
+    <li><a href="/bascule/reference/limites/">Limites</a></li>
+
+</ul>
+
+        </nav>
+        <main>
+
+<p class="chemin">
+    <a href="/bascule/">Accueil</a>
+
+    / <a href="/bascule/premiers-pas/">Premiers pas</a>
+</p>
+
+<article>
+    <h1>Un premier site</h1>
+
+    <h2 id="creer">Créer</h2>
+<pre><code class="language-bash">bascule init mon-site
+cd mon-site
+</code></pre>
+<p><code>init</code> copie un petit site d'exemple. Il contient ceci :</p>
+<pre><code>mon-site/
+├── site.toml               réglages du site
+├── content/
+│   ├── _index.md           l'accueil
+│   ├── a-propos/
+│   │   └── _index.md       une section sans page
+│   └── notes/
+│       ├── _index.md       une section
+│       ├── _schema.toml    pour l'administration, à ignorer pour l'instant
+│       ├── premiere-note.md
+│       └── deuxieme-note.md
+├── css/style.css
+└── templates/
+    ├── base.html           ce que toutes les pages ont en commun
+    ├── index.html          l'accueil
+    ├── section.html        une section
+    └── page.html           une page
+</code></pre>
+<h2 id="construire-et-regarder">Construire et regarder</h2>
+<pre><code class="language-bash">bascule build
+</code></pre>
+<pre><code>Build terminé : 2 sections, 2 pages → public/
+</code></pre>
+<p>Il faut un serveur web pour regarder le résultat, car les adresses commencent par <code>/</code> et ne fonctionnent pas en ouvrant un fichier directement. Dans un deuxième terminal, toujours depuis <code>mon-site</code> :</p>
+<pre><code class="language-bash">python3 -m http.server --directory public
+</code></pre>
+<p>Le site est sur <a href="http://localhost:8000" target="_blank" rel="noopener">http://localhost:8000</a>. Laissez ce serveur tourner. N'importe quel autre convient, tant qu'il sert le dossier <code>public</code>.</p>
+<h2 id="modifier-un-texte">Modifier un texte</h2>
+<p>Ouvrez <code>content/notes/premiere-note.md</code>, changez <code>title</code> et une phrase, puis :</p>
+<pre><code class="language-bash">bascule build
+</code></pre>
+<p>Rechargez la page. Le nouveau titre apparaît sur la page, mais aussi sur l'accueil et dans la liste des notes : ces trois endroits lisent le même champ.</p>
+<h2 id="ajouter-une-page">Ajouter une page</h2>
+<p>Créez <code>content/notes/troisieme-note.md</code> :</p>
+<pre><code class="language-markdown">+++
+title = &quot;Troisième note&quot;
+weight = 30
+resume = &quot;Écrite à la main.&quot;
++++
+
+Un paragraphe, puis une liste :
+
+- un élément ;
+- un autre, avec un lien vers la [première note](@/notes/premiere-note).
+</code></pre>
+<p>Après un build, elle est sur <a href="http://localhost:8000/notes/troisieme-note/" target="_blank" rel="noopener">http://localhost:8000/notes/troisieme-note/</a> et dans les listes. Aucun menu à mettre à jour : <code>templates/section.html</code> parcourt les pages de la section, triées par <code>weight</code>.</p>
+<h2 id="se-tromper">Se tromper</h2>
+<p>Dans cette page, remplacez <code>premiere-note</code> par <code>premier-note</code> et relancez le build :</p>
+<pre><code>content/notes/troisieme-note.md:10 : erreur : lien cassé : @/notes/premier-note
+    → écrire @/notes/premiere-note
+
+1 erreur, 0 avertissement
+Build terminé : 2 sections, 3 pages → public/
+</code></pre>
+<p>Le site est construit quand même, avec le lien cassé. Bascule signale ce qui ne va pas mais laisse décider. Pour chercher les erreurs sans construire, la commande est <code>bascule validate</code>. Corrigez le lien.</p>
+<h2 id="toucher-a-lapparence">Toucher à l'apparence</h2>
+<p>Deux endroits :</p>
+<ul>
+<li><code>css/style.css</code> pour les couleurs, les polices et les espacements ;</li>
+<li><code>templates/</code> pour le HTML. Essayez d'ajouter un mot dans le <code>&lt;footer&gt;</code> de <code>templates/base.html</code> : il apparaît sur toutes les pages.</li>
+</ul>
+<h2 id="ouvrir-ladministration">Ouvrir l'administration</h2>
+<pre><code class="language-bash">bascule serve
+</code></pre>
+<pre><code>Bascule serve sur http://localhost:8090/
+Aucun compte n'existe. Code pour créer le premier : K7QF-3MXT
+</code></pre>
+<p>Ouvrez <a href="http://localhost:8090" target="_blank" rel="noopener">http://localhost:8090</a>, entrez le code affiché dans votre terminal et choisissez un nom et un mot de passe. Dans « Contenu », ouvrez une note, modifiez-la, puis « Enregistrer » : le fichier Markdown a changé sur votre disque. « Publier » lance le même build que tout à l'heure.</p>
+<h2 id="et-maintenant">Et maintenant</h2>
+<p>Vous avez vu toute la boucle : modifier un fichier, construire, regarder. Le <a href="/bascule/tutoriel/">tutoriel</a> repart d'un dossier vide pour que chaque fichier du site d'exemple devienne évident. Si vous préférez partir d'un exemple et l'adapter, passez à <a href="/bascule/demarrer/point-de-depart/">Choisir un point de départ</a>.</p>
+
+</article>
+
+<nav class="voisines" aria-label="Pages voisines">
+
+    <a href="/bascule/premiers-pas/installer/"><span>Page précédente</span>Installer</a>
+
+</nav>
+
+            <footer class="pied">Documentation sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, site construit avec Bascule. <a href="https://github.com/etic4/bascule">Code source</a></footer>
+        </main>
+
+<nav class="sommaire" aria-label="Sur cette page" hidden></nav>
+<script src="/bascule/static/sommaire.js" defer></script>
+
+    </div>
+</body>
+</html>

@@ -1,0 +1,357 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Variables des templates — Bascule</title>
+    <meta name="description" content="site
+
+Variable
+Contenu
+
+site.title, site.description, site.language, site.base_url
+réglages de site.toml
+
+site.tags
+toutes les étiquettes du site, par ord…">
+    <link rel="stylesheet" href="/bascule/css/style.css">
+</head>
+<body>
+    <header class="entete">
+        <a href="/bascule/">Bascule</a>
+
+        <button type="button" popovertarget="menu">Menu</button>
+    </header>
+    <div class="cadre">
+        <nav id="menu" class="menu" popover aria-label="Documentation">
+
+<a class="section" href="/bascule/premiers-pas/">Premiers pas</a>
+<ul>
+
+    <li><a href="/bascule/premiers-pas/comprendre/">Comprendre</a></li>
+
+    <li><a href="/bascule/premiers-pas/installer/">Installer</a></li>
+
+    <li><a href="/bascule/premiers-pas/premier-site/">Un premier site</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/tutoriel/">Tutoriel</a>
+<ul>
+
+    <li><a href="/bascule/tutoriel/site-minimal/">Le plus petit site possible</a></li>
+
+    <li><a href="/bascule/tutoriel/pages/">Écrire des pages</a></li>
+
+    <li><a href="/bascule/tutoriel/templates-communs/">Mettre les templates en commun</a></li>
+
+    <li><a href="/bascule/tutoriel/champs-et-listes/">Des champs, des listes, des thèmes</a></li>
+
+    <li><a href="/bascule/tutoriel/administration/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/tutoriel/mise-en-ligne/">Préparer la mise en ligne</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/demarrer/">Démarrer un projet</a>
+<ul>
+
+    <li><a href="/bascule/demarrer/point-de-depart/">Choisir un point de départ</a></li>
+
+    <li><a href="/bascule/demarrer/organiser/">Organiser le contenu</a></li>
+
+    <li><a href="/bascule/demarrer/regler/">Régler le site</a></li>
+
+    <li><a href="/bascule/demarrer/git/">Utiliser Git</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/contenu/">Écrire le contenu</a>
+<ul>
+
+    <li><a href="/bascule/contenu/pages/">Écrire une page</a></li>
+
+    <li><a href="/bascule/contenu/markdown/">Mettre en forme</a></li>
+
+    <li><a href="/bascule/contenu/liens/">Faire des liens</a></li>
+
+    <li><a href="/bascule/contenu/images/">Images</a></li>
+
+    <li><a href="/bascule/contenu/listes/">Ordre, listes et thèmes</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/templates/">Écrire les templates</a>
+<ul>
+
+    <li><a href="/bascule/templates/fonctionnement/">Comment un template est choisi</a></li>
+
+    <li><a href="/bascule/templates/heritage/">Héritage et fragments</a></li>
+
+    <li><a href="/bascule/templates/menus-et-listes/">Menus et listes</a></li>
+
+    <li><a href="/bascule/templates/style/">Le style</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/administration/">Confier l&#39;édition</a>
+<ul>
+
+    <li><a href="/bascule/administration/ouvrir/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/administration/editer/">Écrire dans l&#39;éditeur</a></li>
+
+    <li><a href="/bascule/administration/formulaires/">Préparer les formulaires</a></li>
+
+    <li><a href="/bascule/administration/images/">Gérer les images</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/mise-en-ligne/">Mettre en ligne</a>
+<ul>
+
+    <li><a href="/bascule/mise-en-ligne/publier/">Publier</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/hebergement-statique/">Héberger les fichiers</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/serveur/">Installer l&#39;administration sur un serveur</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/faire-evoluer/">Faire évoluer un site</a>
+<ul>
+
+    <li><a href="/bascule/faire-evoluer/lire-un-site/">Lire un site existant</a></li>
+
+    <li><a href="/bascule/faire-evoluer/modifier-les-templates/">Modifier les templates</a></li>
+
+    <li><a href="/bascule/faire-evoluer/deplacer/">Déplacer du contenu</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/maintenance/">Maintenir</a>
+<ul>
+
+    <li><a href="/bascule/maintenance/verifier/">Vérifier un site</a></li>
+
+    <li><a href="/bascule/maintenance/historique/">L&#39;historique</a></li>
+
+    <li><a href="/bascule/maintenance/sauvegarder/">Sauvegarder</a></li>
+
+    <li><a href="/bascule/maintenance/mettre-a-jour/">Mettre Bascule à jour</a></li>
+
+    <li><a href="/bascule/maintenance/depanner/">Dépanner</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/reference/">Référence</a>
+<ul>
+
+    <li><a href="/bascule/reference/commandes/">Commandes</a></li>
+
+    <li><a href="/bascule/reference/site-toml/">site.toml</a></li>
+
+    <li><a href="/bascule/reference/champs/">Champs</a></li>
+
+    <li><a href="/bascule/reference/schema-toml/">_schema.toml</a></li>
+
+    <li><a href="/bascule/reference/markdown/">Markdown</a></li>
+
+    <li><a href="/bascule/reference/variables/" aria-current="page">Variables des templates</a></li>
+
+    <li><a href="/bascule/reference/filtres/">Filtres et instructions</a></li>
+
+    <li><a href="/bascule/reference/fichiers/">Fichiers et dossiers</a></li>
+
+    <li><a href="/bascule/reference/limites/">Limites</a></li>
+
+</ul>
+
+        </nav>
+        <main>
+
+<p class="chemin">
+    <a href="/bascule/">Accueil</a>
+
+    / <a href="/bascule/reference/">Référence</a>
+</p>
+
+<article>
+    <h1>Variables des templates</h1>
+
+    <h2 id="site"><code>site</code></h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Contenu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>site.title</code>, <code>site.description</code>, <code>site.language</code>, <code>site.base_url</code></td>
+<td>réglages de <code>site.toml</code></td>
+</tr>
+<tr>
+<td><code>site.tags</code></td>
+<td>toutes les étiquettes du site, par ordre alphabétique</td>
+</tr>
+</tbody>
+</table>
+<p>Les autres réglages ne sont pas transmis.</p>
+<h2 id="nav"><code>nav</code></h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Contenu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nav.sections</code></td>
+<td>les sections de premier niveau, triées par <code>weight</code>, avec leurs pages et leurs sous-sections</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section"><code>section</code></h2>
+<p>Dans le template d'une section : la section affichée. Dans celui d'une page : la section qui la contient. Absente de l'accueil.</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Contenu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>section.name</code></td>
+<td>nom du dossier</td>
+</tr>
+<tr>
+<td><code>section.title</code></td>
+<td>titre</td>
+</tr>
+<tr>
+<td><code>section.url</code></td>
+<td>adresse, <code>/journal/</code></td>
+</tr>
+<tr>
+<td><code>section.content</code></td>
+<td>texte en HTML, à afficher avec <code>safe</code></td>
+</tr>
+<tr>
+<td><code>section.weight</code></td>
+<td>place</td>
+</tr>
+<tr>
+<td><code>section.pages</code></td>
+<td>pages publiées, dans l'ordre de la section</td>
+</tr>
+<tr>
+<td><code>section.subsections</code></td>
+<td>sous-sections. Absente s'il n'y en a pas</td>
+</tr>
+<tr>
+<td><code>section.&lt;champ&gt;</code></td>
+<td>tout champ de <code>_index.md</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="page"><code>page</code></h2>
+<p>Dans le template d'une page, et dans <code>index.html</code>, où elle désigne <code>content/_index.md</code>. Absente d'une section.</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Contenu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>page.name</code></td>
+<td>nom du fichier, sans <code>.md</code></td>
+</tr>
+<tr>
+<td><code>page.title</code></td>
+<td>titre</td>
+</tr>
+<tr>
+<td><code>page.url</code></td>
+<td>adresse, <code>/journal/freins/</code></td>
+</tr>
+<tr>
+<td><code>page.content</code></td>
+<td>texte en HTML, à afficher avec <code>safe</code></td>
+</tr>
+<tr>
+<td><code>page.weight</code></td>
+<td>place</td>
+</tr>
+<tr>
+<td><code>page.draft</code></td>
+<td>vrai pour un brouillon, visible seulement dans l'aperçu</td>
+</tr>
+<tr>
+<td><code>page.section</code></td>
+<td>section parente, réduite à <code>name</code>, <code>title</code> et <code>url</code></td>
+</tr>
+<tr>
+<td><code>page.&lt;champ&gt;</code></td>
+<td>tout champ de la page</td>
+</tr>
+</tbody>
+</table>
+<p>Les pages de <code>section.pages</code> et de <code>paginator.pages</code> ont les mêmes variables.</p>
+<h2 id="paginator"><code>paginator</code></h2>
+<p>Dans le template d'une section dont <code>_index.md</code> contient <code>paginate_by</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Contenu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>paginator.pages</code></td>
+<td>pages à afficher ici</td>
+</tr>
+<tr>
+<td><code>paginator.current_index</code></td>
+<td>numéro de la page de liste, à partir de 1</td>
+</tr>
+<tr>
+<td><code>paginator.total_pages</code></td>
+<td>nombre de pages de liste</td>
+</tr>
+<tr>
+<td><code>paginator.total_items</code></td>
+<td>nombre total de pages de la section</td>
+</tr>
+<tr>
+<td><code>paginator.previous</code>, <code>paginator.next</code></td>
+<td>adresses voisines, vides aux extrémités</td>
+</tr>
+</tbody>
+</table>
+
+</article>
+
+<nav class="voisines" aria-label="Pages voisines">
+
+    <a href="/bascule/reference/markdown/"><span>Page précédente</span>Markdown</a>
+    <a class="suivante" href="/bascule/reference/filtres/"><span>Page suivante</span>Filtres et instructions</a>
+
+</nav>
+
+            <footer class="pied">Documentation sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, site construit avec Bascule. <a href="https://github.com/etic4/bascule">Code source</a></footer>
+        </main>
+
+<nav class="sommaire" aria-label="Sur cette page" hidden></nav>
+<script src="/bascule/static/sommaire.js" defer></script>
+
+    </div>
+</body>
+</html>

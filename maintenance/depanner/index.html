@@ -1,0 +1,237 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dépanner — Bascule</title>
+    <meta name="description" content="Commencez toujours par bascule validate : la plupart des problèmes ci-dessous y ont leur ligne.
+Sur le site
+Une page n&#39;apparaît pas
+
+draft = true dans ses champ…">
+    <link rel="stylesheet" href="/bascule/css/style.css">
+</head>
+<body>
+    <header class="entete">
+        <a href="/bascule/">Bascule</a>
+
+        <button type="button" popovertarget="menu">Menu</button>
+    </header>
+    <div class="cadre">
+        <nav id="menu" class="menu" popover aria-label="Documentation">
+
+<a class="section" href="/bascule/premiers-pas/">Premiers pas</a>
+<ul>
+
+    <li><a href="/bascule/premiers-pas/comprendre/">Comprendre</a></li>
+
+    <li><a href="/bascule/premiers-pas/installer/">Installer</a></li>
+
+    <li><a href="/bascule/premiers-pas/premier-site/">Un premier site</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/tutoriel/">Tutoriel</a>
+<ul>
+
+    <li><a href="/bascule/tutoriel/site-minimal/">Le plus petit site possible</a></li>
+
+    <li><a href="/bascule/tutoriel/pages/">Écrire des pages</a></li>
+
+    <li><a href="/bascule/tutoriel/templates-communs/">Mettre les templates en commun</a></li>
+
+    <li><a href="/bascule/tutoriel/champs-et-listes/">Des champs, des listes, des thèmes</a></li>
+
+    <li><a href="/bascule/tutoriel/administration/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/tutoriel/mise-en-ligne/">Préparer la mise en ligne</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/demarrer/">Démarrer un projet</a>
+<ul>
+
+    <li><a href="/bascule/demarrer/point-de-depart/">Choisir un point de départ</a></li>
+
+    <li><a href="/bascule/demarrer/organiser/">Organiser le contenu</a></li>
+
+    <li><a href="/bascule/demarrer/regler/">Régler le site</a></li>
+
+    <li><a href="/bascule/demarrer/git/">Utiliser Git</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/contenu/">Écrire le contenu</a>
+<ul>
+
+    <li><a href="/bascule/contenu/pages/">Écrire une page</a></li>
+
+    <li><a href="/bascule/contenu/markdown/">Mettre en forme</a></li>
+
+    <li><a href="/bascule/contenu/liens/">Faire des liens</a></li>
+
+    <li><a href="/bascule/contenu/images/">Images</a></li>
+
+    <li><a href="/bascule/contenu/listes/">Ordre, listes et thèmes</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/templates/">Écrire les templates</a>
+<ul>
+
+    <li><a href="/bascule/templates/fonctionnement/">Comment un template est choisi</a></li>
+
+    <li><a href="/bascule/templates/heritage/">Héritage et fragments</a></li>
+
+    <li><a href="/bascule/templates/menus-et-listes/">Menus et listes</a></li>
+
+    <li><a href="/bascule/templates/style/">Le style</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/administration/">Confier l&#39;édition</a>
+<ul>
+
+    <li><a href="/bascule/administration/ouvrir/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/administration/editer/">Écrire dans l&#39;éditeur</a></li>
+
+    <li><a href="/bascule/administration/formulaires/">Préparer les formulaires</a></li>
+
+    <li><a href="/bascule/administration/images/">Gérer les images</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/mise-en-ligne/">Mettre en ligne</a>
+<ul>
+
+    <li><a href="/bascule/mise-en-ligne/publier/">Publier</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/hebergement-statique/">Héberger les fichiers</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/serveur/">Installer l&#39;administration sur un serveur</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/faire-evoluer/">Faire évoluer un site</a>
+<ul>
+
+    <li><a href="/bascule/faire-evoluer/lire-un-site/">Lire un site existant</a></li>
+
+    <li><a href="/bascule/faire-evoluer/modifier-les-templates/">Modifier les templates</a></li>
+
+    <li><a href="/bascule/faire-evoluer/deplacer/">Déplacer du contenu</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/maintenance/">Maintenir</a>
+<ul>
+
+    <li><a href="/bascule/maintenance/verifier/">Vérifier un site</a></li>
+
+    <li><a href="/bascule/maintenance/historique/">L&#39;historique</a></li>
+
+    <li><a href="/bascule/maintenance/sauvegarder/">Sauvegarder</a></li>
+
+    <li><a href="/bascule/maintenance/mettre-a-jour/">Mettre Bascule à jour</a></li>
+
+    <li><a href="/bascule/maintenance/depanner/" aria-current="page">Dépanner</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/reference/">Référence</a>
+<ul>
+
+    <li><a href="/bascule/reference/commandes/">Commandes</a></li>
+
+    <li><a href="/bascule/reference/site-toml/">site.toml</a></li>
+
+    <li><a href="/bascule/reference/champs/">Champs</a></li>
+
+    <li><a href="/bascule/reference/schema-toml/">_schema.toml</a></li>
+
+    <li><a href="/bascule/reference/markdown/">Markdown</a></li>
+
+    <li><a href="/bascule/reference/variables/">Variables des templates</a></li>
+
+    <li><a href="/bascule/reference/filtres/">Filtres et instructions</a></li>
+
+    <li><a href="/bascule/reference/fichiers/">Fichiers et dossiers</a></li>
+
+    <li><a href="/bascule/reference/limites/">Limites</a></li>
+
+</ul>
+
+        </nav>
+        <main>
+
+<p class="chemin">
+    <a href="/bascule/">Accueil</a>
+
+    / <a href="/bascule/maintenance/">Maintenir</a>
+</p>
+
+<article>
+    <h1>Dépanner</h1>
+
+    <p>Commencez toujours par <code>bascule validate</code> : la plupart des problèmes ci-dessous y ont leur ligne.</p>
+<h2 id="sur-le-site">Sur le site</h2>
+<h3 id="une-page-napparait-pas">Une page n'apparaît pas</h3>
+<ul>
+<li><code>draft = true</code> dans ses champs ?</li>
+<li>Un fichier <code>.md</code> directement dans <code>content/</code>, hors d'une section ?</li>
+<li>Un front matter illisible, ou un <code>+++</code> de fin oublié ? La page est alors ignorée.</li>
+<li>Le site a-t-il été publié depuis ? Enregistrer ne suffit pas.</li>
+<li>Le template parcourt-il la bonne liste ? Avec <code>paginate_by</code>, les pages au-delà des premières sont sur <code>/section/page/2/</code>.</li>
+</ul>
+<h3 id="une-section-saffiche-avec-le-mauvais-template">Une section s'affiche avec le mauvais template</h3>
+<p>Une erreur de syntaxe dans <code>journal.html</code> fait utiliser <code>section.html</code> à sa place. La ligne « template illisible » de <code>validate</code> donne l'endroit. Vérifiez sinon que le nom du fichier est exactement celui du dossier.</p>
+<h3 id="un-champ-ne-saffiche-pas">Un champ ne s'affiche pas</h3>
+<p>Un nom inconnu ne produit rien et ne prévient pas. Comparez l'orthographe dans la page et dans le template. Dans une page, le champ de la section est <code>section.couleur</code>, pas <code>page.section.couleur</code>.</p>
+<h3 id="des-balises-apparaissent-dans-le-texte">Des balises apparaissent dans le texte</h3>
+<p>Il manque <code>|safe</code> après <code>page.content</code> ou <code>section.content</code>.</p>
+<h3 id="du-texte-ou-une-video-a-disparu">Du texte ou une vidéo a disparu</h3>
+<p>Le HTML écrit dans un texte est retiré. Voir <a href="/bascule/contenu/markdown/">Mettre en forme</a>.</p>
+<h3 id="filter-input-argument-must-be-of-type-timetime">« filter input argument must be of type 'time.Time' »</h3>
+<p>Un template utilise le filtre <code>date</code> sur une date écrite entre guillemets. Utilisez <code>slice</code>, comme dans <a href="/bascule/templates/menus-et-listes/">Menus et listes</a>.</p>
+<h3 id="lordre-des-pages-est-faux">L'ordre des pages est faux</h3>
+<p><code>weight = &quot;10&quot;</code>, avec des guillemets, est ignoré. Dans une section où <code>sort_by = &quot;date&quot;</code>, <code>weight</code> ne sert qu'à départager les pages du même jour.</p>
+<h3 id="tout-est-casse-sauf-laccueil">Tout est cassé, sauf l'accueil</h3>
+<p>Le site est-il dans un sous-dossier, comme <code>example.com/atelier/</code> ? <code>base_url</code> doit le contenir, et le site être reconstruit. À l'inverse, un site construit pour un sous-dossier ne marche pas à la racine d'un domaine.</p>
+<h2 id="dans-ladministration">Dans l'administration</h2>
+<h3 id="une-session-est-deja-ouverte">« Une session est déjà ouverte »</h3>
+<p>Une seule personne peut être connectée. Si c'était vous, dans un navigateur fermé depuis, attendez cinq minutes. Redémarrer le service ferme la session tout de suite.</p>
+<h3 id="mot-de-passe-oublie">Mot de passe oublié</h3>
+<p>Un administrateur supprime le compte et en crée un autre. S'il ne reste personne pour le faire, arrêtez le service, créez un administrateur, puis redémarrez :</p>
+<pre><code class="language-bash">sudo systemctl stop bascule-atelier
+sudo -u atelier bascule create-admin --root /srv/atelier/site
+sudo systemctl start bascule-atelier
+</code></pre>
+<p>L'arrêt est nécessaire : le serveur ne lit les comptes qu'à son démarrage.</p>
+<h3 id="address-already-in-use">« address already in use »</h3>
+<p>Un autre programme occupe le port, souvent un <code>bascule serve</code> oublié. Choisissez-en un autre avec <code>--port</code>.</p>
+<h3 id="lapercu-ne-trouve-pas-un-fichier-de-static-ou-de-css">L'aperçu ne trouve pas un fichier de <code>static/</code> ou de <code>css/</code></h3>
+<p>Si le dossier a été créé après le démarrage de <code>bascule serve</code>, relancez le serveur.</p>
+<h3 id="le-nouveau-schema-nest-pas-pris-en-compte">Le nouveau schéma n'est pas pris en compte</h3>
+<p><code>_schema.toml</code> est relu au démarrage et à chaque publication faite depuis l'administration. Un <code>bascule build</code> lancé dans un terminal ne prévient pas le serveur.</p>
+<h3 id="rien-ne-senregistre">Rien ne s'enregistre</h3>
+<p>Sur un serveur, vérifiez que l'utilisateur du service possède bien les fichiers. C'est l'oubli habituel après une copie faite en <code>root</code> : <code>sudo chown -R atelier: /srv/atelier/site</code>. Le journal, <code>journalctl -u bascule-atelier</code>, donne le détail.</p>
+
+</article>
+
+<nav class="voisines" aria-label="Pages voisines">
+
+    <a href="/bascule/maintenance/mettre-a-jour/"><span>Page précédente</span>Mettre Bascule à jour</a>
+
+</nav>
+
+            <footer class="pied">Documentation sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, site construit avec Bascule. <a href="https://github.com/etic4/bascule">Code source</a></footer>
+        </main>
+
+<nav class="sommaire" aria-label="Sur cette page" hidden></nav>
+<script src="/bascule/static/sommaire.js" defer></script>
+
+    </div>
+</body>
+</html>

@@ -1,0 +1,271 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Installer l&#39;administration sur un serveur — Bascule</title>
+    <meta name="description" content="Pour que d&#39;autres écrivent en ligne, il faut un serveur Linux où Bascule tourne en permanence, derrière un serveur web. Les visiteurs ne passent jamais par Basc…">
+    <link rel="stylesheet" href="/bascule/css/style.css">
+</head>
+<body>
+    <header class="entete">
+        <a href="/bascule/">Bascule</a>
+
+        <button type="button" popovertarget="menu">Menu</button>
+    </header>
+    <div class="cadre">
+        <nav id="menu" class="menu" popover aria-label="Documentation">
+
+<a class="section" href="/bascule/premiers-pas/">Premiers pas</a>
+<ul>
+
+    <li><a href="/bascule/premiers-pas/comprendre/">Comprendre</a></li>
+
+    <li><a href="/bascule/premiers-pas/installer/">Installer</a></li>
+
+    <li><a href="/bascule/premiers-pas/premier-site/">Un premier site</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/tutoriel/">Tutoriel</a>
+<ul>
+
+    <li><a href="/bascule/tutoriel/site-minimal/">Le plus petit site possible</a></li>
+
+    <li><a href="/bascule/tutoriel/pages/">Écrire des pages</a></li>
+
+    <li><a href="/bascule/tutoriel/templates-communs/">Mettre les templates en commun</a></li>
+
+    <li><a href="/bascule/tutoriel/champs-et-listes/">Des champs, des listes, des thèmes</a></li>
+
+    <li><a href="/bascule/tutoriel/administration/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/tutoriel/mise-en-ligne/">Préparer la mise en ligne</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/demarrer/">Démarrer un projet</a>
+<ul>
+
+    <li><a href="/bascule/demarrer/point-de-depart/">Choisir un point de départ</a></li>
+
+    <li><a href="/bascule/demarrer/organiser/">Organiser le contenu</a></li>
+
+    <li><a href="/bascule/demarrer/regler/">Régler le site</a></li>
+
+    <li><a href="/bascule/demarrer/git/">Utiliser Git</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/contenu/">Écrire le contenu</a>
+<ul>
+
+    <li><a href="/bascule/contenu/pages/">Écrire une page</a></li>
+
+    <li><a href="/bascule/contenu/markdown/">Mettre en forme</a></li>
+
+    <li><a href="/bascule/contenu/liens/">Faire des liens</a></li>
+
+    <li><a href="/bascule/contenu/images/">Images</a></li>
+
+    <li><a href="/bascule/contenu/listes/">Ordre, listes et thèmes</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/templates/">Écrire les templates</a>
+<ul>
+
+    <li><a href="/bascule/templates/fonctionnement/">Comment un template est choisi</a></li>
+
+    <li><a href="/bascule/templates/heritage/">Héritage et fragments</a></li>
+
+    <li><a href="/bascule/templates/menus-et-listes/">Menus et listes</a></li>
+
+    <li><a href="/bascule/templates/style/">Le style</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/administration/">Confier l&#39;édition</a>
+<ul>
+
+    <li><a href="/bascule/administration/ouvrir/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/administration/editer/">Écrire dans l&#39;éditeur</a></li>
+
+    <li><a href="/bascule/administration/formulaires/">Préparer les formulaires</a></li>
+
+    <li><a href="/bascule/administration/images/">Gérer les images</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/mise-en-ligne/">Mettre en ligne</a>
+<ul>
+
+    <li><a href="/bascule/mise-en-ligne/publier/">Publier</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/hebergement-statique/">Héberger les fichiers</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/serveur/" aria-current="page">Installer l&#39;administration sur un serveur</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/faire-evoluer/">Faire évoluer un site</a>
+<ul>
+
+    <li><a href="/bascule/faire-evoluer/lire-un-site/">Lire un site existant</a></li>
+
+    <li><a href="/bascule/faire-evoluer/modifier-les-templates/">Modifier les templates</a></li>
+
+    <li><a href="/bascule/faire-evoluer/deplacer/">Déplacer du contenu</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/maintenance/">Maintenir</a>
+<ul>
+
+    <li><a href="/bascule/maintenance/verifier/">Vérifier un site</a></li>
+
+    <li><a href="/bascule/maintenance/historique/">L&#39;historique</a></li>
+
+    <li><a href="/bascule/maintenance/sauvegarder/">Sauvegarder</a></li>
+
+    <li><a href="/bascule/maintenance/mettre-a-jour/">Mettre Bascule à jour</a></li>
+
+    <li><a href="/bascule/maintenance/depanner/">Dépanner</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/reference/">Référence</a>
+<ul>
+
+    <li><a href="/bascule/reference/commandes/">Commandes</a></li>
+
+    <li><a href="/bascule/reference/site-toml/">site.toml</a></li>
+
+    <li><a href="/bascule/reference/champs/">Champs</a></li>
+
+    <li><a href="/bascule/reference/schema-toml/">_schema.toml</a></li>
+
+    <li><a href="/bascule/reference/markdown/">Markdown</a></li>
+
+    <li><a href="/bascule/reference/variables/">Variables des templates</a></li>
+
+    <li><a href="/bascule/reference/filtres/">Filtres et instructions</a></li>
+
+    <li><a href="/bascule/reference/fichiers/">Fichiers et dossiers</a></li>
+
+    <li><a href="/bascule/reference/limites/">Limites</a></li>
+
+</ul>
+
+        </nav>
+        <main>
+
+<p class="chemin">
+    <a href="/bascule/">Accueil</a>
+
+    / <a href="/bascule/mise-en-ligne/">Mettre en ligne</a>
+</p>
+
+<article>
+    <h1>Installer l&#39;administration sur un serveur</h1>
+
+    <p>Pour que d'autres écrivent en ligne, il faut un serveur Linux où Bascule tourne en permanence, derrière un serveur web. Les visiteurs ne passent jamais par Bascule : le serveur web leur donne directement les fichiers de <code>public/</code>.</p>
+<pre><code>visiteur   ─→  Caddy  ─→  public/
+rédactrice ─→  Caddy  ─→  bascule serve, sur localhost:8090  ─→  content/, public/
+</code></pre>
+<p>Les commandes ci-dessous sont pour Debian ou Ubuntu, avec Caddy déjà installé et un nom de domaine qui pointe vers le serveur. Adaptez les noms <code>atelier</code> et <code>atelier-du-pignon.example</code>.</p>
+<h2 id="1-un-utilisateur-et-un-dossier">1. Un utilisateur et un dossier</h2>
+<p>Donnez au site son propre utilisateur, sans mot de passe ni accès à la connexion :</p>
+<pre><code class="language-bash">sudo useradd --system --create-home --home-dir /srv/atelier --shell /usr/sbin/nologin atelier
+sudo chmod 755 /srv/atelier
+</code></pre>
+<p>Depuis votre machine, envoyez le site et l'exécutable, puis rangez-les :</p>
+<pre><code class="language-bash">rsync -av --exclude public --exclude .bascule mon-site/ moi@serveur:site-atelier/
+scp bascule/bascule moi@serveur:bascule-nouveau
+</code></pre>
+<pre><code class="language-bash">sudo cp -r ~/site-atelier /srv/atelier/site
+sudo chown -R atelier: /srv/atelier
+sudo install -m 755 ~/bascule-nouveau /usr/local/bin/bascule
+sudo -u atelier bascule build --root /srv/atelier/site
+</code></pre>
+<p>L'utilisateur doit pouvoir écrire dans le dossier du site lui-même, pas seulement dans <code>content/</code> : une publication remplace le dossier <code>public/</code>.</p>
+<h2 id="2-un-service">2. Un service</h2>
+<p>Fichier <code>/etc/systemd/system/bascule-atelier.service</code> :</p>
+<pre><code class="language-ini">[Unit]
+Description=Bascule - atelier-du-pignon.example
+After=network.target
+
+[Service]
+User=atelier
+WorkingDirectory=/srv/atelier/site
+ExecStart=/usr/local/bin/bascule serve --port 8090
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+</code></pre>
+<pre><code class="language-bash">sudo systemctl daemon-reload
+sudo systemctl enable --now bascule-atelier
+sudo journalctl -u bascule-atelier -n 20
+</code></pre>
+<p>Le journal affiche le code pour créer le premier compte. Il change à chaque démarrage, et ne sert plus dès qu'un compte existe.</p>
+<h2 id="3-le-serveur-web">3. Le serveur web</h2>
+<p>Dans <code>/etc/caddy/Caddyfile</code> :</p>
+<pre><code class="language-caddy">atelier-du-pignon.example {
+	@bascule path /admin /admin/* /api/*
+	handle @bascule {
+		reverse_proxy localhost:8090
+	}
+	handle {
+		root * /srv/atelier/site/public
+		encode zstd gzip
+		file_server
+	}
+	handle_errors 404 {
+		root * /srv/atelier/site/public
+		rewrite * /404.html
+		file_server
+	}
+}
+</code></pre>
+<p>La dernière partie affiche la page du site pour les adresses introuvables, si <code>templates/404.html</code> existe.</p>
+<pre><code class="language-bash">sudo caddy validate --config /etc/caddy/Caddyfile
+sudo systemctl reload caddy
+</code></pre>
+<p>Seuls <code>/admin</code> et <code>/api</code> vont à Bascule. La racine est bien <code>public/</code>, et surtout pas le dossier du site, qui contient les brouillons et les comptes.</p>
+<p>Caddy s'occupe du certificat HTTPS. Avec un autre serveur web, transmettez les en-têtes <code>X-Forwarded-Proto</code> et <code>X-Forwarded-For</code> : le premier réserve le cookie de session à HTTPS, le second limite les essais de mot de passe par visiteur.</p>
+<h2 id="4-verifier">4. Vérifier</h2>
+<ul>
+<li>Le site s'affiche.</li>
+<li><code>/admin/</code> demande de se connecter.</li>
+<li>Une modification enregistrée puis publiée apparaît sur le site.</li>
+<li><code>https://atelier-du-pignon.example/site.toml</code> et <code>/.bascule/users.json</code> répondent 404.</li>
+</ul>
+<p>Il reste à mettre en place une <a href="/bascule/maintenance/sauvegarder/">sauvegarde</a> : l'historique est sur le même disque que le site.</p>
+<h2 id="plusieurs-sites">Plusieurs sites</h2>
+<p>Un processus par site, chacun avec son utilisateur, son service et son port. Ils peuvent partager l'exécutable.</p>
+<h2 id="sans-rendre-ladministration-publique">Sans rendre l'administration publique</h2>
+<p>Si une ou deux personnes à l'aise avec SSH suffisent, ne configurez pas <code>/admin</code> et <code>/api</code> dans Caddy, et passez par un tunnel :</p>
+<pre><code class="language-bash">ssh -L 8090:localhost:8090 moi@serveur
+</code></pre>
+<p>L'administration du serveur est alors sur <a href="http://localhost:8090" target="_blank" rel="noopener">http://localhost:8090</a>, tant que la connexion reste ouverte.</p>
+
+</article>
+
+<nav class="voisines" aria-label="Pages voisines">
+
+    <a href="/bascule/mise-en-ligne/hebergement-statique/"><span>Page précédente</span>Héberger les fichiers</a>
+
+</nav>
+
+            <footer class="pied">Documentation sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, site construit avec Bascule. <a href="https://github.com/etic4/bascule">Code source</a></footer>
+        </main>
+
+<nav class="sommaire" aria-label="Sur cette page" hidden></nav>
+<script src="/bascule/static/sommaire.js" defer></script>
+
+    </div>
+</body>
+</html>

@@ -1,0 +1,385 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Filtres et instructions — Bascule</title>
+    <meta name="description" content="Filtres de Bascule
+
+Filtre
+Effet
+Exemple
+Résultat
+
+static_url
+ajoute le / de tête
+&quot;css/style.css&quot;|static_url
+/css/style.css
+
+media_url
+ajoute /medias/, sa…">
+    <link rel="stylesheet" href="/bascule/css/style.css">
+</head>
+<body>
+    <header class="entete">
+        <a href="/bascule/">Bascule</a>
+
+        <button type="button" popovertarget="menu">Menu</button>
+    </header>
+    <div class="cadre">
+        <nav id="menu" class="menu" popover aria-label="Documentation">
+
+<a class="section" href="/bascule/premiers-pas/">Premiers pas</a>
+<ul>
+
+    <li><a href="/bascule/premiers-pas/comprendre/">Comprendre</a></li>
+
+    <li><a href="/bascule/premiers-pas/installer/">Installer</a></li>
+
+    <li><a href="/bascule/premiers-pas/premier-site/">Un premier site</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/tutoriel/">Tutoriel</a>
+<ul>
+
+    <li><a href="/bascule/tutoriel/site-minimal/">Le plus petit site possible</a></li>
+
+    <li><a href="/bascule/tutoriel/pages/">Écrire des pages</a></li>
+
+    <li><a href="/bascule/tutoriel/templates-communs/">Mettre les templates en commun</a></li>
+
+    <li><a href="/bascule/tutoriel/champs-et-listes/">Des champs, des listes, des thèmes</a></li>
+
+    <li><a href="/bascule/tutoriel/administration/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/tutoriel/mise-en-ligne/">Préparer la mise en ligne</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/demarrer/">Démarrer un projet</a>
+<ul>
+
+    <li><a href="/bascule/demarrer/point-de-depart/">Choisir un point de départ</a></li>
+
+    <li><a href="/bascule/demarrer/organiser/">Organiser le contenu</a></li>
+
+    <li><a href="/bascule/demarrer/regler/">Régler le site</a></li>
+
+    <li><a href="/bascule/demarrer/git/">Utiliser Git</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/contenu/">Écrire le contenu</a>
+<ul>
+
+    <li><a href="/bascule/contenu/pages/">Écrire une page</a></li>
+
+    <li><a href="/bascule/contenu/markdown/">Mettre en forme</a></li>
+
+    <li><a href="/bascule/contenu/liens/">Faire des liens</a></li>
+
+    <li><a href="/bascule/contenu/images/">Images</a></li>
+
+    <li><a href="/bascule/contenu/listes/">Ordre, listes et thèmes</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/templates/">Écrire les templates</a>
+<ul>
+
+    <li><a href="/bascule/templates/fonctionnement/">Comment un template est choisi</a></li>
+
+    <li><a href="/bascule/templates/heritage/">Héritage et fragments</a></li>
+
+    <li><a href="/bascule/templates/menus-et-listes/">Menus et listes</a></li>
+
+    <li><a href="/bascule/templates/style/">Le style</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/administration/">Confier l&#39;édition</a>
+<ul>
+
+    <li><a href="/bascule/administration/ouvrir/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/administration/editer/">Écrire dans l&#39;éditeur</a></li>
+
+    <li><a href="/bascule/administration/formulaires/">Préparer les formulaires</a></li>
+
+    <li><a href="/bascule/administration/images/">Gérer les images</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/mise-en-ligne/">Mettre en ligne</a>
+<ul>
+
+    <li><a href="/bascule/mise-en-ligne/publier/">Publier</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/hebergement-statique/">Héberger les fichiers</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/serveur/">Installer l&#39;administration sur un serveur</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/faire-evoluer/">Faire évoluer un site</a>
+<ul>
+
+    <li><a href="/bascule/faire-evoluer/lire-un-site/">Lire un site existant</a></li>
+
+    <li><a href="/bascule/faire-evoluer/modifier-les-templates/">Modifier les templates</a></li>
+
+    <li><a href="/bascule/faire-evoluer/deplacer/">Déplacer du contenu</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/maintenance/">Maintenir</a>
+<ul>
+
+    <li><a href="/bascule/maintenance/verifier/">Vérifier un site</a></li>
+
+    <li><a href="/bascule/maintenance/historique/">L&#39;historique</a></li>
+
+    <li><a href="/bascule/maintenance/sauvegarder/">Sauvegarder</a></li>
+
+    <li><a href="/bascule/maintenance/mettre-a-jour/">Mettre Bascule à jour</a></li>
+
+    <li><a href="/bascule/maintenance/depanner/">Dépanner</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/reference/">Référence</a>
+<ul>
+
+    <li><a href="/bascule/reference/commandes/">Commandes</a></li>
+
+    <li><a href="/bascule/reference/site-toml/">site.toml</a></li>
+
+    <li><a href="/bascule/reference/champs/">Champs</a></li>
+
+    <li><a href="/bascule/reference/schema-toml/">_schema.toml</a></li>
+
+    <li><a href="/bascule/reference/markdown/">Markdown</a></li>
+
+    <li><a href="/bascule/reference/variables/">Variables des templates</a></li>
+
+    <li><a href="/bascule/reference/filtres/" aria-current="page">Filtres et instructions</a></li>
+
+    <li><a href="/bascule/reference/fichiers/">Fichiers et dossiers</a></li>
+
+    <li><a href="/bascule/reference/limites/">Limites</a></li>
+
+</ul>
+
+        </nav>
+        <main>
+
+<p class="chemin">
+    <a href="/bascule/">Accueil</a>
+
+    / <a href="/bascule/reference/">Référence</a>
+</p>
+
+<article>
+    <h1>Filtres et instructions</h1>
+
+    <h2 id="filtres-de-bascule">Filtres de Bascule</h2>
+<table>
+<thead>
+<tr>
+<th>Filtre</th>
+<th>Effet</th>
+<th>Exemple</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>static_url</code></td>
+<td>ajoute le <code>/</code> de tête</td>
+<td><code>&quot;css/style.css&quot;|static_url</code></td>
+<td><code>/css/style.css</code></td>
+</tr>
+<tr>
+<td><code>media_url</code></td>
+<td>ajoute <code>/medias/</code>, sauf si le texte commence par <code>/</code></td>
+<td><code>&quot;patin.jpg&quot;|media_url</code></td>
+<td><code>/medias/patin.jpg</code></td>
+</tr>
+<tr>
+<td><code>thumb_url</code></td>
+<td>adresse de la miniature</td>
+<td><code>&quot;patin.jpg&quot;|thumb_url</code></td>
+<td><code>/medias/patin-thumb.jpg</code></td>
+</tr>
+<tr>
+<td><code>excerpt:n</code></td>
+<td>début du texte, sans balises, 200 caractères par défaut</td>
+<td><code>page.content|excerpt:120</code></td>
+<td><code>Un frein qui…</code></td>
+</tr>
+<tr>
+<td><code>reading_time</code></td>
+<td>temps de lecture, à 200 mots par minute</td>
+<td><code>page.content|reading_time</code></td>
+<td><code>3 min</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>thumb_url</code> compose un nom sans vérifier le fichier : il n'existe que pour une image JPEG ou PNG placée directement dans <code>medias/</code>.</p>
+<h2 id="filtres-utiles-de-pongo2">Filtres utiles de pongo2</h2>
+<table>
+<thead>
+<tr>
+<th>Filtre</th>
+<th>Effet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>safe</code></td>
+<td>affiche le HTML sans l'échapper</td>
+</tr>
+<tr>
+<td><code>default:&quot;x&quot;</code></td>
+<td>valeur de remplacement si vide</td>
+</tr>
+<tr>
+<td><code>length</code></td>
+<td>nombre d'éléments ou de caractères</td>
+</tr>
+<tr>
+<td><code>slice:&quot;2:5&quot;</code></td>
+<td>partie d'une liste ou d'un texte</td>
+</tr>
+<tr>
+<td><code>join:&quot;, &quot;</code></td>
+<td>réunit une liste</td>
+</tr>
+<tr>
+<td><code>first</code>, <code>last</code></td>
+<td>premier, dernier élément</td>
+</tr>
+<tr>
+<td><code>upper</code>, <code>lower</code>, <code>capfirst</code></td>
+<td>casse</td>
+</tr>
+<tr>
+<td><code>truncatechars:n</code>, <code>truncatewords:n</code></td>
+<td>coupe un texte</td>
+</tr>
+<tr>
+<td><code>striptags</code></td>
+<td>retire les balises</td>
+</tr>
+<tr>
+<td><code>floatformat:2</code></td>
+<td>nombre de décimales</td>
+</tr>
+<tr>
+<td><code>date:&quot;02/01/2006&quot;</code></td>
+<td>date TOML sans guillemets, au format de Go</td>
+</tr>
+<tr>
+<td><code>urlencode</code></td>
+<td>prépare un texte pour une adresse</td>
+</tr>
+</tbody>
+</table>
+<p>La <a href="https://github.com/flosch/pongo2" target="_blank" rel="noopener">liste complète</a> est dans le dépôt de pongo2. Un filtre inconnu est une erreur ; le filtre <code>replace</code> de Jinja2, par exemple, n'existe pas.</p>
+<h2 id="instructions">Instructions</h2>
+<table>
+<thead>
+<tr>
+<th>Instruction</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{% extends &quot;base.html&quot; %}</code></td>
+<td>hérite d'une structure</td>
+</tr>
+<tr>
+<td><code>{% block nom %}…{% endblock %}</code></td>
+<td>emplacement à remplir</td>
+</tr>
+<tr>
+<td><code>{% include &quot;partials/x.html&quot; with p=page %}</code></td>
+<td>insère un fragment. Ajouter <code>only</code> pour ne lui donner que ces variables</td>
+</tr>
+<tr>
+<td><code>{% if %}…{% elif %}…{% else %}…{% endif %}</code></td>
+<td>condition, avec <code>and</code>, <code>or</code>, <code>not</code>, <code>in</code>, <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&gt;</code></td>
+</tr>
+<tr>
+<td><code>{% for x in liste %}…{% empty %}…{% endfor %}</code></td>
+<td>boucle. <code>reversed</code> après la liste l'inverse</td>
+</tr>
+<tr>
+<td><code>{% with x=valeur %}…{% endwith %}</code></td>
+<td>nomme une valeur</td>
+</tr>
+<tr>
+<td><code>{% set x = valeur %}</code></td>
+<td>la même chose, jusqu'à la fin du bloc</td>
+</tr>
+<tr>
+<td><code>{% now &quot;2006&quot; %}</code></td>
+<td>date du build, au format de Go</td>
+</tr>
+<tr>
+<td><code>{% verbatim %}…{% endverbatim %}</code></td>
+<td>texte non interprété</td>
+</tr>
+<tr>
+<td><code>{# … #}</code></td>
+<td>commentaire</td>
+</tr>
+</tbody>
+</table>
+<h2 id="dans-une-boucle">Dans une boucle</h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Valeur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>forloop.Counter</code></td>
+<td>position, à partir de 1</td>
+</tr>
+<tr>
+<td><code>forloop.Counter0</code></td>
+<td>position, à partir de 0</td>
+</tr>
+<tr>
+<td><code>forloop.First</code>, <code>forloop.Last</code></td>
+<td>vrai au premier, au dernier tour</td>
+</tr>
+</tbody>
+</table>
+<h2 id="dates-au-format-de-go">Dates au format de Go</h2>
+<p>Une date se décrit avec une date modèle, le 2 janvier 2006 à 15 h 04 : <code>02/01/2006</code> donne <code>14/03/2026</code>, <code>2006</code> donne l'année. Les noms de mois sont en anglais.</p>
+
+</article>
+
+<nav class="voisines" aria-label="Pages voisines">
+
+    <a href="/bascule/reference/variables/"><span>Page précédente</span>Variables des templates</a>
+    <a class="suivante" href="/bascule/reference/fichiers/"><span>Page suivante</span>Fichiers et dossiers</a>
+
+</nav>
+
+            <footer class="pied">Documentation sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, site construit avec Bascule. <a href="https://github.com/etic4/bascule">Code source</a></footer>
+        </main>
+
+<nav class="sommaire" aria-label="Sur cette page" hidden></nav>
+<script src="/bascule/static/sommaire.js" defer></script>
+
+    </div>
+</body>
+</html>

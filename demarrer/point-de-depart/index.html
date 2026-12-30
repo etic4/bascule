@@ -1,0 +1,287 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Choisir un point de départ — Bascule</title>
+    <meta name="description" content="Partir d&#39;un exemple
+bascule init --template blog mon-site
+
+Exemple
+Ce qu&#39;il contient
+À choisir pour
+
+minimal
+un accueil, deux sections, quatre templates c…">
+    <link rel="stylesheet" href="/bascule/css/style.css">
+</head>
+<body>
+    <header class="entete">
+        <a href="/bascule/">Bascule</a>
+
+        <button type="button" popovertarget="menu">Menu</button>
+    </header>
+    <div class="cadre">
+        <nav id="menu" class="menu" popover aria-label="Documentation">
+
+<a class="section" href="/bascule/premiers-pas/">Premiers pas</a>
+<ul>
+
+    <li><a href="/bascule/premiers-pas/comprendre/">Comprendre</a></li>
+
+    <li><a href="/bascule/premiers-pas/installer/">Installer</a></li>
+
+    <li><a href="/bascule/premiers-pas/premier-site/">Un premier site</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/tutoriel/">Tutoriel</a>
+<ul>
+
+    <li><a href="/bascule/tutoriel/site-minimal/">Le plus petit site possible</a></li>
+
+    <li><a href="/bascule/tutoriel/pages/">Écrire des pages</a></li>
+
+    <li><a href="/bascule/tutoriel/templates-communs/">Mettre les templates en commun</a></li>
+
+    <li><a href="/bascule/tutoriel/champs-et-listes/">Des champs, des listes, des thèmes</a></li>
+
+    <li><a href="/bascule/tutoriel/administration/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/tutoriel/mise-en-ligne/">Préparer la mise en ligne</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/demarrer/">Démarrer un projet</a>
+<ul>
+
+    <li><a href="/bascule/demarrer/point-de-depart/" aria-current="page">Choisir un point de départ</a></li>
+
+    <li><a href="/bascule/demarrer/organiser/">Organiser le contenu</a></li>
+
+    <li><a href="/bascule/demarrer/regler/">Régler le site</a></li>
+
+    <li><a href="/bascule/demarrer/git/">Utiliser Git</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/contenu/">Écrire le contenu</a>
+<ul>
+
+    <li><a href="/bascule/contenu/pages/">Écrire une page</a></li>
+
+    <li><a href="/bascule/contenu/markdown/">Mettre en forme</a></li>
+
+    <li><a href="/bascule/contenu/liens/">Faire des liens</a></li>
+
+    <li><a href="/bascule/contenu/images/">Images</a></li>
+
+    <li><a href="/bascule/contenu/listes/">Ordre, listes et thèmes</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/templates/">Écrire les templates</a>
+<ul>
+
+    <li><a href="/bascule/templates/fonctionnement/">Comment un template est choisi</a></li>
+
+    <li><a href="/bascule/templates/heritage/">Héritage et fragments</a></li>
+
+    <li><a href="/bascule/templates/menus-et-listes/">Menus et listes</a></li>
+
+    <li><a href="/bascule/templates/style/">Le style</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/administration/">Confier l&#39;édition</a>
+<ul>
+
+    <li><a href="/bascule/administration/ouvrir/">Ouvrir l&#39;administration</a></li>
+
+    <li><a href="/bascule/administration/editer/">Écrire dans l&#39;éditeur</a></li>
+
+    <li><a href="/bascule/administration/formulaires/">Préparer les formulaires</a></li>
+
+    <li><a href="/bascule/administration/images/">Gérer les images</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/mise-en-ligne/">Mettre en ligne</a>
+<ul>
+
+    <li><a href="/bascule/mise-en-ligne/publier/">Publier</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/hebergement-statique/">Héberger les fichiers</a></li>
+
+    <li><a href="/bascule/mise-en-ligne/serveur/">Installer l&#39;administration sur un serveur</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/faire-evoluer/">Faire évoluer un site</a>
+<ul>
+
+    <li><a href="/bascule/faire-evoluer/lire-un-site/">Lire un site existant</a></li>
+
+    <li><a href="/bascule/faire-evoluer/modifier-les-templates/">Modifier les templates</a></li>
+
+    <li><a href="/bascule/faire-evoluer/deplacer/">Déplacer du contenu</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/maintenance/">Maintenir</a>
+<ul>
+
+    <li><a href="/bascule/maintenance/verifier/">Vérifier un site</a></li>
+
+    <li><a href="/bascule/maintenance/historique/">L&#39;historique</a></li>
+
+    <li><a href="/bascule/maintenance/sauvegarder/">Sauvegarder</a></li>
+
+    <li><a href="/bascule/maintenance/mettre-a-jour/">Mettre Bascule à jour</a></li>
+
+    <li><a href="/bascule/maintenance/depanner/">Dépanner</a></li>
+
+</ul>
+
+<a class="section" href="/bascule/reference/">Référence</a>
+<ul>
+
+    <li><a href="/bascule/reference/commandes/">Commandes</a></li>
+
+    <li><a href="/bascule/reference/site-toml/">site.toml</a></li>
+
+    <li><a href="/bascule/reference/champs/">Champs</a></li>
+
+    <li><a href="/bascule/reference/schema-toml/">_schema.toml</a></li>
+
+    <li><a href="/bascule/reference/markdown/">Markdown</a></li>
+
+    <li><a href="/bascule/reference/variables/">Variables des templates</a></li>
+
+    <li><a href="/bascule/reference/filtres/">Filtres et instructions</a></li>
+
+    <li><a href="/bascule/reference/fichiers/">Fichiers et dossiers</a></li>
+
+    <li><a href="/bascule/reference/limites/">Limites</a></li>
+
+</ul>
+
+        </nav>
+        <main>
+
+<p class="chemin">
+    <a href="/bascule/">Accueil</a>
+
+    / <a href="/bascule/demarrer/">Démarrer un projet</a>
+</p>
+
+<article>
+    <h1>Choisir un point de départ</h1>
+
+    <h2 id="partir-dun-exemple">Partir d'un exemple</h2>
+<pre><code class="language-bash">bascule init --template blog mon-site
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Exemple</th>
+<th>Ce qu'il contient</th>
+<th>À choisir pour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>minimal</code></td>
+<td>un accueil, deux sections, quatre templates courts, aucune image</td>
+<td>un site aux templates écrits sur mesure ; c'est le choix par défaut</td>
+</tr>
+<tr>
+<td><code>blog</code></td>
+<td>articles datés, cartes avec images, thèmes, galerie paginée, flux Atom</td>
+<td>un blog, un portfolio, un site d'actualités</td>
+</tr>
+<tr>
+<td><code>doc</code></td>
+<td>menu latéral avec sous-sections, sommaire, pages précédente et suivante</td>
+<td>une documentation, un manuel</td>
+</tr>
+</tbody>
+</table>
+<p>Ce ne sont pas des thèmes, au sens de Hugo ou de Zola : <code>init</code> copie les fichiers, et le lien avec l'exemple s'arrête là. Vous modifiez <code>templates/</code> et <code>css/</code> directement, et une nouvelle version de Bascule n'y touchera pas.</p>
+<p><code>init</code> refuse un dossier qui n'est pas vide.</p>
+<p>Pour adapter un exemple, dans l'ordre : <code>site.toml</code>, puis le contenu de <code>content/</code>, puis les couleurs en tête de <code>css/style.css</code>, puis les templates. Supprimez les sections inutiles avec le template qui porte leur nom.</p>
+<h2 id="partir-de-zero">Partir de zéro</h2>
+<p>Il faut au minimum <code>site.toml</code>, <code>content/</code> avec une section, <code>templates/index.html</code> et <code>templates/section.html</code>, plus <code>templates/page.html</code> dès qu'il y a une page. Le <a href="/bascule/tutoriel/">tutoriel</a> construit un site ainsi.</p>
+<h2 id="venir-dun-autre-generateur">Venir d'un autre générateur</h2>
+<p>Il n'y a pas d'importation automatique. Le Markdown se reprend presque tel quel ; les templates sont à réécrire. Comptez surtout du travail sur les points suivants.</p>
+<table>
+<thead>
+<tr>
+<th>Élément</th>
+<th>À faire</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Champs en YAML, entre <code>---</code></td>
+<td>les convertir en TOML, entre <code>+++</code></td>
+</tr>
+<tr>
+<td><code>[extra]</code> (Zola), <code>params</code> (Hugo)</td>
+<td>remonter les champs au premier niveau</td>
+</tr>
+<tr>
+<td><code>_posts/2026-03-14-titre.md</code> (Jekyll)</td>
+<td>renommer en <code>titre.md</code> et mettre la date dans <code>date</code></td>
+</tr>
+<tr>
+<td>Pages à la racine de <code>content/</code></td>
+<td>les transformer en sections sans page</td>
+</tr>
+<tr>
+<td>Dossier par page, avec ses images (<em>page bundles</em> de Hugo)</td>
+<td>un fichier <code>.md</code> par page, les images dans <code>medias/</code></td>
+</tr>
+<tr>
+<td><code>{{&lt; figure &gt;}}</code> et autres shortcodes</td>
+<td>une image Markdown avec attributs, ou un <a href="/bascule/contenu/markdown/">bloc</a></td>
+</tr>
+<tr>
+<td>Taxonomies</td>
+<td>le champ <code>tags</code> et une <a href="/bascule/contenu/listes/">page de thèmes</a></td>
+</tr>
+<tr>
+<td>HTML dans le Markdown</td>
+<td>le remplacer par du Markdown ou des blocs : Bascule le retire</td>
+</tr>
+<tr>
+<td><code>@/section/page.md</code> (Zola)</td>
+<td><code>@/section/page</code>, sans l'extension</td>
+</tr>
+<tr>
+<td>Notes de bas de page, listes de tâches, texte barré</td>
+<td>à réécrire : ces extensions ne sont pas prises en charge</td>
+</tr>
+</tbody>
+</table>
+<p>Une méthode qui marche bien : partir de <code>init --template minimal</code>, copier une seule section de l'ancien site, lancer <code>bascule validate</code> et corriger jusqu'au silence. Les erreurs des sections suivantes seront les mêmes, donc faciles à traiter d'un coup. <code>validate</code> reconnaît par exemple un front matter en <code>---</code>, un lien vers un fichier <code>.md</code> et le HTML retiré.</p>
+<p>Si les adresses changent par rapport à l'ancien site, prévoyez des redirections : voir <a href="/bascule/faire-evoluer/deplacer/">Déplacer du contenu</a>.</p>
+
+</article>
+
+<nav class="voisines" aria-label="Pages voisines">
+
+    <a class="suivante" href="/bascule/demarrer/organiser/"><span>Page suivante</span>Organiser le contenu</a>
+
+</nav>
+
+            <footer class="pied">Documentation sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, site construit avec Bascule. <a href="https://github.com/etic4/bascule">Code source</a></footer>
+        </main>
+
+<nav class="sommaire" aria-label="Sur cette page" hidden></nav>
+<script src="/bascule/static/sommaire.js" defer></script>
+
+    </div>
+</body>
+</html>
