@@ -31,6 +31,11 @@ func TestUnderline(t *testing.T) {
 			input:    "++mot++\n",
 			contains: []string{"<u>mot</u>"},
 		},
+		{
+			name:     "three signs",
+			input:    "+++mot+++\n",
+			contains: []string{"<p>+<u>mot</u>+</p>"},
+		},
 	}
 
 	for _, tt := range tests {

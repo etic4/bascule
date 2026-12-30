@@ -55,6 +55,11 @@ func TestHighlight(t *testing.T) {
 				`</mark>`,
 			},
 		},
+		{
+			name:     "three signs",
+			input:    "===mot===\n",
+			contains: []string{`<p>=<mark style="background-color: #fef08a">mot</mark>=</p>`},
+		},
 	}
 
 	for _, tt := range tests {

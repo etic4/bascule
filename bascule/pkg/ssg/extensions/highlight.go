@@ -31,12 +31,10 @@ type highlightDelimiterProcessor struct{}
 
 func (p *highlightDelimiterProcessor) IsDelimiter(b byte) bool { return b == '=' }
 func (p *highlightDelimiterProcessor) CanOpenCloser(opener, closer *parser.Delimiter) bool {
-	return opener.Char == closer.Char
+	// After a pair, `===a===` has a sign left on each side: it stays in the text.
+	return opener.Char == closer.Char && opener.Length >= 2 && closer.Length >= 2
 }
 func (p *highlightDelimiterProcessor) OnMatch(consumes int) ast.Node {
-	if consumes != 2 {
-		return nil
-	}
 	return &Highlight{Color: defaultHighlightColor}
 }
 

@@ -26,12 +26,10 @@ type underlineDelimiterProcessor struct{}
 
 func (p *underlineDelimiterProcessor) IsDelimiter(b byte) bool { return b == '+' }
 func (p *underlineDelimiterProcessor) CanOpenCloser(opener, closer *parser.Delimiter) bool {
-	return opener.Char == closer.Char
+	// After a pair, `+++a+++` has a sign left on each side: it stays in the text.
+	return opener.Char == closer.Char && opener.Length >= 2 && closer.Length >= 2
 }
 func (p *underlineDelimiterProcessor) OnMatch(consumes int) ast.Node {
-	if consumes != 2 {
-		return nil
-	}
 	return &Underline{}
 }
 
