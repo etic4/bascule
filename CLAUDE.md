@@ -12,7 +12,7 @@ Générateur de sites statiques avec interface d'administration, en un seul bina
 - `bascule/ui/` : pages de l'administration générées par le serveur (templates, style, scripts, textes), embarquées dans le binaire ; `serve --ui bascule/ui` les relit à chaque page
 - `e2e/` : tests e2e et captures d'écran (Playwright, seule dépendance npm)
 - `tools/vendor/` : produit `bascule/ui/static/vendor/` (ProseMirror figé) ; `npm ci && npm run build`, seulement pour le mettre à jour
-- `doc/` : documentation utilisateur
+- `doc/` : documentation utilisateur, de dev à dev ; un dossier par section, dont `_meta.toml` donne le titre et l'ordre des pages. Une information n'est donnée qu'à un endroit : les listes complètes sont dans `doc/reference/`
 - `make build` (Go seul), `make test` ; e2e : `make test-e2e`
 
 ## Contenu des sites
@@ -26,6 +26,5 @@ Un site s'édite aussi à la main. Les règles que suit son contenu (structure, 
 
 ## Feuille de route
 
-1. Réécrire la documentation (`doc/`) dans le style d'une explication technique entre pairs, pas de la présentation d'un produit.
-2. Créer avec Bascule, dans un autre dépôt, un site qui présente Bascule et contient sa documentation.
-3. Migrer les sites `www-nllp` et `www-MdC`, encore sous margo.
+1. Créer avec Bascule, dans un autre dépôt, un site qui présente Bascule et contient sa documentation.
+2. Migrer les sites `www-nllp` et `www-MdC`, encore sous margo.
