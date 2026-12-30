@@ -1,0 +1,3 @@
+title = "Faire évoluer un site"
+description = "Reprendre un site existant et modifier ses templates sans le casser"
+pages = ["lire-un-site", "modifier-les-templates", "deplacer"]

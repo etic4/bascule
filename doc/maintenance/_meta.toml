@@ -1,0 +1,3 @@
+title = "Maintenir"
+description = "Vérifier, restaurer, sauvegarder, mettre à jour, dépanner"
+pages = ["verifier", "historique", "sauvegarder", "mettre-a-jour", "depanner"]

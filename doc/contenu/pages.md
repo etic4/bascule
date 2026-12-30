@@ -1,89 +1,61 @@
-# Pages
+# Écrire une page
 
-Une page est un fichier Markdown (`.md`) dans un dossier de section. C'est l'unité de contenu de base d'un site Bascule.
-
-## Créer une page
-
-Ajouter un fichier `.md` dans un dossier de section :
-
-```
-content/
-└── blog/
-    ├── _index.md
-    └── mon-article.md
-```
+Une page est un fichier `.md` dans le dossier d'une section.
 
 ```markdown
 +++
-title = "Mon premier article"
-weight = 1
+title = "Régler ses freins"
+date = "2026-03-14"
+weight = 20
+niveau = "facile"
 +++
 
-Ceci est le contenu de mon article en **Markdown**.
+Le texte commence ici.
 ```
 
-## Front matter de page
+## Les champs
 
-Les champs standards :
+Entre les lignes `+++`, chaque ligne est un champ en TOML. Cinq formes suffisent presque toujours :
 
-| Champ | Type | Défaut | Description |
-|-------|------|--------|-------------|
-| `title` | string | _(nom du fichier)_ | Titre de la page |
-| `weight` | number | `0` | Ordre de tri dans la section |
-| `draft` | boolean | `false` | Exclure du build si `true` |
-
-Voir [Front matter](frontmatter.md) pour la référence complète des champs.
-
-## Champs personnalisés
-
-Tout champ TOML supplémentaire est automatiquement détecté et rendu disponible dans les templates :
-
-```markdown
-+++
-title = "Recette de cookies"
-weight = 3
-author = "Alice"
-date = "2025-06-15"
-tags = ["dessert", "facile"]
-image = "cookies.jpg"
-+++
-```
-
-Dans le template `page.html` :
-
-```html
-<p>Par {{ page.author }}, le {{ page.date }}</p>
-{% for tag in page.tags %}
-  <span class="tag">{{ tag }}</span>
-{% endfor %}
-```
-
-## URL des pages
-
-L'URL est dérivée du nom de fichier (sans `.md`) :
-
-| Fichier | URL |
-|---------|-----|
-| `content/blog/mon-article.md` | `/blog/mon-article/` |
-| `content/docs/guide/installation.md` | `/docs/guide/installation/` |
-
-Les URLs se terminent toujours par `/`. Le build génère un dossier avec un `index.html` à l'intérieur (pretty URLs).
-
-## Brouillons
-
-Une page avec `draft = true` est exclue du build statique. Elle n'apparaît pas dans le site généré ni dans le flux RSS.
-
-En revanche, elle reste visible et modifiable dans l'interface d'administration. C'est utile pour préparer du contenu sans le publier immédiatement.
-
-```markdown
-+++
-title = "Article en cours de rédaction"
+```toml
+title = "Un texte, entre guillemets"
+duree = 20
 draft = true
-+++
-
-Ce contenu n'est pas encore publié.
+tags = ["une", "liste"]
+date = "2026-03-14"
 ```
 
-## Contenu Markdown
+Bascule en connaît [quelques-uns](../reference/champs.md), comme `title`, `weight` ou `draft`. Les autres sont à vous : un template lit `niveau` avec `page.niveau`.
 
-Le corps de la page (après le front matter) est du Markdown standard enrichi par les extensions Bascule : blocs stylés, surlignage, soulignement, attributs d'image, liens internes. Voir la page [Markdown](markdown.md) pour le détail des extensions.
+Les erreurs courantes sont des erreurs de type. `weight = "20"`, avec des guillemets, est un texte : l'ordre serait ignoré. `validate` le signale.
+
+Écrivez les dates entre guillemets, `"2026-03-14"`. TOML a aussi un type pour les dates, sans guillemets, que Bascule accepte, mais l'administration écrit des textes, et mélanger les deux complique les templates.
+
+## Le titre
+
+`title` est affiché par le template, en général dans un `<h1>`. Dans le texte, commencez donc au deuxième niveau, `##`. Sans `title`, c'est le nom du fichier qui s'affiche.
+
+## Le texte d'une section
+
+`_index.md` s'écrit de la même façon et donne le titre et l'introduction de la section. L'accueil est `content/_index.md`.
+
+## Ne pas publier tout de suite
+
+Avec `draft = true`, une page n'est ni publiée, ni listée, ni mise dans le flux. L'administration continue de l'afficher, aperçu compris.
+
+Une section n'a pas de brouillon : pour la préparer en silence, mettez `draft` dans chacune de ses pages, ou gardez son dossier hors de `content/`.
+
+Il n'y a pas de publication programmée. Une date future ne retarde rien, contrairement à Hugo.
+
+## Afficher un même texte à deux endroits
+
+`content_source` remplace le texte d'une page par celui d'une autre :
+
+```markdown
++++
+title = "Contact"
+content_source = "a-propos"
++++
+```
+
+La valeur est le chemin dans `content/`, sans extension : `a-propos` pour une section, `journal/freins` pour une page, `_index` pour l'accueil. Seul le texte est repris, pas les champs.

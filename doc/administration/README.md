@@ -1,16 +1,10 @@
-# Administration
+# Confier l'édition
 
-L'interface d'administration : editeur, medias, utilisateurs et historique.
+L'administration permet de modifier les textes et les images dans un navigateur. Elle est facultative, et travaille sur les mêmes fichiers qu'un éditeur de texte : on peut alterner.
 
-## Pages
+- [Ouvrir l'administration](ouvrir.md) : lancer le serveur, créer des comptes, comprendre les sessions.
+- [Écrire dans l'éditeur](editer.md) : à transmettre aux personnes qui rédigent.
+- [Préparer les formulaires](formulaires.md) : décrire les champs pour qu'ils se remplissent sans explication.
+- [Gérer les images](images.md) : importer, retoucher, insérer.
 
-1. [Présentation de l'administration](presentation.md)
-1. [Éditeur de contenu](editeur.md)
-1. [Gestion des médias](gestion-medias.md)
-1. [Gestion des utilisateurs](utilisateurs.md)
-1. [Paramètres](parametres.md)
-1. [Historique du site](snapshots.md)
-
----
-
-[< Templates](../templates/) | [Publication >](../publication.md)
+Pour la rendre accessible en ligne, voir [Installer l'administration sur un serveur](../mise-en-ligne/serveur.md).

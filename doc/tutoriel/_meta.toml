@@ -1,0 +1,3 @@
+title = "Tutoriel"
+description = "Un site complet à partir d'un dossier vide"
+pages = ["site-minimal", "pages", "templates-communs", "champs-et-listes", "administration", "mise-en-ligne"]

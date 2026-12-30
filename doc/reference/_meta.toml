@@ -1,0 +1,3 @@
+title = "Référence"
+description = "Commandes, réglages, champs, syntaxe, variables et filtres"
+pages = ["commandes", "site-toml", "champs", "schema-toml", "markdown", "variables", "filtres", "fichiers", "limites"]

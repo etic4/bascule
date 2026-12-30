@@ -1,35 +1,18 @@
-# Héritage de templates
+# Héritage et fragments
 
-L'héritage permet de définir un layout de base et de le spécialiser pour chaque type de page.
+Deux mécanismes évitent de se répéter. L'héritage sert à la structure de la page, les fragments aux morceaux qu'on retrouve à plusieurs endroits.
 
-## Principe
+## L'héritage
 
-Le template `base.html` définit la structure HTML commune et des **blocs** que les templates enfants peuvent surcharger :
-
-### base.html
+`base.html` contient la structure et des emplacements nommés :
 
 ```html
-<!DOCTYPE html>
-<html lang="{{ site.language }}">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}{{ site.title }}{% endblock %}</title>
-    <link rel="stylesheet" href="{{ "css/style.css" | static_url }}">
-</head>
-<body>
-    {% include "partials/nav.html" %}
-    <main>
-        {% block content %}{% endblock %}
-    </main>
-    <footer>
-        <p>{{ site.title }} — Propulsé par Bascule</p>
-    </footer>
-</body>
-</html>
+<title>{% block title %}{{ site.title }}{% endblock %}</title>
+…
+<main>{% block content %}{% endblock %}</main>
 ```
 
-### page.html
+Les autres templates le désignent et remplissent les emplacements :
 
 ```html
 {% extends "base.html" %}
@@ -37,58 +20,35 @@ Le template `base.html` définit la structure HTML commune et des **blocs** que 
 {% block title %}{{ page.title }} — {{ site.title }}{% endblock %}
 
 {% block content %}
-<article>
-    <h1>{{ page.title }}</h1>
-    <div class="content">
-        {{ page.content | safe }}
-    </div>
-</article>
+<h1>{{ page.title }}</h1>
+{{ page.content|safe }}
 {% endblock %}
 ```
 
-## Résolution des templates
+- Un bloc qu'on ne remplit pas garde le contenu de `base.html`.
+- `extends` vient en premier, et ce qui est écrit hors d'un bloc est ignoré.
+- `base.html` est un nom d'usage. Un site peut avoir plusieurs structures, par exemple une avec colonne latérale.
 
-Bascule choisit automatiquement le bon template pour chaque contenu, avec un mécanisme de fallback.
+Prévoyez dès le départ des blocs `title` et `description`, pour les moteurs de recherche, et `content`. Le reste s'ajoute au besoin.
 
-### Templates de section
+## Les fragments
 
-Pour rendre la section `blog/`, Bascule cherche dans cet ordre :
-
-1. `templates/blog.html` — template spécifique à la section
-2. `templates/section.html` — template par défaut
-
-### Templates de page
-
-Pour rendre une page dans `blog/`, Bascule cherche :
-
-1. `templates/blog-page.html` — template de page spécifique à la section
-2. `templates/page.html` — template par défaut
-
-### Exemple
-
-Avec cette structure de templates :
-
-```
-templates/
-├── base.html
-├── index.html
-├── section.html       # Utilisé pour toutes les sections par défaut
-├── page.html          # Utilisé pour toutes les pages par défaut
-├── blog.html          # Utilisé uniquement pour la section blog
-└── blog-page.html     # Utilisé pour les pages dans blog/
+```html
+{% for p in section.pages %}
+{% include "partials/carte.html" %}
+{% endfor %}
 ```
 
-- La section `a-propos/` utilise `section.html`
-- La section `blog/` utilise `blog.html`
-- Les pages dans `a-propos/` utilisent `page.html`
-- Les pages dans `blog/` utilisent `blog-page.html`
+Un fragment voit les variables de l'endroit qui l'appelle, ici `p`. On peut lui en donner d'autres, ou lui donner le nom qu'il attend :
 
-## Variables disponibles par template
+```html
+{% include "partials/carte.html" with p=page grande=1 %}
+```
 
-| Template | Variables |
-|----------|-----------|
-| `index.html` | `site`, `nav`, `page` (contenu de `content/_index.md`) |
-| `section.html` | `site`, `nav`, `section` |
-| `page.html` | `site`, `nav`, `page`, `section` |
+Le chemin part de `templates/`, où que se trouve le fichier qui inclut. `partials/` n'est qu'une habitude, mais elle évite une confusion : un fichier `templates/carte.html` serait aussi le template d'une section nommée `carte`.
 
-Avec pagination, le template de section reçoit aussi `paginator`.
+Notez en commentaire, en tête du fragment, les variables qu'il attend. La personne suivante, peut-être vous, n'aura pas à chercher qui l'appelle.
+
+## Lequel choisir
+
+Si vous vous demandez « que change cette page dans la structure ? », c'est un bloc. Si c'est « où ai-je déjà écrit ce morceau ? », c'est un fragment. Un fragment utilisé une seule fois n'apporte rien : laissez-le dans le template.

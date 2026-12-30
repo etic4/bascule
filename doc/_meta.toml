@@ -1,0 +1,3 @@
+title = "Documentation de Bascule"
+description = "Créer un site statique avec Bascule, le confier à d'autres et le maintenir"
+sections = ["premiers-pas", "tutoriel", "demarrer", "contenu", "templates", "administration", "mise-en-ligne", "faire-evoluer", "maintenance", "reference"]

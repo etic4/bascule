@@ -1,0 +1,3 @@
+title = "Mettre en ligne"
+description = "Publier, héberger, faire tourner l'administration sur un serveur"
+pages = ["publier", "hebergement-statique", "serveur"]

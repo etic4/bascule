@@ -1,18 +1,9 @@
-# Contenu
+# Écrire le contenu
 
-Tout sur l'organisation du contenu : sections, pages, schemas, Markdown et medias.
+Tout ce qui se trouve dans `content/` et `medias/`. Ces pages supposent qu'on écrit à la main ; les mêmes règles valent pour l'administration, qui produit les mêmes fichiers.
 
-## Pages
-
-1. [Présentation du contenu](presentation.md)
-1. [Sections](sections.md)
-1. [Pages](pages.md)
-1. [Front matter](frontmatter.md)
-1. [Schémas](schemas.md)
-1. [Extensions Markdown](markdown.md)
-1. [Liens](liens.md)
-1. [Médias](medias.md)
-
----
-
-[< Premiers pas](../premiers-pas/) | [Templates >](../templates/)
+- [Écrire une page](pages.md) : les champs, les brouillons, un texte partagé.
+- [Mettre en forme](markdown.md) : Markdown, et ce que Bascule y ajoute.
+- [Faire des liens](liens.md) : vers une page, un titre, un autre site.
+- [Images](images.md) : où les mettre, comment les afficher, ce qui est fabriqué au build.
+- [Ordre, listes et thèmes](listes.md) : trier, paginer, étiqueter, produire un flux.

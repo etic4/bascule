@@ -1,11 +1,3 @@
-title = "Templates"
-description = "Le systeme de templates pongo2 : heritage, variables, filtres et blocs styles."
-
-pages = [
-    "presentation",
-    "heritage",
-    "variables",
-    "filtres",
-    "blocs-styles",
-    "flux-rss",
-]
+title = "Écrire les templates"
+description = "De la structure commune aux menus et au style"
+pages = ["fonctionnement", "heritage", "menus-et-listes", "style"]

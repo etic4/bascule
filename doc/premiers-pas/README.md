@@ -1,15 +1,7 @@
 # Premiers pas
 
-Guides pour installer Bascule, comprendre la structure d'un site et le configurer.
+Trois pages à lire dans l'ordre. À la fin, vous avez un site qui se construit sur votre machine et vous savez quel fichier modifier pour changer quoi.
 
-## Pages
-
-1. [Présentation](presentation.md)
-1. [Installation](installation.md)
-1. [Interface en ligne de commande](cli.md)
-1. [Structure des répertoires](structure-repertoires.md)
-1. [Configuration](configuration.md)
-
----
-
-[Contenu >](../contenu/)
+1. [Comprendre](comprendre.md) : ce que fait un générateur de site statique, et le vocabulaire utilisé partout ailleurs.
+2. [Installer](installer.md) : compiler l'exécutable.
+3. [Un premier site](premier-site.md) : créer un site, le modifier, provoquer une erreur et la corriger.

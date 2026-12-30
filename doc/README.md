@@ -1,52 +1,30 @@
-# Documentation Bascule
+# Documentation de Bascule
 
-Documentation de Bascule. Explorez les sections ci-dessous pour apprendre à installer, configurer et utiliser Bascule.
+Bascule est un générateur de site statique, comme Hugo, Zola, Jekyll ou Eleventy, auquel s'ajoute une interface d'administration facultative. Des fichiers Markdown et des templates entrent, un dossier de fichiers HTML sort. Le tout tient dans un exécutable Go.
 
-### [Premiers pas](premiers-pas/)
+## Par où commencer
 
-Guides pour installer Bascule, comprendre la structure d'un site et le configurer.
+- **Vous n'avez jamais utilisé de générateur de site statique** : lisez [Comprendre](premiers-pas/comprendre.md), puis suivez les [premiers pas](premiers-pas/README.md) et le [tutoriel](tutoriel/README.md) dans l'ordre.
+- **Vous connaissez Hugo, Zola ou un autre** : [Comprendre](premiers-pas/comprendre.md) contient un tableau d'équivalences. Voyez aussi les [limites](reference/limites.md) avant d'aller plus loin.
+- **On vous confie un site qui existe déjà** : commencez par [Lire un site existant](faire-evoluer/lire-un-site.md).
 
-- [Présentation](premiers-pas/presentation.md)
-- [Installation](premiers-pas/installation.md)
-- [Interface en ligne de commande](premiers-pas/cli.md)
-- [Structure des répertoires](premiers-pas/structure-repertoires.md)
-- [Configuration](premiers-pas/configuration.md)
+## Apprendre
 
-### [Contenu](contenu/)
+1. [Premiers pas](premiers-pas/README.md) : le principe, l'installation, un site qui tourne en dix minutes.
+2. [Tutoriel](tutoriel/README.md) : un site écrit à partir d'un dossier vide, fichier par fichier.
 
-Organisation du contenu : sections, pages, schemas, Markdown et medias.
+## Mener un projet
 
-- [Présentation du contenu](contenu/presentation.md)
-- [Sections](contenu/sections.md)
-- [Pages](contenu/pages.md)
-- [Front matter](contenu/frontmatter.md)
-- [Schémas](contenu/schemas.md)
-- [Extensions Markdown](contenu/markdown.md)
-- [Liens](contenu/liens.md)
-- [Médias](contenu/medias.md)
+Ces sections suivent la vie d'un site. Chaque page répond à une question et se lit seule.
 
-### [Templates](templates/)
+1. [Démarrer un projet](demarrer/README.md) : point de départ, organisation, réglages, Git.
+2. [Écrire le contenu](contenu/README.md) : pages, Markdown, liens, images, listes.
+3. [Écrire les templates](templates/README.md) : choix du template, héritage, menus, style.
+4. [Confier l'édition](administration/README.md) : comptes, éditeur, formulaires, images.
+5. [Mettre en ligne](mise-en-ligne/README.md) : publication, hébergement statique, serveur avec administration.
+6. [Faire évoluer un site](faire-evoluer/README.md) : lire un site existant, modifier ses templates, déplacer du contenu.
+7. [Maintenir](maintenance/README.md) : vérification, historique, sauvegarde, mise à jour, dépannage.
 
-Le systeme de templates pongo2 : heritage, variables, filtres et blocs styles.
+## Consulter
 
-- [Présentation des templates](templates/presentation.md)
-- [Héritage de templates](templates/heritage.md)
-- [Variables de template](templates/variables.md)
-- [Filtres](templates/filtres.md)
-- [Blocs stylés](templates/blocs-styles.md)
-- [Flux RSS](templates/flux-rss.md)
-
-### [Administration](administration/)
-
-L'interface d'administration : editeur, medias, utilisateurs et historique.
-
-- [Présentation de l'administration](administration/presentation.md)
-- [Éditeur de contenu](administration/editeur.md)
-- [Gestion des médias](administration/gestion-medias.md)
-- [Gestion des utilisateurs](administration/utilisateurs.md)
-- [Paramètres](administration/parametres.md)
-- [Historique du site](administration/snapshots.md)
-
-### [Publication](publication.md)
-
-Générer le site et l'héberger : rsync, CI, Pages, object storage.
+La [référence](reference/README.md) donne les listes complètes : commandes, réglages, champs, syntaxe Markdown, variables, filtres et fichiers.

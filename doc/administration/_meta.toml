@@ -1,11 +1,3 @@
-title = "Administration"
-description = "L'interface d'administration : editeur, medias, utilisateurs et historique."
-
-pages = [
-    "presentation",
-    "editeur",
-    "gestion-medias",
-    "utilisateurs",
-    "parametres",
-    "snapshots",
-]
+title = "Confier l'édition"
+description = "L'interface d'administration, ses comptes et ses formulaires"
+pages = ["ouvrir", "editer", "formulaires", "images"]

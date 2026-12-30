@@ -1,13 +1,3 @@
-title = "Contenu"
-description = "Tout sur l'organisation du contenu : sections, pages, schemas, Markdown et medias."
-
-pages = [
-    "presentation",
-    "sections",
-    "pages",
-    "frontmatter",
-    "schemas",
-    "markdown",
-    "liens",
-    "medias",
-]
+title = "Écrire le contenu"
+description = "Pages, Markdown, liens, images et listes"
+pages = ["pages", "markdown", "liens", "images", "listes"]
