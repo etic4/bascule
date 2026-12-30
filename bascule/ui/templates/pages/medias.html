@@ -25,16 +25,16 @@
     {{if .IsImage}}
     <button type="button" class="media-thumb-btn" data-preview><img src="/medias/{{.Name}}?v={{.Version}}" alt="{{.Name}}" class="media-thumb" loading="lazy"></button>
     {{else}}
-    <div class="media-icon">{{icon "folder-3" 24}}</div>
+    <div class="media-icon">{{icon "folder" 24}}</div>
     {{end}}
     <div class="media-info">
       <span class="media-name" title="{{.Name}}">{{.Name}}</span>
       {{if .Width}}<span class="media-dims">{{.Width}}&times;{{.Height}}</span>{{end}}
       <div class="media-actions">
         {{if .IsImage}}<button type="button" class="btn btn-small" title="{{t "media_preview"}}" data-preview>{{icon "eye" 14}}</button>{{end}}
-        {{if .Editable}}<button type="button" class="btn btn-small" title="{{t "media_edit"}}" data-edit>{{icon "pencil-line" 14}}</button>{{end}}
+        {{if .Editable}}<button type="button" class="btn btn-small" title="{{t "media_edit"}}" data-edit>{{icon "pencil" 14}}</button>{{end}}
         <button type="button" class="btn btn-small" title="{{t "media_copied"}}" data-copy>{{icon "link" 14}}</button>
-        <button type="button" class="btn btn-danger btn-small" data-delete="{{t "media_delete_confirm" "name" .Name}}">{{icon "delete-bin" 14}}</button>
+        <button type="button" class="btn btn-danger btn-small" data-delete="{{t "media_delete_confirm" "name" .Name}}">{{icon "trash-2" 14}}</button>
       </div>
     </div>
   </div>

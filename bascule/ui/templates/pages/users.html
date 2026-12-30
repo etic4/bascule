@@ -2,7 +2,7 @@
 {{$me := .Username}}
 {{with .Data}}
 <div class="admin-page">
-  <h1 class="admin-page-title">{{icon "group" 20}} {{t "admin_users"}}</h1>
+  <h1 class="admin-page-title">{{icon "users" 20}} {{t "admin_users"}}</h1>
   {{if .Error}}<div class="form-error">{{t .Error}}</div>{{end}}
 
   <div class="users-list">
@@ -12,7 +12,7 @@
       <span class="user-role">{{.role}}</span>
       {{if ne .username $me}}
       <form method="post" action="/admin/users/delete">
-        <button class="btn btn-danger btn-small" name="username" value="{{.username}}">{{icon "delete-bin" 14}}</button>
+        <button class="btn btn-danger btn-small" name="username" value="{{.username}}">{{icon "trash-2" 14}}</button>
       </form>
       {{end}}
     </div>

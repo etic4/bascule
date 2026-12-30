@@ -17,7 +17,8 @@ import (
 	"time"
 )
 
-// The icons are from Remix Icon (https://remixicon.com), line variant.
+// The icons are from Lucide 0.486 (https://lucide.dev), under the names it gives
+// them. Its license is in the licenses package.
 //
 //go:embed templates static i18n icons.json
 var embedded embed.FS
@@ -127,7 +128,7 @@ func (f *files) icon(name string, size int) (template.HTML, error) {
 		return "", fmt.Errorf("icône inconnue : %s", name)
 	}
 	return template.HTML(fmt.Sprintf(
-		`<svg width="%d" height="%d" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">%s</svg>`, size, size, paths)), nil
+		`<svg width="%d" height="%d" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg>`, size, size, paths)), nil
 }
 
 // Render writes a page, in the language and the theme of the browser.

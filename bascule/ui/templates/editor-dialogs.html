@@ -5,8 +5,8 @@
 {{define "link-tooltip" -}}
 <div class="link-tooltip" hidden>
   <a class="link-tooltip-url" target="_blank" rel="noopener noreferrer"></a>
-  <button type="button" class="link-tooltip-btn" title="{{t "link_edit"}}" data-edit>{{icon "pencil-line" 16}}</button>
-  <button type="button" class="link-tooltip-btn" title="{{t "link_remove"}}" data-remove>{{icon "link-unlink" 16}}</button>
+  <button type="button" class="link-tooltip-btn" title="{{t "link_edit"}}" data-edit>{{icon "pencil" 16}}</button>
+  <button type="button" class="link-tooltip-btn" title="{{t "link_remove"}}" data-remove>{{icon "unlink" 16}}</button>
 </div>
 {{- end}}
 
@@ -57,7 +57,7 @@
 {{define "link-targets" -}}
 {{range .}}
   {{if .Home}}
-  <button type="button" class="link-page-item" data-target="{{.LinkTarget}}">{{icon "home" 14}} {{.Title}}</button>
+  <button type="button" class="link-page-item" data-target="{{.LinkTarget}}">{{icon "house" 14}} {{.Title}}</button>
   {{else}}
   {{$section := .Key}}
   <button type="button" class="link-page-item link-section-item" data-target="{{.LinkTarget}}" data-section="{{.Key}}">
@@ -94,7 +94,7 @@
       <h3>{{t "callout_bg_image"}}</h3>
       <div class="callout-bgimage-preview">
         <img alt="">
-        <button type="button" class="btn btn-small" data-remove-image>{{icon "close" 14}} {{t "delete"}}</button>
+        <button type="button" class="btn btn-small" data-remove-image>{{icon "x" 14}} {{t "delete"}}</button>
       </div>
       <button type="button" class="btn btn-small" data-choose-image>{{icon "image" 14}} {{t "callout_choose_image"}}</button>
     </div>
@@ -121,7 +121,7 @@
       </div>
     </div>
     <div class="dialog-actions">
-      <button type="button" class="btn btn-danger-ghost" data-remove>{{icon "close" 14}} {{t "callout"}}</button>
+      <button type="button" class="btn btn-danger-ghost" data-remove>{{icon "x" 14}} {{t "callout"}}</button>
       <div class="spacer"></div>
       <button type="button" class="btn" data-close>{{t "cancel"}}</button>
       <button type="button" class="btn btn-primary" data-save>{{t "save"}}</button>
@@ -173,7 +173,7 @@
     <div class="dialog-actions">
       <button type="button" class="btn" data-close>{{t "close"}}</button>
       <form data-confirm-label="{{t "restore"}}" hidden>
-        <button class="btn btn-primary">{{icon "arrow-go-back-line" 16}} {{t "history_restore"}}</button>
+        <button class="btn btn-primary">{{icon "undo-2" 16}} {{t "history_restore"}}</button>
       </form>
     </div>
   </div>

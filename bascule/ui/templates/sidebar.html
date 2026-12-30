@@ -2,32 +2,32 @@
 <aside class="sidebar open no-transition" style="width: 256px">
   <div class="sidebar-header">
     <div class="sidebar-header-actions">
-      <button type="button" class="sidebar-close-btn" title="{{t "tooltip_toggle_sidebar"}}">{{icon "close" 18}}</button>
+      <button type="button" class="sidebar-close-btn" title="{{t "tooltip_toggle_sidebar"}}">{{icon "x" 18}}</button>
     </div>
   </div>
 
   {{/* data-toggle opens or closes the element that has the same data-fold. */}}
   <a class="sidebar-nav-item{{if ne .Active "editor"}} active{{end}}" href="/admin/" data-toggle="menu:admin">
-    {{icon "dashboard" 16}} {{t "admin"}} <span class="section-chevron open">›</span>
+    {{icon "layout-dashboard" 16}} {{t "admin"}} <span class="section-chevron open">›</span>
   </a>
   <div data-fold="menu:admin">
-    <a class="sidebar-sub-item{{if eq .Active "activity"}} active{{end}}" href="/admin/activity">{{icon "time" 14}} {{t "admin_activity"}}</a>
+    <a class="sidebar-sub-item{{if eq .Active "activity"}} active{{end}}" href="/admin/activity">{{icon "clock" 14}} {{t "admin_activity"}}</a>
     <a class="sidebar-sub-item{{if eq .Active "history"}} active{{end}}" href="/admin/history">{{icon "history" 14}} {{t "admin_history"}}</a>
     <a class="sidebar-sub-item{{if eq .Active "medias"}} active{{end}}" href="/admin/medias">{{icon "image" 14}} {{t "admin_medias"}}</a>
     {{if .IsAdmin}}
-    <a class="sidebar-sub-item{{if eq .Active "users"}} active{{end}}" href="/admin/users">{{icon "group" 14}} {{t "admin_users"}}</a>
+    <a class="sidebar-sub-item{{if eq .Active "users"}} active{{end}}" href="/admin/users">{{icon "users" 14}} {{t "admin_users"}}</a>
     {{end}}
-    <a class="sidebar-sub-item{{if eq .Active "preferences"}} active{{end}}" href="/admin/preferences">{{icon "settings-3" 14}} {{t "admin_preferences"}}</a>
+    <a class="sidebar-sub-item{{if eq .Active "preferences"}} active{{end}}" href="/admin/preferences">{{icon "settings" 14}} {{t "admin_preferences"}}</a>
   </div>
 
   <button type="button" class="sidebar-nav-item{{if eq .Active "editor"}} active{{end}}" data-toggle="menu:content">
-    {{icon "folder-3" 16}} {{t "content"}} <span class="section-chevron">›</span>
+    {{icon "folder" 16}} {{t "content"}} <span class="section-chevron">›</span>
   </button>
   <div class="content-tree" data-fold="menu:content" hidden>{{template "content-tree" .}}</div>
 
   <div class="sidebar-context-menu" id="add-menu" popover>
-    <button type="button" data-type="page" data-title="{{t "new_page_title"}}">{{icon "file-add" 14}} {{t "new_page_ctx"}}</button>
-    <button type="button" data-type="subsection" data-title="{{t "new_subsection_title"}}">{{icon "folder-add" 14}} {{t "new_subsection_ctx"}}</button>
+    <button type="button" data-type="page" data-title="{{t "new_page_title"}}">{{icon "file-plus" 14}} {{t "new_page_ctx"}}</button>
+    <button type="button" data-type="subsection" data-title="{{t "new_subsection_title"}}">{{icon "folder-plus" 14}} {{t "new_subsection_ctx"}}</button>
   </div>
 
   {{template "snapshot-status" .Snapshot}}
@@ -43,7 +43,7 @@
 {{range .Tree}}
   {{if .Home}}
   <a class="sidebar-section-title sidebar-home{{if .Active}} active{{end}}" href="{{.EditURL}}">
-    {{icon "home" 14}} {{.Title}} {{if .Pending}}{{template "pending-dot"}}{{end}}
+    {{icon "house" 14}} {{.Title}} {{if .Pending}}{{template "pending-dot"}}{{end}}
   </a>
   {{else}}
   <div class="sidebar-section">
@@ -71,7 +71,7 @@
   {{end}}
 {{end}}
 {{if not .TreeErr}}
-<button type="button" class="sidebar-new-section" data-title="{{t "new_section"}}"{{if .MaxSections}} disabled title="{{t "menu_full" "max" .MaxSections}}"{{end}}>{{icon "folder-add" 14}} {{t "new_section"}}</button>
+<button type="button" class="sidebar-new-section" data-title="{{t "new_section"}}"{{if .MaxSections}} disabled title="{{t "menu_full" "max" .MaxSections}}"{{end}}>{{icon "folder-plus" 14}} {{t "new_section"}}</button>
 {{end}}
 {{- end}}
 
@@ -79,7 +79,7 @@
 <a class="sidebar-section-label" draggable="false" href="{{.EditURL}}" data-toggle="{{.Key}}">{{.Title}}</a>
 {{if .Count}}<span class="section-badge">{{.Count}}</span>{{end}}
 {{if .Pending}}<span class="sidebar-pending-badge" title="{{if eq .Pending 1}}{{t "publish_pending_count" "count" .Pending}}{{else}}{{t "publish_pending_count_plural" "count" .Pending}}{{end}}">{{.Pending}}</span>{{end}}
-<button type="button" class="sidebar-section-add" title="{{t "tooltip_add_content"}}" data-add="{{.Key}}">{{icon "add" 18}}</button>
+<button type="button" class="sidebar-section-add" title="{{t "tooltip_add_content"}}" data-add="{{.Key}}">{{icon "plus" 18}}</button>
 <span class="section-chevron">›</span>
 {{- end}}
 

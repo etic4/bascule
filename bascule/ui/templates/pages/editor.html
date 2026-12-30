@@ -1,13 +1,13 @@
 {{define "status-bar" -}}
 {{$publish := .Data.Publish}}
 <button type="button" class="btn" id="preview-toggle" title="{{t "tooltip_preview_page"}}"{{if not .Data.Path}} disabled{{end}}>
-  {{icon "layout-right-2" 16}} <span class="btn-label">{{t "preview_page"}}</span>
+  {{icon "panel-right" 16}} <span class="btn-label">{{t "preview_page"}}</span>
 </button>
 <button type="button" class="btn" id="history-toggle" title="{{t "tooltip_page_history"}}" data-testid="history-btn"{{if not .Data.Path}} disabled{{end}}>
   {{icon "history" 16}} <span class="btn-label">{{t "page_history"}}</span>
 </button>
 <button type="button" class="btn btn-publish" id="publish" title="{{t "tooltip_publish"}}" data-testid="publish-btn">
-  {{icon "send-plane" 16}} <span class="btn-label">{{t "publish"}}</span>
+  {{icon "send" 16}} <span class="btn-label">{{t "publish"}}</span>
   <span data-live="pending">{{template "publish-pending" $publish}}</span>
 </button>
 <div class="spacer"></div>
@@ -92,12 +92,12 @@
     <a class="btn-link">{{t "go_to_source"}}</a>
   </div>
   {{if .Form.Fields}}
-  <button type="button" class="btn-preferences" title="{{t "fm_preferences"}}">{{icon "settings-3" 18}}</button>
+  <button type="button" class="btn-preferences" title="{{t "fm_preferences"}}">{{icon "settings" 18}}</button>
   {{end}}
   <button type="button" class="btn-save" title="{{t "tooltip_save"}}" disabled>{{icon "save" 18}} {{t "save"}}</button>
   <form id="delete-page" data-target="{{or .Section .Path}}"
     data-confirm="{{if .Section}}{{t "confirm_delete_section" "path" .Section}}{{else}}{{t "confirm_delete" "path" .Path}}{{end}}" data-confirm-label="{{t "delete"}}">
-    <button class="btn-icon btn-icon-danger"{{if .IsLast}} disabled{{end}} title="{{if .IsLast}}{{t "tooltip_delete_last_section"}}{{else}}{{t "tooltip_delete"}}{{end}}">{{icon "delete-bin" 24}}</button>
+    <button class="btn-icon btn-icon-danger"{{if .IsLast}} disabled{{end}} title="{{if .IsLast}}{{t "tooltip_delete_last_section"}}{{else}}{{t "tooltip_delete"}}{{end}}">{{icon "trash-2" 24}}</button>
   </form>
 </div>
 {{- end}}
