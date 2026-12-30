@@ -21,6 +21,8 @@ Warning: lien interne cassé : @/guide/instalation (dans guide/demarrage.md)
 
 Cela permet de détecter les liens cassés (fautes de frappe, pages supprimées) avant la publication.
 
+`bascule validate` donne aussi la ligne et une correction, et signale les liens vers un brouillon, qui n'est pas publié.
+
 ### Résolution des URLs
 
 Le préfixe `@/` est remplacé par l'URL réelle de la page :

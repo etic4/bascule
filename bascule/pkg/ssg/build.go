@@ -24,6 +24,7 @@ func Build(root string) error {
 	if err != nil {
 		return err
 	}
+	site.printWarnings()
 	config, sections, tmplSet := site.config, site.sections, site.templates
 	outputDirName := config.Build.OutputDir
 
@@ -120,6 +121,13 @@ type loadedSite struct {
 	sections  []Section
 	homePage  *Page // nil without content/_index.md
 	templates *TemplateSet
+	warnings  []string
+}
+
+func (s *loadedSite) printWarnings() {
+	for _, w := range s.warnings {
+		fmt.Fprintf(os.Stderr, "Warning: %s\n", w)
+	}
 }
 
 // loadSite reads the config, the content and the templates of a site. Builds
@@ -130,7 +138,7 @@ func loadSite(root string, overrides map[string]string) (*loadedSite, error) {
 	if err != nil {
 		return nil, fmt.Errorf("config : %w", err)
 	}
-	sections, err := LoadContent(root, config, overrides)
+	sections, warnings, err := loadContent(root, config, overrides)
 	if err != nil {
 		return nil, fmt.Errorf("contenu : %w", err)
 	}
@@ -141,9 +149,9 @@ func loadSite(root string, overrides map[string]string) (*loadedSite, error) {
 	templates.SetTags(CollectAllTags(sections))
 
 	homePage := LoadHomePage(root, config, overrides)
-	resolveContentSources(sections, homePage)
+	warnings = append(warnings, resolveContentSources(sections, homePage)...)
 
-	return &loadedSite{config, sections, homePage, templates}, nil
+	return &loadedSite{config, sections, homePage, templates, warnings}, nil
 }
 
 // writeFile writes content to a file, creating parent directories as needed.

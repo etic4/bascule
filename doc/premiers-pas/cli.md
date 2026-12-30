@@ -1,6 +1,6 @@
 # Interface en ligne de commande
 
-Bascule s'utilise via sept commandes : `build`, `serve`, `init`, `create-admin`, `snapshot`, `restore` et `backup`.
+Bascule s'utilise via huit commandes : `build`, `validate`, `serve`, `init`, `create-admin`, `snapshot`, `restore` et `backup`.
 
 ## build
 
@@ -17,6 +17,41 @@ bascule build --root mon-site
 | `--root` | `.` | Racine du projet |
 
 Le build lit `site.toml`, convertit le contenu Markdown en HTML, applique les templates, copie les fichiers statiques (`static/`, `css/`, `medias/`), et génère le sitemap et le flux Atom (si activé).
+
+## validate
+
+Cherche les erreurs dans les fichiers du site, sans rien écrire. À lancer après avoir modifié un site à la main, ou en CI avant le build.
+
+```bash
+bascule validate --root mon-site
+```
+
+```
+content/blog/article.md:12 : erreur : lien cassé : @/blog/instalation
+    → écrire @/blog/installation
+content/docs : attention : section sans _index.md : son titre est le nom du dossier
+    → créer content/docs/_index.md, avec un titre
+
+1 erreur, 1 avertissement
+```
+
+**Options :**
+
+| Option | Défaut | Description |
+|--------|--------|-------------|
+| `--root` | `.` | Racine du projet |
+
+Une **erreur** empêche la publication, ou fait publier autre chose que ce qui est écrit. Un **avertissement** signale un oubli probable. Le code de sortie est `1` s'il y a au moins une erreur, `0` sinon.
+
+La plupart de ces erreurs n'arrêtent pas `build`, qui passe outre : une page au front matter illisible, par exemple, est absente du site. Sont vérifiés :
+
+- `site.toml` : syntaxe, réglages inconnus, valeurs impossibles, blocs stylés
+- la structure de `content/` : noms réservés, adresses en double, fichiers ignorés, nombre de sections
+- le front matter : syntaxe, type des champs, `content_source`, règles des `_schema.toml`
+- le texte : liens, images et fichiers introuvables, liens vers un brouillon, blocs `:::` mal fermés ou inconnus, attributs sans effet, HTML (retiré au build)
+- les templates : syntaxe, templates manquants, puis rendu de toutes les pages
+
+Les liens écrits dans les templates et les adresses d'autres sites ne sont pas vérifiés.
 
 ## serve
 

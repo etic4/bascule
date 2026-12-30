@@ -34,7 +34,8 @@ type blockStyleOverride struct {
 
 // SchemaOverride contains parsed overrides from a _schema.toml file.
 type SchemaOverride struct {
-	Fields map[string]fieldOverride
+	Fields  map[string]fieldOverride
+	Unknown []string // keys that have no meaning, such as "fields.date.requird"
 }
 
 // ReadSchemaOverride reads a _schema.toml file from a section directory.
@@ -49,11 +50,16 @@ func ReadSchemaOverride(sectionDir string) (*SchemaOverride, error) {
 	}
 
 	var raw schemaOverrideFile
-	if _, err := toml.Decode(string(data), &raw); err != nil {
+	meta, err := toml.Decode(string(data), &raw)
+	if err != nil {
 		return nil, fmt.Errorf("erreur parsing _schema.toml : %w", err)
 	}
 
-	return &SchemaOverride{Fields: raw.Fields}, nil
+	override := &SchemaOverride{Fields: raw.Fields}
+	for _, key := range meta.Undecoded() {
+		override.Unknown = append(override.Unknown, key.String())
+	}
+	return override, nil
 }
 
 // MergeSchema merges introspected schema with overrides, property by property.

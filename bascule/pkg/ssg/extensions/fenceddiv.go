@@ -19,6 +19,9 @@ type FencedDiv struct {
 	ast.BaseBlock
 	Name  string
 	Attrs map[string]string // key=value pairs (e.g. bg=#f0f4f8)
+
+	Offset int  // of the opening line in the source
+	Closed bool // false if the closing ::: is missing
 }
 
 func (n *FencedDiv) Kind() ast.NodeKind { return KindFencedDiv }
@@ -40,7 +43,7 @@ func (p *fencedDivParser) Trigger() []byte {
 }
 
 func (p *fencedDivParser) Open(parent ast.Node, reader text.Reader, pc parser.Context) (ast.Node, parser.State) {
-	line, _ := reader.PeekLine()
+	line, segment := reader.PeekLine()
 	trimmed := strings.TrimSpace(string(line))
 	if !strings.HasPrefix(trimmed, ":::") {
 		return nil, parser.NoChildren
@@ -52,13 +55,14 @@ func (p *fencedDivParser) Open(parent ast.Node, reader text.Reader, pc parser.Co
 	// Paren-aware tokenizer: `bg=rgb(r, g, b)` stays a single value even with spaces.
 	name, attrs := parseContainerHeader(rest)
 	advanceToLineEnd(reader, line)
-	return &FencedDiv{Name: name, Attrs: attrs}, parser.HasChildren
+	return &FencedDiv{Name: name, Attrs: attrs, Offset: segment.Start}, parser.HasChildren
 }
 
 func (p *fencedDivParser) Continue(node ast.Node, reader text.Reader, pc parser.Context) parser.State {
 	line, _ := reader.PeekLine()
 	trimmed := strings.TrimSpace(string(line))
 	if trimmed == ":::" {
+		node.(*FencedDiv).Closed = true
 		advanceToLineEnd(reader, line)
 		return parser.Close
 	}
@@ -120,6 +124,35 @@ func (r *fencedDivRenderer) renderFencedDiv(w util.BufWriter, source []byte, nod
 // Only allows paths starting with /medias/ and containing safe characters.
 var bgImagePathRe = regexp.MustCompile(`^/medias/[\w.\-/]+$`)
 
+// calloutGradient converts the compact format "direction,color1,color2" to CSS.
+// It returns "" if it is invalid.
+func calloutGradient(value string) string {
+	// Paren-aware split to preserve rgb(r, g, b) with internal commas.
+	parts := splitRespectingParens(value, ',')
+	if len(parts) != 3 {
+		return ""
+	}
+	dir := strings.ReplaceAll(strings.TrimSpace(parts[0]), "-", " ")
+	c1 := NormalizeCSSColor(strings.TrimSpace(parts[1]))
+	c2 := NormalizeCSSColor(strings.TrimSpace(parts[2]))
+	if c1 == "" || c2 == "" {
+		return ""
+	}
+	return "linear-gradient(" + dir + ", " + c1 + ", " + c2 + ")"
+}
+
+// CalloutAttrs are the attributes of a callout. Each function tells if a value
+// is valid; the others are ignored by the renderer.
+var CalloutAttrs = map[string]func(value string) bool{
+	"bg":       isColor,
+	"text":     isColor,
+	"border":   isColor,
+	"gradient": func(v string) bool { return calloutGradient(v) != "" },
+	"bgimage":  bgImagePathRe.MatchString,
+}
+
+func isColor(v string) bool { return NormalizeCSSColor(v) != "" }
+
 func (r *fencedDivRenderer) renderCallout(w util.BufWriter, fd *FencedDiv) {
 	var styles []string
 	// NormalizeCSSColor accepte hex + rgb/rgba + named et renvoie toujours #rrggbb
@@ -136,20 +169,10 @@ func (r *fencedDivRenderer) renderCallout(w util.BufWriter, fd *FencedDiv) {
 	}
 	// Background image and gradient
 	var bgImages []string
-	if g := fd.Attrs["gradient"]; g != "" {
-		// Compact format `direction,color1,color2`. Paren-aware split to preserve
-		// rgb(r, g, b) with internal commas.
-		parts := splitRespectingParens(g, ',')
-		if len(parts) == 3 {
-			dir := strings.ReplaceAll(strings.TrimSpace(parts[0]), "-", " ")
-			c1 := NormalizeCSSColor(strings.TrimSpace(parts[1]))
-			c2 := NormalizeCSSColor(strings.TrimSpace(parts[2]))
-			if c1 != "" && c2 != "" {
-				bgImages = append(bgImages, "linear-gradient("+dir+", "+c1+", "+c2+")")
-			}
-		}
+	if g := calloutGradient(fd.Attrs["gradient"]); g != "" {
+		bgImages = append(bgImages, g)
 	}
-	if v := fd.Attrs["bgimage"]; v != "" && bgImagePathRe.MatchString(v) {
+	if v := fd.Attrs["bgimage"]; bgImagePathRe.MatchString(v) {
 		bgImages = append(bgImages, "url("+v+")")
 		styles = append(styles, "background-size: cover")
 		styles = append(styles, "background-position: center")

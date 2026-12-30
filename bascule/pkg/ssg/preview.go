@@ -28,6 +28,7 @@ func RenderPreview(root, relPath, raw string) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	site.printWarnings()
 	if relPath == "_index.md" {
 		return site.templates.RenderIndex(site.sections, site.homePage)
 	}

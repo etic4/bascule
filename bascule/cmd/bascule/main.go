@@ -28,6 +28,8 @@ func main() {
 	switch os.Args[1] {
 	case "build":
 		cmdBuild(os.Args[2:])
+	case "validate":
+		os.Exit(cmdValidate(os.Args[2:], os.Stdout))
 	case "serve":
 		cmdServe(os.Args[2:])
 	case "init":
@@ -176,6 +178,7 @@ func printUsage() {
 	fmt.Println()
 	fmt.Println("Commandes :")
 	fmt.Println("  build          Générer le site statique")
+	fmt.Println("  validate       Chercher les erreurs dans les fichiers du site")
 	fmt.Println("  serve          Démarrer le serveur d'administration")
 	fmt.Println("  init           Créer un nouveau site depuis un template")
 	fmt.Println("  create-admin   Créer un compte administrateur")

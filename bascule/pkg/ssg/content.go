@@ -10,29 +10,43 @@ import (
 	"strings"
 
 	"github.com/yuin/goldmark"
+	"github.com/yuin/goldmark/ast"
 	"github.com/yuin/goldmark/extension"
 	"github.com/yuin/goldmark/parser"
+	"github.com/yuin/goldmark/text"
+
 	"bascule/pkg/ssg/extensions"
 )
 
-// newMarkdown creates a goldmark instance with the site's extensions configured.
-// knownPaths enables internal link validation (pass nil to skip).
-func newMarkdown(config *SiteConfig, knownPaths map[string]bool) (goldmark.Markdown, *extensions.InternalLinkTransformer) {
+// newMarkdownExtensions returns the extensions that define the syntax of the
+// pages. Those that only change the links are added by newMarkdown.
+func newMarkdownExtensions(config *SiteConfig) []goldmark.Extender {
 	styleMap := make(map[string]string)
 	for _, bs := range config.BlockStyles {
 		styleMap[bs.Name] = bs.Class
 	}
-
-	linkTransformer, internalLinkExt := extensions.NewInternalLinkExtension(knownPaths)
-	mdExtensions := []goldmark.Extender{
+	return []goldmark.Extender{
 		extension.NewTable(),
 		extensions.NewImageAttrsExtension(),
 		extensions.NewFencedDivExtension(styleMap),
 		extensions.NewHighlightExtension(),
 		extensions.NewUnderlineExtension(),
 		extensions.NewTextAlignExtension(),
-		internalLinkExt,
 	}
+}
+
+// ParseMarkdown returns the tree of a text, as a build reads it, but with its
+// links as they are written.
+func ParseMarkdown(source []byte, config *SiteConfig) ast.Node {
+	md := goldmark.New(goldmark.WithExtensions(newMarkdownExtensions(config)...))
+	return md.Parser().Parse(text.NewReader(source))
+}
+
+// newMarkdown creates a goldmark instance with the site's extensions configured.
+// knownPaths enables internal link validation (pass nil to skip).
+func newMarkdown(config *SiteConfig, knownPaths map[string]bool) (goldmark.Markdown, *extensions.InternalLinkTransformer) {
+	linkTransformer, internalLinkExt := extensions.NewInternalLinkExtension(knownPaths)
+	mdExtensions := append(newMarkdownExtensions(config), internalLinkExt)
 	if config.Build.ExternalLinksTargetBlank == nil || *config.Build.ExternalLinksTargetBlank {
 		mdExtensions = append(mdExtensions, extensions.NewExternalLinkExtension())
 	}
@@ -50,6 +64,13 @@ func newMarkdown(config *SiteConfig, knownPaths map[string]bool) (goldmark.Markd
 // keys are paths relative to content/, such as "blog/article.md". A page listed
 // there is kept even if it is a draft.
 func LoadContent(root string, config *SiteConfig, overrides map[string]string) ([]Section, error) {
+	sections, warnings, err := loadContent(root, config, overrides)
+	(&loadedSite{warnings: warnings}).printWarnings()
+	return sections, err
+}
+
+// loadContent is LoadContent, but returns the warnings instead of printing them.
+func loadContent(root string, config *SiteConfig, overrides map[string]string) ([]Section, []string, error) {
 	contentDir := filepath.Join(root, "content")
 
 	knownPaths := collectKnownPaths(contentDir)
@@ -57,15 +78,7 @@ func LoadContent(root string, config *SiteConfig, overrides map[string]string) (
 	md, linkTransformer := newMarkdown(config, knownPaths)
 
 	sections, err := loadSections(contentDir, "", md, linkTransformer, contentDir, overrides)
-	if err != nil {
-		return nil, err
-	}
-
-	for _, w := range linkTransformer.Warnings {
-		fmt.Fprintf(os.Stderr, "Warning: %s\n", w)
-	}
-
-	return sections, nil
+	return sections, linkTransformer.Warnings, err
 }
 
 // loadSections reads sections from a directory, recursively loading subsections.
@@ -318,7 +331,9 @@ type contentEntry struct {
 // resolveContentSources replaces Content of pages/sections that have a
 // content_source front matter field with the Content of the referenced source.
 // Paths use section/page format: "a-propos", "blog/article", "_index" (home).
-func resolveContentSources(sections []Section, homePage *Page) {
+// It returns warnings about the sources that cannot be followed.
+func resolveContentSources(sections []Section, homePage *Page) []string {
+	var warnings []string
 	index := make(map[string]contentEntry)
 	if homePage != nil {
 		index["_index"] = contentEntry{&homePage.Content, homePage.FrontMatter}
@@ -327,10 +342,11 @@ func resolveContentSources(sections []Section, homePage *Page) {
 
 	if homePage != nil {
 		if src, ok := homePage.FrontMatter["content_source"].(string); ok {
-			resolveOne(&homePage.Content, src, index, "_index")
+			resolveOne(&homePage.Content, src, index, "_index", &warnings)
 		}
 	}
-	resolveInSections(sections, "", index)
+	resolveInSections(sections, "", index, &warnings)
+	return warnings
 }
 
 func buildContentIndex(sections []Section, prefix string, index map[string]contentEntry) {
@@ -347,18 +363,18 @@ func buildContentIndex(sections []Section, prefix string, index map[string]conte
 }
 
 // resolveOne follows the content_source chain with cycle detection.
-func resolveOne(target *string, src string, index map[string]contentEntry, debugPath string) {
+func resolveOne(target *string, src string, index map[string]contentEntry, debugPath string, warnings *[]string) {
 	visited := map[string]bool{debugPath: true}
 	current := src
 	for {
 		if visited[current] {
-			fmt.Fprintf(os.Stderr, "Warning: content_source cycle at %s\n", debugPath)
+			*warnings = append(*warnings, fmt.Sprintf("content_source cycle at %s", debugPath))
 			return
 		}
 		visited[current] = true
 		entry, found := index[current]
 		if !found {
-			fmt.Fprintf(os.Stderr, "Warning: content_source %q not found (from %s)\n", current, debugPath)
+			*warnings = append(*warnings, fmt.Sprintf("content_source %q not found (from %s)", current, debugPath))
 			return
 		}
 		// If the source itself has content_source, follow the chain
@@ -371,20 +387,20 @@ func resolveOne(target *string, src string, index map[string]contentEntry, debug
 	}
 }
 
-func resolveInSections(sections []Section, prefix string, index map[string]contentEntry) {
+func resolveInSections(sections []Section, prefix string, index map[string]contentEntry, warnings *[]string) {
 	for i := range sections {
 		s := &sections[i]
 		path := prefix + s.Name
 		if src, ok := s.FrontMatter["content_source"].(string); ok {
-			resolveOne(&s.Content, src, index, path)
+			resolveOne(&s.Content, src, index, path, warnings)
 		}
 		for j := range s.Pages {
 			p := &s.Pages[j]
 			if src, ok := p.FrontMatter["content_source"].(string); ok {
-				resolveOne(&p.Content, src, index, path+"/"+p.Name)
+				resolveOne(&p.Content, src, index, path+"/"+p.Name, warnings)
 			}
 		}
-		resolveInSections(s.Subsections, path+"/", index)
+		resolveInSections(s.Subsections, path+"/", index, warnings)
 	}
 }
 

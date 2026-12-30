@@ -15,6 +15,10 @@ Générateur de sites statiques avec interface d'administration, en un seul bina
 - `doc/` : documentation utilisateur
 - `make build` (Go seul), `make test` ; e2e : `make test-e2e`
 
+## Contenu des sites
+
+Un site s'édite aussi à la main. Les règles que suit son contenu (structure, front matter, Markdown) se trouvent donc hors de l'administration, dans `pkg/ssg`, et `bascule validate` (`pkg/validate`) signale les erreurs avec leur correction. L'administration applique les mêmes règles, sans en avoir d'autres.
+
 ## Principes de l'administration
 
 - Peu de dépendances : `go build` suffit, sans Node ni npm. Pages en `html/template`, scripts en modules natifs du navigateur, ProseMirror figé dans le dépôt, Echo.

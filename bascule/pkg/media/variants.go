@@ -89,14 +89,9 @@ func variantNames(filename string, width int, config Config) []string {
 	return names
 }
 
-// variantMu prevents generating the same variants twice at the same time.
-var variantMu sync.Mutex
-
-// Variant returns the path of a variant or thumbnail in publishedDir, for the
-// pages displayed before their images are published. It is generated if it is
-// missing, or older than its original or than configTime. The path is empty if
-// no image of medias/ has a variant with this name.
-func Variant(root, publishedDir, name string, configTime time.Time, config Config) (string, error) {
+// VariantOriginal returns the image of medias/ that has a variant or a thumbnail
+// with this name, empty if there is none.
+func VariantOriginal(root, name string, config Config) (string, error) {
 	entries, err := os.ReadDir(MediaDir(root))
 	if err != nil {
 		return "", err
@@ -107,22 +102,36 @@ func Variant(root, publishedDir, name string, configTime time.Time, config Confi
 			continue
 		}
 		width, _ := imageSize(filepath.Join(MediaDir(root), original))
-		if width == 0 || !slices.Contains(variantNames(original, width, config), name) {
-			continue
+		if width > 0 && slices.Contains(variantNames(original, width, config), name) {
+			return original, nil
 		}
-		info, err := entry.Info()
-		if err != nil {
-			return "", err
-		}
-
-		variantMu.Lock()
-		defer variantMu.Unlock()
-		path := filepath.Join(publishedDir, name)
-		if variant, err := os.Stat(path); err == nil && !variant.ModTime().Before(info.ModTime()) && !variant.ModTime().Before(configTime) {
-			return path, nil
-		}
-		_, err = processImageTo(publishedDir, root, original, config)
-		return path, err
 	}
 	return "", nil
+}
+
+// variantMu prevents generating the same variants twice at the same time.
+var variantMu sync.Mutex
+
+// Variant returns the path of a variant or thumbnail in publishedDir, for the
+// pages displayed before their images are published. It is generated if it is
+// missing, or older than its original or than configTime. The path is empty if
+// no image of medias/ has a variant with this name.
+func Variant(root, publishedDir, name string, configTime time.Time, config Config) (string, error) {
+	original, err := VariantOriginal(root, name, config)
+	if original == "" || err != nil {
+		return "", err
+	}
+	info, err := os.Stat(filepath.Join(MediaDir(root), original))
+	if err != nil {
+		return "", err
+	}
+
+	variantMu.Lock()
+	defer variantMu.Unlock()
+	path := filepath.Join(publishedDir, name)
+	if variant, err := os.Stat(path); err == nil && !variant.ModTime().Before(info.ModTime()) && !variant.ModTime().Before(configTime) {
+		return path, nil
+	}
+	_, err = processImageTo(publishedDir, root, original, config)
+	return path, err
 }
