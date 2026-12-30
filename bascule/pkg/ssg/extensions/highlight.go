@@ -89,7 +89,7 @@ func (t *highlightColorTransformer) Transform(doc *ast.Document, reader text.Rea
 			hl.Color = hex
 		}
 		remaining := content[len(m[0]):]
-		if remaining == "" {
+		if remaining == "" && !textNode.SoftLineBreak() && !textNode.HardLineBreak() {
 			next.Parent().RemoveChild(next.Parent(), next)
 		} else {
 			textNode.Segment = text.NewSegment(seg.Start+len(m[0]), seg.Stop)

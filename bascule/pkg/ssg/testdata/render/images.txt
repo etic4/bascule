@@ -50,3 +50,11 @@ filter="none"}
 ![a &amp; "b"](/c.png "d &amp; 'e'")
 @@@ html
 <p><img src="/c.png" alt="a &amp; &quot;b&quot;" title="d &amp; 'e'" /></p>
+@@@ attributs en fin de ligne
+![a](/b.png){width="10px"}
+b ![a](/b.png){width="10px"}  
+c
+@@@ html
+<p><img src="/b.png" alt="a" style="width: 10px" />
+b <img src="/b.png" alt="a" style="width: 10px" /><br>
+c</p>

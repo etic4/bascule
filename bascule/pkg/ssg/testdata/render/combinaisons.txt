@@ -227,7 +227,8 @@ suite</p>
 > suite
 @@@ html
 <blockquote>
-<p><mark style="background-color: #010203">a</mark>suite</p>
+<p><mark style="background-color: #010203">a</mark>
+suite</p>
 </blockquote>
 @@@ citation : souligné
 > ++a ==b==++
@@ -255,7 +256,8 @@ suite</p>
 > suite
 @@@ html
 <blockquote>
-<p><p style="text-align: center"><img src="/b.png" alt="a" style="width: 10px" /></p>suite</p>
+<p><p style="text-align: center"><img src="/b.png" alt="a" style="width: 10px" /></p>
+suite</p>
 </blockquote>
 @@@ citation : code
 > `==a== <b>`

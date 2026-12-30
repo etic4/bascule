@@ -66,11 +66,15 @@ func (t *imageAttrsTransformer) Transform(doc *ast.Document, reader text.Reader,
 		parent := node.Parent()
 		for _, p := range parts {
 			partLen := p.segment.Stop - p.segment.Start
-			if consumed >= partLen {
+			t := p.node.(*ast.Text)
+			if consumed == partLen && (t.SoftLineBreak() || t.HardLineBreak()) {
+				t.Segment = t.Segment.WithStart(t.Segment.Stop) // keep the line break
+				consumed = 0
+			} else if consumed >= partLen {
 				parent.RemoveChild(parent, p.node)
 				consumed -= partLen
 			} else if consumed > 0 {
-				p.node.(*ast.Text).Segment = text.NewSegment(p.segment.Start+consumed, p.segment.Stop)
+				t.Segment = text.NewSegment(p.segment.Start+consumed, p.segment.Stop)
 				consumed = 0
 			}
 			if consumed <= 0 {

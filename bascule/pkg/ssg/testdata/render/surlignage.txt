@@ -64,3 +64,13 @@ b
 ==a=={#ff0000}{#00ff00} =={#0000ff}b==
 @@@ html
 <p><mark style="background-color: #ff0000">a</mark>{#00ff00} <mark style="background-color: #fef08a">b</mark></p>
+@@@ couleurs en fin de ligne
+==a=={#ff0000}
+b ==c=={#ff0000}  
+d ==e=={#ff0000}\
+f
+@@@ html
+<p><mark style="background-color: #ff0000">a</mark>
+b <mark style="background-color: #ff0000">c</mark><br>
+d <mark style="background-color: #ff0000">e</mark><br>
+f</p>

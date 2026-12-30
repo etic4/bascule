@@ -111,6 +111,9 @@
 ! ligne 1 adresse retirée du site, par sécurité : data:image/svg+xml,x → écrire une adresse en https://, ou un chemin du site
 @@@ images : entités
 ! ligne 1 image introuvable : /c.png → ajouter le fichier dans medias/, et écrire /medias/c.png
+@@@ images : attributs en fin de ligne
+! ligne 1 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
+! ligne 1 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
 @@@ liens : internes
 ! ligne 1 lien cassé : @/a → écrire @/docs/a
 ! ligne 3 lien cassé : @/blog/deux → écrire @/blog/un
