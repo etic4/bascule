@@ -33,7 +33,7 @@
     </div>
     <div id="source-empty" class="content-source-notice" hidden><p>{{t "content_source_empty"}}</p></div>
     <div id="source" class="editor-container readonly" hidden></div>
-    {{template "toolbar"}}
+    {{template "toolbar" .Styles}}
     <div id="editor" class="editor-container"><div></div></div>
     {{else}}
     <div class="editor-container"><div class="empty-state">{{t "select_file"}}</div></div>

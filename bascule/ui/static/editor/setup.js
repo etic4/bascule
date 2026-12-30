@@ -22,6 +22,7 @@ import { schema } from "./schema.js";
 import { imagePlugin } from "./image-plugin.js";
 import { ImageNodeView } from "./image-node-view.js";
 import { CalloutNodeView } from "./callout-node-view.js";
+import { inTable, tablePlugin } from "./table-plugin.js";
 
 /**
  * Crée les input rules pour le markdown
@@ -97,6 +98,8 @@ export function getActiveState(view) {
     orderedList: hasAncestor(schema.nodes.ordered_list),
     codeBlock: parentNode.type === schema.nodes.code_block,
     callout: hasAncestor(schema.nodes.callout),
+    blockStyle: blockAround($from, schema.nodes.styled_block)?.node.attrs.name ?? null,
+    canStyleBlock: canStyleBlock(state),
     align: parentNode.attrs?.align || null,
     canUndo: undo(state),
     canRedo: redo(state),
@@ -109,6 +112,7 @@ export function createEditor(element, doc, onUpdate, onTransaction, extraPlugins
     plugins: [
       buildInputRules(),
       imagePlugin(),
+      tablePlugin(),
       ...extraPlugins,
       keymap({
         "Mod-z": undo,
@@ -132,6 +136,13 @@ export function createEditor(element, doc, onUpdate, onTransaction, extraPlugins
       },
       callout(node, view, getPos) {
         return new CalloutNodeView(node, view, getPos, options.onCalloutEdit);
+      },
+      styled_block(node) {
+        const dom = document.createElement("div");
+        dom.className = "styled-block";
+        dom.dataset.blockStyle = node.attrs.name;
+        dom.dataset.label = options.blockLabels?.[node.attrs.name] ?? node.attrs.name;
+        return { dom, contentDOM: dom };
       },
     },
     dispatchTransaction(transaction) {
@@ -221,6 +232,7 @@ export function toggleOrderedList(view) {
 }
 
 export function insertHorizontalRule(view) {
+  if (inTable(view.state)) return; // elle couperait le tableau en deux
   const { tr } = view.state;
   tr.replaceSelectionWith(schema.nodes.horizontal_rule.create());
   view.dispatch(tr);
@@ -362,8 +374,49 @@ export function insertCallout(view, attrs = {}) {
     }
   }
 
+  if (selectionTouches(view.state, schema.nodes.styled_block)) return; // voir canStyleBlock
+
   // Wrap selection in a callout
   wrapIn(calloutType, attrs)(view.state, view.dispatch);
+  view.focus();
+}
+
+function blockAround($pos, type) {
+  for (let d = $pos.depth; d > 0; d--) {
+    if ($pos.node(d).type === type) return { node: $pos.node(d), pos: $pos.before(d) };
+  }
+  return null;
+}
+
+/** La sélection est dans un bloc de ce type, ou en contient un. */
+function selectionTouches({ doc, selection }, type) {
+  let found = false;
+  doc.nodesBetween(selection.from, selection.to, (node) => { found ||= node.type === type; });
+  return found;
+}
+
+// Le premier « ::: » ferme tous les blocs ouverts : ils ne s'imbriquent pas.
+function canStyleBlock(state) {
+  if (blockAround(state.selection.$from, schema.nodes.styled_block)) return true;
+  return !selectionTouches(state, schema.nodes.callout) && !selectionTouches(state, schema.nodes.styled_block) &&
+    wrapIn(schema.nodes.styled_block, { name: "" })(state);
+}
+
+/** Met la sélection dans un bloc de ce style, ou l'en retire si elle y est déjà. */
+export function toggleBlockStyle(view, name) {
+  const { state } = view;
+  if (!canStyleBlock(state)) return;
+  const around = blockAround(state.selection.$from, schema.nodes.styled_block);
+  if (!around) {
+    wrapIn(schema.nodes.styled_block, { name })(state, view.dispatch);
+  } else if (around.node.attrs.name === name) {
+    const { doc, tr } = state;
+    const { pos, node } = around;
+    const inside = doc.resolve(pos + 1).blockRange(doc.resolve(pos + node.nodeSize - 1));
+    view.dispatch(tr.lift(inside, inside.depth - 1));
+  } else {
+    view.dispatch(state.tr.setNodeMarkup(around.pos, null, { name }));
+  }
   view.focus();
 }
 

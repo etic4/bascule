@@ -23,7 +23,17 @@ La barre d'outils propose les actions de formatage :
 
 ### Blocs stylés
 
-Le menu déroulant « Blocs » affiche les styles définis dans `site.toml`. L'éditeur peut sélectionner du contenu et lui appliquer un style (note, avertissement, etc.). Le résultat est stocké en Markdown avec la syntaxe `::: nom` / `:::`.
+Si `site.toml` définit des styles, le bouton « Bloc stylé » en donne la liste. En choisir un met la sélection dans un bloc de ce style ; le choisir de nouveau l'en retire. Le résultat est stocké en Markdown avec la syntaxe `::: nom` / `:::`. L'éditeur affiche le nom du style, l'aperçu montre son apparence. Un bloc ne peut pas en contenir un autre, ni un encadré.
+
+### Tableaux
+
+Les tableaux Markdown se modifient cellule par cellule. La première ligne est l'en-tête.
+
+- `Tab` et `Maj+Tab` passent d'une cellule à l'autre.
+- `Entrée` descend d'une ligne, et en ajoute une après la dernière. Dans une dernière ligne vide, elle sort du tableau.
+- Retour arrière au début d'une ligne vide retire la ligne.
+
+La barre d'outils ne permet pas de créer un tableau ni d'ajouter une colonne : cela se fait dans le fichier Markdown.
 
 ## Formulaire de front matter
 

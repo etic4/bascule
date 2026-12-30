@@ -3,6 +3,8 @@ Toolbar of the editor (toolbar.js), in two forms: the second one replaces the
 first when it does not fit.
   data-command  command run by the button, active when it applies to the selection
   data-menu     opens the element with the same data-dropdown
+  data-style    puts the selection in a block of this style
+The data is the list of the block styles of the site.
 */}}
 {{define "toolbar" -}}
 <div class="toolbar" id="toolbar">
@@ -36,6 +38,12 @@ first when it does not fit.
     <button type="button" data-command="code" title="{{t "code"}}">{{icon "code" 18}}</button>
     <button type="button" data-command="rule" title="{{t "horizontal_rule"}}">{{icon "separator" 18}}</button>
     <button type="button" data-command="callout" title="{{t "callout"}}">{{icon "text-block" 18}}</button>
+    {{if .}}
+    <div class="toolbar-dropdown-wrap">
+      <button type="button" data-command="blockStyle" data-menu="block-styles" title="{{t "block_style"}}">{{icon "block-style" 18}}</button>
+      <div class="toolbar-dropdown" data-dropdown="block-styles" hidden>{{template "block-styles" .}}</div>
+    </div>
+    {{end}}
   </div>
   <div class="toolbar-group">
     <button type="button" data-command="link" title="{{t "link"}}">{{icon "link" 18}}</button>
@@ -102,6 +110,7 @@ first when it does not fit.
       <button type="button" data-command="code">{{icon "code" 16}} {{t "code"}}</button>
       <button type="button" data-command="rule">{{icon "separator" 16}} {{t "horizontal_rule"}}</button>
       <button type="button" data-command="callout">{{icon "text-block" 16}} {{t "callout"}}</button>
+      {{template "block-styles" .}}
     </div>
   </div>
   <div class="toolbar-menu">
@@ -117,6 +126,10 @@ first when it does not fit.
     <button type="button" class="toolbar-menu-trigger" data-command="redo" title="{{t "redo"}}">{{icon "arrow-go-forward-line" 16}}</button>
   </div>
 </div>
+{{- end}}
+
+{{define "block-styles" -}}
+{{range .}}<button type="button" data-style="{{.Name}}">{{or .Label .Name}}</button>{{end}}
 {{- end}}
 
 {{define "highlight-colors" -}}

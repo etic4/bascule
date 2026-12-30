@@ -81,6 +81,7 @@ function openEditor() {
   }, updateToolbar, [linkPlugin((link) => showLinkTooltip(view, link)), anchorSyncPlugin()], {
     onImageEdit: changeImage,
     onCalloutEdit: changeCallout,
+    blockLabels: Object.fromEntries([...document.querySelectorAll('#toolbar [data-style]')].map((b) => [b.dataset.style, b.textContent])),
   });
   view.focus();
   view.dispatch(view.state.tr.setSelection(Selection.atStart(view.state.doc)));

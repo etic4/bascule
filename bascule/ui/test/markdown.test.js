@@ -279,3 +279,33 @@ describe('soulignement et surlignage dans un lien', () => {
 it('garde les balises HTML au milieu du texte', () => {
   assert.equal(serializeMarkdown(parseMarkdown('un <br> deux')), 'un <br> deux');
 });
+
+describe('blocs stylés et tableaux', () => {
+  const rewrite = (markdown) => serializeMarkdown(parseMarkdown(markdown));
+
+  it('garde un bloc stylé, son nom, ses options et son contenu', () => {
+    const doc = parseMarkdown('::: note type=x\nUn **mot**\n\n* un\n* deux\n:::\n\nfin');
+    assert.equal(doc.firstChild.type.name, 'styled_block');
+    assert.deepEqual({ ...doc.firstChild.attrs }, { name: 'note', options: 'type=x' });
+    const markdown = serializeMarkdown(doc);
+    assert.match(markdown, /^::: note type=x\nUn \*\*mot\*\*\n\n\* un\n\* deux\n\n:::\n\nfin$/);
+    assert.ok(parseMarkdown(markdown).eq(doc));
+  });
+
+  it('garde un tableau, ses alignements et la mise en forme des cellules', () => {
+    const table = '| Nom | Prix |\n| :--- | ---: |\n| **a** `x\\|y` | 1 \\| 2 |\n|  | ==b== |';
+    assert.equal(rewrite(table), table);
+  });
+
+  it('complète les lignes trop courtes', () => {
+    assert.equal(rewrite('| a | b |\n|---|---|\n| 1 |'), '| a | b |\n| --- | --- |\n| 1 |  |');
+  });
+
+  it('garde un tableau dans une citation, une liste ou un bloc', () => {
+    for (const markdown of [
+      '> | a |\n> | --- |\n> | 1 |',
+      '* texte\n\n  | a |\n  | --- |\n  | 1 |',
+      '::: note\n| a |\n| --- |\n| 1 |\n\n:::',
+    ]) assert.equal(rewrite(markdown), markdown);
+  });
+});

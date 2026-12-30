@@ -156,6 +156,57 @@ const customNodes = defaultSchema.spec.nodes
       }
       return ["div", { class: "callout", style: parts.join("; ") }, 0];
     },
+  })
+  // ::: nom — un des [[block_styles]] de site.toml, ou un nom que le site ne connaît pas.
+  .addBefore("horizontal_rule", "styled_block", {
+    attrs: { name: {}, options: { default: "" } }, // options : ce qui suit le nom
+    content: "block+",
+    group: "block",
+    defining: true,
+    parseDOM: [{
+      tag: "div[data-block-style]",
+      getAttrs(dom) {
+        return { name: dom.dataset.blockStyle, options: dom.dataset.options || "" };
+      },
+    }],
+    toDOM(node) {
+      const { name, options } = node.attrs;
+      return ["div", { class: "styled-block", "data-block-style": name, "data-options": options || undefined, "data-label": name }, 0];
+    },
+  })
+  .addBefore("horizontal_rule", "table", {
+    content: "table_row+",
+    group: "block",
+    isolating: true,
+    parseDOM: [{ tag: "table" }],
+    toDOM() { return ["table", ["tbody", 0]]; },
+  })
+  .addBefore("horizontal_rule", "table_row", {
+    content: "table_cell+",
+    parseDOM: [{ tag: "tr" }],
+    toDOM() { return ["tr", 0]; },
+  })
+  .addBefore("horizontal_rule", "table_cell", {
+    attrs: { align: { default: null } },
+    content: "(text | image)*", // une cellule Markdown tient sur une ligne
+    isolating: true,
+    parseDOM: [{
+      tag: "td, th",
+      getAttrs(dom) { return { align: dom.style.textAlign || null }; },
+      contentElement: withoutBlocks,
+    }],
+    toDOM(node) {
+      return ["td", node.attrs.align ? { style: `text-align: ${node.attrs.align}` } : {}, 0];
+    },
   });
+
+/** Contenu d'une cellule collée d'ailleurs, sans ses paragraphes ni ses listes. */
+function withoutBlocks(cell) {
+  const copy = cell.cloneNode(true);
+  for (const block of copy.querySelectorAll("p, div, ul, ol, li, h1, h2, h3, h4, h5, h6, blockquote, pre, br, hr, table, thead, tbody, tr, td, th")) {
+    block.replaceWith(...block.childNodes, " ");
+  }
+  return copy;
+}
 
 export const schema = new Schema({ nodes: customNodes, marks: customMarks });

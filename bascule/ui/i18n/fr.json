@@ -66,6 +66,7 @@
   "highlight": "Surligner",
   "highlight_remove": "Supprimer le surlignage",
   "callout": "Encadré",
+  "block_style": "Bloc stylé",
   "callout_bg": "Fond",
   "callout_text_color": "Texte",
   "callout_border": "Bordure",

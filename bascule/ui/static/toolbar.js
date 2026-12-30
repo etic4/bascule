@@ -2,7 +2,7 @@
 import { setupColorPicker } from './color-picker.js';
 import {
   doRedo, doUndo, getActiveState, insertCallout, insertHorizontalRule, removeHighlight, setAlignment, setHeading,
-  setHighlightColor, setParagraph, toggleBlockquote, toggleBold, toggleBulletList, toggleCode, toggleItalic,
+  setHighlightColor, setParagraph, toggleBlockquote, toggleBlockStyle, toggleBold, toggleBulletList, toggleCode, toggleItalic,
   toggleOrderedList, toggleUnderline,
 } from './editor/setup.js';
 
@@ -26,6 +26,7 @@ const COMMANDS = {
   code: { run: toggleCode, active: (state) => state.code || state.codeBlock },
   rule: { run: insertHorizontalRule },
   callout: { run: insertCallout, active: (state) => state.callout },
+  blockStyle: { active: (state) => state.blockStyle, enabled: (state) => state.canStyleBlock }, // ouvre les styles
   link: { active: (state) => state.link },
   image: {},
   undo: { run: doUndo, enabled: (state) => state.canUndo },
@@ -40,6 +41,7 @@ export function setupToolbar(getView, actions) {
   const wide = document.getElementById('toolbar');
   const compact = document.getElementById('toolbar-compact');
   const buttons = document.querySelectorAll('.toolbar [data-command]');
+  const styles = document.querySelectorAll('.toolbar [data-style]');
   const menus = document.querySelectorAll('.toolbar [data-dropdown]');
 
   // La barre large reste dans la page, sans hauteur, pour savoir si elle tient.
@@ -64,8 +66,12 @@ export function setupToolbar(getView, actions) {
     const button = e.target.closest('button');
     const view = getView();
     if (!button || !view) return;
-    const { command, menu } = button.dataset;
+    const { command, menu, style } = button.dataset;
     if (menu) return openMenu(menu);
+    if (style) {
+      openMenu(null);
+      return toggleBlockStyle(view, style);
+    }
     const run = actions[command] ?? COMMANDS[command]?.run;
     if (!run) return;
     openMenu(null);
@@ -90,6 +96,10 @@ export function setupToolbar(getView, actions) {
       const { active, enabled } = COMMANDS[button.dataset.command];
       button.classList.toggle('active', !!active?.(state));
       if (enabled) button.disabled = !enabled(state);
+    }
+    for (const button of styles) {
+      button.classList.toggle('active', button.dataset.style === state.blockStyle);
+      button.disabled = !state.canStyleBlock;
     }
   };
 }

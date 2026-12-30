@@ -1304,6 +1304,40 @@ body {
   min-height: 2em;
 }
 
+.editor-container .ProseMirror .styled-block {
+  padding: 8px 16px 0;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  margin: 0 0 1em 0;
+}
+
+.editor-container .ProseMirror .styled-block::before {
+  content: attr(data-label);
+  display: block;
+  margin-bottom: 4px;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.editor-container .ProseMirror table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 1em 0;
+}
+
+.editor-container .ProseMirror td {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  vertical-align: top;
+}
+
+/* En Markdown, la première ligne est toujours l'en-tête. */
+.editor-container .ProseMirror tr:first-child td {
+  font-weight: var(--font-weight-bold);
+  background: var(--bg-hover);
+}
+
 .editor-container .ProseMirror hr {
   border: none;
   border-top: 1px solid var(--border);

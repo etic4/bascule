@@ -70,9 +70,7 @@ Les classes CSS doivent être définies dans `css/style.css` :
 
 ## Intégration dans l'éditeur
 
-Dans l'interface d'administration, les blocs stylés sont disponibles via un menu déroulant dans la barre d'outils de l'éditeur ProseMirror. L'éditeur affiche le `label` de chaque style.
-
-L'éditeur sélectionne le bloc et lui applique le style choisi. Le contenu est stocké en Markdown avec la syntaxe `::: name` / `:::`.
+Le bouton « Bloc stylé » de la barre d'outils liste les styles par leur `label` et l'applique à la sélection. Il n'apparaît que si `site.toml` en définit. Le contenu est stocké en Markdown avec la syntaxe `::: name` / `:::`.
 
 ## Contenu riche dans les blocs
 

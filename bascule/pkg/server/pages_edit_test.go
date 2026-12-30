@@ -185,3 +185,15 @@ func TestSectionWithoutIndex(t *testing.T) {
 	c.get("/admin/edit?path=inconnue/_index.md", "", 404)
 	c.get("/admin/edit?path=../medias/_index.md", "", 500)
 }
+
+func TestEditPageShowsBlockStyles(t *testing.T) {
+	c := newAPIClient(t)
+	if html := c.get("/admin/edit?path=blog%2Farticle.md", "", 200).Body.String(); strings.Contains(html, "data-style=") {
+		t.Error("aucun style n'est défini")
+	}
+	site := c.readSite("site.toml") + "\n[[block_styles]]\nname = \"note\"\nlabel = \"À noter\"\nclass = \"bloc-note\"\n"
+	if err := os.WriteFile(filepath.Join(c.dir, "site.toml"), []byte(site), 0644); err != nil {
+		t.Fatal(err)
+	}
+	contains(t, c.get("/admin/edit?path=blog%2Farticle.md", "", 200).Body.String(), `data-style="note">À noter`)
+}

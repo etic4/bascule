@@ -16,6 +16,7 @@ import (
 	"bascule/pkg/editor"
 	"bascule/pkg/schema"
 	"bascule/pkg/snapshot"
+	"bascule/pkg/ssg"
 )
 
 // editPage is the data of the "editor" page.
@@ -24,9 +25,10 @@ type editPage struct {
 	File    editor.FileContent
 	Form    editForm
 	Publish publishState
-	Section string // directory to delete when the file is the _index.md of a section
-	Message string // key of a text, about what the user just did
-	Error   string // why the file could not be read
+	Styles  []ssg.BlockStyle // of the blocks, in site.toml
+	Section string           // directory to delete when the file is the _index.md of a section
+	Message string           // key of a text, about what the user just did
+	Error   string           // why the file could not be read
 }
 
 // pageEdit — GET /admin/edit?path=blog/article.md
@@ -57,6 +59,9 @@ func (s *Server) pageEdit(c echo.Context) error {
 	}
 	data.Form = s.editForm(data.Path, data.File.FrontMatter)
 	data.Publish = s.publishState(data.Path)
+	if config, err := ssg.ReadSiteConfig(s.ProjectRoot); err == nil { // otherwise reported when publishing
+		data.Styles = config.BlockStyles
+	}
 	return s.renderPage(c, status, "editor", data)
 }
 

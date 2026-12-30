@@ -66,6 +66,7 @@
   "highlight": "Highlight",
   "highlight_remove": "Remove highlight",
   "callout": "Callout",
+  "block_style": "Styled block",
   "callout_bg": "Background",
   "callout_text_color": "Text",
   "callout_border": "Border",

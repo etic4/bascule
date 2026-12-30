@@ -124,7 +124,7 @@ function underlinePlugin(md) {
   });
 }
 
-// Plugin: :::name attrs block containers (callout)
+// Plugin: :::name attrs block containers (callouts and styled blocks)
 function containerPlugin(md) {
   md.block.ruler.before("fence", "container", (state, startLine, endLine, silent) => {
     const startPos = state.bMarks[startLine] + state.tShift[startLine];
@@ -154,7 +154,7 @@ function containerPlugin(md) {
     if (nextLine >= endLine) return false;
 
     const openToken = state.push("container_open", "div", 1);
-    openToken.meta = { name, attrs };
+    openToken.meta = { name, attrs, options: rest.slice(name.length).trim() };
     openToken.map = [startLine, nextLine];
 
     // Parse inner content as block tokens
@@ -174,7 +174,7 @@ function containerPlugin(md) {
 // Configure markdown-it
 // ---------------------------------------------------------------------------
 
-const md = markdownit("commonmark", { html: true });
+const md = markdownit("commonmark", { html: true }).enable("table");
 imageAttrsPlugin(md);
 highlightPlugin(md);
 underlinePlugin(md);
@@ -183,6 +183,11 @@ containerPlugin(md);
 // ---------------------------------------------------------------------------
 // ProseMirror parser
 // ---------------------------------------------------------------------------
+
+const cell = {
+  block: "table_cell",
+  getAttrs(tok) { return { align: tok.attrGet("style")?.replace("text-align:", "") || null }; },
+};
 
 const customParser = new MarkdownParser(
   schema,
@@ -193,6 +198,12 @@ const customParser = new MarkdownParser(
       block: "paragraph",
       getAttrs(tok) { return { align: tok.attrGet("align") || null }; },
     },
+    table: { block: "table" },
+    thead: { ignore: true },
+    tbody: { ignore: true },
+    tr: { block: "table_row" },
+    th: cell,
+    td: cell,
     image: {
       node: "image",
       getAttrs(tok) {
@@ -209,9 +220,9 @@ const customParser = new MarkdownParser(
   }
 );
 
-// Container handler: :::callout → callout node
+// Container handler: :::callout → callout node, ::: other → styled_block node
 customParser.tokenHandlers.container_open = (state, tok) => {
-  const { name, attrs } = tok.meta;
+  const { name, attrs, options } = tok.meta;
   if (name === "callout") {
     // Reconstruct gradient from compact format `direction,color1,color2`.
     // splitGradientParts respects parens so rgb(r, g, b) stays grouped.
@@ -234,8 +245,7 @@ customParser.tokenHandlers.container_open = (state, tok) => {
       gradient,
     });
   } else {
-    // Other containers: wrap in a paragraph as fallback
-    state.openNode(schema.nodes.paragraph, {});
+    state.openNode(schema.nodes.styled_block, { name, options });
   }
 };
 
@@ -308,6 +318,26 @@ customParser.tokenHandlers.html_block = (state, tok) => {
 
 // Maps an image node to its parent paragraph's alignment (avoids global mutable state).
 const imageAlignMap = new WeakMap();
+
+const DELIMITERS = { left: ":---", center: ":---:", right: "---:" };
+
+/** Écrit une ligne de tableau ; `write` ajoute le contenu de chaque colonne. */
+function writeRow(state, width, write) {
+  state.write("|");
+  for (let column = 0; column < width; column++) {
+    state.out += " ";
+    write(column);
+    state.out += " |";
+  }
+}
+
+/** Dans une cellule, « | » est toujours échappé, même dans du code. */
+function writeCell(state, cell) {
+  const start = state.out.length;
+  state.renderInline(cell, false);
+  const text = state.out.slice(start).replace(/\s*\n\s*/g, " ").replace(/\|/g, "\\|");
+  state.out = state.out.slice(0, start) + text;
+}
 
 const customSerializer = new MarkdownSerializer(
   {
@@ -384,6 +414,33 @@ const customSerializer = new MarkdownSerializer(
       state.write(parts.join(" ") + "\n");
       state.renderContent(node);
       state.write(":::");
+      state.closeBlock(node);
+    },
+    styled_block(state, node) {
+      const { name, options } = node.attrs;
+      state.write(`::: ${name}${options ? ` ${options}` : ""}\n`);
+      state.renderContent(node);
+      state.write(":::");
+      state.closeBlock(node);
+    },
+    table(state, node) {
+      const rows = [];
+      let width = 0;
+      node.forEach((row) => {
+        rows.push(row);
+        width = Math.max(width, row.childCount);
+      });
+      rows.forEach((row, i) => {
+        if (i) state.out += "\n";
+        writeRow(state, width, (column) => {
+          if (column < row.childCount) writeCell(state, row.child(column));
+        });
+        if (i) return;
+        state.out += "\n";
+        writeRow(state, width, (column) => {
+          state.out += DELIMITERS[row.maybeChild(column)?.attrs.align] ?? "---";
+        });
+      });
       state.closeBlock(node);
     },
   },
