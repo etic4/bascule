@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"time"
 )
 
@@ -55,6 +56,11 @@ func generateFeed(outputDir string, config *SiteConfig, sections []Section) erro
 	var allPages []pageWithSection
 	collectPages(sections, &allPages)
 
+	// The most recent first, then the pages without a date.
+	slices.SortStableFunc(allPages, func(a, b pageWithSection) int {
+		return PageDate(b.page.FrontMatter).Compare(PageDate(a.page.FrontMatter))
+	})
+
 	// Limit entries
 	limit := config.Build.FeedLimit
 	if limit <= 0 {
@@ -65,11 +71,15 @@ func generateFeed(outputDir string, config *SiteConfig, sections []Section) erro
 	}
 
 	for _, ps := range allPages {
+		updated := now
+		if date := PageDate(ps.page.FrontMatter); !date.IsZero() {
+			updated = date.Format(time.RFC3339)
+		}
 		entry := atomEntry{
 			Title:   ps.page.Title,
 			Link:    atomLink{Href: absoluteURL(config.BaseURL, ps.page.URL)},
 			ID:      absoluteURL(config.BaseURL, ps.page.URL),
-			Updated: now,
+			Updated: updated,
 		}
 		if ps.page.Content != "" {
 			entry.Content = atomContent{

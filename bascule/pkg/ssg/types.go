@@ -47,7 +47,7 @@ type Section struct {
 	Content     string         // HTML rendered from _index.md body
 	URL         string         // Root-relative URL (/blog/)
 	Weight      int64          // Sort order
-	Pages       []Page         // Child pages, sorted by weight
+	Pages       []Page         // Child pages, in order: see ComparePages
 	Subsections []Section      // Nested sections
 	FrontMatter map[string]any // All front matter fields
 }

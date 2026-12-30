@@ -1,4 +1,4 @@
-{# La section « articles ». Une page ajoutée se place à la fin : « reversed » la met en tête. #}
+{# La section « articles ». Ses pages sont triées par date : « sort_by » dans son _index.md. #}
 {% extends "base.html" %}
 
 {% block title %}{{ section.title }} — {{ site.title }}{% endblock %}
@@ -10,7 +10,7 @@
 </div>
 
 <div class="liste">
-    {% for p in section.pages reversed %}
+    {% for p in section.pages %}
     <article>
         <div>
             {% include "partials/infos.html" %}

@@ -15,7 +15,7 @@
         <h2>{{ t|capfirst }}</h2>
         <ul>
             {% for s in nav.sections %}
-            {% for p in s.pages reversed %}
+            {% for p in s.pages %}
             {% if p.tags and t in p.tags %}<li><a href="{{ p.url }}">{{ p.title }}</a></li>{% endif %}
             {% endfor %}
             {% endfor %}

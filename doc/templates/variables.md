@@ -48,7 +48,7 @@ Données de la section courante. Disponible dans `section.html`.
 | `section.content` | string | Contenu HTML du `_index.md` (utiliser `| safe`) |
 | `section.url` | string | URL relative (`/blog/`) |
 | `section.weight` | int | Poids pour le tri |
-| `section.pages` | []page | Liste des pages, triées par weight |
+| `section.pages` | []page | Liste des pages, triées par `weight`, ou par date avec `sort_by = "date"` |
 | `section.subsections` | []section | Sous-sections (récursif) |
 | `section.<champ>` | any | Tout champ personnalisé du front matter |
 

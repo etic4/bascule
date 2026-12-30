@@ -9,8 +9,10 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
+	"time"
 
 	"bascule/pkg/ssg"
 )
@@ -41,6 +43,8 @@ type ContentNode struct {
 	Weight    int64         `json:"weight"`
 	Draft     bool          `json:"draft"`
 	Children  []ContentNode `json:"children"`
+
+	date time.Time
 }
 
 // FileContent is the result of reading a markdown file.
@@ -101,8 +105,10 @@ func ListContent(root string) ([]ContentNode, error) {
 
 		title := dirName
 		var weight int64
+		var byDate bool
 		if data, err := os.ReadFile(indexPath); err == nil {
 			fm, _, _ := ssg.ParseFrontMatter(string(data))
+			byDate = ssg.SortsByDate(fm)
 			if t, ok := fm["title"].(string); ok && t != "" {
 				title = t
 			}
@@ -125,8 +131,10 @@ func ListContent(root string) ([]ContentNode, error) {
 				subIndexPath := filepath.Join(subDirPath, "_index.md")
 				subTitle := fname
 				var subWeight int64
+				var subByDate bool
 				if data, err := os.ReadFile(subIndexPath); err == nil {
 					fm, _, _ := ssg.ParseFrontMatter(string(data))
+					subByDate = ssg.SortsByDate(fm)
 					if t, ok := fm["title"].(string); ok && t != "" {
 						subTitle = t
 					}
@@ -146,8 +154,10 @@ func ListContent(root string) ([]ContentNode, error) {
 					spTitle := spName
 					var spWeight int64
 					var spDraft bool
+					var spDate time.Time
 					if data, err := os.ReadFile(spPath); err == nil {
 						fm, _, _ := ssg.ParseFrontMatter(string(data))
+						spDate = ssg.PageDate(fm)
 						if t, ok := fm["title"].(string); ok && t != "" {
 							spTitle = t
 						}
@@ -166,9 +176,10 @@ func ListContent(root string) ([]ContentNode, error) {
 						Weight:    spWeight,
 						Children:  []ContentNode{},
 						Draft:     spDraft,
+						date:      spDate,
 					})
 				}
-				sortNodes(subChildren)
+				sortPages(subChildren, subByDate)
 				children = append(children, ContentNode{
 					Name:      fname,
 					Path:      fmt.Sprintf("%s/%s/", dirName, fname),
@@ -184,8 +195,10 @@ func ListContent(root string) ([]ContentNode, error) {
 			pageTitle := pageName
 			var pageWeight int64
 			var pageDraft bool
+			var pageDate time.Time
 			if data, err := os.ReadFile(filePath); err == nil {
 				fm, _, _ := ssg.ParseFrontMatter(string(data))
+				pageDate = ssg.PageDate(fm)
 				if t, ok := fm["title"].(string); ok && t != "" {
 					pageTitle = t
 				}
@@ -203,10 +216,11 @@ func ListContent(root string) ([]ContentNode, error) {
 				Title:     pageTitle,
 				Weight:    pageWeight,
 				Draft:     pageDraft,
+				date:      pageDate,
 				Children:  []ContentNode{},
 			})
 		}
-		sortNodes(children)
+		sortPages(children, byDate)
 
 		sections = append(sections, ContentNode{
 			Name:      dirName,
@@ -384,6 +398,12 @@ func CreatePage(root, section, slug, title string, weight int64) error {
 		"title":  title,
 		"weight": weight,
 	}
+	// Without a date, the page would be the last of a section sorted by date.
+	if data, err := os.ReadFile(filepath.Join(sectionDir, "_index.md")); err == nil {
+		if index, _, _ := ssg.ParseFrontMatter(string(data)); ssg.SortsByDate(index) {
+			fm["date"] = time.Now().Format(time.DateOnly)
+		}
+	}
 	content, err := ssg.SerializeFrontMatter(fm, "")
 	if err != nil {
 		return err
@@ -467,6 +487,20 @@ func CheckSlugExists(root, section, slug string) bool {
 		return true
 	}
 	return false
+}
+
+// sortPages puts the pages of a section in the same order as on the site. The
+// subsections, displayed after them, keep the order of their weights.
+func sortPages(nodes []ContentNode, byDate bool) {
+	slices.SortStableFunc(nodes, func(a, b ContentNode) int {
+		if byDate && a.IsSection != b.IsSection {
+			if a.IsSection {
+				return 1
+			}
+			return -1
+		}
+		return ssg.ComparePages(byDate, a.date, b.date, a.Weight, b.Weight)
+	})
 }
 
 func sortNodes(nodes []ContentNode) {

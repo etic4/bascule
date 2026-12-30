@@ -10,7 +10,7 @@
 {% for s in nav.sections %}
 {% if s.name == "articles" %}
 <div class="cartes">
-    {% for p in s.pages reversed %}
+    {% for p in s.pages %}
     {% if forloop.Counter <= 5 %}
     {% include "partials/carte.html" with une=forloop.First %}
     {% endif %}

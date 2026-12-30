@@ -31,6 +31,7 @@ Le contenu Markdown après le front matter est le texte d'introduction de la sec
 |-------|------|-------------|
 | `title` | string | Titre de la section |
 | `weight` | number | Ordre dans la navigation (croissant) |
+| `sort_by` | string | `"date"` : pages triées par date (optionnel) |
 | `paginate_by` | number | Nombre de pages par page paginée (optionnel) |
 
 D'autres champs personnalisés peuvent être ajoutés librement. Voir [Front matter](frontmatter.md) pour la référence complète des champs.
@@ -64,6 +65,12 @@ content/
 Les sous-sections sont accessibles dans les templates via `section.subsections` et apparaissent dans la navigation avec leurs pages.
 
 L'URL est construite par concaténation : `content/docs/guide/installation.md` donne `/docs/guide/installation/`.
+
+## Tri par date
+
+Avec `sort_by = "date"` dans son `_index.md`, une section range ses pages de la plus récente à la plus ancienne, d'après leur champ `date`. Cet ordre vaut pour `section.pages`, la pagination et la barre latérale de l'administration. `weight` départage les pages du même jour, et les pages sans date viennent à la fin.
+
+Une page créée depuis l'administration dans une telle section reçoit la date du jour. Toute autre valeur de `sort_by` est ignorée : les pages suivent `weight`.
 
 ## Pagination
 

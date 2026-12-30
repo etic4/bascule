@@ -25,8 +25,8 @@
 <nav class="voisins" aria-label="Autres articles">
     {% for p in section.pages %}
     {% if p.url == page.url %}
-    {% if not forloop.First %}{% with v=section.pages[forloop.Counter0-1] %}<a href="{{ v.url }}"><span>Article précédent</span>{{ v.title }}</a>{% endwith %}{% endif %}
-    {% if not forloop.Last %}{% with v=section.pages[forloop.Counter] %}<a class="suivant" href="{{ v.url }}"><span>Article suivant</span>{{ v.title }}</a>{% endwith %}{% endif %}
+    {% if not forloop.Last %}{% with v=section.pages[forloop.Counter] %}<a href="{{ v.url }}"><span>Article précédent</span>{{ v.title }}</a>{% endwith %}{% endif %}
+    {% if not forloop.First %}{% with v=section.pages[forloop.Counter0-1] %}<a class="suivant" href="{{ v.url }}"><span>Article suivant</span>{{ v.title }}</a>{% endwith %}{% endif %}
     {% endif %}
     {% endfor %}
 </nav>

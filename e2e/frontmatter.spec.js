@@ -67,7 +67,7 @@ test.describe('Front Matter — Formulaire', () => {
     const sortByInput = dialog.locator('label:has-text("Tri") input[type="text"]');
     await sortByInput.click();
     await sortByInput.press('Control+a');
-    await sortByInput.type('weight');
+    await sortByInput.type('date');
     await dialog.locator('.btn-primary').click();
     await expect(page.locator('.dialog-overlay:visible')).toHaveCount(0);
 

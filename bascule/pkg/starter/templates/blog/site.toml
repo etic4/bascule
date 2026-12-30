@@ -6,7 +6,7 @@ language = "fr"
 [build]
 output_dir = "public"
 generate_feed = true
-feed_limit = 100 # le flux suit l'ordre des sections : au-delà, les derniers articles manqueraient
+feed_limit = 20 # les pages les plus récentes
 
 # Les miniatures carrées servent aux cartes et à la galerie.
 [medias]

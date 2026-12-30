@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
@@ -43,7 +44,8 @@ func newMarkdown(config *SiteConfig, knownPaths map[string]bool) (goldmark.Markd
 
 // LoadContent reads the content/ directory and returns sections with their pages.
 // Markdown is converted to HTML using goldmark with custom extensions.
-// Drafts are excluded. Pages and sections are sorted by weight.
+// Drafts are excluded. Pages and sections are sorted by weight,
+// or by date for the pages of a section that asks for it.
 // overrides replaces the raw content (front matter and body) of some files; its
 // keys are paths relative to content/, such as "blog/article.md". A page listed
 // there is kept even if it is a draft.
@@ -173,9 +175,9 @@ func loadSections(dir string, urlPrefix string, md goldmark.Markdown, linkTransf
 			section.Pages = append(section.Pages, page)
 		}
 
-		// Sort pages by weight
-		sort.Slice(section.Pages, func(i, j int) bool {
-			return section.Pages[i].Weight < section.Pages[j].Weight
+		byDate := SortsByDate(section.FrontMatter)
+		slices.SortStableFunc(section.Pages, func(a, b Page) int {
+			return ComparePages(byDate, PageDate(a.FrontMatter), PageDate(b.FrontMatter), a.Weight, b.Weight)
 		})
 
 		// Set section back-reference on pages

@@ -35,6 +35,8 @@ Ces champs ont un comportement spécial dans le moteur :
 | `weight` | nombre entier | pages, sections | Ordre de tri croissant (`1` avant `2`, `10` avant `20`). Défaut : `0` |
 | `draft` | booléen | pages | Si `true`, la page est exclue du build statique et du flux, mais reste éditable dans l'administration. Défaut : `false` |
 | `paginate_by` | nombre entier | sections | Active la pagination de la section : nombre de pages par page de liste |
+| `sort_by` | string | sections | `"date"` range les pages de la plus récente à la plus ancienne, au lieu de suivre `weight` |
+| `date` | string ou date | pages | Date de la page (`"2026-06-15"`), utilisée par `sort_by` et par le flux |
 | `content_source` | string | pages, sections, accueil | Réutilise le contenu d'une autre page/section (voir ci-dessous) |
 | `tags` | tableau de chaînes | pages | Liste de mots-clés, collectée globalement et proposée en auto-complétion dans l'éditeur |
 

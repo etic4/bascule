@@ -54,7 +54,7 @@ Bienvenue sur le site de test.
 +++
 title = "Articles"
 weight = 1
-sort_by = "date"
+sort_by = "weight"
 +++
 `);
   fs.writeFileSync(path.join(articlesDir, 'premier-article.md'), `\

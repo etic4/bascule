@@ -69,4 +69,4 @@ Ces champs sont accessibles dans les templates via `page.author`, `page.date`, `
 
 Les sections et pages sont triées par `weight` croissant. Les sections apparaissent dans la navigation de gauche à droite selon leur poids. Les pages sont listées de haut en bas.
 
-Si le `weight` n'est pas défini, il vaut `0`.
+Si le `weight` n'est pas défini, il vaut `0`. Une section peut aussi [trier ses pages par date](sections.md#tri-par-date).

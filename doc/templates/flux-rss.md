@@ -19,7 +19,7 @@ feed_limit = 20
 
 ## Fichier généré
 
-Le flux est généré dans `public/feed.xml` au format Atom. Il rassemble toutes les pages du site (sections et sous-sections confondues), dans l'ordre des sections puis de leurs pages, limité à `feed_limit` entrées.
+Le flux est généré dans `public/feed.xml` au format Atom. Il rassemble toutes les pages du site (sections et sous-sections confondues), de la plus récente à la plus ancienne d'après leur champ `date`, et n'en garde que `feed_limit`. Les pages sans date viennent ensuite, dans l'ordre des sections ; leur date de mise à jour dans le flux est celle de la publication.
 
 ## Lier le flux dans les templates
 

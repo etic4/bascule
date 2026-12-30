@@ -12,7 +12,7 @@ Ces trois articles servent d'exemple. Ils montrent ce que le blog sait afficher,
 
 ## Écrire un article
 
-Dans l'administration, ajoutez une page à la section « Articles ». Elle se place à la fin de la section, donc en tête du blog : les listes sont affichées dans l'ordre inverse. C'est cet ordre qui compte, pas la date.
+Dans l'administration, ajoutez une page à la section « Articles ». Elle reçoit la date du jour et se place en tête du blog : la section contient `sort_by = "date"`, qui range ses pages de la plus récente à la plus ancienne.
 
 L'auteur, l'image et les thèmes sont facultatifs. Sans résumé, les listes affichent le début du texte.
 

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"reflect"
 	"testing"
 )
@@ -393,5 +394,34 @@ func TestWriteFileChecked_KeepsTypes(t *testing.T) {
 	before.FrontMatter["title"] = "Autre"
 	if !reflect.DeepEqual(after.FrontMatter, before.FrontMatter) {
 		t.Errorf("champs modifiés :\n%#v\nattendu :\n%#v", after.FrontMatter, before.FrontMatter)
+	}
+}
+
+func TestSectionSortedByDate(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name, content string) {
+		path := filepath.Join(dir, "content", name)
+		os.MkdirAll(filepath.Dir(path), 0755)
+		if err := os.WriteFile(path, []byte(content), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("blog/_index.md", "+++\ntitle = \"Blog\"\nsort_by = \"date\"\n+++\n")
+	write("blog/ancien.md", "+++\nweight = 10\ndate = \"2020-01-01\"\n+++\n")
+	write("blog/recent.md", "+++\nweight = 20\ndate = \"2021-01-01\"\n+++\n")
+	write("blog/annexes/_index.md", "+++\nweight = 15\n+++\n")
+	if err := CreatePage(dir, "blog", "nouveau", "Nouveau", 30); err != nil {
+		t.Fatal(err)
+	}
+	content, err := ListContent(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, node := range content[len(content)-1].Children {
+		names = append(names, node.Name)
+	}
+	if got := strings.Join(names, " "); got != "nouveau recent ancien annexes" {
+		t.Errorf("ordre : %s", got)
 	}
 }
