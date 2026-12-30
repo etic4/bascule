@@ -89,7 +89,7 @@ Ce texte est <u>souligné</u> pour insister.
 Ajouter des attributs aux images avec la syntaxe `{clé="valeur"}` après l'image :
 
 ```markdown
-![Photo de profil](photo.jpg){width="300" align="center"}
+![Photo de profil](photo.jpg){width="300px" align="center"}
 ```
 
 Les attributs reconnus sont `width`, `align`, `filter` et `transform` :
