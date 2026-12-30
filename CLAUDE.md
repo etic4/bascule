@@ -26,7 +26,6 @@ Un site s'édite aussi à la main. Les règles que suit son contenu (structure, 
 
 ## Feuille de route
 
-1. Migrer vers goldmark v2 : d'abord v1.8.8 et le filtrage des adresses dangereuses, puis des tests de référence du rendu, puis le portage des extensions. Le HTML de `www-nllp` et `www-MdC` doit rester identique.
-2. Réécrire la documentation (`doc/`) dans le style d'une explication technique entre pairs, pas de la présentation d'un produit.
-3. Créer avec Bascule, dans un autre dépôt, un site qui présente Bascule et contient sa documentation.
-4. Migrer les sites `www-nllp` et `www-MdC`, encore sous margo.
+1. Réécrire la documentation (`doc/`) dans le style d'une explication technique entre pairs, pas de la présentation d'un produit.
+2. Créer avec Bascule, dans un autre dépôt, un site qui présente Bascule et contient sa documentation.
+3. Migrer les sites `www-nllp` et `www-MdC`, encore sous margo.
