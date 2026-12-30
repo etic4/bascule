@@ -1,0 +1,118 @@
+@@@ alignements
+| a | b | c | d |
+|---|:--|:-:|--:|
+| 1 | 2 | 3 | 4 |
+@@@ html
+<table>
+<thead>
+<tr>
+<th>a</th>
+<th style="text-align:left">b</th>
+<th style="text-align:center">c</th>
+<th style="text-align:right">d</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td style="text-align:left">2</td>
+<td style="text-align:center">3</td>
+<td style="text-align:right">4</td>
+</tr>
+</tbody>
+</table>
+@@@ contenu en ligne
+| a | b |
+|---|---|
+| ==x=={#ff0000} | ++y++ |
+| [l](@/a) | ![i](/b.png){width="10px"} |
+| `c\|d` | e\|f |
+@@@ html
+<table>
+<thead>
+<tr>
+<th>a</th>
+<th>b</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><mark style="background-color: #ff0000">x</mark></td>
+<td><u>y</u></td>
+</tr>
+<tr>
+<td><a href="/a/">l</a></td>
+<td><img src="/b.png" alt="i" style="width: 10px" /></td>
+</tr>
+<tr>
+<td><code>c|d</code></td>
+<td>e|f</td>
+</tr>
+</tbody>
+</table>
+@@@ lignes inégales
+| a | b |
+|---|---|
+| 1 |
+| 1 | 2 | 3 |
+@@@ html
+<table>
+<thead>
+<tr>
+<th>a</th>
+<th>b</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td></td>
+</tr>
+<tr>
+<td>1</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+@@@ sans ligne
+| a |
+|---|
+@@@ html
+<table>
+<thead>
+<tr>
+<th>a</th>
+</tr>
+</thead>
+</table>
+@@@ après un paragraphe
+texte
+| a |
+|---|
+| b |
+suite
+@@@ html
+<p>texte</p>
+<table>
+<thead>
+<tr>
+<th>a</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>b</td>
+</tr>
+<tr>
+<td>suite</td>
+</tr>
+</tbody>
+</table>
+@@@ colonnes sans accord
+| a | b |
+|---|
+| c |
+@@@ html
+<p>| a | b |
+|---|
+| c |</p>

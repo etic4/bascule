@@ -1,0 +1,210 @@
+@@@ titres
+# Un
+
+## Deux *fort*
+
+Trois
+=====
+
+### Fermé ###
+@@@ html
+<h1 id="un">Un</h1>
+<h2 id="deux-fort">Deux <em>fort</em></h2>
+<h1 id="trois">Trois</h1>
+<h3 id="ferme">Fermé</h3>
+@@@ identifiants de titres
+# Été à l'école
+
+## Un
+
+## Un
+
+## Un
+
+## !!!
+
+## ???
+
+## `code` et [lien](/a)
+
+## A &amp; B
+@@@ html
+<h1 id="ete-a-lecole">Été à l'école</h1>
+<h2 id="un">Un</h2>
+<h2 id="un-1">Un</h2>
+<h2 id="un-2">Un</h2>
+<h2 id="heading">!!!</h2>
+<h2 id="heading-1">???</h2>
+<h2 id="code-et-liena"><code>code</code> et <a href="/a">lien</a></h2>
+<h2 id="a-amp-b">A &amp; B</h2>
+@@@ emphases
+*a* _b_ **c** __d__ ***e*** *f **g** h* a*b*c 2 * 3 * 4
+@@@ html
+<p><em>a</em> <em>b</em> <strong>c</strong> <strong>d</strong> <em><strong>e</strong></em> <em>f <strong>g</strong> h</em> a<em>b</em>c 2 * 3 * 4</p>
+@@@ retours à la ligne
+un
+deux  
+trois\
+quatre
+@@@ html
+<p>un
+deux<br>
+trois<br>
+quatre</p>
+@@@ listes
+- a
+- b
+  - c
+
+1. un
+2. deux
+
+   suite
+@@@ html
+<ul>
+<li>a</li>
+<li>b
+<ul>
+<li>c</li>
+</ul>
+</li>
+</ul>
+<ol>
+<li>
+<p>un</p>
+</li>
+<li>
+<p>deux</p>
+<p>suite</p>
+</li>
+</ol>
+@@@ liste aérée
+- a
+
+- b
+@@@ html
+<ul>
+<li>
+<p>a</p>
+</li>
+<li>
+<p>b</p>
+</li>
+</ul>
+@@@ citation
+> a
+> b
+>
+> - c
+suite
+@@@ html
+<blockquote>
+<p>a
+b</p>
+<ul>
+<li>c
+suite</li>
+</ul>
+</blockquote>
+@@@ code
+`a <b> &amp; ==c==`
+
+```go
+x := "<b>" // ==non== ++non++
+:::
+```
+
+    indenté <i>
+@@@ html
+<p><code>a &lt;b&gt; &amp;amp; ==c==</code></p>
+<pre><code class="language-go">x := &quot;&lt;b&gt;&quot; // ==non== ++non++
+:::
+</code></pre>
+<pre><code>indenté &lt;i&gt;
+</code></pre>
+@@@ bloc de code non fermé
+```
+a
+::: note
+@@@ html
+<pre><code>a
+::: note
+</code></pre>
+@@@ filet
+a
+
+---
+
+b
+@@@ html
+<p>a</p>
+<hr>
+<p>b</p>
+@@@ entités et échappements
+&eacute; &copy; &#233; &rien; \* \< \== &lt;b&gt; < > & "
+@@@ html
+<p>é © é &amp;rien; * &lt; == &lt;b&gt; &lt; &gt; &amp; &quot;</p>
+@@@ html en bloc
+<div>
+*a*
+</div>
+
+b
+@@@ html
+<!-- raw HTML omitted -->
+<p>b</p>
+@@@ html en ligne
+a <b>b</b> <br> c
+@@@ html
+<p>a <!-- raw HTML omitted -->b<!-- raw HTML omitted --> <!-- raw HTML omitted --> c</p>
+@@@ commentaire
+<!-- a -->
+
+b <!-- c --> d
+@@@ html
+<!-- raw HTML omitted -->
+<p>b <!-- raw HTML omitted --> d</p>
+@@@ commentaire sur plusieurs lignes
+<!-- a
+
+b -->
+c
+@@@ html
+<!-- raw HTML omitted -->
+<!-- raw HTML omitted -->
+<p>c</p>
+@@@ script
+<script>
+
+alert(1)
+
+</script>
+b
+@@@ html
+<!-- raw HTML omitted -->
+<!-- raw HTML omitted -->
+<p>b</p>
+@@@ espaces insécables et émojis
+« a » ! 👩‍🚀 é
+@@@ html
+<p>« a » ! 👩‍🚀 é</p>
+@@@ tabulations
+-	a
+
+	b
+
+	code
+@@@ html
+<ul>
+<li>
+<p>a</p>
+<p>b</p>
+<p>code</p>
+</li>
+</ul>
+@@@ espaces de fin
+a b   
+c   
+@@@ html
+<p>a b<br>
+c</p>

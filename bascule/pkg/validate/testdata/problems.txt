@@ -1,0 +1,165 @@
+@@@ blocs : style inconnu
+! ligne 1 le bloc « autre » n'est pas défini dans site.toml → le définir dans site.toml, sous [[block_styles]]
+@@@ blocs : encadré, images
+! ligne 1 encadré : l'image /medias/a.jpg est introuvable → ajouter l'image dans medias/
+@@@ blocs : encadré, valeurs refusées
+! ligne 1 encadré : bg=x est ignoré → écrire une couleur comme #f0f4f8
+! ligne 1 encadré : bgimage=javascript:x est ignoré → écrire le chemin d'une image, sans espace ni accent : bgimage=/medias/photo.jpg
+! ligne 1 encadré : gradient=a,b est ignoré → écrire une direction et deux couleurs : gradient=to-right,#ffffff,#000000
+! ligne 1 encadré : text=red; est ignoré → écrire une couleur comme #f0f4f8
+@@@ blocs : imbriqués
+! ligne 3 le bloc « callout » est dans le bloc « note » : le premier ::: fermera les deux → fermer le bloc « note » avant, par une ligne :::
+! ligne 7 ce ::: ne ferme aucun bloc : il sera affiché comme du texte → supprimer cette ligne
+@@@ blocs : non fermé
+! ligne 1 le bloc « note » n'est pas fermé : il contient toute la suite → ajouter une ligne ::: à la fin du bloc
+@@@ blocs : fermeture seule
+! ligne 3 ce ::: ne ferme aucun bloc : il sera affiché comme du texte → supprimer cette ligne
+@@@ blocs : successifs
+! ligne 4 le bloc « autre » n'est pas défini dans site.toml → le définir dans site.toml, sous [[block_styles]]
+@@@ blocs : nom à échapper
+! ligne 1 le bloc « "<b> » n'est pas défini dans site.toml → le définir dans site.toml, sous [[block_styles]]
+@@@ blocs : quatre signes
+! ligne 1 le bloc « : » n'est pas fermé : il contient toute la suite → ajouter une ligne ::: à la fin du bloc
+! ligne 1 le bloc « : » n'est pas défini dans site.toml → le définir dans site.toml, sous [[block_styles]]
+! ligne 3 le bloc « : » est dans le bloc « : » : le premier ::: fermera les deux → fermer le bloc « : » avant, par une ligne :::
+! ligne 3 le bloc « : » n'est pas défini dans site.toml → le définir dans site.toml, sous [[block_styles]]
+@@@ combinaisons : titre : image
+! ligne 1 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
+@@@ combinaisons : titre : html
+! ligne 1 HTML retiré du site : <b> → écrire **texte**
+@@@ combinaisons : liste : image
+! ligne 1 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
+@@@ combinaisons : liste : html
+! ligne 1 HTML retiré du site : <b> → écrire **texte**
+@@@ combinaisons : liste numérotée : image
+! ligne 1 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
+@@@ combinaisons : liste numérotée : html
+! ligne 1 HTML retiré du site : <b> → écrire **texte**
+@@@ combinaisons : citation : image
+! ligne 1 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
+@@@ combinaisons : citation : html
+! ligne 1 HTML retiré du site : <b> → écrire **texte**
+@@@ combinaisons : tableau : image
+! ligne 1 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
+! ligne 3 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
+@@@ combinaisons : tableau : html
+! ligne 1 HTML retiré du site : <b> → écrire **texte**
+! ligne 3 HTML retiré du site : <b> → écrire **texte**
+@@@ combinaisons : bloc : image
+! ligne 2 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
+@@@ combinaisons : bloc : html
+! ligne 2 HTML retiré du site : <b> → écrire **texte**
+@@@ combinaisons : encadré : image
+! ligne 2 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
+@@@ combinaisons : encadré : html
+! ligne 2 HTML retiré du site : <b> → écrire **texte**
+@@@ combinaisons : texte aligné : image
+! ligne 1 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
+@@@ combinaisons : texte aligné : html
+! ligne 1 HTML retiré du site : <b> → écrire **texte**
+@@@ combinaisons : texte aligné sur deux lignes : image
+! ligne 2 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
+@@@ combinaisons : texte aligné sur deux lignes : html
+! ligne 2 HTML retiré du site : <b> → écrire **texte**
+@@@ combinaisons : texte aligné dans un bloc : image
+! ligne 2 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
+@@@ combinaisons : texte aligné dans un bloc : html
+! ligne 2 HTML retiré du site : <b> → écrire **texte**
+@@@ commonmark : identifiants de titres
+! ligne 13 lien cassé : /a → écrire @/docs/a
+@@@ commonmark : html en bloc
+! ligne 1 HTML retiré du site : <div> → écrire un bloc : ::: nom, le texte, puis :::
+@@@ commonmark : html en ligne
+! ligne 1 HTML retiré du site : <b> → écrire **texte**
+! ligne 1 HTML retiré du site : <br> → terminer la ligne par \
+@@@ commonmark : script
+! ligne 1 HTML retiré du site : <script> → l'écrire en Markdown, ou le mettre dans un template ; pour afficher un <, écrire \<
+@@@ images : simple
+! ligne 1 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
+! ligne 1 image introuvable : /c.png → ajouter le fichier dans medias/, et écrire /medias/c.png
+! ligne 1 image introuvable : /g.png → ajouter le fichier dans medias/, et écrire /medias/g.png
+@@@ images : attributs
+! ligne 1 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
+@@@ images : alignées
+! ligne 1 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
+! ligne 3 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
+@@@ images : attributs refusés
+! ligne 1 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
+! ligne 1 image : width="1px;color:red" est sans effet → écrire une longueur : width="300px" ou width="50%"
+! ligne 1 image : filter="url(x)" est sans effet → écrire une valeur CSS simple, sans url() ni point-virgule, pour filter
+! ligne 1 image : onclick="x" est sans effet → choisir parmi width, align, filter, transform
+! ligne 1 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
+! ligne 1 image : align="\" est sans effet → choisir left, center ou right
+@@@ images : sans unité
+! ligne 1 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
+! ligne 1 image : width="300" est sans effet → indiquer l'unité : width="300px"
+@@@ images : texte après les attributs
+! ligne 1 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
+@@@ images : accolade sans attribut
+! ligne 1 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
+! ligne 1 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
+! ligne 1 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
+@@@ images : accolade non fermée
+! ligne 1 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
+@@@ images : attributs sur deux lignes
+! ligne 1 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
+@@@ images : plusieurs
+! ligne 1 image introuvable : /a.png → ajouter le fichier dans medias/, et écrire /medias/a.png
+! ligne 1 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
+@@@ images : dangereuse
+! ligne 1 adresse retirée du site, par sécurité : javascript:x → écrire une adresse en https://, ou un chemin du site
+! ligne 1 adresse retirée du site, par sécurité : data:image/svg+xml,x → écrire une adresse en https://, ou un chemin du site
+@@@ images : entités
+! ligne 1 image introuvable : /c.png → ajouter le fichier dans medias/, et écrire /medias/c.png
+@@@ liens : internes
+! ligne 1 lien cassé : @/a → écrire @/docs/a
+! ligne 3 lien cassé : @/blog/deux → écrire @/blog/un
+@@@ liens : interne avec ancre
+! ligne 1 lien cassé : @/blog/un#titre, un lien @/ ne peut pas mener à un titre → écrire /blog/un/#titre
+@@@ liens : du site
+! ligne 1 lien cassé : /a/ → écrire @/docs/a
+! ligne 1 lien cassé : ../b → écrire @/blog
+! ligne 1 lien sans adresse → ajouter l'adresse entre les parenthèses
+@@@ liens : mise en forme
+! ligne 1 lien cassé : /e → indiquer un contenu qui existe, ou retirer le lien
+! ligne 1 lien cassé : /g → indiquer un contenu qui existe, ou retirer le lien
+@@@ liens : image dans un lien
+! ligne 1 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
+@@@ liens : titres
+! ligne 1 lien cassé : /b → indiquer un contenu qui existe, ou retirer le lien
+! ligne 1 lien cassé : /b → indiquer un contenu qui existe, ou retirer le lien
+! ligne 1 lien cassé : /b → indiquer un contenu qui existe, ou retirer le lien
+@@@ liens : références
+! ligne 3 lien cassé : /c d → indiquer un contenu qui existe, ou retirer le lien
+! ligne 3 lien cassé : /c d → indiquer un contenu qui existe, ou retirer le lien
+! ligne 3 lien cassé : /c d → indiquer un contenu qui existe, ou retirer le lien
+@@@ liens : dangereux
+! ligne 1 adresse retirée du site, par sécurité : javascript:x → écrire une adresse en https://, ou un chemin du site
+! ligne 1 adresse retirée du site, par sécurité : javascript:x → écrire une adresse en https://, ou un chemin du site
+! ligne 1 adresse retirée du site, par sécurité : javascript:x → écrire une adresse en https://, ou un chemin du site
+! ligne 1 adresse retirée du site, par sécurité : JAVASCRIPT:x → écrire une adresse en https://, ou un chemin du site
+@@@ liens : encodage
+! ligne 1 lien cassé : /é?b=ç → indiquer un contenu qui existe, ou retirer le lien
+! ligne 1 lien cassé : /%C3%A9 → indiquer un contenu qui existe, ou retirer le lien
+! ligne 1 lien cassé : /a_b&c → indiquer un contenu qui existe, ou retirer le lien
+! ligne 1 lien cassé : /a b → indiquer un contenu qui existe, ou retirer le lien
+! ligne 1 adresse mal écrite : /100% → vérifier l'adresse, en particulier les % et les espaces
+@@@ tableaux : contenu en ligne
+! ligne 4 lien cassé : @/a → écrire @/docs/a
+! ligne 4 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
+@@@ texte-aligne : mise en forme
+! ligne 1 lien cassé : @/e → indiquer un contenu qui existe, ou retirer le lien
+@@@ texte-aligne : image
+! ligne 1 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
+@@@ texte-aligne : non fermé
+! ligne 1 ce texte aligné est mal écrit : il ne sera pas affiché → écrire <p style="text-align: center">texte</p>, avec center, left ou right
+@@@ texte-aligne : mal écrits
+! ligne 1 ce texte aligné est mal écrit : il ne sera pas affiché → écrire <p style="text-align: center">texte</p>, avec center, left ou right
+! ligne 3 HTML retiré du site : <div style="text-align: center">b</div> → écrire un bloc : ::: nom, le texte, puis :::
+! ligne 5 ce texte aligné est mal écrit : il ne sera pas affiché → écrire <p style="text-align: center">texte</p>, avec center, left ou right
+! ligne 7 HTML retiré du site : <P style="text-align: center">d</P> → l'écrire en Markdown, ou le mettre dans un template ; pour afficher un <, écrire \<
+@@@ texte-aligne : html dedans
+! ligne 1 HTML retiré du site : <b> → écrire **texte**
+! ligne 1 HTML retiré du site : <br> → terminer la ligne par \
+@@@ texte-aligne : trop long
+! ligne 1 ce texte aligné est mal écrit : il ne sera pas affiché → écrire <p style="text-align: center">texte</p>, avec center, left ou right

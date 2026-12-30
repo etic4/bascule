@@ -1,0 +1,211 @@
+@@@ sur une ligne
+<p style="text-align: center">a</p>
+
+<h2 style="text-align: right">b</h2>
+
+<p style="text-align: left">c</p>
+@@@ html
+<p style="text-align: center">a</p>
+<h2 style="text-align: right">b</h2>
+<p style="text-align: left">c</p>
+@@@ mise en forme
+<p style="text-align: center">**a** ==b=={#ff0000} ++c++ [d](@/e) `f`</p>
+@@@ html
+<p style="text-align: center"><strong>a</strong> <mark style="background-color: #ff0000">b</mark> <u>c</u> <a href="/e/">d</a> <code>f</code></p>
+@@@ image
+<p style="text-align: center">![a](/b.png){width="50%"}</p>
+@@@ html
+<p style="text-align: center"><img src="/b.png" alt="a" style="width: 50%" /></p>
+@@@ successifs
+<p style="text-align: center">a</p>
+<p style="text-align: right">b</p>
+c
+@@@ html
+<p style="text-align: center">a</p>
+<p style="text-align: right">b</p>
+<p>c</p>
+@@@ sur plusieurs lignes
+<p style="text-align: center">
+
+a
+
+- b
+
+</p>
+
+c
+@@@ html
+<p style="text-align: center">a<ul>
+<li>b</li>
+</ul>
+</p>
+<p>c</p>
+@@@ contenu commencé sur la première ligne
+<p style="text-align: center">a
+b  
+  c</p>
+
+d
+@@@ html
+<p style="text-align: center">a
+b<br>
+c</p>
+<p>d</p>
+@@@ fermeture en fin de texte
+<h3 style="text-align: right">
+a
+b</h3>
+c
+@@@ html
+<h3 style="text-align: right">a</h3>
+<p>c</p>
+@@@ non fermé
+<p style="text-align: center">a
+
+b
+@@@ html
+<!-- raw HTML omitted -->
+<p>b</p>
+@@@ après un paragraphe
+a
+<p style="text-align: center">b</p>
+c
+@@@ html
+<p>a</p>
+<p style="text-align: center">b</p>
+<p>c</p>
+@@@ texte après la fermeture
+<p style="text-align: center">a</p> b
+
+c
+@@@ html
+<p style="text-align: center">a</p>
+<p>c</p>
+@@@ vide
+<p style="text-align: center"></p>
+
+<p style="text-align: center"> </p>
+@@@ html
+<p style="text-align: center"></p>
+<p style="text-align: center"></p>
+@@@ mal écrits
+<p style="text-align: justify">a</p>
+
+<div style="text-align: center">b</div>
+
+<p style="text-align:center;color:red">c</p>
+
+<P style="text-align: center">d</P>
+@@@ html
+<!-- raw HTML omitted -->
+<!-- raw HTML omitted -->
+<!-- raw HTML omitted -->
+<!-- raw HTML omitted -->
+@@@ sans espace
+<p style="text-align:center">a</p>
+
+<p  style="text-align:   left" >b</p>
+@@@ html
+<p style="text-align: center">a</p>
+<p style="text-align: left">b</p>
+@@@ dans une liste
+- <p style="text-align: center">a</p>
+- b
+
+  <p style="text-align: right">c</p>
+@@@ html
+<ul>
+<li>
+<p style="text-align: center">a</p>
+</li>
+<li>
+<p>b</p>
+<p style="text-align: right">c</p>
+</li>
+</ul>
+@@@ dans une citation
+> <p style="text-align: center">a</p>
+> <p style="text-align: right">b
+> c</p>
+@@@ html
+<blockquote>
+<p style="text-align: center">a</p>
+<p style="text-align: right">b
+c</p>
+</blockquote>
+@@@ html dedans
+<p style="text-align: center">a <b>b</b> <br> c</p>
+@@@ html
+<p style="text-align: center">a <!-- raw HTML omitted -->b<!-- raw HTML omitted --> <!-- raw HTML omitted --> c</p>
+@@@ retour à la ligne
+<p style="text-align: center">a\
+b</p>
+@@@ html
+<p style="text-align: center">a<br>
+b</p>
+@@@ trop long
+<p style="text-align: center">
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+a
+</p>
+@@@ html
+<!-- raw HTML omitted -->
+@@@ titre et identifiant
+# a
+
+<h1 style="text-align: center">a</h1>
+
+# a
+@@@ html
+<h1 id="a">a</h1>
+<h1 style="text-align: center">a</h1>
+<h1 id="a-1">a</h1>

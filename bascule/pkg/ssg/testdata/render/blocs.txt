@@ -1,0 +1,247 @@
+@@@ style du site
+::: note
+a
+:::
+@@@ html
+<div class="bloc-note">
+<p>a</p>
+</div>
+@@@ style inconnu
+::: autre
+a
+:::
+@@@ html
+<div class="autre">
+<p>a</p>
+</div>
+@@@ sans espace
+avant
+:::note
+a
+:::
+après
+@@@ html
+<p>avant</p>
+<div class="bloc-note">
+<p>a</p>
+</div>
+<p>après</p>
+@@@ contenu
+::: note
+# a
+
+- b
+- c
+
+| d |
+|---|
+| e |
+
+```
+f
+```
+:::
+@@@ html
+<div class="bloc-note">
+<h1 id="a">a</h1>
+<ul>
+<li>b</li>
+<li>c</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>d</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>e</td>
+</tr>
+</tbody>
+</table>
+<pre><code>f
+</code></pre>
+</div>
+@@@ vide
+::: note
+:::
+
+a
+@@@ html
+<div class="bloc-note">
+</div>
+<p>a</p>
+@@@ encadré
+::: callout bg=#f0f4f8 text=#123 border=rgb(1, 2, 3)
+a
+:::
+@@@ html
+<div class="callout" style="background-color: #f0f4f8; color: #112233; border-left: 3px solid #010203; padding: 1em"><style>.callout p,.callout li,.callout h1,.callout h2,.callout h3{color:inherit}</style>
+<p>a</p>
+</div>
+@@@ encadré, images
+::: callout gradient=to-right,#ffffff,rgb(0, 0, 0) bgimage=/medias/a.jpg
+a
+:::
+@@@ html
+<div class="callout" style="background-size: cover; background-position: center; background-image: linear-gradient(to right, #ffffff, #000000), url(/medias/a.jpg); padding: 1em">
+<p>a</p>
+</div>
+@@@ encadré, valeurs refusées
+::: callout bg=x bgimage=javascript:x gradient=a,b text="red;" rien
+a
+:::
+@@@ html
+<div class="callout" style="padding: 1em">
+<p>a</p>
+</div>
+@@@ encadré, guillemets
+::: callout bg="rgb(1, 2, 3)" text=red
+a
+:::
+@@@ html
+<div class="callout" style="background-color: #010203; color: #ff0000; padding: 1em"><style>.callout p,.callout li,.callout h1,.callout h2,.callout h3{color:inherit}</style>
+<p>a</p>
+</div>
+@@@ imbriqués
+::: note
+a
+::: callout
+b
+:::
+c
+:::
+d
+@@@ html
+<div class="bloc-note">
+<p>a</p>
+<div class="callout" style="padding: 1em">
+<p>b</p>
+</div>
+</div>
+<p>c
+:::
+d</p>
+@@@ non fermé
+::: note
+a
+
+b
+@@@ html
+<div class="bloc-note">
+<p>a</p>
+<p>b</p>
+</div>
+@@@ fermeture seule
+a
+
+:::
+
+b
+@@@ html
+<p>a</p>
+<p>:::</p>
+<p>b</p>
+@@@ successifs
+::: note
+a
+:::
+::: autre
+b
+:::
+@@@ html
+<div class="bloc-note">
+<p>a</p>
+</div>
+<div class="autre">
+<p>b</p>
+</div>
+@@@ dans une liste
+- a
+
+  ::: note
+  b
+  :::
+- c
+@@@ html
+<ul>
+<li>
+<p>a</p>
+<div class="bloc-note">
+<p>b</p>
+</div>
+</li>
+<li>
+<p>c</p>
+</li>
+</ul>
+@@@ dans une citation
+> ::: note
+> a
+> :::
+
+b
+@@@ html
+<blockquote>
+<div class="bloc-note">
+<p>a</p>
+</div>
+</blockquote>
+<p>b</p>
+@@@ fermé pendant une liste
+::: note
+- a
+- b
+:::
+c
+@@@ html
+<div class="bloc-note">
+<ul>
+<li>a</li>
+<li>b</li>
+</ul>
+</div>
+<p>c</p>
+@@@ fermé pendant une citation
+::: note
+> a
+:::
+b
+@@@ html
+<div class="bloc-note">
+<blockquote>
+<p>a</p>
+</blockquote>
+</div>
+<p>b</p>
+@@@ en retrait
+  ::: note
+  a
+  :::
+
+    ::: note
+@@@ html
+<div class="bloc-note">
+<p>a</p>
+</div>
+<pre><code>::: note
+</code></pre>
+@@@ nom à échapper
+::: "<b>
+a
+:::
+@@@ html
+<div class="&quot;&lt;b&gt;">
+<p>a</p>
+</div>
+@@@ quatre signes
+:::: note
+a
+::::
+@@@ html
+<div class=":">
+<p>a</p>
+<div class=":">
+</div>
+</div>

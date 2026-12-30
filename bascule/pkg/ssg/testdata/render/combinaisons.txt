@@ -1,0 +1,764 @@
+@@@ titre : texte simple
+## a *b* **c**
+@@@ html
+<h2 id="a-b-c">a <em>b</em> <strong>c</strong></h2>
+@@@ titre : surligné
+## ==a=={rgb(1, 2, 3)}
+@@@ html
+<h2 id="argb1-2-3"><mark style="background-color: #010203">a</mark></h2>
+@@@ titre : souligné
+## ++a ==b==++
+@@@ html
+<h2 id="a-b"><u>a <mark style="background-color: #fef08a">b</mark></u></h2>
+@@@ titre : lien
+## [a](https://e.fr?b&amp;c)
+@@@ html
+<h2 id="ahttpsefrbampc"><a href="https://e.fr?b&amp;c" target="_blank" rel="noopener">a</a></h2>
+@@@ html, external_links_target_blank = false
+<h2 id="ahttpsefrbampc"><a href="https://e.fr?b&amp;c">a</a></h2>
+@@@ titre : image
+## ![a](/b.png){width="10px" align="center"}
+@@@ html
+<h2 id="abpngwidth10px-aligncenter"><p style="text-align: center"><img src="/b.png" alt="a" style="width: 10px" /></p></h2>
+@@@ titre : code
+## `==a== <b>`
+@@@ html
+<h2 id="a-b"><code>==a== &lt;b&gt;</code></h2>
+@@@ titre : html
+## <b>a</b>
+@@@ html
+<h2 id="bab"><!-- raw HTML omitted -->a<!-- raw HTML omitted --></h2>
+@@@ titre : échappement
+## \*a\* &amp; b
+@@@ html
+<h2 id="a-amp-b">*a* &amp; b</h2>
+@@@ liste : texte simple
+- a *b* **c**
+- fin
+@@@ html
+<ul>
+<li>a <em>b</em> <strong>c</strong></li>
+<li>fin</li>
+</ul>
+@@@ liste : surligné
+- ==a=={rgb(1, 2, 3)}
+- fin
+@@@ html
+<ul>
+<li><mark style="background-color: #010203">a</mark></li>
+<li>fin</li>
+</ul>
+@@@ liste : souligné
+- ++a ==b==++
+- fin
+@@@ html
+<ul>
+<li><u>a <mark style="background-color: #fef08a">b</mark></u></li>
+<li>fin</li>
+</ul>
+@@@ liste : lien
+- [a](https://e.fr?b&amp;c)
+- fin
+@@@ html
+<ul>
+<li><a href="https://e.fr?b&amp;c" target="_blank" rel="noopener">a</a></li>
+<li>fin</li>
+</ul>
+@@@ html, external_links_target_blank = false
+<ul>
+<li><a href="https://e.fr?b&amp;c">a</a></li>
+<li>fin</li>
+</ul>
+@@@ liste : image
+- ![a](/b.png){width="10px" align="center"}
+- fin
+@@@ html
+<ul>
+<li><p style="text-align: center"><img src="/b.png" alt="a" style="width: 10px" /></p></li>
+<li>fin</li>
+</ul>
+@@@ liste : code
+- `==a== <b>`
+- fin
+@@@ html
+<ul>
+<li><code>==a== &lt;b&gt;</code></li>
+<li>fin</li>
+</ul>
+@@@ liste : html
+- <b>a</b>
+- fin
+@@@ html
+<ul>
+<li><!-- raw HTML omitted -->a<!-- raw HTML omitted --></li>
+<li>fin</li>
+</ul>
+@@@ liste : échappement
+- \*a\* &amp; b
+- fin
+@@@ html
+<ul>
+<li>*a* &amp; b</li>
+<li>fin</li>
+</ul>
+@@@ liste numérotée : texte simple
+1. a *b* **c**
+
+2. fin
+@@@ html
+<ol>
+<li>
+<p>a <em>b</em> <strong>c</strong></p>
+</li>
+<li>
+<p>fin</p>
+</li>
+</ol>
+@@@ liste numérotée : surligné
+1. ==a=={rgb(1, 2, 3)}
+
+2. fin
+@@@ html
+<ol>
+<li>
+<p><mark style="background-color: #010203">a</mark></p>
+</li>
+<li>
+<p>fin</p>
+</li>
+</ol>
+@@@ liste numérotée : souligné
+1. ++a ==b==++
+
+2. fin
+@@@ html
+<ol>
+<li>
+<p><u>a <mark style="background-color: #fef08a">b</mark></u></p>
+</li>
+<li>
+<p>fin</p>
+</li>
+</ol>
+@@@ liste numérotée : lien
+1. [a](https://e.fr?b&amp;c)
+
+2. fin
+@@@ html
+<ol>
+<li>
+<p><a href="https://e.fr?b&amp;c" target="_blank" rel="noopener">a</a></p>
+</li>
+<li>
+<p>fin</p>
+</li>
+</ol>
+@@@ html, external_links_target_blank = false
+<ol>
+<li>
+<p><a href="https://e.fr?b&amp;c">a</a></p>
+</li>
+<li>
+<p>fin</p>
+</li>
+</ol>
+@@@ liste numérotée : image
+1. ![a](/b.png){width="10px" align="center"}
+
+2. fin
+@@@ html
+<ol>
+<li>
+<p><p style="text-align: center"><img src="/b.png" alt="a" style="width: 10px" /></p></p>
+</li>
+<li>
+<p>fin</p>
+</li>
+</ol>
+@@@ liste numérotée : code
+1. `==a== <b>`
+
+2. fin
+@@@ html
+<ol>
+<li>
+<p><code>==a== &lt;b&gt;</code></p>
+</li>
+<li>
+<p>fin</p>
+</li>
+</ol>
+@@@ liste numérotée : html
+1. <b>a</b>
+
+2. fin
+@@@ html
+<ol>
+<li>
+<p><!-- raw HTML omitted -->a<!-- raw HTML omitted --></p>
+</li>
+<li>
+<p>fin</p>
+</li>
+</ol>
+@@@ liste numérotée : échappement
+1. \*a\* &amp; b
+
+2. fin
+@@@ html
+<ol>
+<li>
+<p>*a* &amp; b</p>
+</li>
+<li>
+<p>fin</p>
+</li>
+</ol>
+@@@ citation : texte simple
+> a *b* **c**
+> suite
+@@@ html
+<blockquote>
+<p>a <em>b</em> <strong>c</strong>
+suite</p>
+</blockquote>
+@@@ citation : surligné
+> ==a=={rgb(1, 2, 3)}
+> suite
+@@@ html
+<blockquote>
+<p><mark style="background-color: #010203">a</mark>suite</p>
+</blockquote>
+@@@ citation : souligné
+> ++a ==b==++
+> suite
+@@@ html
+<blockquote>
+<p><u>a <mark style="background-color: #fef08a">b</mark></u>
+suite</p>
+</blockquote>
+@@@ citation : lien
+> [a](https://e.fr?b&amp;c)
+> suite
+@@@ html
+<blockquote>
+<p><a href="https://e.fr?b&amp;c" target="_blank" rel="noopener">a</a>
+suite</p>
+</blockquote>
+@@@ html, external_links_target_blank = false
+<blockquote>
+<p><a href="https://e.fr?b&amp;c">a</a>
+suite</p>
+</blockquote>
+@@@ citation : image
+> ![a](/b.png){width="10px" align="center"}
+> suite
+@@@ html
+<blockquote>
+<p><p style="text-align: center"><img src="/b.png" alt="a" style="width: 10px" /></p>suite</p>
+</blockquote>
+@@@ citation : code
+> `==a== <b>`
+> suite
+@@@ html
+<blockquote>
+<p><code>==a== &lt;b&gt;</code>
+suite</p>
+</blockquote>
+@@@ citation : html
+> <b>a</b>
+> suite
+@@@ html
+<blockquote>
+<p><!-- raw HTML omitted -->a<!-- raw HTML omitted -->
+suite</p>
+</blockquote>
+@@@ citation : échappement
+> \*a\* &amp; b
+> suite
+@@@ html
+<blockquote>
+<p>*a* &amp; b
+suite</p>
+</blockquote>
+@@@ tableau : texte simple
+| a *b* **c** | b |
+|---|---|
+| c | a *b* **c** |
+@@@ html
+<table>
+<thead>
+<tr>
+<th>a <em>b</em> <strong>c</strong></th>
+<th>b</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>c</td>
+<td>a <em>b</em> <strong>c</strong></td>
+</tr>
+</tbody>
+</table>
+@@@ tableau : surligné
+| ==a=={rgb(1, 2, 3)} | b |
+|---|---|
+| c | ==a=={rgb(1, 2, 3)} |
+@@@ html
+<table>
+<thead>
+<tr>
+<th><mark style="background-color: #010203">a</mark></th>
+<th>b</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>c</td>
+<td><mark style="background-color: #010203">a</mark></td>
+</tr>
+</tbody>
+</table>
+@@@ tableau : souligné
+| ++a ==b==++ | b |
+|---|---|
+| c | ++a ==b==++ |
+@@@ html
+<table>
+<thead>
+<tr>
+<th><u>a <mark style="background-color: #fef08a">b</mark></u></th>
+<th>b</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>c</td>
+<td><u>a <mark style="background-color: #fef08a">b</mark></u></td>
+</tr>
+</tbody>
+</table>
+@@@ tableau : lien
+| [a](https://e.fr?b&amp;c) | b |
+|---|---|
+| c | [a](https://e.fr?b&amp;c) |
+@@@ html
+<table>
+<thead>
+<tr>
+<th><a href="https://e.fr?b&amp;c" target="_blank" rel="noopener">a</a></th>
+<th>b</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>c</td>
+<td><a href="https://e.fr?b&amp;c" target="_blank" rel="noopener">a</a></td>
+</tr>
+</tbody>
+</table>
+@@@ html, external_links_target_blank = false
+<table>
+<thead>
+<tr>
+<th><a href="https://e.fr?b&amp;c">a</a></th>
+<th>b</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>c</td>
+<td><a href="https://e.fr?b&amp;c">a</a></td>
+</tr>
+</tbody>
+</table>
+@@@ tableau : image
+| ![a](/b.png){width="10px" align="center"} | b |
+|---|---|
+| c | ![a](/b.png){width="10px" align="center"} |
+@@@ html
+<table>
+<thead>
+<tr>
+<th><p style="text-align: center"><img src="/b.png" alt="a" style="width: 10px" /></p></th>
+<th>b</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>c</td>
+<td><p style="text-align: center"><img src="/b.png" alt="a" style="width: 10px" /></p></td>
+</tr>
+</tbody>
+</table>
+@@@ tableau : code
+| `==a== <b>` | b |
+|---|---|
+| c | `==a== <b>` |
+@@@ html
+<table>
+<thead>
+<tr>
+<th><code>==a== &lt;b&gt;</code></th>
+<th>b</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>c</td>
+<td><code>==a== &lt;b&gt;</code></td>
+</tr>
+</tbody>
+</table>
+@@@ tableau : html
+| <b>a</b> | b |
+|---|---|
+| c | <b>a</b> |
+@@@ html
+<table>
+<thead>
+<tr>
+<th><!-- raw HTML omitted -->a<!-- raw HTML omitted --></th>
+<th>b</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>c</td>
+<td><!-- raw HTML omitted -->a<!-- raw HTML omitted --></td>
+</tr>
+</tbody>
+</table>
+@@@ tableau : échappement
+| \*a\* &amp; b | b |
+|---|---|
+| c | \*a\* &amp; b |
+@@@ html
+<table>
+<thead>
+<tr>
+<th>*a* &amp; b</th>
+<th>b</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>c</td>
+<td>*a* &amp; b</td>
+</tr>
+</tbody>
+</table>
+@@@ bloc : texte simple
+::: note
+a *b* **c**
+:::
+@@@ html
+<div class="bloc-note">
+<p>a <em>b</em> <strong>c</strong></p>
+</div>
+@@@ bloc : surligné
+::: note
+==a=={rgb(1, 2, 3)}
+:::
+@@@ html
+<div class="bloc-note">
+<p><mark style="background-color: #010203">a</mark></p>
+</div>
+@@@ bloc : souligné
+::: note
+++a ==b==++
+:::
+@@@ html
+<div class="bloc-note">
+<p><u>a <mark style="background-color: #fef08a">b</mark></u></p>
+</div>
+@@@ bloc : lien
+::: note
+[a](https://e.fr?b&amp;c)
+:::
+@@@ html
+<div class="bloc-note">
+<p><a href="https://e.fr?b&amp;c" target="_blank" rel="noopener">a</a></p>
+</div>
+@@@ html, external_links_target_blank = false
+<div class="bloc-note">
+<p><a href="https://e.fr?b&amp;c">a</a></p>
+</div>
+@@@ bloc : image
+::: note
+![a](/b.png){width="10px" align="center"}
+:::
+@@@ html
+<div class="bloc-note">
+<p><p style="text-align: center"><img src="/b.png" alt="a" style="width: 10px" /></p></p>
+</div>
+@@@ bloc : code
+::: note
+`==a== <b>`
+:::
+@@@ html
+<div class="bloc-note">
+<p><code>==a== &lt;b&gt;</code></p>
+</div>
+@@@ bloc : html
+::: note
+<b>a</b>
+:::
+@@@ html
+<div class="bloc-note">
+<p><!-- raw HTML omitted -->a<!-- raw HTML omitted --></p>
+</div>
+@@@ bloc : échappement
+::: note
+\*a\* &amp; b
+:::
+@@@ html
+<div class="bloc-note">
+<p>*a* &amp; b</p>
+</div>
+@@@ encadré : texte simple
+::: callout bg=#fff
+a *b* **c**
+
+suite
+:::
+@@@ html
+<div class="callout" style="background-color: #ffffff; padding: 1em">
+<p>a <em>b</em> <strong>c</strong></p>
+<p>suite</p>
+</div>
+@@@ encadré : surligné
+::: callout bg=#fff
+==a=={rgb(1, 2, 3)}
+
+suite
+:::
+@@@ html
+<div class="callout" style="background-color: #ffffff; padding: 1em">
+<p><mark style="background-color: #010203">a</mark></p>
+<p>suite</p>
+</div>
+@@@ encadré : souligné
+::: callout bg=#fff
+++a ==b==++
+
+suite
+:::
+@@@ html
+<div class="callout" style="background-color: #ffffff; padding: 1em">
+<p><u>a <mark style="background-color: #fef08a">b</mark></u></p>
+<p>suite</p>
+</div>
+@@@ encadré : lien
+::: callout bg=#fff
+[a](https://e.fr?b&amp;c)
+
+suite
+:::
+@@@ html
+<div class="callout" style="background-color: #ffffff; padding: 1em">
+<p><a href="https://e.fr?b&amp;c" target="_blank" rel="noopener">a</a></p>
+<p>suite</p>
+</div>
+@@@ html, external_links_target_blank = false
+<div class="callout" style="background-color: #ffffff; padding: 1em">
+<p><a href="https://e.fr?b&amp;c">a</a></p>
+<p>suite</p>
+</div>
+@@@ encadré : image
+::: callout bg=#fff
+![a](/b.png){width="10px" align="center"}
+
+suite
+:::
+@@@ html
+<div class="callout" style="background-color: #ffffff; padding: 1em">
+<p><p style="text-align: center"><img src="/b.png" alt="a" style="width: 10px" /></p></p>
+<p>suite</p>
+</div>
+@@@ encadré : code
+::: callout bg=#fff
+`==a== <b>`
+
+suite
+:::
+@@@ html
+<div class="callout" style="background-color: #ffffff; padding: 1em">
+<p><code>==a== &lt;b&gt;</code></p>
+<p>suite</p>
+</div>
+@@@ encadré : html
+::: callout bg=#fff
+<b>a</b>
+
+suite
+:::
+@@@ html
+<div class="callout" style="background-color: #ffffff; padding: 1em">
+<p><!-- raw HTML omitted -->a<!-- raw HTML omitted --></p>
+<p>suite</p>
+</div>
+@@@ encadré : échappement
+::: callout bg=#fff
+\*a\* &amp; b
+
+suite
+:::
+@@@ html
+<div class="callout" style="background-color: #ffffff; padding: 1em">
+<p>*a* &amp; b</p>
+<p>suite</p>
+</div>
+@@@ texte aligné : texte simple
+<p style="text-align: center">a *b* **c**</p>
+@@@ html
+<p style="text-align: center">a <em>b</em> <strong>c</strong></p>
+@@@ texte aligné : surligné
+<p style="text-align: center">==a=={rgb(1, 2, 3)}</p>
+@@@ html
+<p style="text-align: center"><mark style="background-color: #010203">a</mark></p>
+@@@ texte aligné : souligné
+<p style="text-align: center">++a ==b==++</p>
+@@@ html
+<p style="text-align: center"><u>a <mark style="background-color: #fef08a">b</mark></u></p>
+@@@ texte aligné : lien
+<p style="text-align: center">[a](https://e.fr?b&amp;c)</p>
+@@@ html
+<p style="text-align: center"><a href="https://e.fr?b&amp;c" target="_blank" rel="noopener">a</a></p>
+@@@ html, external_links_target_blank = false
+<p style="text-align: center"><a href="https://e.fr?b&amp;c">a</a></p>
+@@@ texte aligné : image
+<p style="text-align: center">![a](/b.png){width="10px" align="center"}</p>
+@@@ html
+<p style="text-align: center"><p style="text-align: center"><img src="/b.png" alt="a" style="width: 10px" /></p></p>
+@@@ texte aligné : code
+<p style="text-align: center">`==a== <b>`</p>
+@@@ html
+<p style="text-align: center"><code>==a== &lt;b&gt;</code></p>
+@@@ texte aligné : html
+<p style="text-align: center"><b>a</b></p>
+@@@ html
+<p style="text-align: center"><!-- raw HTML omitted -->a<!-- raw HTML omitted --></p>
+@@@ texte aligné : échappement
+<p style="text-align: center">\*a\* &amp; b</p>
+@@@ html
+<p style="text-align: center">*a* &amp; b</p>
+@@@ texte aligné sur deux lignes : texte simple
+<p style="text-align: center">début
+a *b* **c**</p>
+@@@ html
+<p style="text-align: center">début
+a <em>b</em> <strong>c</strong></p>
+@@@ texte aligné sur deux lignes : surligné
+<p style="text-align: center">début
+==a=={rgb(1, 2, 3)}</p>
+@@@ html
+<p style="text-align: center">début
+<mark style="background-color: #010203">a</mark></p>
+@@@ texte aligné sur deux lignes : souligné
+<p style="text-align: center">début
+++a ==b==++</p>
+@@@ html
+<p style="text-align: center">début
+<u>a <mark style="background-color: #fef08a">b</mark></u></p>
+@@@ texte aligné sur deux lignes : lien
+<p style="text-align: center">début
+[a](https://e.fr?b&amp;c)</p>
+@@@ html
+<p style="text-align: center">début
+<a href="https://e.fr?b&amp;c" target="_blank" rel="noopener">a</a></p>
+@@@ html, external_links_target_blank = false
+<p style="text-align: center">début
+<a href="https://e.fr?b&amp;c">a</a></p>
+@@@ texte aligné sur deux lignes : image
+<p style="text-align: center">début
+![a](/b.png){width="10px" align="center"}</p>
+@@@ html
+<p style="text-align: center">début
+<p style="text-align: center"><img src="/b.png" alt="a" style="width: 10px" /></p></p>
+@@@ texte aligné sur deux lignes : code
+<p style="text-align: center">début
+`==a== <b>`</p>
+@@@ html
+<p style="text-align: center">début
+<code>==a== &lt;b&gt;</code></p>
+@@@ texte aligné sur deux lignes : html
+<p style="text-align: center">début
+<b>a</b></p>
+@@@ html
+<p style="text-align: center">début
+<!-- raw HTML omitted -->a<!-- raw HTML omitted --></p>
+@@@ texte aligné sur deux lignes : échappement
+<p style="text-align: center">début
+\*a\* &amp; b</p>
+@@@ html
+<p style="text-align: center">début
+*a* &amp; b</p>
+@@@ texte aligné dans un bloc : texte simple
+::: note
+<h2 style="text-align: right">a *b* **c**</h2>
+:::
+@@@ html
+<div class="bloc-note">
+<h2 style="text-align: right">a <em>b</em> <strong>c</strong></h2>
+</div>
+@@@ texte aligné dans un bloc : surligné
+::: note
+<h2 style="text-align: right">==a=={rgb(1, 2, 3)}</h2>
+:::
+@@@ html
+<div class="bloc-note">
+<h2 style="text-align: right"><mark style="background-color: #010203">a</mark></h2>
+</div>
+@@@ texte aligné dans un bloc : souligné
+::: note
+<h2 style="text-align: right">++a ==b==++</h2>
+:::
+@@@ html
+<div class="bloc-note">
+<h2 style="text-align: right"><u>a <mark style="background-color: #fef08a">b</mark></u></h2>
+</div>
+@@@ texte aligné dans un bloc : lien
+::: note
+<h2 style="text-align: right">[a](https://e.fr?b&amp;c)</h2>
+:::
+@@@ html
+<div class="bloc-note">
+<h2 style="text-align: right"><a href="https://e.fr?b&amp;c" target="_blank" rel="noopener">a</a></h2>
+</div>
+@@@ html, external_links_target_blank = false
+<div class="bloc-note">
+<h2 style="text-align: right"><a href="https://e.fr?b&amp;c">a</a></h2>
+</div>
+@@@ texte aligné dans un bloc : image
+::: note
+<h2 style="text-align: right">![a](/b.png){width="10px" align="center"}</h2>
+:::
+@@@ html
+<div class="bloc-note">
+<h2 style="text-align: right"><p style="text-align: center"><img src="/b.png" alt="a" style="width: 10px" /></p></h2>
+</div>
+@@@ texte aligné dans un bloc : code
+::: note
+<h2 style="text-align: right">`==a== <b>`</h2>
+:::
+@@@ html
+<div class="bloc-note">
+<h2 style="text-align: right"><code>==a== &lt;b&gt;</code></h2>
+</div>
+@@@ texte aligné dans un bloc : html
+::: note
+<h2 style="text-align: right"><b>a</b></h2>
+:::
+@@@ html
+<div class="bloc-note">
+<h2 style="text-align: right"><!-- raw HTML omitted -->a<!-- raw HTML omitted --></h2>
+</div>
+@@@ texte aligné dans un bloc : échappement
+::: note
+<h2 style="text-align: right">\*a\* &amp; b</h2>
+:::
+@@@ html
+<div class="bloc-note">
+<h2 style="text-align: right">*a* &amp; b</h2>
+</div>

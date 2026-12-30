@@ -1,0 +1,60 @@
+@@@ internes
+[a](@/) [b](@/blog) [c](@/blog/un/) [d](@/a "t") [e][r]
+
+[r]: @/blog/deux
+@@@ html
+<p><a href="/">a</a> <a href="/blog/">b</a> <a href="/blog/un/">c</a> <a href="/a/" title="t">d</a> <a href="/blog/deux/">e</a></p>
+@@@ interne avec ancre
+[a](@/blog/un#titre)
+@@@ html
+<p><a href="/blog/un#titre/">a</a></p>
+@@@ externes
+[a](https://e.fr) [b](http://e.fr/?a=1&b=2 "t") [c](HTTPS://e.fr) [d](//e.fr)
+@@@ html
+<p><a href="https://e.fr" target="_blank" rel="noopener">a</a> <a href="http://e.fr/?a=1&amp;b=2" title="t" target="_blank" rel="noopener">b</a> <a href="HTTPS://e.fr">c</a> <a href="//e.fr">d</a></p>
+@@@ html, external_links_target_blank = false
+<p><a href="https://e.fr">a</a> <a href="http://e.fr/?a=1&amp;b=2" title="t">b</a> <a href="HTTPS://e.fr">c</a> <a href="//e.fr">d</a></p>
+@@@ du site
+[a](/a/) [b](../b) [c](#d) [d](mailto:a@b.fr) [e]()
+@@@ html
+<p><a href="/a/">a</a> <a href="../b">b</a> <a href="#d">c</a> <a href="mailto:a@b.fr">d</a> <a href="">e</a></p>
+@@@ automatiques
+<https://e.fr/?a=1&b=2> <a@b.fr> <ftp://e.fr> https://e.fr
+@@@ html
+<p><a href="https://e.fr/?a=1&amp;b=2" target="_blank" rel="noopener">https://e.fr/?a=1&amp;b=2</a> <a href="mailto:a@b.fr">a@b.fr</a> <a href="ftp://e.fr" target="_blank" rel="noopener">ftp://e.fr</a> https://e.fr</p>
+@@@ html, external_links_target_blank = false
+<p><a href="https://e.fr/?a=1&amp;b=2">https://e.fr/?a=1&amp;b=2</a> <a href="mailto:a@b.fr">a@b.fr</a> <a href="ftp://e.fr">ftp://e.fr</a> https://e.fr</p>
+@@@ mise en forme
+[**a** ==b== ++c++ `d`](/e) **[f](/g)**
+@@@ html
+<p><a href="/e"><strong>a</strong> <mark style="background-color: #fef08a">b</mark> <u>c</u> <code>d</code></a> <strong><a href="/g">f</a></strong></p>
+@@@ image dans un lien
+[![a](/b.png){width="50%"}](https://e.fr)
+@@@ html
+<p><a href="https://e.fr" target="_blank" rel="noopener"><img src="/b.png" alt="a" style="width: 50%" /></a></p>
+@@@ html, external_links_target_blank = false
+<p><a href="https://e.fr"><img src="/b.png" alt="a" style="width: 50%" /></a></p>
+@@@ titres
+[a](/b 'c "d"') [a](/b (c)) [a](/b "c
+d")
+@@@ html
+<p><a href="/b" title="c &quot;d&quot;">a</a> <a href="/b" title="c">a</a> <a href="/b" title="c
+d">a</a></p>
+@@@ références
+[a] [b][a] [a][] [rien]
+
+[a]: </c d> "e &amp; f"
+@@@ html
+<p><a href="/c%20d" title="e &amp; f">a</a> <a href="/c%20d" title="e &amp; f">b</a> <a href="/c%20d" title="e &amp; f">a</a> [rien]</p>
+@@@ dangereux
+[a](javascript:x) [b](javascript&colon;x) <javascript:x> [c](JAVASCRIPT:x)
+@@@ html
+<p><a href="">a</a> <a href="">b</a> <a href="">javascript:x</a> <a href="">c</a></p>
+@@@ encodage
+[a](/é?b=ç) [b](/%C3%A9) [c](/a\_b&amp;c) [d](</a b>) [e](/100%)
+@@@ html
+<p><a href="/%C3%A9?b=%C3%A7">a</a> <a href="/%C3%A9">b</a> <a href="/a_b&amp;c">c</a> <a href="/a%20b">d</a> <a href="/100%25">e</a></p>
+@@@ mal formés
+[a](/b [c] (/d) [e](/f g) ]h[
+@@@ html
+<p>[a](/b [c] (/d) [e](/f g) ]h[</p>

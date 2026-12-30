@@ -1,0 +1,66 @@
+@@@ surlignage
+==a== b==c==d == e == ==f
+@@@ html
+<p><mark style="background-color: #fef08a">a</mark> b<mark style="background-color: #fef08a">c</mark>d == e == ==f</p>
+@@@ couleurs
+==a=={#ff0000} ==b=={#f00} ==c=={rgb(1, 2, 3)} ==d=={rgba(1,2,3,0.5)} ==e=={#12345678}
+@@@ html
+<p><mark style="background-color: #ff0000">a</mark> <mark style="background-color: #ff0000">b</mark> <mark style="background-color: #010203">c</mark> <mark style="background-color: #010203">d</mark> <mark style="background-color: #123456">e</mark></p>
+@@@ couleurs refusées
+==a=={red} ==b=={#zz} ==c=={rgb(1,2)} ==d=={rgb(999,0,0)} ==e== {#ff0000}
+@@@ html
+<p><mark style="background-color: #fef08a">a</mark>{red} <mark style="background-color: #fef08a">b</mark>{#zz} <mark style="background-color: #fef08a">c</mark> <mark style="background-color: #fef08a">d</mark> <mark style="background-color: #fef08a">e</mark> {#ff0000}</p>
+@@@ texte après la couleur
+==a=={#ff0000}b *c*
+@@@ html
+<p><mark style="background-color: #ff0000">a</mark>b <em>c</em></p>
+@@@ imbriqués
+==a **b** ++c++== **==d=={#ff0000}** ++==e==++ *==f*==
+@@@ html
+<p><mark style="background-color: #fef08a">a <strong>b</strong> <u>c</u></mark> <strong><mark style="background-color: #ff0000">d</mark></strong> <u><mark style="background-color: #fef08a">e</mark></u> <em>==f</em>==</p>
+@@@ successifs malformés
+==A=={rgb(1,2,3)}**==B=={rgb(4,5,6)}**==C==
+@@@ html
+<p><mark style="background-color: #010203">A</mark><strong><mark style="background-color: #040506">B</mark></strong><mark style="background-color: #fef08a">C</mark></p>
+@@@ nombre de signes
+=a= ===b=== ====c==== ==== +d+ +++e+++ ++++f++++
+@@@ html
+<p>=a= =<mark style="background-color: #fef08a">b</mark>= <mark style="background-color: #fef08a"><mark style="background-color: #fef08a">c</mark></mark> ==== +d+ +<u>e</u>+ <u><u>f</u></u></p>
+@@@ souligné
+++a++ b++c++d ++ e ++ ++f
+@@@ html
+<p><u>a</u> b<u>c</u>d ++ e ++ ++f</p>
+@@@ sur deux lignes
+==a
+b=={#00ff00}
+
+++c
+d++
+@@@ html
+<p><mark style="background-color: #00ff00">a
+b</mark></p>
+<p><u>c
+d</u></p>
+@@@ échappés
+\==a== =\=b== `==c==` \++d++
+@@@ html
+<p>==a== ==b== <code>==c==</code> ++d++</p>
+@@@ dans un titre
+# ==a=={#ff0000} et ++b++
+@@@ html
+<h1 id="aff0000-et-b"><mark style="background-color: #ff0000">a</mark> et <u>b</u></h1>
+@@@ ligne de signes
+a
+==
+
+b
+
+==
+@@@ html
+<h1 id="a">a</h1>
+<p>b</p>
+<p>==</p>
+@@@ texte qui contient une couleur
+==a=={#ff0000}{#00ff00} =={#0000ff}b==
+@@@ html
+<p><mark style="background-color: #ff0000">a</mark>{#00ff00} <mark style="background-color: #fef08a">b</mark></p>

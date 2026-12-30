@@ -1,0 +1,52 @@
+@@@ simple
+![a](/b.png) ![](/c.png "t") ![d *e* `f`](/g.png)
+@@@ html
+<p><img src="/b.png" alt="a" /> <img src="/c.png" alt="" title="t" /> <img src="/g.png" alt="d  " /></p>
+@@@ attributs
+![a](/b.png){width="300px" filter="grayscale(100%)" transform="rotate(90deg)"}
+@@@ html
+<p><img src="/b.png" alt="a" style="width: 300px; filter: grayscale(100%); transform: rotate(90deg)" /></p>
+@@@ alignées
+![a](/b.png){align="center"}
+
+![a](/b.png){align="right" width="50%"} texte
+@@@ html
+<p><p style="text-align: center"><img src="/b.png" alt="a" /></p></p>
+<p><p style="text-align: right"><img src="/b.png" alt="a" style="width: 50%" /></p> texte</p>
+@@@ attributs refusés
+![a](/b.png){width="1px;color:red" filter="url(x)" onclick="x"} ![a](/b.png){align="\"x"}
+@@@ html
+<p><img src="/b.png" alt="a" /> <p style="text-align: \"><img src="/b.png" alt="a" /></p></p>
+@@@ sans unité
+![a](/b.png){width="300"}
+@@@ html
+<p><img src="/b.png" alt="a" style="width: 300" /></p>
+@@@ texte après les attributs
+![a](/b.png){width="10px"}suite *b*
+@@@ html
+<p><img src="/b.png" alt="a" style="width: 10px" />suite <em>b</em></p>
+@@@ accolade sans attribut
+![a](/b.png){rien} ![a](/b.png){} ![a](/b.png) {width="10px"}
+@@@ html
+<p><img src="/b.png" alt="a" /> <img src="/b.png" alt="a" />{} <img src="/b.png" alt="a" /> {width=&quot;10px&quot;}</p>
+@@@ accolade non fermée
+![a](/b.png){width="10px"
+@@@ html
+<p><img src="/b.png" alt="a" />{width=&quot;10px&quot;</p>
+@@@ attributs sur deux lignes
+![a](/b.png){width="10px"
+filter="none"}
+@@@ html
+<p><img src="/b.png" alt="a" style="width: 10px; filter: none" /></p>
+@@@ plusieurs
+![a](/a.png){width="1px"}![b](/b.png){width="2px"}
+@@@ html
+<p><img src="/a.png" alt="a" style="width: 1px" /><img src="/b.png" alt="b" style="width: 2px" /></p>
+@@@ dangereuse
+![a](javascript:x) ![b](data:image/svg+xml,x) ![c](data:image/gif;base64,AA)
+@@@ html
+<p><img src="" alt="a" /> <img src="" alt="b" /> <img src="data:image/gif;base64,AA" alt="c" /></p>
+@@@ entités
+![a &amp; "b"](/c.png "d &amp; 'e'")
+@@@ html
+<p><img src="/c.png" alt="a &amp; &quot;b&quot;" title="d &amp; 'e'" /></p>
