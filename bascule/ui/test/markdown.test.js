@@ -309,3 +309,13 @@ describe('blocs stylés et tableaux', () => {
     ]) assert.equal(rewrite(markdown), markdown);
   });
 });
+
+describe('description d\'une image', () => {
+  it('garde tout le texte, sans sa mise en forme', () => {
+    const markdown = '![d *e* `f` \\*g\\* &amp; ==h==\ni](/a.png)';
+    const image = parseMarkdown(markdown).firstChild.firstChild;
+    assert.equal(image.attrs.alt, 'd e f *g* & h i');
+    const saved = serializeMarkdown(parseMarkdown(markdown));
+    assert.equal(parseMarkdown(saved).firstChild.firstChild.attrs.alt, 'd e f *g* & h i');
+  });
+});

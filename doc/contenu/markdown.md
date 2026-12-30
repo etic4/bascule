@@ -97,7 +97,7 @@ Les attributs reconnus sont `width`, `align`, `filter` et `transform` :
 | Attribut | Effet |
 |----------|-------|
 | `width` | Largeur CSS appliquée à l'image (`style="width: …"`) |
-| `align` | Enveloppe l'image dans un paragraphe aligné (`left`, `center` ou `right`) |
+| `align` | Aligne le paragraphe de l'image (`left`, `center` ou `right`) ; au milieu d'un texte, l'image passe sur sa propre ligne |
 | `filter` | Filtre CSS appliqué à l'image (`style="filter: …"`) |
 | `transform` | Transformation CSS appliquée à l'image (`style="transform: …"`) |
 

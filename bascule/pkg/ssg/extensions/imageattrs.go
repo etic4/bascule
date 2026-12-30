@@ -82,8 +82,28 @@ func (t *imageAttrsTransformer) Transform(doc *ast.Document, reader text.Reader,
 			}
 		}
 
+		if align := imageAlign(node); align != "" && isAloneInParagraph(node) {
+			parent.SetAttributeString("style", []byte("text-align: "+align))
+		}
 		return ast.WalkContinue, nil
 	})
+}
+
+// imageAlign returns the alignment of an image, or "" if there is none.
+func imageAlign(image ast.Node) string {
+	if v, ok := image.AttributeString("align"); ok {
+		switch align := string(v.([]byte)); align {
+		case "left", "center", "right":
+			return align
+		}
+	}
+	return ""
+}
+
+// isAloneInParagraph tells if a paragraph contains only this image: it is then
+// the paragraph that is aligned.
+func isAloneInParagraph(image ast.Node) bool {
+	return image.Parent().Kind() == ast.KindParagraph && image.Parent().ChildCount() == 1
 }
 
 // imageAttrsRenderer renders images with style attributes from parsed attrs.
@@ -99,15 +119,14 @@ func (r *imageAttrsRenderer) renderImage(w util.BufWriter, source []byte, node a
 	}
 	img := node.(*ast.Image)
 
-	// Check for align attribute — wrap in <p style="text-align: ..."> if present
-	var align string
-	if v, ok := img.AttributeString("align"); ok {
-		align = string(v.([]byte))
+	// An image inside a text is aligned on a line of its own. A <p> would not be
+	// valid there.
+	align := imageAlign(img)
+	if isAloneInParagraph(img) {
+		align = ""
 	}
 	if align != "" {
-		_, _ = w.WriteString(`<p style="text-align: `)
-		_, _ = w.Write(util.EscapeHTML([]byte(align)))
-		_, _ = w.WriteString(`">`)
+		_, _ = w.WriteString(`<span style="display: block; text-align: ` + align + `">`)
 	}
 
 	_, _ = w.WriteString(`<img src="`)
@@ -115,11 +134,7 @@ func (r *imageAttrsRenderer) renderImage(w util.BufWriter, source []byte, node a
 	_, _ = w.WriteString(`"`)
 
 	_, _ = w.WriteString(` alt="`)
-	for c := img.FirstChild(); c != nil; c = c.NextSibling() {
-		if t, ok := c.(*ast.Text); ok {
-			writeText(w, t.Value(source))
-		}
-	}
+	_, _ = w.Write(util.EscapeHTML(altText(img, source)))
 	_, _ = w.WriteString(`"`)
 
 	if img.Title != nil {
@@ -154,7 +169,7 @@ func (r *imageAttrsRenderer) renderImage(w util.BufWriter, source []byte, node a
 	_, _ = w.WriteString(" />")
 
 	if align != "" {
-		_, _ = w.WriteString("</p>")
+		_, _ = w.WriteString("</span>")
 	}
 
 	return ast.WalkSkipChildren, nil

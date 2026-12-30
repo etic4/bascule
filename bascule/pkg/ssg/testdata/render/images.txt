@@ -1,7 +1,7 @@
 @@@ simple
 ![a](/b.png) ![](/c.png "t") ![d *e* `f`](/g.png)
 @@@ html
-<p><img src="/b.png" alt="a" /> <img src="/c.png" alt="" title="t" /> <img src="/g.png" alt="d  " /></p>
+<p><img src="/b.png" alt="a" /> <img src="/c.png" alt="" title="t" /> <img src="/g.png" alt="d e f" /></p>
 @@@ attributs
 ![a](/b.png){width="300px" filter="grayscale(100%)" transform="rotate(90deg)"}
 @@@ html
@@ -11,12 +11,12 @@
 
 ![a](/b.png){align="right" width="50%"} texte
 @@@ html
-<p><p style="text-align: center"><img src="/b.png" alt="a" /></p></p>
-<p><p style="text-align: right"><img src="/b.png" alt="a" style="width: 50%" /></p> texte</p>
+<p style="text-align: center"><img src="/b.png" alt="a" /></p>
+<p><span style="display: block; text-align: right"><img src="/b.png" alt="a" style="width: 50%" /></span> texte</p>
 @@@ attributs refusés
 ![a](/b.png){width="1px;color:red" filter="url(x)" onclick="x"} ![a](/b.png){align="\"x"}
 @@@ html
-<p><img src="/b.png" alt="a" /> <p style="text-align: \"><img src="/b.png" alt="a" /></p></p>
+<p><img src="/b.png" alt="a" /> <img src="/b.png" alt="a" /></p>
 @@@ sans unité
 ![a](/b.png){width="300"}
 @@@ html
@@ -58,3 +58,12 @@ c
 <p><img src="/b.png" alt="a" style="width: 10px" />
 b <img src="/b.png" alt="a" style="width: 10px" /><br>
 c</p>
+@@@ description mise en forme
+![a
+**b** ==c== ![d](/d.png) <b>e</b> <https://e.fr> &lt;](/f.png)
+@@@ html
+<p><img src="/f.png" alt="a b c d e https://e.fr &lt;" /></p>
+@@@ alignée dans un lien
+[![a](/b.png){align="center"}](/c)
+@@@ html
+<p><a href="/c"><span style="display: block; text-align: center"><img src="/b.png" alt="a" /></span></a></p>

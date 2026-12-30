@@ -118,6 +118,13 @@
 @@@ images : attributs en fin de ligne
 ! ligne 1 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
 ! ligne 1 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
+@@@ images : description mise en forme
+! ligne 2 image introuvable : /f.png → ajouter le fichier dans medias/, et écrire /medias/f.png
+! ligne 2 image introuvable : /d.png → ajouter le fichier dans medias/, et écrire /medias/d.png
+! ligne 2 HTML retiré du site : <b> → écrire **texte**
+@@@ images : alignée dans un lien
+! ligne 1 lien cassé : /c → indiquer un contenu qui existe, ou retirer le lien
+! ligne 1 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
 @@@ liens : internes
 ! ligne 1 lien cassé : @/a → écrire @/docs/a
 ! ligne 3 lien cassé : @/blog/deux → écrire @/blog/un

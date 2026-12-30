@@ -16,6 +16,14 @@ func headingText(heading ast.Node, source []byte) []byte {
 	return buf.Bytes()
 }
 
+// altText returns the description of an image, without its formatting. Pendant
+// of altText() in ui/static/editor/markdown.js.
+func altText(image *ast.Image, source []byte) []byte {
+	var buf bytes.Buffer
+	writePlainText(&buf, image, source, false)
+	return buf.Bytes()
+}
+
 func writePlainText(buf *bytes.Buffer, parent ast.Node, source []byte, heading bool) {
 	for n := parent.FirstChild(); n != nil; n = n.NextSibling() {
 		switch n := n.(type) {

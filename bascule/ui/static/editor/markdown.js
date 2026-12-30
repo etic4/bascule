@@ -189,6 +189,15 @@ const cell = {
   getAttrs(tok) { return { align: tok.attrGet("style")?.replace("text-align:", "") || null }; },
 };
 
+/** Description d'une image, sans mise en forme. Pendant de altText() dans pkg/ssg/extensions/plaintext.go. */
+function altText(tokens) {
+  return tokens.map(({ type, content, children }) => {
+    if (type === "softbreak" || type === "hardbreak") return " ";
+    if (type === "image") return altText(children);
+    return type === "html_inline" ? "" : content;
+  }).join("");
+}
+
 const customParser = new MarkdownParser(
   schema,
   md,
@@ -210,7 +219,7 @@ const customParser = new MarkdownParser(
         return {
           src: tok.attrGet("src"),
           title: tok.attrGet("title") || null,
-          alt: (tok.children?.[0]?.content) || null,
+          alt: altText(tok.children ?? []) || null,
           width: tok.attrGet("width") || null,
           cssFilter: tok.attrGet("filter") || null,
           cssTransform: tok.attrGet("transform") || null,
