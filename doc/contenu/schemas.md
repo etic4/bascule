@@ -107,8 +107,8 @@ Un champ défini dans `_schema.toml` mais absent du contenu est ajouté au sché
 |-----------|------|-------------|
 | `type` | string | Type du champ (voir tableau ci-dessus) |
 | `label` | string | Libellé affiché dans le formulaire |
-| `required` | bool | Rend le champ obligatoire |
-| `default` | any | Valeur par défaut |
+| `required` | bool | Rend le champ obligatoire : l'éditeur refuse d'enregistrer la page tant qu'il est vide. Sans effet sur une case à cocher ou un champ caché |
+| `default` | any | Valeur écrite dans les pages créées depuis l'administration. Les pages existantes ne changent pas |
 | `placeholder` | string | Texte indicatif dans le champ vide |
 | `help` | string | Texte d'aide sous le champ |
 | `hidden` | bool | Cache le champ dans le formulaire (utile pour `weight`) |

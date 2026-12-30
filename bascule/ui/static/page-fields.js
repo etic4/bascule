@@ -2,7 +2,10 @@
 // dialogue des autres champs.
 import { pickImage } from './media-picker.js';
 
-/** `get` rend les champs de la page, `set` les remplace. */
+/**
+ * `get` rend les champs de la page, `set` les remplace. Rend la fonction qui dit
+ * si les champs obligatoires sont remplis, et sinon montre le premier qui manque.
+ */
 export function setupFields({ get, set }) {
   const title = document.getElementById('page-title');
   title.value = get().title ?? '';
@@ -23,22 +26,32 @@ export function setupFields({ get, set }) {
     return () => show(changes[name] ?? []);
   });
 
-  document.querySelector('.btn-preferences')?.addEventListener('click', () => {
+  function open() {
     changes = { ...get() };
     for (const field of dialog.querySelectorAll('[data-field]')) {
       const value = changes[field.dataset.field];
       if (field.type === 'date' || field.dataset.date) showDate(field, value);
       else if (field.type === 'checkbox') field.checked = !!value;
-      else field.value = value ?? (field.type === 'number' ? 0 : '');
+      else field.value = value ?? (field.type === 'number' && !field.required ? 0 : '');
     }
     for (const show of tagFields) show();
     dialog.showModal();
-  });
+  }
+  document.querySelector('.btn-preferences')?.addEventListener('click', open);
+
+  /** Vrai si rien ne manque dans le dialogue ; sinon, le navigateur montre le champ. */
+  function checkDialog() {
+    for (const input of dialog.querySelectorAll('[data-required]')) {
+      input.required = !changes[input.closest('[data-tags]').dataset.tags]?.length;
+    }
+    return [...dialog.querySelectorAll('[required]')].every((field) => field.reportValidity());
+  }
 
   dialog.addEventListener('input', ({ target: field }) => {
     const name = field.dataset.field;
     if (!name) return;
     if (field.type === 'checkbox') changes[name] = field.checked;
+    else if (!field.value && field.required) delete changes[name];
     else if (field.type === 'number') changes[name] = parseInt(field.value) || 0;
     else if (field.tagName === 'SELECT' && !field.value) delete changes[name];
     else changes[name] = field.value;
@@ -53,9 +66,23 @@ export function setupFields({ get, set }) {
   });
 
   dialog.querySelector('[data-save]').addEventListener('click', () => {
+    if (!checkDialog()) return;
     dialog.close();
     set(changes);
   });
+
+  return () => {
+    if (!title.reportValidity()) return false;
+    const missing = [...dialog.querySelectorAll('[required], [data-required]')].some((field) => {
+      const value = get()[field.dataset.field ?? field.closest('[data-tags]').dataset.tags];
+      return value === undefined || value === '' || value.length === 0;
+    });
+    if (missing) {
+      open();
+      checkDialog();
+    }
+    return !missing;
+  };
 }
 
 /** Une date écrite autrement (avec une heure, par exemple) reste visible, comme texte. */

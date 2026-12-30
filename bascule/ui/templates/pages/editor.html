@@ -69,7 +69,7 @@
 <div class="frontmatter-form">
   <label>
     {{if .Form.TitleLabel}}{{.Form.TitleLabel}}{{else}}{{t "fm_title"}}{{end}}
-    <input type="text" id="page-title" value="{{with index .File.FrontMatter "title"}}{{.}}{{end}}" autocomplete="off">
+    <input type="text" id="page-title" value="{{with index .File.FrontMatter "title"}}{{.}}{{end}}" autocomplete="off"{{if .Form.NeedsTitle}} required{{end}}>
   </label>
   {{if .Form.HasDraft}}
   <label class="draft-toggle" title="{{t "draft_hide_help"}}">
@@ -129,13 +129,14 @@
     <h2>{{t "fm_preferences"}}</h2>
     {{range .}}
     {{$label := .Label}}{{if not $label}}{{$label = fieldName .Name}}{{end}}
+    {{if .Required}}{{$label = print $label " *"}}{{end}}
     <div class="form-group">
       {{if eq .Type "tags"}}
       <label for="field-{{.Name}}">{{$label}}</label>
       <div class="tags-field" data-tags="{{.Name}}">
         <div class="tags-chips">
           <template><span class="tag-chip"><button type="button" class="tag-remove">&times;</button></span></template>
-          <input type="text" class="tag-input" id="field-{{.Name}}" placeholder="{{t "tags_placeholder"}}" autocomplete="off">
+          <input type="text" class="tag-input" id="field-{{.Name}}" placeholder="{{t "tags_placeholder"}}" autocomplete="off"{{if .Required}} data-required{{end}}>
         </div>
         <ul class="tags-suggestions" hidden>
           {{range .Options}}<li data-tag="{{.Value}}"><button type="button">{{.Label}}</button></li>{{end}}
@@ -147,16 +148,16 @@
         {{if eq .Type "boolean"}}
         <input type="checkbox" data-field="{{.Name}}">
         {{else if eq .Type "number"}}
-        <input type="number" data-field="{{.Name}}">
+        <input type="number" data-field="{{.Name}}"{{if .Required}} required{{end}}>
         {{else if eq .Type "select"}}
-        <select data-field="{{.Name}}">
+        <select data-field="{{.Name}}"{{if .Required}} required{{end}}>
           <option value="">—</option>
           {{range .Options}}<option value="{{.Value}}">{{.Label}}</option>{{end}}
         </select>
         {{else if eq .Type "date"}}
-        <input type="date" data-field="{{.Name}}">
+        <input type="date" data-field="{{.Name}}"{{if .Required}} required{{end}}>
         {{else}}
-        <input type="text" data-field="{{.Name}}" placeholder="{{.Placeholder}}">
+        <input type="text" data-field="{{.Name}}" placeholder="{{.Placeholder}}"{{if .Required}} required{{end}}>
         {{end}}
       </label>
       {{if eq .Type "image"}}<button type="button" class="btn" data-pick="{{.Name}}">{{icon "image" 16}} {{t "callout_choose_image"}}</button>{{end}}

@@ -24,6 +24,12 @@ Contenu du premier article.
     await page.reload();
   });
 
+  // Le serveur garde les champs lus à la publication : les tests suivants auraient ceux d'ici.
+  test.afterEach(async () => {
+    resetContent();
+    await publishSite();
+  });
+
   test('« × » ne retire que le tag voulu', async ({ page }) => {
     await openContent(page, 'Articles', 'Premier article');
     await page.locator('.btn-preferences').click();
@@ -97,5 +103,33 @@ Contenu du premier article.
     await save(page);
     expect(readSiteFile(FILE)).toContain('photo = "photo.png"');
     expect(readSiteFile(FILE)).toContain('date = "2026-03-04"');
+  });
+
+  test('un champ obligatoire vide empêche d\'enregistrer', async ({ page }) => {
+    writeSiteFile('content/articles/_schema.toml', '[fields.lieu]\nrequired = true\n\n[fields.themes]\ntype = "tags"\nrequired = true\n');
+    await publishSite();
+    await openContent(page, 'Articles', 'Premier article');
+    const title = page.locator('#page-title');
+    const before = readSiteFile(FILE);
+    await title.fill('');
+    await page.keyboard.press('Control+s');
+    await expect(title).toBeFocused();
+    await title.fill('Autre titre');
+    await page.keyboard.press('Control+s');
+    const dialog = page.locator('#settings-dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('[data-field="lieu"]')).toBeFocused();
+    expect(readSiteFile(FILE)).toBe(before);
+
+    await dialog.locator('[data-field="lieu"]').fill('Lyon');
+    await dialog.getByRole('button', { name: 'Enregistrer' }).click();
+    await expect(dialog.locator('#field-themes')).toBeFocused();
+    await page.keyboard.type('fête');
+    await page.keyboard.press('Enter');
+    await dialog.getByRole('button', { name: 'Enregistrer' }).click();
+    await expect(dialog).toBeHidden();
+    await save(page);
+    expect(readSiteFile(FILE)).toContain('lieu = "Lyon"');
+    expect(readSiteFile(FILE)).toContain('title = "Autre titre"');
   });
 });

@@ -42,7 +42,9 @@ func (s *Server) createContent(c echo.Context) error {
 	}
 
 	message, file := "Création page ", slug+".md"
-	create := func(weight int64) error { return editor.CreatePage(s.ProjectRoot, parent, slug, title, weight) }
+	create := func(weight int64) error {
+		return editor.CreatePage(s.ProjectRoot, parent, slug, title, weight, s.pageDefaults(parent))
+	}
 	if isSection {
 		message, file = "Création sous-section ", path.Join(slug, "_index.md")
 		create = func(weight int64) error { return editor.CreateSubsection(s.ProjectRoot, parent, slug, title, weight) }

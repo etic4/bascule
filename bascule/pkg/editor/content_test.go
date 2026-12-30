@@ -121,7 +121,7 @@ func TestCreateSection(t *testing.T) {
 
 func TestCreatePage(t *testing.T) {
 	dir := setupTestContent(t)
-	err := CreatePage(dir, "blog", "nouveau", "Nouveau Post", 3)
+	err := CreatePage(dir, "blog", "nouveau", "Nouveau Post", 3, nil)
 	if err != nil {
 		t.Fatalf("CreatePage: %v", err)
 	}
@@ -135,7 +135,7 @@ func TestCreatePage(t *testing.T) {
 	}
 
 	// Missing section
-	err = CreatePage(dir, "inexistant", "page", "Page", 1)
+	err = CreatePage(dir, "inexistant", "page", "Page", 1, nil)
 	if err == nil {
 		t.Error("missing section should fail")
 	}
@@ -410,7 +410,7 @@ func TestSectionSortedByDate(t *testing.T) {
 	write("blog/ancien.md", "+++\nweight = 10\ndate = \"2020-01-01\"\n+++\n")
 	write("blog/recent.md", "+++\nweight = 20\ndate = \"2021-01-01\"\n+++\n")
 	write("blog/annexes/_index.md", "+++\nweight = 15\n+++\n")
-	if err := CreatePage(dir, "blog", "nouveau", "Nouveau", 30); err != nil {
+	if err := CreatePage(dir, "blog", "nouveau", "Nouveau", 30, nil); err != nil {
 		t.Fatal(err)
 	}
 	content, err := ListContent(dir)

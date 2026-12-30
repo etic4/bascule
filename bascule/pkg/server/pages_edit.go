@@ -83,6 +83,7 @@ func (s *Server) isDirectory(section string) bool {
 // editForm describes the fields shown for a file. The others are kept as they are.
 type editForm struct {
 	TitleLabel string // empty for the usual one
+	NeedsTitle bool
 	HasDraft   bool
 	Fields     []schema.FieldDef // in the settings dialog
 }
@@ -109,7 +110,7 @@ func (s *Server) editForm(file string, frontMatter map[string]any) editForm {
 	for _, field := range fields {
 		switch {
 		case field.Name == "title":
-			form.TitleLabel = field.Label
+			form.TitleLabel, form.NeedsTitle = field.Label, field.Required
 		case field.Name == "draft":
 			form.HasDraft = true
 		case !field.Hidden:
@@ -120,6 +121,22 @@ func (s *Server) editForm(file string, frontMatter map[string]any) editForm {
 		}
 	}
 	return form
+}
+
+// pageDefaults returns the values that _schema.toml gives to the new pages of a
+// section.
+func (s *Server) pageDefaults(section string) map[string]any {
+	if s.Schema == nil {
+		return nil
+	}
+	values := map[string]any{}
+	name, _, _ := strings.Cut(section, "/")
+	for _, field := range s.Schema.Sections[name].PageFields {
+		if field.Default != nil && field.Default != any(false) { // a missing boolean is already false
+			values[field.Name] = field.Default
+		}
+	}
+	return values
 }
 
 // contentSource — GET /admin/edit/source?of=blog/article

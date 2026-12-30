@@ -47,7 +47,7 @@ Au-dessus de l'éditeur, un formulaire affiche les champs du front matter selon 
 - **select** — Menu déroulant avec les options configurées
 - **tags** — Champ de saisie avec auto-complétion des tags existants
 
-Les champs marqués `hidden` (comme `weight`) n'apparaissent pas dans le formulaire.
+Les champs marqués `hidden` (comme `weight`) n'apparaissent pas dans le formulaire. Ceux marqués `required` portent une étoile : s'il en manque un à l'enregistrement, le formulaire s'ouvre dessus et rien n'est écrit. Seule exception, une session qui se ferme : le texte est enregistré tel quel, pour ne pas le perdre.
 
 ## Aperçu
 

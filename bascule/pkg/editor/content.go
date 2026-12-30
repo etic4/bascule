@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -378,8 +379,9 @@ func CreateSection(root, slug, title string, weight int64) error {
 	return os.WriteFile(filepath.Join(sectionDir, "_index.md"), []byte(content), 0644)
 }
 
-// CreatePage creates a new page in a section.
-func CreatePage(root, section, slug, title string, weight int64) error {
+// CreatePage creates a new page in a section, with the default values of its
+// other fields.
+func CreatePage(root, section, slug, title string, weight int64, defaults map[string]any) error {
 	if err := checkSlug(slug); err != nil {
 		return err
 	}
@@ -394,12 +396,13 @@ func CreatePage(root, section, slug, title string, weight int64) error {
 	if _, err := os.Stat(pagePath); err == nil {
 		return fmt.Errorf("la page '%s' existe déjà dans '%s'", slug, section)
 	}
-	fm := map[string]any{
-		"title":  title,
-		"weight": weight,
-	}
+	fm := map[string]any{}
+	maps.Copy(fm, defaults)
+	fm["title"], fm["weight"] = title, weight
 	// Without a date, the page would be the last of a section sorted by date.
-	if data, err := os.ReadFile(filepath.Join(sectionDir, "_index.md")); err == nil {
+	if fm["date"] != nil {
+		// a default value decides
+	} else if data, err := os.ReadFile(filepath.Join(sectionDir, "_index.md")); err == nil {
 		if index, _, _ := ssg.ParseFrontMatter(string(data)); ssg.SortsByDate(index) {
 			fm["date"] = time.Now().Format(time.DateOnly)
 		}

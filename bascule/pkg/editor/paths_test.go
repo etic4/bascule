@@ -48,7 +48,7 @@ func TestCreateRejectsInvalidSlug(t *testing.T) {
 		if err := CreateSubsection(root, "blog", slug, "x", 1); err == nil {
 			t.Errorf("CreateSubsection(%q) devrait échouer", slug)
 		}
-		if err := CreatePage(root, "blog", slug, "x", 1); err == nil {
+		if err := CreatePage(root, "blog", slug, "x", 1, nil); err == nil {
 			t.Errorf("CreatePage(%q) devrait échouer", slug)
 		}
 	}
@@ -58,7 +58,7 @@ func TestCreateRejectsInvalidSlug(t *testing.T) {
 func TestCreateRejectsParentOutsideContent(t *testing.T) {
 	root, assertUnchanged := siteInSandbox(t)
 	for _, parent := range []string{"..", "../..", "blog/../.."} {
-		if err := CreatePage(root, parent, "page", "x", 1); err == nil {
+		if err := CreatePage(root, parent, "page", "x", 1, nil); err == nil {
 			t.Errorf("CreatePage dans %q devrait échouer", parent)
 		}
 		if err := CreateSubsection(root, parent, "section", "x", 1); err == nil {
@@ -93,7 +93,7 @@ func TestCreateAcceptsNestedSection(t *testing.T) {
 	if err := CreateSubsection(root, "blog", "actus", "Actus", 1); err != nil {
 		t.Fatal(err)
 	}
-	if err := CreatePage(root, "blog/actus", "premiere", "Première", 1); err != nil {
+	if err := CreatePage(root, "blog/actus", "premiere", "Première", 1, nil); err != nil {
 		t.Fatal(err)
 	}
 	if !CheckSlugExists(root, "blog/actus", "premiere") {

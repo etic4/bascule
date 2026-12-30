@@ -206,3 +206,17 @@ func TestEditPageShowsFieldTypes(t *testing.T) {
 	contains(t, c.get("/admin/edit?path=blog%2Farticle.md", "", 200).Body.String(),
 		`data-pick="photo"`, "En haut de la page", `type="date" data-field="date"`, `placeholder="Prénom Nom"`)
 }
+
+func TestNewPageHasTheDefaultValues(t *testing.T) {
+	c := newAPIClient(t)
+	c.srv.Schema = &schema.SiteSchema{Sections: map[string]schema.SectionSchema{"blog": {PageFields: []schema.FieldDef{
+		{Name: "title", Default: "Sans titre"}, {Name: "draft", Default: false}, {Name: "auteur", Default: "Camille"},
+		{Name: "tags", Default: []any{"a", "b"}}, {Name: "rang", Default: int64(3)}, {Name: "vide"},
+	}}}}
+	c.call("POST", "/admin/content", "type=page&parent=blog&title=Neuve", 200)
+	page := c.readSite("content/blog/neuve.md")
+	contains(t, page, `title = "Neuve"`, `auteur = "Camille"`, `tags = ["a", "b"]`, "rang = 3")
+	if strings.Contains(page, "draft") || strings.Contains(page, "vide") {
+		t.Errorf("champs inutiles : %s", page)
+	}
+}

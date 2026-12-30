@@ -53,7 +53,7 @@ function setFrontMatter(fields) {
 
 const preview = setupPreview(element('preview-toggle'), document.querySelector('.preview-panel'),
   () => ({ path, front_matter: frontMatter, markdown: body }));
-setupFields({ get: () => frontMatter, set: setFrontMatter });
+const fieldsAreFilled = setupFields({ get: () => frontMatter, set: setFrontMatter });
 
 // --- Le texte : l'éditeur, ou le texte d'une autre page si celle-ci y est liée ---
 
@@ -144,8 +144,9 @@ async function changeCallout({ pos, attrs }) {
 
 // --- Enregistrer ---
 
-/** Enregistre et rend true si c'est fait. */
-async function save() {
+/** Enregistre et rend true si c'est fait. Avec `incomplete`, même s'il manque un champ obligatoire. */
+async function save({ incomplete = false } = {}) {
+  if (!incomplete && !fieldsAreFilled()) return false;
   if (saving) {
     await saving;
     if (!isDirty()) return true; // rien n'a été écrit entre-temps
@@ -175,7 +176,7 @@ async function writeFile() {
   }
 }
 
-saveButton.addEventListener('click', save);
+saveButton.addEventListener('click', () => save());
 document.addEventListener('keydown', (e) => {
   if (!(e.ctrlKey || e.metaKey) || e.key !== 's') return;
   e.preventDefault();
@@ -246,7 +247,7 @@ beforePublishing(async () => !isDirty() || await ask('publish-dialog') === 'save
 
 // Session fermée : ce qui n'a pas pu être enregistré est rendu après la connexion.
 session.beforeLeaving = async () => {
-  if (isDirty() && !(await save())) {
+  if (isDirty() && !(await save({ incomplete: true }))) {
     sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ path, frontMatter, body, hash }));
   }
   leaving = true;
