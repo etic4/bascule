@@ -12,7 +12,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/yuin/goldmark/ast"
+	"github.com/yuin/goldmark/v2/ast"
+	"github.com/yuin/goldmark/v2/text"
 
 	"bascule/pkg/media"
 	"bascule/pkg/ssg"
@@ -31,43 +32,40 @@ func (c *checker) checkBody(f *contentFile) {
 		}
 		switch n := n.(type) {
 		case *ast.Link:
-			if message, fix := c.checkLink(f, string(extensions.ResolveAddress(n.Destination)), false); message != "" {
-				add(find(source, n, n.Destination), message, fix)
+			if message, fix := c.checkLink(f, n.Destination.Value(source), false); message != "" {
+				add(offsetOf(n, n.Destination), message, fix)
 			}
 		case *ast.AutoLink:
-			address := n.URL(source)
+			address := n.Destination.Value(source)
 			if extensions.IsDangerousAddress(address) {
-				message, fix := c.checkLink(f, string(address), false)
-				add(find(source, n, address), message, fix)
+				message, fix := c.checkLink(f, address, false)
+				add(offsetOf(n, n.Destination), message, fix)
 			}
 		case *ast.Image:
-			offset := find(source, n, n.Destination)
-			if message, fix := c.checkLink(f, string(extensions.ResolveAddress(n.Destination)), true); message != "" {
-				add(offset, message, fix)
+			if message, fix := c.checkLink(f, n.Destination.Value(source), true); message != "" {
+				add(offsetOf(n, n.Destination), message, fix)
 			}
-			checkImageAttrs(n, func(message, fix string) { add(offset, message, fix) })
+			checkImageAttrs(n, func(message, fix string) { add(offsetOf(n, n.Destination), message, fix) })
 		case *ast.HTMLBlock:
-			if n.HTMLBlockType != ast.HTMLBlockType2 && n.Lines().Len() > 0 { // not a comment
-				line := n.Lines().At(0)
-				addHTML(line.Start, string(line.Value(source)), add)
+			if lines := n.Value.Segments(); n.HTMLBlockKind != ast.HTMLBlockKind2 && len(lines) > 0 { // not a comment
+				addHTML(lines[0].Start, lines[0].Str(source), add)
 			}
 		case *ast.RawHTML:
-			segment := n.Segments.At(0)
-			html := string(segment.Value(source))
+			index := n.Value.Index()
+			html := string(source[index.Start:index.Stop])
 			if strings.HasPrefix(html, "</") || strings.HasPrefix(html, "<!--") {
 				break
 			}
-			offset := segment.Start
-			if block := parentOf[*extensions.TextAlign](n); block != nil && alignedText.MatchString(html) && block.Lines().Len() > 0 {
-				offset = block.Lines().At(0).Start // it is the one that goes on until here
+			offset := index.Start
+			if block := parentOf[*extensions.TextAlign](n); block != nil && alignedText.MatchString(html) && len(block.Source()) > 0 {
+				offset = block.Source()[0].Start // it is the one that goes on until here
 			}
 			addHTML(offset, html, add)
 		case *extensions.FencedDiv:
-			c.checkBlock(n, func(message, fix string) { add(n.Offset, message, fix) })
-		case *ast.Paragraph, *ast.TextBlock:
-			for i := range n.Lines().Len() {
-				line := n.Lines().At(i)
-				if strings.TrimSpace(string(line.Value(source))) == ":::" {
+			c.checkBlock(n, func(message, fix string) { add(n.Pos(), message, fix) })
+		case *ast.Paragraph:
+			for _, line := range n.Source() {
+				if strings.TrimSpace(line.Str(source)) == ":::" {
 					add(line.Start, "ce ::: ne ferme aucun bloc : il sera affiché comme du texte",
 						"supprimer cette ligne")
 				}
@@ -89,17 +87,13 @@ func parentOf[T ast.Node](n ast.Node) T {
 	return none
 }
 
-// find returns the offset of a text in the paragraph that contains a node: the
-// links and the images do not know where they are.
-func find(source []byte, n ast.Node, text []byte) int {
-	start := 0
-	for ; n != nil; n = n.Parent() {
-		if n.Type() == ast.TypeBlock && n.Lines().Len() > 0 {
-			start = n.Lines().At(0).Start
-			break
-		}
+// offsetOf returns the offset of the address of a link or an image, which can be
+// far from it: [text][reference]. Without an address, it is the one of the node.
+func offsetOf(n ast.Node, address text.SingleLineValue) int {
+	if address.IsOwned() || address.IsEmpty() {
+		return n.Pos()
 	}
-	return start + max(0, strings.Index(string(source[start:]), string(text)))
+	return address.Index().Start
 }
 
 // --- HTML ---
@@ -188,12 +182,7 @@ var number = regexp.MustCompile(`^\d+(\.\d+)?$`)
 
 func checkImageAttrs(n *ast.Image, add func(message, fix string)) {
 	for _, attr := range n.Attributes() {
-		name := string(attr.Name)
-		raw, ok := attr.Value.([]byte)
-		if !ok {
-			continue
-		}
-		value := string(raw)
+		name, value := attr.Name, attr.Value.Value(nil)
 		wrong := func(fix string) { add(fmt.Sprintf(`image : %s="%s" est sans effet`, name, value), fix) }
 		switch name {
 		case "width":
@@ -224,7 +213,7 @@ func (c *checker) checkLink(f *contentFile, address string, isImage bool) (messa
 	if address == "" {
 		return "lien sans adresse", "ajouter l'adresse entre les parenthèses"
 	}
-	if extensions.IsDangerousAddress([]byte(address)) {
+	if extensions.IsDangerousAddress(address) {
 		return "adresse retirée du site, par sécurité : " + address, "écrire une adresse en https://, ou un chemin du site"
 	}
 	if internal, ok := strings.CutPrefix(address, "@/"); ok {

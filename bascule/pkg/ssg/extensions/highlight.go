@@ -1,14 +1,16 @@
 package extensions
 
 import (
+	"io"
+
 	"regexp"
 
-	"github.com/yuin/goldmark"
-	"github.com/yuin/goldmark/ast"
-	"github.com/yuin/goldmark/parser"
-	"github.com/yuin/goldmark/renderer"
-	"github.com/yuin/goldmark/text"
-	"github.com/yuin/goldmark/util"
+	"github.com/yuin/goldmark/v2/ast"
+	"github.com/yuin/goldmark/v2/parser"
+	"github.com/yuin/goldmark/v2/renderer"
+	"github.com/yuin/goldmark/v2/renderer/html"
+	"github.com/yuin/goldmark/v2/text"
+	"github.com/yuin/goldmark/v2/util"
 )
 
 // Highlight AST node (inline, wraps content).
@@ -20,8 +22,8 @@ type Highlight struct {
 }
 
 func (n *Highlight) Kind() ast.NodeKind { return KindHighlight }
-func (n *Highlight) Dump(source []byte, level int) {
-	ast.DumpHelper(n, source, level, map[string]string{"Color": n.Color}, nil)
+func (n *Highlight) Dump([]byte) *ast.NodeDump {
+	return ast.NewNodeDump(n, map[string]any{"Color": n.Color})
 }
 
 const defaultHighlightColor = "#fef08a"
@@ -35,7 +37,12 @@ func (p *highlightDelimiterProcessor) CanOpenCloser(opener, closer *parser.Delim
 	return opener.Char == closer.Char && opener.Length >= 2 && closer.Length >= 2
 }
 func (p *highlightDelimiterProcessor) OnMatch(consumes int) ast.Node {
-	return &Highlight{Color: defaultHighlightColor}
+	if consumes != 2 {
+		return nil // ParseDelimiter does not ask CanOpenCloser for a simple text
+	}
+	n := &Highlight{Color: defaultHighlightColor}
+	n.Init(n)
+	return n
 }
 
 // Inline parser
@@ -44,16 +51,7 @@ type highlightParser struct{}
 func (s *highlightParser) Trigger() []byte { return []byte{'='} }
 
 func (s *highlightParser) Parse(parent ast.Node, block text.Reader, pc parser.Context) ast.Node {
-	before := block.PrecendingCharacter()
-	line, segment := block.PeekLine()
-	node := parser.ScanDelimiter(line, before, 2, &highlightDelimiterProcessor{})
-	if node == nil {
-		return nil
-	}
-	node.Segment = segment.WithStop(segment.Start + node.OriginalLength)
-	block.Advance(node.OriginalLength)
-	pc.PushDelimiter(node)
-	return node
+	return parser.ParseDelimiter(block, 2, &highlightDelimiterProcessor{}, pc)
 }
 
 // AST transformer: read optional color attribute `{#hex}` or `{rgb(...)}` /
@@ -79,8 +77,7 @@ func (t *highlightColorTransformer) Transform(doc *ast.Document, reader text.Rea
 			return ast.WalkContinue, nil
 		}
 		textNode := next.(*ast.Text)
-		seg := textNode.Segment
-		content := string(src[seg.Start:seg.Stop])
+		content := textNode.Value.Str(src)
 		m := colorAttrRe.FindStringSubmatch(content)
 		if m == nil {
 			return ast.WalkContinue, nil
@@ -90,9 +87,9 @@ func (t *highlightColorTransformer) Transform(doc *ast.Document, reader text.Rea
 		}
 		remaining := content[len(m[0]):]
 		if remaining == "" && !textNode.SoftLineBreak() && !textNode.HardLineBreak() {
-			next.Parent().RemoveChild(next.Parent(), next)
+			next.Parent().RemoveChild(next)
 		} else {
-			textNode.Segment = text.NewSegment(seg.Start+len(m[0]), seg.Stop)
+			cutText(textNode, len(m[0]), reader.Decoder())
 		}
 		return ast.WalkContinue, nil
 	})
@@ -112,13 +109,12 @@ func (t *highlightColorTransformer) Transform(doc *ast.Document, reader text.Rea
 		if textNode == nil {
 			return ast.WalkContinue, nil
 		}
-		seg := textNode.Segment
-		content := string(src[seg.Start:seg.Stop])
+		content := textNode.Value.Str(src)
 		m := colorAttrRe.FindStringSubmatch(content)
 		if m == nil {
 			return ast.WalkContinue, nil
 		}
-		textNode.Segment = text.NewSegment(seg.Start+len(m[0]), seg.Stop)
+		cutText(textNode, len(m[0]), reader.Decoder())
 		return ast.WalkContinue, nil
 	})
 }
@@ -138,13 +134,8 @@ func findFirstTextDescendant(n ast.Node) *ast.Text {
 }
 
 // Renderer
-type highlightRenderer struct{}
-
-func (r *highlightRenderer) RegisterFuncs(reg renderer.NodeRendererFuncRegisterer) {
-	reg.Register(KindHighlight, r.render)
-}
-
-func (r *highlightRenderer) render(w util.BufWriter, source []byte, node ast.Node, entering bool) (ast.WalkStatus, error) {
+func renderHighlight(writer io.Writer, source []byte, node ast.Node, entering bool, rc renderer.Context) (ast.WalkStatus, error) {
+	w := writer.(util.BufWriter)
 	hl := node.(*Highlight)
 	if entering {
 		// Defense-in-depth : la valeur stockée est déjà normalisée (#rrggbb) mais
@@ -163,23 +154,15 @@ func (r *highlightRenderer) render(w util.BufWriter, source []byte, node ast.Nod
 	return ast.WalkContinue, nil
 }
 
-// Extension
-type highlightExtension struct{}
-
-func NewHighlightExtension() goldmark.Extender { return &highlightExtension{} }
-
-func (e *highlightExtension) Extend(m goldmark.Markdown) {
-	m.Parser().AddOptions(
-		parser.WithInlineParsers(
-			util.Prioritized(&highlightParser{}, 50),
-		),
-		parser.WithASTTransformers(
-			util.Prioritized(&highlightColorTransformer{}, 101),
-		),
-	)
-	m.Renderer().AddOptions(
-		renderer.WithNodeRenderers(
-			util.Prioritized(&highlightRenderer{}, 50),
-		),
-	)
+// NewHighlightExtension creates the extension for ==text== and ==text=={#color}.
+func NewHighlightExtension() Extension {
+	return Extension{
+		parser: []parser.Option{
+			parser.WithInlineParsers(util.Prioritized[parser.InlineParser](&highlightParser{}, 50)),
+			parser.WithASTTransformers(util.Prioritized[parser.ASTTransformer](&highlightColorTransformer{}, 101)),
+		},
+		html: []html.Option{
+			html.WithNodeRenderer(KindHighlight, html.NodeRendererFunc(renderHighlight)),
+		},
+	}
 }

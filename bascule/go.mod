@@ -7,7 +7,7 @@ require (
 	github.com/disintegration/imaging v1.6.2
 	github.com/flosch/pongo2/v6 v6.0.0
 	github.com/labstack/echo/v4 v4.15.1
-	github.com/yuin/goldmark v1.8.8
+	github.com/yuin/goldmark/v2 v2.2.1
 	golang.org/x/crypto v0.46.0
 	golang.org/x/text v0.32.0
 	modernc.org/sqlite v1.34.5

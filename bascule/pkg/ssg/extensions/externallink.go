@@ -1,41 +1,29 @@
 package extensions
 
 import (
-	"bytes"
+	"io"
+	"strings"
 
-	"github.com/yuin/goldmark"
-	"github.com/yuin/goldmark/ast"
-	"github.com/yuin/goldmark/renderer"
-	"github.com/yuin/goldmark/util"
+	"github.com/yuin/goldmark/v2/ast"
+	"github.com/yuin/goldmark/v2/renderer"
+	"github.com/yuin/goldmark/v2/renderer/html"
+	"github.com/yuin/goldmark/v2/util"
 )
 
-// ExternalLinkRenderer adds target="_blank" rel="noopener" to external links
-// (those starting with http:// or https://).
-type ExternalLinkRenderer struct{}
-
-// NewExternalLinkRenderer returns a goldmark NodeRenderer for external links.
-func NewExternalLinkRenderer() renderer.NodeRenderer {
-	return &ExternalLinkRenderer{}
-}
-
-func (r *ExternalLinkRenderer) RegisterFuncs(reg renderer.NodeRendererFuncRegisterer) {
-	reg.Register(ast.KindLink, r.renderLink)
-	reg.Register(ast.KindAutoLink, r.renderAutoLink)
-}
-
-func (r *ExternalLinkRenderer) renderLink(w util.BufWriter, source []byte, node ast.Node, entering bool) (ast.WalkStatus, error) {
+func renderLink(writer io.Writer, source []byte, node ast.Node, entering bool, rc renderer.Context) (ast.WalkStatus, error) {
+	w := writer.(util.BufWriter)
 	link := node.(*ast.Link)
 	if entering {
-		address := ResolveAddress(link.Destination)
+		address := link.Destination.Value(source)
 		_, _ = w.WriteString(`<a href="`)
-		writeAddress(w, address)
+		writeAddress(rc, address)
 		_, _ = w.WriteString(`"`)
-		if link.Title != nil {
+		if !link.Title.IsEmpty() {
 			_, _ = w.WriteString(` title="`)
-			writeText(w, link.Title)
+			_, _ = link.Title.WriteTo(html.ContextTextWriter(rc), source)
 			_, _ = w.WriteString(`"`)
 		}
-		if bytes.HasPrefix(address, []byte("http://")) || bytes.HasPrefix(address, []byte("https://")) {
+		if strings.HasPrefix(address, "http://") || strings.HasPrefix(address, "https://") {
 			_, _ = w.WriteString(` target="_blank" rel="noopener"`)
 		}
 		_, _ = w.WriteString(">")
@@ -45,41 +33,34 @@ func (r *ExternalLinkRenderer) renderLink(w util.BufWriter, source []byte, node 
 	return ast.WalkContinue, nil
 }
 
-func (r *ExternalLinkRenderer) renderAutoLink(w util.BufWriter, source []byte, node ast.Node, entering bool) (ast.WalkStatus, error) {
+func renderAutoLink(writer io.Writer, source []byte, node ast.Node, entering bool, rc renderer.Context) (ast.WalkStatus, error) {
+	w := writer.(util.BufWriter)
 	if !entering {
 		return ast.WalkContinue, nil
 	}
 	n := node.(*ast.AutoLink)
-	url := n.URL(source)
-	label := n.Label(source)
+	address, label := n.Destination.Value(source), n.Label.Value(source)
 
 	_, _ = w.WriteString(`<a href="`)
-	if n.AutoLinkType == ast.AutoLinkEmail && !bytes.HasPrefix(bytes.ToLower(url), []byte("mailto:")) {
-		_, _ = w.WriteString("mailto:")
-	}
-	writeAddress(w, url)
+	writeAddress(rc, address)
 	_, _ = w.WriteString(`"`)
-	if n.AutoLinkType == ast.AutoLinkURL && !IsDangerousAddress(url) {
+	isEmail := address != label // goldmark has added mailto:
+	if !isEmail && !IsDangerousAddress(address) {
 		_, _ = w.WriteString(` target="_blank" rel="noopener"`)
 	}
 	_, _ = w.WriteString(`>`)
-	_, _ = w.Write(util.EscapeHTML(label))
+	_, _ = html.ContextTextWriter(rc).WriteString(label)
 	_, _ = w.WriteString(`</a>`)
 	return ast.WalkContinue, nil
 }
 
-type externalLinkExtension struct{}
-
-// NewExternalLinkExtension creates a goldmark extension that adds
-// target="_blank" rel="noopener" to external links.
-func NewExternalLinkExtension() goldmark.Extender {
-	return &externalLinkExtension{}
-}
-
-func (e *externalLinkExtension) Extend(m goldmark.Markdown) {
-	m.Renderer().AddOptions(
-		renderer.WithNodeRenderers(
-			util.Prioritized(NewExternalLinkRenderer(), 50),
-		),
-	)
+// NewExternalLinkExtension creates the extension that adds target="_blank"
+// rel="noopener" to external links (those starting with http:// or https://).
+func NewExternalLinkExtension() Extension {
+	return Extension{
+		html: []html.Option{
+			html.WithNodeRenderer(ast.KindLink, html.NodeRendererFunc(renderLink)),
+			html.WithNodeRenderer(ast.KindAutoLink, html.NodeRendererFunc(renderAutoLink)),
+		},
+	}
 }

@@ -1,15 +1,16 @@
 package extensions
 
 import (
+	"io"
 	"regexp"
 	"strings"
 
-	"github.com/yuin/goldmark"
-	"github.com/yuin/goldmark/ast"
-	"github.com/yuin/goldmark/parser"
-	"github.com/yuin/goldmark/renderer"
-	"github.com/yuin/goldmark/text"
-	"github.com/yuin/goldmark/util"
+	"github.com/yuin/goldmark/v2/ast"
+	"github.com/yuin/goldmark/v2/parser"
+	"github.com/yuin/goldmark/v2/renderer"
+	"github.com/yuin/goldmark/v2/renderer/html"
+	"github.com/yuin/goldmark/v2/text"
+	"github.com/yuin/goldmark/v2/util"
 )
 
 // FencedDiv AST node represents a :::name block.
@@ -20,13 +21,12 @@ type FencedDiv struct {
 	Name  string
 	Attrs map[string]string // key=value pairs (e.g. bg=#f0f4f8)
 
-	Offset int  // of the opening line in the source
 	Closed bool // false if the closing ::: is missing
 }
 
 func (n *FencedDiv) Kind() ast.NodeKind { return KindFencedDiv }
-func (n *FencedDiv) Dump(source []byte, level int) {
-	ast.DumpHelper(n, source, level, map[string]string{"Name": n.Name}, nil)
+func (n *FencedDiv) Dump([]byte) *ast.NodeDump {
+	return ast.NewNodeDump(n, map[string]any{"Name": n.Name})
 }
 
 // Parser
@@ -43,7 +43,7 @@ func (p *fencedDivParser) Trigger() []byte {
 }
 
 func (p *fencedDivParser) Open(parent ast.Node, reader text.Reader, pc parser.Context) (ast.Node, parser.State) {
-	line, segment := reader.PeekLine()
+	line, _ := reader.PeekLine()
 	trimmed := strings.TrimSpace(string(line))
 	if !strings.HasPrefix(trimmed, ":::") {
 		return nil, parser.NoChildren
@@ -55,7 +55,9 @@ func (p *fencedDivParser) Open(parent ast.Node, reader text.Reader, pc parser.Co
 	// Paren-aware tokenizer: `bg=rgb(r, g, b)` stays a single value even with spaces.
 	name, attrs := parseContainerHeader(rest)
 	advanceToLineEnd(reader, line)
-	return &FencedDiv{Name: name, Attrs: attrs, Offset: segment.Start}, parser.HasChildren
+	n := &FencedDiv{Name: name, Attrs: attrs}
+	n.Init(n)
+	return n, parser.HasChildren
 }
 
 func (p *fencedDivParser) Continue(node ast.Node, reader text.Reader, pc parser.Context) parser.State {
@@ -82,17 +84,8 @@ type fencedDivRenderer struct {
 	StyleMap map[string]string // name -> CSS class
 }
 
-// NewFencedDivRenderer returns a goldmark NodeRenderer for FencedDiv nodes.
-// styleMap maps fenced div names to CSS classes.
-func NewFencedDivRenderer(styleMap map[string]string) renderer.NodeRenderer {
-	return &fencedDivRenderer{StyleMap: styleMap}
-}
-
-func (r *fencedDivRenderer) RegisterFuncs(reg renderer.NodeRendererFuncRegisterer) {
-	reg.Register(KindFencedDiv, r.renderFencedDiv)
-}
-
-func (r *fencedDivRenderer) renderFencedDiv(w util.BufWriter, source []byte, node ast.Node, entering bool) (ast.WalkStatus, error) {
+func (r *fencedDivRenderer) renderFencedDiv(writer io.Writer, source []byte, node ast.Node, entering bool, rc renderer.Context) (ast.WalkStatus, error) {
+	w := writer.(util.BufWriter)
 	fd := node.(*FencedDiv)
 	if entering {
 		// Callout: render with inline styles from attrs
@@ -189,27 +182,15 @@ func (r *fencedDivRenderer) renderCallout(w util.BufWriter, fd *FencedDiv) {
 	}
 }
 
-// Extension
-
-type fencedDivExtension struct {
-	StyleMap map[string]string
-}
-
-// NewFencedDivExtension creates a goldmark extension for fenced divs.
-// styleMap maps fenced div names (e.g. "highlight") to CSS classes (e.g. "bloc-highlight").
-func NewFencedDivExtension(styleMap map[string]string) goldmark.Extender {
-	return &fencedDivExtension{StyleMap: styleMap}
-}
-
-func (e *fencedDivExtension) Extend(m goldmark.Markdown) {
-	m.Parser().AddOptions(
-		parser.WithBlockParsers(
-			util.Prioritized(NewFencedDivParser(), 50),
-		),
-	)
-	m.Renderer().AddOptions(
-		renderer.WithNodeRenderers(
-			util.Prioritized(NewFencedDivRenderer(e.StyleMap), 50),
-		),
-	)
+// NewFencedDivExtension creates the extension for :::name blocks.
+// styleMap maps their names (e.g. "highlight") to CSS classes (e.g. "bloc-highlight").
+func NewFencedDivExtension(styleMap map[string]string) Extension {
+	return Extension{
+		parser: []parser.Option{
+			parser.WithBlockParsers(util.Prioritized(NewFencedDivParser(), 50)),
+		},
+		html: []html.Option{
+			html.WithNodeRenderer(KindFencedDiv, html.NodeRendererFunc((&fencedDivRenderer{styleMap}).renderFencedDiv)),
+		},
+	}
 }

@@ -3,7 +3,7 @@ package extensions
 import (
 	"bytes"
 
-	"github.com/yuin/goldmark/ast"
+	"github.com/yuin/goldmark/v2/ast"
 )
 
 // headingText returns the text of a heading as the editor of the admin sees it,
@@ -28,19 +28,17 @@ func writePlainText(buf *bytes.Buffer, parent ast.Node, source []byte, heading b
 	for n := parent.FirstChild(); n != nil; n = n.NextSibling() {
 		switch n := n.(type) {
 		case *ast.Text:
-			if parent.Kind() == ast.KindCodeSpan {
-				buf.Write(bytes.ReplaceAll(n.Segment.Value(source), []byte("\n"), []byte(" ")))
-				break
-			}
-			buf.Write(resolve(n.Segment.Value(source)))
+			buf.WriteString(n.Value.Value(source))
 			if n.SoftLineBreak() || n.HardLineBreak() {
 				buf.WriteByte(' ')
 			}
+		case *ast.CodeSpan:
+			buf.WriteString(n.Value.Value(source))
 		case *ast.AutoLink:
-			buf.Write(n.Label(source))
+			buf.WriteString(n.Label.Value(source))
 		case *ast.RawHTML:
 			if heading {
-				buf.Write(n.Segments.Value(source))
+				buf.WriteString(n.Value.Value(source))
 			}
 		case *ast.Image:
 			if !heading {

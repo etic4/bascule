@@ -171,7 +171,6 @@ b -->
 c
 @@@ html
 <!-- raw HTML omitted -->
-<!-- raw HTML omitted -->
 <p>c</p>
 @@@ script
 <script>
@@ -181,7 +180,6 @@ alert(1)
 </script>
 b
 @@@ html
-<!-- raw HTML omitted -->
 <!-- raw HTML omitted -->
 <p>b</p>
 @@@ espaces insécables et émojis

@@ -3,11 +3,10 @@ package extensions
 import (
 	"strings"
 
-	"github.com/yuin/goldmark"
-	"github.com/yuin/goldmark/ast"
-	"github.com/yuin/goldmark/parser"
-	"github.com/yuin/goldmark/text"
-	"github.com/yuin/goldmark/util"
+	"github.com/yuin/goldmark/v2/ast"
+	"github.com/yuin/goldmark/v2/parser"
+	"github.com/yuin/goldmark/v2/text"
+	"github.com/yuin/goldmark/v2/util"
 )
 
 // internalLinkTransformer rewrites @/ links to root-relative URLs.
@@ -22,7 +21,7 @@ func (t *internalLinkTransformer) Transform(node *ast.Document, reader text.Read
 		if !ok {
 			return ast.WalkContinue, nil
 		}
-		dest := string(link.Destination)
+		dest := link.Destination.Value(reader.Source())
 		if !strings.HasPrefix(dest, "@/") {
 			return ast.WalkContinue, nil
 		}
@@ -35,20 +34,16 @@ func (t *internalLinkTransformer) Transform(node *ast.Document, reader text.Read
 		// Add leading slash
 		resolved := "/" + path
 
-		link.Destination = []byte(resolved)
+		link.Destination = text.NewSingleLineValueFromString(resolved, text.IdentityDecoder)
 		return ast.WalkContinue, nil
 	})
 }
 
-type internalLinkExtension struct{}
-
-// NewInternalLinkExtension creates a goldmark extension for internal @/ links.
-func NewInternalLinkExtension() goldmark.Extender { return &internalLinkExtension{} }
-
-func (e *internalLinkExtension) Extend(m goldmark.Markdown) {
-	m.Parser().AddOptions(
-		parser.WithASTTransformers(
-			util.Prioritized(&internalLinkTransformer{}, 100),
-		),
-	)
+// NewInternalLinkExtension creates the extension for internal @/ links.
+func NewInternalLinkExtension() Extension {
+	return Extension{
+		parser: []parser.Option{
+			parser.WithASTTransformers(util.Prioritized[parser.ASTTransformer](&internalLinkTransformer{}, 100)),
+		},
+	}
 }

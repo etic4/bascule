@@ -116,3 +116,44 @@ suite
 <p>| a | b |
 |---|
 | c |</p>
+@@@ entre un texte et une ligne
+a
+| b |
+|---|
+| c |
+---
+
+d
+| e |
+|---|
+| f |
+===
+@@@ html
+<p>a</p>
+<table>
+<thead>
+<tr>
+<th>b</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>c</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p>d</p>
+<table>
+<thead>
+<tr>
+<th>e</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>f</td>
+</tr>
+</tbody>
+</table>
+<p>===</p>

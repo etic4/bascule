@@ -9,7 +9,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/yuin/goldmark/ast"
+	"github.com/yuin/goldmark/v2/ast"
 
 	"bascule/pkg/ssg/extensions"
 )

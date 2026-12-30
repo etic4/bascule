@@ -1,12 +1,14 @@
 package extensions
 
 import (
-	"github.com/yuin/goldmark"
-	"github.com/yuin/goldmark/ast"
-	"github.com/yuin/goldmark/parser"
-	"github.com/yuin/goldmark/renderer"
-	"github.com/yuin/goldmark/text"
-	"github.com/yuin/goldmark/util"
+	"io"
+
+	"github.com/yuin/goldmark/v2/ast"
+	"github.com/yuin/goldmark/v2/parser"
+	"github.com/yuin/goldmark/v2/renderer"
+	"github.com/yuin/goldmark/v2/renderer/html"
+	"github.com/yuin/goldmark/v2/text"
+	"github.com/yuin/goldmark/v2/util"
 )
 
 // Underline AST node (inline, wraps content).
@@ -16,10 +18,8 @@ type Underline struct {
 	ast.BaseInline
 }
 
-func (n *Underline) Kind() ast.NodeKind { return KindUnderline }
-func (n *Underline) Dump(source []byte, level int) {
-	ast.DumpHelper(n, source, level, nil, nil)
-}
+func (n *Underline) Kind() ast.NodeKind        { return KindUnderline }
+func (n *Underline) Dump([]byte) *ast.NodeDump { return ast.NewNodeDump(n, nil) }
 
 // Delimiter processor for ++ pairs.
 type underlineDelimiterProcessor struct{}
@@ -30,7 +30,12 @@ func (p *underlineDelimiterProcessor) CanOpenCloser(opener, closer *parser.Delim
 	return opener.Char == closer.Char && opener.Length >= 2 && closer.Length >= 2
 }
 func (p *underlineDelimiterProcessor) OnMatch(consumes int) ast.Node {
-	return &Underline{}
+	if consumes != 2 {
+		return nil // ParseDelimiter does not ask CanOpenCloser for a simple text
+	}
+	n := &Underline{}
+	n.Init(n)
+	return n
 }
 
 // Inline parser
@@ -39,26 +44,12 @@ type underlineParser struct{}
 func (s *underlineParser) Trigger() []byte { return []byte{'+'} }
 
 func (s *underlineParser) Parse(parent ast.Node, block text.Reader, pc parser.Context) ast.Node {
-	before := block.PrecendingCharacter()
-	line, segment := block.PeekLine()
-	node := parser.ScanDelimiter(line, before, 2, &underlineDelimiterProcessor{})
-	if node == nil {
-		return nil
-	}
-	node.Segment = segment.WithStop(segment.Start + node.OriginalLength)
-	block.Advance(node.OriginalLength)
-	pc.PushDelimiter(node)
-	return node
+	return parser.ParseDelimiter(block, 2, &underlineDelimiterProcessor{}, pc)
 }
 
 // Renderer
-type underlineRenderer struct{}
-
-func (r *underlineRenderer) RegisterFuncs(reg renderer.NodeRendererFuncRegisterer) {
-	reg.Register(KindUnderline, r.render)
-}
-
-func (r *underlineRenderer) render(w util.BufWriter, source []byte, node ast.Node, entering bool) (ast.WalkStatus, error) {
+func renderUnderline(writer io.Writer, source []byte, node ast.Node, entering bool, rc renderer.Context) (ast.WalkStatus, error) {
+	w := writer.(util.BufWriter)
 	if entering {
 		_, _ = w.WriteString("<u>")
 	} else {
@@ -67,20 +58,14 @@ func (r *underlineRenderer) render(w util.BufWriter, source []byte, node ast.Nod
 	return ast.WalkContinue, nil
 }
 
-// Extension
-type underlineExtension struct{}
-
-func NewUnderlineExtension() goldmark.Extender { return &underlineExtension{} }
-
-func (e *underlineExtension) Extend(m goldmark.Markdown) {
-	m.Parser().AddOptions(
-		parser.WithInlineParsers(
-			util.Prioritized(&underlineParser{}, 51),
-		),
-	)
-	m.Renderer().AddOptions(
-		renderer.WithNodeRenderers(
-			util.Prioritized(&underlineRenderer{}, 50),
-		),
-	)
+// NewUnderlineExtension creates the extension for ++text++.
+func NewUnderlineExtension() Extension {
+	return Extension{
+		parser: []parser.Option{
+			parser.WithInlineParsers(util.Prioritized[parser.InlineParser](&underlineParser{}, 51)),
+		},
+		html: []html.Option{
+			html.WithNodeRenderer(KindUnderline, html.NodeRendererFunc(renderUnderline)),
+		},
+	}
 }

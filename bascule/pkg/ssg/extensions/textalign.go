@@ -2,15 +2,16 @@ package extensions
 
 import (
 	"bytes"
+	"io"
 	"regexp"
 	"strings"
 
-	"github.com/yuin/goldmark"
-	"github.com/yuin/goldmark/ast"
-	"github.com/yuin/goldmark/parser"
-	"github.com/yuin/goldmark/renderer"
-	"github.com/yuin/goldmark/text"
-	"github.com/yuin/goldmark/util"
+	"github.com/yuin/goldmark/v2/ast"
+	"github.com/yuin/goldmark/v2/parser"
+	"github.com/yuin/goldmark/v2/renderer"
+	"github.com/yuin/goldmark/v2/renderer/html"
+	"github.com/yuin/goldmark/v2/text"
+	"github.com/yuin/goldmark/v2/util"
 )
 
 // TextAlign AST node represents a block with text-align style (p or h1-h6).
@@ -27,11 +28,17 @@ type TextAlign struct {
 	rest text.Segment // text after the closing tag
 }
 
+func newTextAlign(tag, align string) *TextAlign {
+	n := &TextAlign{Tag: tag, Align: align}
+	n.Init(n)
+	return n
+}
+
 func (n *TextAlign) isHeading() bool { return n.Tag[0] == 'h' }
 
 func (n *TextAlign) Kind() ast.NodeKind { return KindTextAlign }
-func (n *TextAlign) Dump(source []byte, level int) {
-	ast.DumpHelper(n, source, level, map[string]string{"Tag": n.Tag, "Align": n.Align}, nil)
+func (n *TextAlign) Dump([]byte) *ast.NodeDump {
+	return ast.NewNodeDump(n, map[string]any{"Tag": n.Tag, "Align": n.Align})
 }
 
 // Regex for the opening tag.
@@ -48,9 +55,9 @@ const maxTextAlignLines = 50
 // Architecture: follows the same pattern as FencedDiv.
 // Supports three formats:
 //   - Single-line: <tag style="text-align: ...">content</tag>
-//     Content is added as Lines() for goldmark to inline-parse.
+//     Content is added as Source() for goldmark to inline-parse.
 //   - Line breaks: <tag style="text-align: ...">line\⏎line</tag>
-//     Same, with one entry in Lines() per line, added by Continue().
+//     Same, with one entry in Source() per line, added by Continue().
 //   - Multi-line:  <tag style="text-align: ...">\ncontent\n</tag>
 //     Content is fed via Continue() + HasChildren (like FencedDiv).
 type textAlignParser struct{}
@@ -75,11 +82,12 @@ func (p *textAlignParser) Open(parent ast.Node, reader text.Reader, pc parser.Co
 	// ProseMirror serializes aligned blocks this way.
 	afterOpen := s[loc[1]:]
 	if closeIdx := strings.Index(afterOpen, closeTag); closeIdx >= 0 {
-		node := &TextAlign{Tag: tag, Align: align, complete: true}
+		node := newTextAlign(tag, align)
+		node.complete = true
 		contentStart := loc[1]
 		contentEnd := loc[1] + closeIdx
 		if contentEnd > contentStart {
-			node.Lines().Append(text.NewSegment(seg.Start+contentStart, seg.Start+contentEnd))
+			node.AppendSource(text.NewSegment(seg.Start+contentStart, seg.Start+contentEnd))
 		}
 		node.rest = seg.WithStart(seg.Start + contentEnd + len(closeTag))
 		advanceToLineEnd(reader, line)
@@ -111,10 +119,10 @@ func (p *textAlignParser) Open(parent ast.Node, reader text.Reader, pc parser.Co
 		return nil, parser.NoChildren
 	}
 
-	node := &TextAlign{Tag: tag, Align: align}
+	node := newTextAlign(tag, align)
 	if strings.TrimSpace(afterOpen) != "" {
 		node.inline = true
-		node.Lines().Append(seg.WithStart(seg.Start + loc[1]))
+		node.AppendSource(seg.WithStart(seg.Start + loc[1]))
 		advanceToLineEnd(reader, line)
 		return node, parser.NoChildren
 	}
@@ -145,7 +153,7 @@ func (p *textAlignParser) Continue(node ast.Node, reader text.Reader, pc parser.
 			seg = seg.WithStop(seg.Start + closeIdx)
 		}
 		if seg = seg.TrimLeftSpace(reader.Source()); !seg.IsEmpty() {
-			ta.Lines().Append(seg)
+			ta.AppendSource(seg)
 		}
 	}
 	if closeIdx >= 0 {
@@ -177,24 +185,26 @@ func (p *textAlignParser) Close(node ast.Node, reader text.Reader, pc parser.Con
 		paragraph, ok := ta.LastChild().(*ast.Paragraph)
 		if ok {
 			// Its last line has lost its line feed.
-			i := paragraph.Lines().Len() - 1
-			previous := paragraph.Lines().At(i)
+			lines := paragraph.Source()
+			previous := lines[len(lines)-1]
 			end := previous.Stop + bytes.IndexByte(source[previous.Stop:], '\n') + 1
 			if ok = bytes.IndexByte(source[end:last.Start], '\n') < 0; ok { // no blank line
-				paragraph.Lines().Set(i, previous.WithStop(end))
+				lines[len(lines)-1] = previous.WithStop(end)
 			}
 		}
 		if !ok {
 			paragraph = ast.NewParagraph()
-			ta.AppendChild(ta, paragraph)
+			paragraph.SetPos(last.Start)
+			ta.AppendChild(paragraph)
 		}
-		paragraph.Lines().Append(last)
+		paragraph.AppendSource(last)
 	}
 
 	if rest := trimSegment(ta.rest, source); !rest.IsEmpty() {
 		paragraph := ast.NewParagraph()
-		paragraph.Lines().Append(rest)
-		ta.Parent().InsertAfter(ta.Parent(), ta, paragraph)
+		paragraph.AppendSource(rest)
+		paragraph.SetPos(rest.Start)
+		ta.Parent().InsertAfter(ta, paragraph)
 	}
 }
 
@@ -214,7 +224,7 @@ func (t *textAlignTransformer) Transform(doc *ast.Document, reader text.Reader, 
 		}
 		ta := node.(*TextAlign)
 		first := ta.FirstChild()
-		if first == nil || first.Type() == ast.TypeInline {
+		if _, isBlock := first.(ast.BlockNode); !isBlock {
 			return ast.WalkContinue, nil
 		}
 		if !ta.isHeading() && (ta.ChildCount() > 1 || first.Kind() != ast.KindParagraph) {
@@ -225,16 +235,16 @@ func (t *textAlignTransformer) Transform(doc *ast.Document, reader text.Reader, 
 			next := child.NextSibling()
 			if child.Kind() == ast.KindParagraph {
 				if child != first {
-					lineBreak := ast.NewText()
+					lineBreak := ast.NewText(text.SingleLineValue{})
 					lineBreak.SetHardLineBreak(true)
-					node.InsertBefore(node, child, lineBreak)
+					node.InsertBefore(child, lineBreak)
 				}
 				for gc := child.FirstChild(); gc != nil; {
 					gcNext := gc.NextSibling()
-					node.InsertBefore(node, child, gc)
+					node.InsertBefore(child, gc)
 					gc = gcNext
 				}
-				node.RemoveChild(node, child)
+				node.RemoveChild(child)
 			}
 			child = next
 		}
@@ -243,20 +253,15 @@ func (t *textAlignTransformer) Transform(doc *ast.Document, reader text.Reader, 
 }
 
 // Renderer
-type textAlignRenderer struct{}
-
-func (r *textAlignRenderer) RegisterFuncs(reg renderer.NodeRendererFuncRegisterer) {
-	reg.Register(KindTextAlign, r.render)
-}
-
-func (r *textAlignRenderer) render(w util.BufWriter, source []byte, node ast.Node, entering bool) (ast.WalkStatus, error) {
+func renderTextAlign(writer io.Writer, source []byte, node ast.Node, entering bool, rc renderer.Context) (ast.WalkStatus, error) {
+	w := writer.(util.BufWriter)
 	ta := node.(*TextAlign)
 	if entering {
 		_, _ = w.WriteString("<")
 		_, _ = w.WriteString(ta.Tag)
-		if id, ok := ta.AttributeString("id"); ok {
+		if id := attribute(ta, "id"); id != "" {
 			_, _ = w.WriteString(` id="`)
-			_, _ = w.Write(util.EscapeHTML(id.([]byte)))
+			_, _ = html.ContextTextWriter(rc).WriteString(id)
 			_, _ = w.WriteString(`"`)
 		}
 		_, _ = w.WriteString(` style="text-align: `)
@@ -273,23 +278,15 @@ func (r *textAlignRenderer) render(w util.BufWriter, source []byte, node ast.Nod
 	return ast.WalkContinue, nil
 }
 
-// Extension
-type textAlignExtension struct{}
-
-func NewTextAlignExtension() goldmark.Extender { return &textAlignExtension{} }
-
-func (e *textAlignExtension) Extend(m goldmark.Markdown) {
-	m.Parser().AddOptions(
-		parser.WithBlockParsers(
-			util.Prioritized(NewTextAlignParser(), 49),
-		),
-		parser.WithASTTransformers(
-			util.Prioritized(&textAlignTransformer{}, 99),
-		),
-	)
-	m.Renderer().AddOptions(
-		renderer.WithNodeRenderers(
-			util.Prioritized(&textAlignRenderer{}, 50),
-		),
-	)
+// NewTextAlignExtension creates the extension for the aligned p/h HTML blocks.
+func NewTextAlignExtension() Extension {
+	return Extension{
+		parser: []parser.Option{
+			parser.WithBlockParsers(util.Prioritized(NewTextAlignParser(), 49)),
+			parser.WithASTTransformers(util.Prioritized[parser.ASTTransformer](&textAlignTransformer{}, 99)),
+		},
+		html: []html.Option{
+			html.WithNodeRenderer(KindTextAlign, html.NodeRendererFunc(renderTextAlign)),
+		},
+	}
 }

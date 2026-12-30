@@ -3,11 +3,12 @@ package extensions
 import (
 	"testing"
 
-	"github.com/yuin/goldmark/ast"
+	"github.com/yuin/goldmark/v2/ast"
+	"github.com/yuin/goldmark/v2/parser"
 )
 
 func TestFrenchIDs_Generate(t *testing.T) {
-	ids := NewFrenchIDs()
+	ids := parser.NewIDs(parser.WithIDGenerator(frenchIDs{}))
 
 	tests := []struct {
 		input    string
@@ -27,7 +28,7 @@ func TestFrenchIDs_Generate(t *testing.T) {
 }
 
 func TestFrenchIDs_Duplicates(t *testing.T) {
-	ids := NewFrenchIDs()
+	ids := parser.NewIDs(parser.WithIDGenerator(frenchIDs{}))
 
 	got1 := string(ids.Generate([]byte("Note"), ast.KindHeading))
 	got2 := string(ids.Generate([]byte("Note"), ast.KindHeading))
@@ -45,7 +46,7 @@ func TestFrenchIDs_Duplicates(t *testing.T) {
 }
 
 func TestFrenchIDs_EmptyFallback(t *testing.T) {
-	ids := NewFrenchIDs()
+	ids := parser.NewIDs(parser.WithIDGenerator(frenchIDs{}))
 
 	got := string(ids.Generate([]byte(""), ast.KindHeading))
 	if got != "heading" {
@@ -59,7 +60,7 @@ func TestFrenchIDs_EmptyFallback(t *testing.T) {
 }
 
 func TestFrenchIDs_Put(t *testing.T) {
-	ids := NewFrenchIDs()
+	ids := parser.NewIDs(parser.WithIDGenerator(frenchIDs{}))
 
 	ids.Put([]byte("existing"))
 	got := string(ids.Generate([]byte("existing"), ast.KindHeading))
