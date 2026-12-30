@@ -4,6 +4,7 @@ testsite/bascule.defaults.toml
 testsite/.bascule
 
 public/
+/build/
 .bascule/
 bascule/bascule
 bascule.defaults.toml

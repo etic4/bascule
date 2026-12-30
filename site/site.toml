@@ -1,0 +1,4 @@
+title = "Bascule"
+base_url = "https://etic4.github.io/bascule"
+description = "Un générateur de site statique, avec une interface d'administration facultative"
+language = "fr"

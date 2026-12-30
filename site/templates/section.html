@@ -1,0 +1,19 @@
+{# Une section : son texte, puis ses pages et ses sous-sections. #}
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} — {{ site.title }}{% endblock %}
+
+{% block content %}
+{% include "partials/chemin.html" %}
+<h1>{{ section.title }}</h1>
+{{ section.content|safe }}
+
+<ul class="liste">
+    {% for p in section.pages %}
+    <li><a href="{{ p.url }}">{{ p.title }}</a>{% if p.resume %}<p>{{ p.resume }}</p>{% endif %}</li>
+    {% endfor %}
+    {% for s in section.subsections %}
+    <li><a href="{{ s.url }}">{{ s.title }}</a>{% if s.resume %}<p>{{ s.resume }}</p>{% endif %}</li>
+    {% endfor %}
+</ul>
+{% endblock %}

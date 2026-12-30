@@ -1,4 +1,4 @@
-.PHONY: build serve test test-backend test-ui test-e2e clean
+.PHONY: build site serve test test-backend test-ui test-e2e clean
 
 # L'interface d'administration est embarquée dans le binaire
 build:
@@ -11,6 +11,10 @@ test: test-backend test-ui
 
 test-backend:
 	cd bascule && go test ./... -race
+
+# Site de la documentation, dans build/site/public/
+site:
+	cd bascule && go run ./cmd/docsite
 
 # Scripts de l'interface (Node, sans paquet npm)
 test-ui:

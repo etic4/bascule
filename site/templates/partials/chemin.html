@@ -1,0 +1,6 @@
+{# Les sections qui mènent à la page affichée. #}
+<p class="chemin">
+    <a href="/">Accueil</a>
+    {% for s in nav.sections %}{% for sous in s.subsections %}{% if sous.url == section.url %}/ <a href="{{ s.url }}">{{ s.title }}</a>{% endif %}{% endfor %}{% endfor %}
+    {% if page %}/ <a href="{{ section.url }}">{{ section.title }}</a>{% endif %}
+</p>

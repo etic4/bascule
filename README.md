@@ -32,6 +32,7 @@ L'installation sur un serveur est décrite dans [doc/mise-en-ligne/serveur.md](d
 | `e2e/` | parcours dans le navigateur, avec Playwright |
 | `tools/vendor/` | fabrication de la copie de ProseMirror gardée dans le dépôt |
 | `doc/` | documentation |
+| `site/` | habillage du site de la documentation, construit par `make site` |
 
 ```bash
 make test        # Go, et scripts de l'administration (Node)

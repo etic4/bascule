@@ -1,0 +1,28 @@
+{# La structure commune. Les autres templates remplissent ses blocs. #}
+<!DOCTYPE html>
+<html lang="{{ site.language }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{{ site.title }}{% endblock %}</title>
+    <meta name="description" content="{% block description %}{{ site.description }}{% endblock %}">
+    <link rel="stylesheet" href="{{ "css/style.css"|static_url }}">
+</head>
+<body>
+    <header class="entete">
+        <a href="/">{{ site.title }}</a>
+        {# Sur petit écran, le menu est un volet que ce bouton ouvre. #}
+        <button type="button" popovertarget="menu">Menu</button>
+    </header>
+    <div class="cadre">
+        <nav id="menu" class="menu" popover aria-label="Documentation">
+            {% include "partials/menu.html" %}
+        </nav>
+        <main>
+            {% block content %}{% endblock %}
+            <footer class="pied">Documentation sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, site construit avec Bascule. <a href="https://github.com/etic4/bascule">Code source</a></footer>
+        </main>
+        {% block sommaire %}{% endblock %}
+    </div>
+</body>
+</html>

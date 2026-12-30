@@ -14,6 +14,7 @@ Générateur de sites statiques avec interface d'administration, en un seul bina
 - `tools/vendor/` : produit `bascule/ui/static/vendor/` (ProseMirror figé) ; `npm ci && npm run build`, seulement pour le mettre à jour
 - `bascule/licenses/` : licences affichées par `bascule licenses` ; relancer `tools/licenses.sh` quand une dépendance ou les icônes changent
 - `doc/` : documentation utilisateur, de dev à dev ; un dossier par section, dont `_meta.toml` donne le titre et l'ordre des pages. Une information n'est donnée qu'à un endroit : les listes complètes sont dans `doc/reference/`
+- `site/` : réglages, templates et styles du site de la documentation ; `make site` (`bascule/cmd/docsite`) le construit à partir de `doc/`, dans `build/site/public/`
 - `make build` (Go seul), `make test` ; e2e : `make test-e2e`
 
 ## Licences
@@ -31,5 +32,5 @@ Un site s'édite aussi à la main. Les règles que suit son contenu (structure, 
 
 ## Feuille de route
 
-1. Créer avec Bascule, dans un autre dépôt, un site qui présente Bascule et contient sa documentation.
+1. Publier Bascule et le site de sa documentation sur GitHub, dans un seul dépôt : voir `how-to-release.md`.
 2. Migrer les sites `www-nllp` et `www-MdC`, encore sous margo.
