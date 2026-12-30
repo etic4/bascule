@@ -21,6 +21,23 @@ test.describe('Build & Preview', () => {
     expect(fs.existsSync(`${TEST_DIR}/public/index.html`)).toBe(true);
   });
 
+  test('publier montre les erreurs du site sans être bloqué', async ({ page }) => {
+    const dialog = page.locator('#problems-dialog');
+    await page.goto('/admin/edit?path=articles/premier-article.md');
+    await waitForEditor(page);
+    await page.locator('#publish').click();
+    await expect(page.locator('.status-text')).toHaveText('Site publié');
+    await expect(dialog).toBeHidden();
+
+    fs.writeFileSync(`${TEST_DIR}/content/articles/deuxieme-article.md`, '+++\ntitle = "Deux"\n+++\n\n[lien](@/articles/premier-articl)\n');
+    await page.locator('#publish').click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText('écrire @/articles/premier-article');
+    expect(fs.existsSync(`${TEST_DIR}/public/articles/deuxieme-article/index.html`)).toBe(true);
+    await dialog.getByRole('link', { name: 'content/articles/deuxieme-article.md' }).click();
+    await expect(page.locator('#page-title')).toHaveValue('Deux');
+  });
+
   test("l'aperçu suit la page, son template et les modifications non enregistrées", async ({ page }) => {
     fs.writeFileSync(`${TEMPLATES}/articles-page.html`,
       '<!DOCTYPE html><html><head><title>x</title></head><body><p id="modele">ARTICLE {{ page.title }}</p>{{ page.content|safe }}<div style="height:3000px"></div></body></html>');

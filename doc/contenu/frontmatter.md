@@ -120,7 +120,7 @@ content_source = "a-propos"
 Le corps de la page devient alors le contenu HTML de la cible. Dans l'administration, un
 contenu lié est affiché en lecture seule avec un avis renvoyant vers sa source. Les chaînes
 de `content_source` sont suivies avec détection de cycle ; une cible introuvable produit un
-avertissement au build.
+erreur dans `bascule validate` et au build.
 
 ## `tags`
 

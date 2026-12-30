@@ -21,9 +21,7 @@ func renderWithFrenchIDs(md goldmark.Markdown, source string) string {
 }
 
 func allExtensions() goldmark.Markdown {
-	_, internalLinkExt := NewInternalLinkExtension(map[string]bool{
-		"page-test": true,
-	})
+	internalLinkExt := NewInternalLinkExtension()
 	return goldmark.New(
 		goldmark.WithExtensions(
 			NewImageAttrsExtension(),

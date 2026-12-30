@@ -1797,3 +1797,35 @@ form[data-sent] .btn[type="submit"] {
 .callout-editor-dialog .spacer {
   flex: 1;
 }
+
+/* ---- Erreurs du site, après une publication ---- */
+.problems-dialog {
+  width: min(640px, calc(100vw - 32px));
+  min-width: 0;
+}
+
+.problems-list {
+  max-height: 60vh;
+  overflow-y: auto;
+  font-size: var(--font-size-sm);
+}
+
+.problem {
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.problem:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.problem a {
+  color: var(--accent);
+}
+
+.problem-line,
+.problem-fix {
+  color: var(--text-secondary);
+}

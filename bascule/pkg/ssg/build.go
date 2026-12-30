@@ -13,7 +13,8 @@ import (
 	"bascule/pkg/media"
 )
 
-// Build executes the full static site generation pipeline.
+// Build executes the full static site generation pipeline. What it ignores, such
+// as a page that cannot be read, is reported by the validate package.
 func Build(root string) error {
 	// 1-3. Load config, content and templates
 	var configTime time.Time
@@ -24,7 +25,6 @@ func Build(root string) error {
 	if err != nil {
 		return err
 	}
-	site.printWarnings()
 	config, sections, tmplSet := site.config, site.sections, site.templates
 	outputDirName := config.Build.OutputDir
 
@@ -121,13 +121,6 @@ type loadedSite struct {
 	sections  []Section
 	homePage  *Page // nil without content/_index.md
 	templates *TemplateSet
-	warnings  []string
-}
-
-func (s *loadedSite) printWarnings() {
-	for _, w := range s.warnings {
-		fmt.Fprintf(os.Stderr, "Warning: %s\n", w)
-	}
 }
 
 // loadSite reads the config, the content and the templates of a site. Builds
@@ -138,7 +131,7 @@ func loadSite(root string, overrides map[string]string) (*loadedSite, error) {
 	if err != nil {
 		return nil, fmt.Errorf("config : %w", err)
 	}
-	sections, warnings, err := loadContent(root, config, overrides)
+	sections, err := LoadContent(root, config, overrides)
 	if err != nil {
 		return nil, fmt.Errorf("contenu : %w", err)
 	}
@@ -149,9 +142,9 @@ func loadSite(root string, overrides map[string]string) (*loadedSite, error) {
 	templates.SetTags(CollectAllTags(sections))
 
 	homePage := LoadHomePage(root, config, overrides)
-	warnings = append(warnings, resolveContentSources(sections, homePage)...)
+	resolveContentSources(sections, homePage)
 
-	return &loadedSite{config, sections, homePage, templates, warnings}, nil
+	return &loadedSite{config, sections, homePage, templates}, nil
 }
 
 // writeFile writes content to a file, creating parent directories as needed.

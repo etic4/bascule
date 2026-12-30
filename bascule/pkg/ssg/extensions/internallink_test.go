@@ -9,12 +9,7 @@ import (
 )
 
 func TestInternalLink(t *testing.T) {
-	knownPaths := map[string]bool{
-		"a-propos":         true,
-		"blog/mon-article": true,
-	}
-	transformer, ext := NewInternalLinkExtension(knownPaths)
-	md := goldmark.New(goldmark.WithExtensions(ext))
+	md := goldmark.New(goldmark.WithExtensions(NewInternalLinkExtension()))
 
 	tests := []struct {
 		name     string
@@ -45,7 +40,6 @@ func TestInternalLink(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			transformer.Warnings = nil
 			var buf bytes.Buffer
 			err := md.Convert([]byte(tt.input), &buf)
 			if err != nil {
@@ -55,30 +49,5 @@ func TestInternalLink(t *testing.T) {
 				t.Errorf("output %q does not contain %q", buf.String(), tt.contains)
 			}
 		})
-	}
-}
-
-func TestInternalLinkBrokenWarning(t *testing.T) {
-	knownPaths := map[string]bool{
-		"a-propos": true,
-	}
-	transformer, ext := NewInternalLinkExtension(knownPaths)
-	md := goldmark.New(goldmark.WithExtensions(ext))
-
-	transformer.CurrentSource = "blog/mon-article.md"
-	var buf bytes.Buffer
-	err := md.Convert([]byte("Voir [page](@/inexistant)."), &buf)
-	if err != nil {
-		t.Fatalf("error: %v", err)
-	}
-
-	if len(transformer.Warnings) != 1 {
-		t.Fatalf("expected 1 warning, got %d", len(transformer.Warnings))
-	}
-	if !strings.Contains(transformer.Warnings[0], "inexistant") {
-		t.Errorf("warning = %q, expected it to mention 'inexistant'", transformer.Warnings[0])
-	}
-	if !strings.Contains(transformer.Warnings[0], "blog/mon-article.md") {
-		t.Errorf("warning = %q, expected it to mention source file", transformer.Warnings[0])
 	}
 }

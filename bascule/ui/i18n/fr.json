@@ -110,6 +110,8 @@
   "publishing": "Publication…",
   "publish_built": "Site publié",
   "publish_error": "Erreur de publication",
+  "problems_title": "Erreurs à corriger dans le site",
+  "problem_line": "ligne {line}",
 
   "delete": "Supprimer",
 

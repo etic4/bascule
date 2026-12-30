@@ -86,4 +86,15 @@ document.getElementById('publish').addEventListener('click', async () => {
     showStatus(`${texts.publishError} : ${e.message}`, { duration: 3000 });
   }
   refreshState();
+  await showProblems();
 });
+
+/** Erreurs dans les fichiers du site : elles n'empêchent pas de publier, ou expliquent l'échec. */
+async function showProblems() {
+  const response = await request('/admin/edit/problems').catch(() => null);
+  const list = (await response?.text())?.trim();
+  if (!list) return;
+  const dialog = document.getElementById('problems-dialog');
+  dialog.querySelector('.problems-list').innerHTML = list;
+  if (!document.querySelector('dialog[open]')) dialog.showModal();
+}

@@ -32,3 +32,10 @@ func TestValidate(t *testing.T) {
 	write(t, filepath.Join(site, "content/notes/a.md"), "+++\ntitle = \"A\"\n+++\n\n[x](@/rien) [y](@/rien2)\n")
 	check(1, "content/notes/a.md:5 : erreur : lien cassé : @/rien\n", "2 erreurs, 0 avertissement\n")
 }
+
+func TestPrintProblems(t *testing.T) {
+	var out bytes.Buffer
+	if errors := printProblems(&out, nil); errors != 0 || out.Len() > 0 {
+		t.Errorf("rien à afficher : %q", &out)
+	}
+}

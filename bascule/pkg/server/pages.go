@@ -52,6 +52,7 @@ func (s *Server) registerPages(e *echo.Echo) {
 	parts.GET("/edit/links", s.partLinkTargets)
 	parts.GET("/edit/source", s.contentSource)
 	parts.GET("/edit/state", s.partEditState)
+	parts.GET("/edit/problems", s.partProblems)
 	parts.GET("/medias/list", s.partMedias)
 	parts.POST("/medias", s.uploadMedias)
 	parts.POST("/medias/delete", s.deleteMedia)

@@ -16,6 +16,7 @@ import (
 	"bascule/pkg/server"
 	"bascule/pkg/ssg"
 	"bascule/pkg/starter"
+	"bascule/pkg/validate"
 	"bascule/ui"
 )
 
@@ -56,6 +57,8 @@ func cmdBuild(args []string) {
 	root := fs.String("root", ".", "racine du projet")
 	fs.Parse(args)
 
+	// They do not prevent the publication, unless the build itself fails.
+	printProblems(os.Stderr, validate.Site(*root))
 	if err := ssg.Build(*root); err != nil {
 		fmt.Fprintf(os.Stderr, "Erreur : %v\n", err)
 		os.Exit(1)

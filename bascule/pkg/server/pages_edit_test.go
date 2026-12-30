@@ -220,3 +220,20 @@ func TestNewPageHasTheDefaultValues(t *testing.T) {
 		t.Errorf("champs inutiles : %s", page)
 	}
 }
+
+func TestProblems(t *testing.T) {
+	c := newAPIClient(t)
+	problems := func() string { return strings.TrimSpace(string(c.call("GET", "/admin/edit/problems", "", 200))) }
+	c.writePage("../templates/page.html", "{{ page.title }}")
+	if got := problems(); got != "" {
+		t.Errorf("aucune erreur attendue : %s", got)
+	}
+	c.writePage("blog/perdue.md", "+++\ntitle = <b>\n+++\n")
+	c.writePage("blog/sans-titre.md", "Texte\n") // only a warning
+	c.call("POST", "/api/build", "", 200)
+	got := problems()
+	contains(t, got, `href="/admin/edit?path=blog%2Fperdue.md"`, "content/blog/perdue.md", "ligne 2", "page ignorée")
+	if strings.Contains(got, "<html") || strings.Contains(got, "sans-titre") || strings.Contains(got, "<b>") {
+		t.Errorf("réponse inattendue : %s", got)
+	}
+}

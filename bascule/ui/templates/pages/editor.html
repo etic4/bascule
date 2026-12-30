@@ -47,6 +47,15 @@
   </div>
   {{end}}
 </div>
+<dialog class="dialog-overlay" id="problems-dialog">
+  <div class="dialog problems-dialog">
+    <h2>{{t "problems_title"}}</h2>
+    <div class="problems-list" tabindex="0"></div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-primary" data-close autofocus>{{t "close"}}</button>
+    </div>
+  </div>
+</dialog>
 {{if .Path}}
 {{template "settings-dialog" .Form.Fields}}
 {{template "unsaved-dialogs"}}
@@ -101,6 +110,17 @@
 <div data-live="pending">{{template "publish-pending" .}}</div>
 <div data-live="times">{{template "publish-times" .}}</div>
 <div data-live="badge">{{template "publish-badge" .}}</div>
+{{end}}
+{{- end}}
+
+{{/* Errors in the files of the site, asked after a publication */}}
+{{define "problems" -}}
+{{range . -}}
+<div class="problem">
+  {{if .URL}}<a href="{{.URL}}">{{.File}}</a>{{else}}<span>{{.File}}</span>{{end}}{{if .Line}} <span class="problem-line">{{t "problem_line" "line" .Line}}</span>{{end}}
+  <p>{{.Message}}</p>
+  <p class="problem-fix">→ {{.Fix}}</p>
+</div>
 {{end}}
 {{- end}}
 

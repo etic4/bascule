@@ -20,7 +20,7 @@ Le build lit `site.toml`, convertit le contenu Markdown en HTML, applique les te
 
 ## validate
 
-Cherche les erreurs dans les fichiers du site, sans rien écrire. À lancer après avoir modifié un site à la main, ou en CI avant le build.
+Cherche les erreurs dans les fichiers du site, sans rien écrire. À lancer après avoir modifié un site à la main, ou en CI avant le build : contrairement à lui, elle échoue s'il y a une erreur.
 
 ```bash
 bascule validate --root mon-site
@@ -43,7 +43,7 @@ content/docs : attention : section sans _index.md : son titre est le nom du doss
 
 Une **erreur** empêche la publication, ou fait publier autre chose que ce qui est écrit. Un **avertissement** signale un oubli probable. Le code de sortie est `1` s'il y a au moins une erreur, `0` sinon.
 
-La plupart de ces erreurs n'arrêtent pas `build`, qui passe outre : une page au front matter illisible, par exemple, est absente du site. Sont vérifiés :
+`build` affiche les mêmes problèmes, sur la sortie d'erreur, mais publie quand même si c'est possible : une page au front matter illisible, par exemple, est absente du site. Publier depuis l'administration ouvre la liste des erreurs, sans les avertissements. Sont vérifiés :
 
 - `site.toml` : syntaxe, réglages inconnus, valeurs impossibles, blocs stylés
 - la structure de `content/` : noms réservés, adresses en double, fichiers ignorés, nombre de sections

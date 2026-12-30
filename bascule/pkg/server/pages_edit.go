@@ -17,6 +17,7 @@ import (
 	"bascule/pkg/schema"
 	"bascule/pkg/snapshot"
 	"bascule/pkg/ssg"
+	"bascule/pkg/validate"
 )
 
 // editPage is the data of the "editor" page.
@@ -196,6 +197,26 @@ func (s *Server) partEditState(c echo.Context) error {
 	}
 	p := page{Data: state, contentMenu: s.contentMenu(file)}
 	return s.UI.RenderPart(c.Response(), c.Request(), http.StatusOK, "editor", "edit-state", p)
+}
+
+// partProblems — GET /admin/edit/problems
+// Returns the errors in the files of the site, asked after a publication. The
+// answer is empty if there are none.
+func (s *Server) partProblems(c echo.Context) error {
+	problems := slices.DeleteFunc(validate.Site(s.ProjectRoot), func(p validate.Problem) bool { return p.Warning })
+	list := make([]siteProblem, len(problems))
+	for i, p := range problems {
+		list[i].Problem = p
+		if page, ok := strings.CutPrefix(p.File, "content/"); ok && strings.HasSuffix(page, ".md") {
+			list[i].URL = editURL(page)
+		}
+	}
+	return s.UI.RenderPart(c.Response(), c.Request(), http.StatusOK, "editor", "problems", list)
+}
+
+type siteProblem struct {
+	validate.Problem
+	URL string // editor of the page, if it is one
 }
 
 // partLinkTargets — GET /admin/edit/links

@@ -11,17 +11,16 @@ Voir la [page d'installation](@/guide/installation).
 Consultez la [section blog](@/blog).
 ```
 
-### Validation au build
+### Validation
 
-Lors du build, Bascule vérifie que chaque lien interne pointe vers un contenu existant. Si une cible est introuvable, un avertissement est affiché :
+`bascule validate`, et le build qui affiche les mêmes erreurs, vérifient que chaque lien interne mène à un contenu publié :
 
 ```
-Warning: lien interne cassé : @/guide/instalation (dans guide/demarrage.md)
+content/guide/demarrage.md:8 : erreur : lien cassé : @/guide/instalation
+    → écrire @/guide/installation
 ```
 
-Cela permet de détecter les liens cassés (fautes de frappe, pages supprimées) avant la publication.
-
-`bascule validate` donne aussi la ligne et une correction, et signale les liens vers un brouillon, qui n'est pas publié.
+Un lien vers un brouillon est aussi une erreur, puisque le brouillon n'est pas publié.
 
 ### Résolution des URLs
 
