@@ -60,9 +60,9 @@ bascule init --template blog mon-site
 
 | Template | Description |
 |----------|-------------|
-| `minimal` | Site minimal avec une seule section |
-| `blog` | Blog avec champs personnalisés (date, auteur, tags) |
-| `doc` | Site de documentation avec guide et référence |
+| `minimal` | Le strict nécessaire : un menu, deux sections, un champ ajouté et un encadré |
+| `blog` | Articles illustrés, thèmes, galerie paginée et flux Atom |
+| `doc` | Menu latéral, sous-sections, sommaire de page et encadrés |
 
 Après création, lancer le serveur :
 
