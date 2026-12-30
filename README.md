@@ -54,6 +54,6 @@ Copyright © 2026 etica et les personnes qui contribuent à Bascule.
 
 **Les sites construits avec Bascule appartiennent à leurs auteurs.** Ni leur contenu, ni leurs templates, ni les pages produites ne sont soumis à l'AGPL.
 
-Qui met en ligne une version modifiée de Bascule doit en proposer le code source aux personnes qui utilisent son administration. Une version non modifiée n'impose rien de tel.
+Qui met en ligne une version modifiée de Bascule doit en proposer le code source aux personnes qui utilisent son administration : l'adresse affichée par le menu « Code source » est la constante `sourceURL`, dans `bascule/ui/ui.go`. Une version non modifiée n'impose rien de tel.
 
 Bascule est fourni sans aucune garantie. L'exécutable contient d'autres logiciels libres, dont `bascule licenses` affiche les licences.

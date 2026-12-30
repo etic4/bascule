@@ -152,6 +152,7 @@
   "password_changed": "Password changed",
   "password_wrong": "Current password is incorrect",
 
+  "user_menu_source": "Source code",
   "user_menu_logout": "Sign out",
 
   "users_new": "New user",

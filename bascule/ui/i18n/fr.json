@@ -152,6 +152,7 @@
   "password_changed": "Mot de passe modifié",
   "password_wrong": "Mot de passe actuel incorrect",
 
+  "user_menu_source": "Code source",
   "user_menu_logout": "Déconnexion",
 
   "users_new": "Nouvel utilisateur",

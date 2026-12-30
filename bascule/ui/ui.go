@@ -23,6 +23,10 @@ import (
 //go:embed templates static i18n icons.json
 var embedded embed.FS
 
+// sourceURL is where the users of the admin find its source code, as the AGPL
+// requires. A modified version must give the address of its own code.
+const sourceURL = "https://github.com/etic4/bascule"
+
 // UI renders the pages of the admin.
 type UI struct {
 	fsys fs.FS
@@ -116,6 +120,7 @@ func (f *files) funcs(r *http.Request) template.FuncMap {
 		"value":      texts.value,
 		"words":      strings.Fields,
 		"icon":       f.icon,
+		"sourceURL":  func() string { return sourceURL },
 		"dateTime":   func(d time.Time) string { return d.In(zone).Format("02/01/06 à 15:04") },
 		"ago":        func(d time.Time) string { return texts.ago(d, now) },
 		"shortAgo":   func(d time.Time) string { return shortAgo(d.In(zone), now) },

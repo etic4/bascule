@@ -1596,7 +1596,8 @@ body {
   padding: 4px;
 }
 
-.user-dropdown button {
+.user-dropdown button,
+.user-dropdown a {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1614,8 +1615,10 @@ body {
   box-shadow: none !important;
 }
 
-.user-dropdown button:hover {
+.user-dropdown button:hover,
+.user-dropdown a:hover {
   background: var(--bg-hover);
+  text-decoration: none;
 }
 
 /* ============================================

@@ -16,6 +16,7 @@
           </button>
           <div class="user-dropdown" id="user-menu" popover>
             <button type="button" data-open="password-dialog">{{icon "lock" 16}} {{t "change_password"}}</button>
+            <a href="{{sourceURL}}" target="_blank" rel="noopener">{{icon "code" 16}} {{t "user_menu_source"}}</a>
             <form method="post" action="/admin/logout">
               <button>{{icon "log-out" 16}} {{t "user_menu_logout"}}</button>
             </form>
