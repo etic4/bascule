@@ -20,7 +20,7 @@ import (
 // Files and directories of a site that are part of a snapshot. User accounts
 // are left out so that restoring never brings back an old password.
 var (
-	siteDirs  = []string{"content", "medias", "templates", "css", "static"}
+	siteDirs  = []string{"content", "medias", "templates", "css", "static", "racine"}
 	siteFiles = []string{"site.toml"}
 )
 

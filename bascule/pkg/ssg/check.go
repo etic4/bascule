@@ -94,6 +94,10 @@ func CheckRender(root string) ([]TemplateError, error) {
 
 	_, err = site.templates.RenderIndex(site.sections, site.homePage)
 	check("/", err)
+	if hasNotFoundPage(root) {
+		_, err := site.templates.RenderNotFound(site.sections)
+		check("/404.html", err)
+	}
 	var walk func(sections []Section)
 	walk = func(sections []Section) {
 		for _, section := range sections {

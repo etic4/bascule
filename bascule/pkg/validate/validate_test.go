@@ -176,6 +176,22 @@ func TestStructure(t *testing.T) {
 	expect(t, root, "! content:0 "+ssg.ErrLastSection.Error())
 }
 
+func TestRootFiles(t *testing.T) {
+	expect(t, newSite(t, map[string]string{
+		"racine/robots.txt":  "User-agent: *",
+		"racine/docs/a.txt":  "a",
+		"racine/feed.xml":    "allowed: this site has no feed",
+		"racine/index.html":  "x",
+		"templates/404.html": "{{ page.title|unknown }}",
+		"content/blog/un.md": "+++\ntitle = \"Un\"\n+++\n\n[a](/robots.txt) [b](/robots2.txt)\n",
+	}),
+		"! content/blog/un.md:5 lien cassé : /robots2.txt",
+		"! racine/docs:0 le build produit déjà « docs »",
+		"! racine/index.html:0 le build produit déjà",
+		"! templates/404.html:1 template illisible",
+	)
+}
+
 func TestFrontMatter(t *testing.T) {
 	expect(t, newSite(t, map[string]string{
 		"content/blog/_index.md": "+++\ntitle = \"Blog\"\nsort_by = \"date\"\ndraft = true\npaginate_by = \"10\"\n+++\n",

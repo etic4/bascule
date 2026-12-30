@@ -306,6 +306,10 @@ func (c *checker) publishes(address string) bool {
 	case "feed.xml":
 		return c.config.Build.GenerateFeed
 	}
+	if names, _, _ := ssg.RootFiles(c.root, c.config); slices.Contains(names, directory) {
+		info, err := os.Stat(filepath.Join(c.root, "racine", directory, filepath.FromSlash(name)))
+		return err == nil && !info.IsDir()
+	}
 	target := strings.TrimSuffix(strings.Trim(path.Clean(address), "/"), "/index.html")
 	if draft, found := c.content[target]; found {
 		return !draft

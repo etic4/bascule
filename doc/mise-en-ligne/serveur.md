@@ -76,8 +76,15 @@ atelier-du-pignon.example {
 		encode zstd gzip
 		file_server
 	}
+	handle_errors 404 {
+		root * /srv/atelier/site/public
+		rewrite * /404.html
+		file_server
+	}
 }
 ```
+
+La dernière partie affiche la page du site pour les adresses introuvables, si `templates/404.html` existe.
 
 ```bash
 sudo caddy validate --config /etc/caddy/Caddyfile

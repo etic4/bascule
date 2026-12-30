@@ -60,10 +60,37 @@ Le build corrige les liens du HTML, ceux des balises `<style>` et ceux des fichi
 
 ## Des fichiers à la racine
 
-Certains services attendent un fichier précis à la racine : `robots.txt`, `404.html`, `_redirects`, `CNAME`. Bascule n'a pas de dossier pour eux, puisque `static/` devient `/static/`. Copiez-les après le build :
+Certains services attendent un fichier précis à la racine du site. Mettez-le dans un dossier `racine/`, à côté de `static/` : son contenu est copié tel quel dans `public/`, sous-dossiers et fichiers cachés compris.
 
-```bash
-bascule build && cp racine/* public/
+```
+racine/
+├── robots.txt
+├── .nojekyll                 GitHub Pages : publier sans passer par Jekyll
+├── _redirects                Netlify, Cloudflare Pages, Codeberg Pages
+└── .well-known/security.txt
 ```
 
-Le nom `racine/` est libre. Cette étape n'existe pas quand on publie depuis l'administration : sur votre propre serveur, réglez plutôt ces cas dans la configuration du serveur web.
+Un élément qui porte le nom d'une section ou d'un fichier produit par le build, comme `index.html`, n'est pas copié. `bascule validate` le signale.
+
+## La page « introuvable »
+
+Si `templates/404.html` existe, le build en fait `public/404.html`. Le template reçoit `site` et `nav`, comme l'accueil, mais pas `page` :
+
+```django
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Page introuvable</h1>
+<p><a href="/">Retour à l'accueil</a></p>
+{% endblock %}
+```
+
+GitHub Pages, GitLab Pages, Codeberg Pages, Netlify et Cloudflare Pages l'affichent d'eux-mêmes. Caddy a besoin de ces lignes, dans le bloc du site :
+
+```caddy
+handle_errors 404 {
+	root * /var/www/atelier
+	rewrite * /404.html
+	file_server
+}
+```

@@ -2,7 +2,7 @@
 
 Bascule garde des snapshots : l'état complet du site à un moment donné. Ils sont dans `.bascule/snapshots.db`, une base SQLite où seuls les fichiers modifiés prennent de la place.
 
-Un snapshot contient `site.toml`, `content/`, `medias/`, `templates/`, `css/` et `static/`. Il ne contient ni `public/`, qu'on peut reconstruire, ni les comptes, pour qu'une restauration ne ramène pas un ancien mot de passe. Les fichiers de plus de 200 Mo et les liens symboliques sont laissés de côté.
+Un snapshot contient `site.toml`, `content/`, `medias/`, `templates/`, `css/`, `static/` et `racine/`. Il ne contient ni `public/`, qu'on peut reconstruire, ni les comptes, pour qu'une restauration ne ramène pas un ancien mot de passe. Les fichiers de plus de 200 Mo et les liens symboliques sont laissés de côté.
 
 ## Quand ils sont pris
 

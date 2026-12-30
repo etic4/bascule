@@ -1,0 +1,9 @@
+{# La page affichée pour une adresse qui n'existe pas. #}
+{% extends "base.html" %}
+
+{% block title %}Page introuvable — {{ site.title }}{% endblock %}
+
+{% block content %}
+<header class="titre"><h1>Page introuvable</h1></header>
+<p class="texte">Cette adresse n'existe pas ou n'existe plus. <a href="/">Retour à l'accueil</a></p>
+{% endblock %}

@@ -3,6 +3,7 @@ package ssg
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -57,6 +58,45 @@ func SectionNames(root string) ([]string, error) {
 		}
 	}
 	return names, nil
+}
+
+// RootFiles returns the entries of racine/, which are copied to the root of the
+// published site. Those that have the name of something the build writes there
+// are left out, and returned in conflicts.
+func RootFiles(root string, config *SiteConfig) (names, conflicts []string, err error) {
+	entries, err := os.ReadDir(filepath.Join(root, "racine"))
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil, nil
+	}
+	if err != nil {
+		return nil, nil, fmt.Errorf("lecture racine/ : %w", err)
+	}
+	taken, err := SectionNames(root)
+	if err != nil {
+		return nil, nil, err
+	}
+	taken = append(taken, "index.html", "sitemap.xml", "css", "static", "medias")
+	if config.Build.GenerateFeed {
+		taken = append(taken, "feed.xml")
+	}
+	if hasNotFoundPage(root) {
+		taken = append(taken, "404.html")
+	}
+	for _, entry := range entries {
+		if slices.Contains(taken, entry.Name()) {
+			conflicts = append(conflicts, entry.Name())
+		} else {
+			names = append(names, entry.Name())
+		}
+	}
+	return names, conflicts, nil
+}
+
+// hasNotFoundPage tells if the site has a template for the page that web servers
+// display for a wrong address.
+func hasNotFoundPage(root string) bool {
+	_, err := os.Stat(filepath.Join(root, "templates", "404.html"))
+	return err == nil
 }
 
 // MenuIsFull tells if no section can be added to a site that has count of them.

@@ -9,8 +9,7 @@ Ce que Bascule ne fait pas, et ce qu'on peut faire à la place. Mieux vaut le sa
 | Rechargement automatique du navigateur | l'aperçu de l'administration, ou un outil comme `entr` : voir [Le style](../templates/style.md) |
 | Construction partielle | tout est refait à chaque fois, ce qui convient à quelques centaines de pages |
 | Sass, minification, empreintes | un outil lancé avant `bascule build` |
-| Fichiers à la racine (`robots.txt`, `404.html`) | les copier après le build, ou régler le serveur web |
-| Redirections, `aliases` | le serveur web : voir [Déplacer du contenu](../faire-evoluer/deplacer.md) |
+| Redirections, `aliases` | le serveur web, ou un fichier `racine/_redirects` si l'hébergeur le lit : voir [Déplacer du contenu](../faire-evoluer/deplacer.md) |
 | Publication programmée | `draft`, puis une publication à la main |
 
 ## Contenu

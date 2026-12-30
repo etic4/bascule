@@ -257,6 +257,18 @@ func (ts *TemplateSet) RenderIndex(sections []Section, homePage *Page) (string, 
 	return tpl.Execute(ctx)
 }
 
+// RenderNotFound renders 404.html, the page of a wrong address.
+func (ts *TemplateSet) RenderNotFound(sections []Section) (string, error) {
+	tpl, err := ts.set.FromFile("404.html")
+	if err != nil {
+		return "", fmt.Errorf("template 404.html : %w", err)
+	}
+	return tpl.Execute(pongo2.Context{
+		"site": ts.siteContext(),
+		"nav":  navContext(sections),
+	})
+}
+
 // RenderSection renders a section page (list of pages).
 func (ts *TemplateSet) RenderSection(section Section, allSections []Section) (string, error) {
 	// Try section-specific template, fallback to section.html

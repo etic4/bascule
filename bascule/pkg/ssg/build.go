@@ -49,6 +49,16 @@ func Build(root string) error {
 		return err
 	}
 
+	if hasNotFoundPage(root) {
+		notFoundHTML, err := tmplSet.RenderNotFound(sections)
+		if err != nil {
+			return fmt.Errorf("rendu 404 : %w", err)
+		}
+		if err := tmplSet.writePage(filepath.Join(outputDir, "404.html"), notFoundHTML); err != nil {
+			return err
+		}
+	}
+
 	// 7. Render sections and pages (recursive)
 	if err := renderSections(outputDir, sections, sections, tmplSet); err != nil {
 		return err
@@ -98,6 +108,17 @@ func Build(root string) error {
 		}
 		if err := copyDir(mediasDir, mediasDest); err != nil {
 			return fmt.Errorf("copie medias/ : %w", err)
+		}
+	}
+
+	// Files for the root of the site: robots.txt, .well-known/...
+	rootFiles, _, err := RootFiles(root, config)
+	if err != nil {
+		return err
+	}
+	for _, name := range rootFiles {
+		if err := copyEntry(filepath.Join(root, "racine", name), filepath.Join(outputDir, name)); err != nil {
+			return fmt.Errorf("copie racine/%s : %w", name, err)
 		}
 	}
 
@@ -205,23 +226,26 @@ func copyDir(src, dst string) error {
 		return err
 	}
 	for _, entry := range entries {
-		srcPath := filepath.Join(src, entry.Name())
-		dstPath := filepath.Join(dst, entry.Name())
-
-		if entry.IsDir() {
-			if err := os.MkdirAll(dstPath, 0755); err != nil {
-				return err
-			}
-			if err := copyDir(srcPath, dstPath); err != nil {
-				return err
-			}
-		} else {
-			if err := copyFile(srcPath, dstPath); err != nil {
-				return err
-			}
+		if err := copyEntry(filepath.Join(src, entry.Name()), filepath.Join(dst, entry.Name())); err != nil {
+			return err
 		}
 	}
 	return nil
+}
+
+// copyEntry copies a file, or a directory with all it contains.
+func copyEntry(src, dst string) error {
+	info, err := os.Lstat(src)
+	if err != nil {
+		return err
+	}
+	if !info.IsDir() {
+		return copyFile(src, dst)
+	}
+	if err := os.MkdirAll(dst, 0755); err != nil {
+		return err
+	}
+	return copyDir(src, dst)
 }
 
 // copyFile copies a single file.

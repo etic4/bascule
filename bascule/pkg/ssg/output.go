@@ -15,7 +15,7 @@ import (
 var buildMu sync.Mutex
 
 // sourceDirs are the site directories a build must never write over.
-var sourceDirs = []string{"content", "templates", "css", "static", "medias", ".bascule", ".git"}
+var sourceDirs = []string{"content", "templates", "css", "static", "medias", "racine", ".bascule", ".git"}
 
 // stagedOutput is a build output prepared next to its final location, so that
 // a failed build leaves the published site untouched.

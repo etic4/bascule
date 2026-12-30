@@ -59,6 +59,7 @@ func Site(root string) []Problem {
 		c.checkBody(file)
 	}
 	c.checkContentSources()
+	c.checkRootFiles()
 	templatesRead := c.checkTemplates()
 	if configRead && templatesRead {
 		c.checkRender()
@@ -250,6 +251,18 @@ func (c *checker) scanDir(dir string) {
 	if !hasIndex && dir != "" {
 		c.add(Problem{File: path.Join("content", dir), Warning: true, Message: "section sans _index.md : son titre est le nom du dossier",
 			Fix: fmt.Sprintf("créer %s, avec un titre", path.Join("content", dir, "_index.md"))})
+	}
+}
+
+// checkRootFiles checks racine/, copied to the root of the published site.
+func (c *checker) checkRootFiles() {
+	_, conflicts, err := ssg.RootFiles(c.root, c.config)
+	if err != nil {
+		return // content/ cannot be read, which is already reported
+	}
+	for _, name := range conflicts {
+		c.add(Problem{File: "racine/" + name, Message: "le build produit déjà « " + name + " » à la racine du site : cet élément n'est pas publié",
+			Fix: "le renommer ou le retirer"})
 	}
 }
 

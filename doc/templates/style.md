@@ -2,7 +2,7 @@
 
 ## CSS et scripts
 
-`css/` et `static/` sont copiés dans `public/` sans transformation. `css/` est pour les feuilles de style, `static/` pour le reste : scripts, polices, favicon, fichiers à télécharger.
+`css/` et `static/` sont copiés dans `public/` sans transformation (sauf les adresses, pour un site publié [dans un sous-dossier](../mise-en-ligne/hebergement-statique.md#dans-un-sous-dossier-du-domaine)). `css/` est pour les feuilles de style, `static/` pour le reste : scripts, polices, favicon, fichiers à télécharger. Ce qui doit être à la racine du site, comme `robots.txt`, va dans [`racine/`](../mise-en-ligne/hebergement-statique.md#des-fichiers-à-la-racine).
 
 ```html
 <link rel="stylesheet" href="{{ "css/style.css"|static_url }}">
