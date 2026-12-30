@@ -153,11 +153,15 @@
           <option value="">—</option>
           {{range .Options}}<option value="{{.Value}}">{{.Label}}</option>{{end}}
         </select>
+        {{else if eq .Type "date"}}
+        <input type="date" data-field="{{.Name}}">
         {{else}}
-        <input type="text" data-field="{{.Name}}">
+        <input type="text" data-field="{{.Name}}" placeholder="{{.Placeholder}}">
         {{end}}
       </label>
+      {{if eq .Type "image"}}<button type="button" class="btn" data-pick="{{.Name}}">{{icon "image" 16}} {{t "callout_choose_image"}}</button>{{end}}
       {{end}}
+      {{with .Help}}<p class="form-help">{{.}}</p>{{end}}
     </div>
     {{end}}
     <div class="dialog-actions">

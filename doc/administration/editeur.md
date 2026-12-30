@@ -43,7 +43,7 @@ Au-dessus de l'éditeur, un formulaire affiche les champs du front matter selon 
 - **number** — Champ numérique
 - **date** — Sélecteur de date
 - **boolean** — Case à cocher
-- **image** — Bouton d'ouverture de la galerie de médias
+- **image** — Nom du fichier, et bouton pour le choisir dans la galerie de médias
 - **select** — Menu déroulant avec les options configurées
 - **tags** — Champ de saisie avec auto-complétion des tags existants
 

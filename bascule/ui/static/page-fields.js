@@ -1,5 +1,6 @@
 // page-fields.js — Champs du front matter : titre, « ne pas publier », et le
 // dialogue des autres champs.
+import { pickImage } from './media-picker.js';
 
 /** `get` rend les champs de la page, `set` les remplace. */
 export function setupFields({ get, set }) {
@@ -26,7 +27,8 @@ export function setupFields({ get, set }) {
     changes = { ...get() };
     for (const field of dialog.querySelectorAll('[data-field]')) {
       const value = changes[field.dataset.field];
-      if (field.type === 'checkbox') field.checked = !!value;
+      if (field.type === 'date' || field.dataset.date) showDate(field, value);
+      else if (field.type === 'checkbox') field.checked = !!value;
       else field.value = value ?? (field.type === 'number' ? 0 : '');
     }
     for (const show of tagFields) show();
@@ -42,10 +44,25 @@ export function setupFields({ get, set }) {
     else changes[name] = field.value;
   });
 
+  dialog.addEventListener('click', async (e) => {
+    const name = e.target.closest('[data-pick]')?.dataset.pick;
+    const image = name && await pickImage();
+    if (!image) return;
+    changes[name] = image.src.replace('/medias/', '');
+    dialog.querySelector(`[data-field="${CSS.escape(name)}"]`).value = changes[name];
+  });
+
   dialog.querySelector('[data-save]').addEventListener('click', () => {
     dialog.close();
     set(changes);
   });
+}
+
+/** Une date écrite autrement (avec une heure, par exemple) reste visible, comme texte. */
+function showDate(field, value = '') {
+  field.dataset.date = 'true';
+  field.type = !value || /^\d{4}-\d\d-\d\d$/.test(value) ? 'date' : 'text';
+  field.value = value;
 }
 
 /** Champ de tags. Rend la fonction qui y affiche une liste. */

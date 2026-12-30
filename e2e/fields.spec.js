@@ -1,5 +1,6 @@
 // fields.spec.js — Champs particuliers : tags, contenu lié, champs inconnus
 import { test, expect, resetContent, loginViaUI, openContent, clickSection, clickPage, writeSiteFile, readSiteFile, publishSite, save } from './helpers.js';
+import { makePng } from './png.js';
 
 const FILE = 'content/articles/premier-article.md';
 
@@ -76,5 +77,25 @@ Contenu du premier article.
 
     await page.getByRole('link', { name: 'Voir la source' }).click();
     await expect(page.locator('.frontmatter-form input[type="text"]')).toHaveValue('À propos');
+  });
+
+  test('choisir une image et une date', async ({ page }) => {
+    writeSiteFile('medias/photo.png', makePng(400, 200));
+    writeSiteFile('content/articles/_schema.toml', '[fields.photo]\ntype = "image"\nhelp = "En haut de la page"\n\n[fields.date]\ntype = "date"\n');
+    await publishSite();
+    await openContent(page, 'Articles', 'Premier article');
+    await page.locator('.btn-preferences').click();
+    const dialog = page.locator('#settings-dialog');
+    await expect(dialog).toContainText('En haut de la page');
+    await dialog.locator('input[type="date"]').fill('2026-03-04');
+    await dialog.getByRole('button', { name: 'Choisir une image' }).click();
+    const picker = page.locator('.media-picker-dialog');
+    await picker.locator('.media-picker-item').click();
+    await picker.getByRole('button', { name: 'Insérer' }).click();
+    await expect(dialog.locator('[data-field="photo"]')).toHaveValue('photo.png');
+    await dialog.getByRole('button', { name: 'Enregistrer' }).click();
+    await save(page);
+    expect(readSiteFile(FILE)).toContain('photo = "photo.png"');
+    expect(readSiteFile(FILE)).toContain('date = "2026-03-04"');
   });
 });

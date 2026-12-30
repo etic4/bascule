@@ -20,7 +20,7 @@ help = "Affiché dans les listes. Sans résumé, c'est le début du texte."
 [fields.image]
 label = "Image"
 type = "image"
-help = "Nom d'un fichier de la page Médias, par exemple vallee.jpg"
+help = "Affichée dans les listes et en haut de l'article."
 
 [fields.tags]
 label = "Thèmes"

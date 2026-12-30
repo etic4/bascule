@@ -197,3 +197,12 @@ func TestEditPageShowsBlockStyles(t *testing.T) {
 	}
 	contains(t, c.get("/admin/edit?path=blog%2Farticle.md", "", 200).Body.String(), `data-style="note">À noter`)
 }
+
+func TestEditPageShowsFieldTypes(t *testing.T) {
+	c := newAPIClient(t)
+	c.srv.Schema = &schema.SiteSchema{Sections: map[string]schema.SectionSchema{"blog": {PageFields: []schema.FieldDef{
+		{Name: "photo", Type: "image", Help: "En haut de la page"}, {Name: "date", Type: "date"}, {Name: "auteur", Type: "text", Placeholder: "Prénom Nom"},
+	}}}}
+	contains(t, c.get("/admin/edit?path=blog%2Farticle.md", "", 200).Body.String(),
+		`data-pick="photo"`, "En haut de la page", `type="date" data-field="date"`, `placeholder="Prénom Nom"`)
+}

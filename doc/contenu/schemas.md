@@ -97,7 +97,7 @@ Un champ défini dans `_schema.toml` mais absent du contenu est ajouté au sché
 | `number` | Champ numérique | `42` |
 | `date` | Sélecteur de date | `"2025-03-15"` |
 | `boolean` | Case à cocher | `true` / `false` |
-| `image` | Sélecteur d'image (galerie) | `"photo.jpg"` |
+| `image` | Nom du fichier, et bouton pour le choisir dans la galerie | `"photo.jpg"` |
 | `select` | Menu déroulant | `"option1"` |
 | `tags` | Éditeur de tags | `["tag1", "tag2"]` |
 
