@@ -35,10 +35,12 @@ a
 
 c
 @@@ html
-<p style="text-align: center">a<ul>
+<div style="text-align: center">
+<p>a</p>
+<ul>
 <li>b</li>
 </ul>
-</p>
+</div>
 <p>c</p>
 @@@ contenu commencé sur la première ligne
 <p style="text-align: center">a
@@ -57,7 +59,8 @@ a
 b</h3>
 c
 @@@ html
-<h3 style="text-align: right">a</h3>
+<h3 style="text-align: right">a
+b</h3>
 <p>c</p>
 @@@ non fermé
 <p style="text-align: center">a
@@ -80,6 +83,7 @@ c
 c
 @@@ html
 <p style="text-align: center">a</p>
+<p>b</p>
 <p>c</p>
 @@@ vide
 <p style="text-align: center"></p>
@@ -209,3 +213,75 @@ a
 <h1 id="a">a</h1>
 <h1 style="text-align: center">a</h1>
 <h1 id="a-1">a</h1>
+@@@ paragraphes, texte collé aux balises
+<p style="text-align: center">
+a
+
+b</p> c
+d
+@@@ html
+<div style="text-align: center">
+<p>a</p>
+<p>b</p>
+</div>
+<p>c</p>
+<p>d</p>
+@@@ fermeture après une liste
+<p style="text-align: center">
+- a
+b</p>
+@@@ html
+<div style="text-align: center">
+<ul>
+<li>a</li>
+</ul>
+<p>b</p>
+</div>
+@@@ fermeture après un retour à la ligne
+<p style="text-align: center">
+a  
+b</p>
+@@@ html
+<p style="text-align: center">a<br>
+b</p>
+@@@ fermeture en fin de texte, dans une citation
+> <p style="text-align: center">
+> a
+> b</p> c
+@@@ html
+<blockquote>
+<p style="text-align: center">a
+b</p>
+<p>c</p>
+</blockquote>
+@@@ titre sur plusieurs paragraphes
+<h2 style="text-align: center">
+a
+
+b
+</h2>
+@@@ html
+<h2 style="text-align: center">a<br>
+b</h2>
+@@@ texte après la fermeture, dans une liste
+- <p style="text-align: center">a</p> b
+- c
+@@@ html
+<ul>
+<li>
+<p style="text-align: center">a</p>
+b</li>
+<li>c</li>
+</ul>
+@@@ texte après la fermeture, sur deux lignes
+<p style="text-align: center">a
+b</p> *c*
+@@@ html
+<p style="text-align: center">a
+b</p>
+<p><em>c</em></p>
+@@@ deux sur une ligne
+<p style="text-align: center">a</p><p style="text-align: center">b</p>
+@@@ html
+<p style="text-align: center">a</p>
+<p><!-- raw HTML omitted -->b<!-- raw HTML omitted --></p>

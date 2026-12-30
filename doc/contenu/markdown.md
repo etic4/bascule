@@ -118,7 +118,7 @@ Les blocs avec un style d'alignement (`text-align`) sont préservés :
 <p style="text-align:right">Texte aligné à droite</p>
 ```
 
-Ces balises sont préservées telles quelles dans la sortie HTML. L'éditeur WYSIWYG propose des boutons d'alignement qui génèrent cette syntaxe.
+Ces balises sont préservées telles quelles dans la sortie HTML. Un `<p>` qui contient plusieurs paragraphes ou une liste devient un `<div>`. L'éditeur WYSIWYG propose des boutons d'alignement qui génèrent cette syntaxe.
 
 ## Liens internes
 

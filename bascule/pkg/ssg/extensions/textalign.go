@@ -22,7 +22,12 @@ type TextAlign struct {
 	Align    string // "center", "right", "left"
 	complete bool   // true when the closing tag was on the same line as the opening tag
 	inline   bool   // true when the content starts right after the opening tag
+
+	last text.Segment // content before a closing tag that does not start its line
+	rest text.Segment // text after the closing tag
 }
+
+func (n *TextAlign) isHeading() bool { return n.Tag[0] == 'h' }
 
 func (n *TextAlign) Kind() ast.NodeKind { return KindTextAlign }
 func (n *TextAlign) Dump(source []byte, level int) {
@@ -76,6 +81,7 @@ func (p *textAlignParser) Open(parent ast.Node, reader text.Reader, pc parser.Co
 		if contentEnd > contentStart {
 			node.Lines().Append(text.NewSegment(seg.Start+contentStart, seg.Start+contentEnd))
 		}
+		node.rest = seg.WithStart(seg.Start + contentEnd + len(closeTag))
 		advanceToLineEnd(reader, line)
 		return node, parser.NoChildren
 	}
@@ -130,7 +136,8 @@ func (p *textAlignParser) Continue(node ast.Node, reader text.Reader, pc parser.
 		return parser.Close
 	}
 
-	line, seg := reader.PeekLine()
+	line, lineSeg := reader.PeekLine()
+	seg := lineSeg
 	closeIdx := bytes.Index(line, []byte("</"+ta.Tag+">"))
 
 	if ta.inline {
@@ -142,6 +149,10 @@ func (p *textAlignParser) Continue(node ast.Node, reader text.Reader, pc parser.
 		}
 	}
 	if closeIdx >= 0 {
+		if !ta.inline {
+			ta.last = seg.WithStop(seg.Start + closeIdx)
+		}
+		ta.rest = lineSeg.WithStart(lineSeg.Start + closeIdx + len("</"+ta.Tag+">"))
 		advanceToLineEnd(reader, line)
 		return parser.Close
 	}
@@ -152,13 +163,48 @@ func (p *textAlignParser) Continue(node ast.Node, reader text.Reader, pc parser.
 	return parser.Continue | parser.HasChildren
 }
 
-func (p *textAlignParser) Close(node ast.Node, reader text.Reader, pc parser.Context) {}
-func (p *textAlignParser) CanInterruptParagraph() bool                                 { return true }
-func (p *textAlignParser) CanAcceptIndentedLine() bool                                 { return false }
+func trimSegment(s text.Segment, source []byte) text.Segment {
+	s = s.TrimLeftSpace(source)
+	return s.TrimRightSpace(source)
+}
+
+// Close adds what shares a line with the closing tag.
+func (p *textAlignParser) Close(node ast.Node, reader text.Reader, pc parser.Context) {
+	ta := node.(*TextAlign)
+	source := reader.Source()
+
+	if last := trimSegment(ta.last, source); !last.IsEmpty() {
+		paragraph, ok := ta.LastChild().(*ast.Paragraph)
+		if ok {
+			// Its last line has lost its line feed.
+			i := paragraph.Lines().Len() - 1
+			previous := paragraph.Lines().At(i)
+			end := previous.Stop + bytes.IndexByte(source[previous.Stop:], '\n') + 1
+			if ok = bytes.IndexByte(source[end:last.Start], '\n') < 0; ok { // no blank line
+				paragraph.Lines().Set(i, previous.WithStop(end))
+			}
+		}
+		if !ok {
+			paragraph = ast.NewParagraph()
+			ta.AppendChild(ta, paragraph)
+		}
+		paragraph.Lines().Append(last)
+	}
+
+	if rest := trimSegment(ta.rest, source); !rest.IsEmpty() {
+		paragraph := ast.NewParagraph()
+		paragraph.Lines().Append(rest)
+		ta.Parent().InsertAfter(ta.Parent(), ta, paragraph)
+	}
+}
+
+func (p *textAlignParser) CanInterruptParagraph() bool { return true }
+func (p *textAlignParser) CanAcceptIndentedLine() bool { return false }
 
 // textAlignTransformer unwraps auto-generated Paragraph nodes inside TextAlign blocks.
 // Goldmark wraps inline content in <p> tags by default, which produces invalid HTML
-// like <h2><p>...</p></h2> or <p><p>...</p></p>.
+// like <h2><p>...</p></h2> or <p><p>...</p></p>. A <p> cannot contain several
+// blocks: it becomes a <div>.
 type textAlignTransformer struct{}
 
 func (t *textAlignTransformer) Transform(doc *ast.Document, reader text.Reader, pc parser.Context) {
@@ -166,9 +212,23 @@ func (t *textAlignTransformer) Transform(doc *ast.Document, reader text.Reader, 
 		if !entering || node.Kind() != KindTextAlign {
 			return ast.WalkContinue, nil
 		}
-		for child := node.FirstChild(); child != nil; {
+		ta := node.(*TextAlign)
+		first := ta.FirstChild()
+		if first == nil || first.Type() == ast.TypeInline {
+			return ast.WalkContinue, nil
+		}
+		if !ta.isHeading() && (ta.ChildCount() > 1 || first.Kind() != ast.KindParagraph) {
+			ta.Tag = "div"
+			return ast.WalkContinue, nil
+		}
+		for child := first; child != nil; {
 			next := child.NextSibling()
 			if child.Kind() == ast.KindParagraph {
+				if child != first {
+					lineBreak := ast.NewText()
+					lineBreak.SetHardLineBreak(true)
+					node.InsertBefore(node, child, lineBreak)
+				}
 				for gc := child.FirstChild(); gc != nil; {
 					gcNext := gc.NextSibling()
 					node.InsertBefore(node, child, gc)
@@ -197,6 +257,9 @@ func (r *textAlignRenderer) render(w util.BufWriter, source []byte, node ast.Nod
 		_, _ = w.WriteString(` style="text-align: `)
 		_, _ = w.WriteString(ta.Align)
 		_, _ = w.WriteString(`">`)
+		if ta.Tag == "div" {
+			_, _ = w.WriteString("\n")
+		}
 	} else {
 		_, _ = w.WriteString("</")
 		_, _ = w.WriteString(ta.Tag)

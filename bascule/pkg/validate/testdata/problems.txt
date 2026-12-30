@@ -163,3 +163,5 @@
 ! ligne 1 HTML retiré du site : <br> → terminer la ligne par \
 @@@ texte-aligne : trop long
 ! ligne 1 ce texte aligné est mal écrit : il ne sera pas affiché → écrire <p style="text-align: center">texte</p>, avec center, left ou right
+@@@ texte-aligne : deux sur une ligne
+! ligne 1 ce texte aligné est mal écrit : il ne sera pas affiché → écrire <p style="text-align: center">texte</p>, avec center, left ou right
