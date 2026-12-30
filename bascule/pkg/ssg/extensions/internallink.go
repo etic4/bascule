@@ -34,15 +34,15 @@ func (t *InternalLinkTransformer) Transform(node *ast.Document, reader text.Read
 		}
 		// Strip @/ prefix
 		path := dest[2:]
-		// Ensure trailing slash
-		if !strings.HasSuffix(path, "/") {
+		// Ensure trailing slash. Without a path, the link leads to the home page.
+		if path != "" && !strings.HasSuffix(path, "/") {
 			path = path + "/"
 		}
 		// Add leading slash
 		resolved := "/" + path
 
 		// Check for broken links
-		if t.KnownPaths != nil {
+		if t.KnownPaths != nil && path != "" {
 			lookupPath := strings.Trim(resolved, "/")
 			if !t.KnownPaths[lookupPath] {
 				t.Warnings = append(t.Warnings, fmt.Sprintf("lien interne cass\u00e9 : %s (dans %s)", dest, t.CurrentSource))

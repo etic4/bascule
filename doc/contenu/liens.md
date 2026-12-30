@@ -27,6 +27,7 @@ Le préfixe `@/` est remplacé par l'URL réelle de la page :
 
 | Lien Markdown | URL générée |
 |---------------|-------------|
+| `@/` | `/` |
 | `@/blog` | `/blog/` |
 | `@/blog/mon-article` | `/blog/mon-article/` |
 | `@/docs/guide/installation` | `/docs/guide/installation/` |

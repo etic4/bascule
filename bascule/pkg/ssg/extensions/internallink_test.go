@@ -32,6 +32,11 @@ func TestInternalLink(t *testing.T) {
 			contains: `href="/blog/mon-article/"`,
 		},
 		{
+			name:     "internal link to the home page",
+			input:    "Retour à [l'accueil](@/).",
+			contains: `href="/"`,
+		},
+		{
 			name:     "external link unchanged",
 			input:    "Voir [Google](https://google.com).",
 			contains: `href="https://google.com"`,
