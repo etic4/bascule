@@ -107,20 +107,20 @@ func (r *imageAttrsRenderer) renderImage(w util.BufWriter, source []byte, node a
 	}
 
 	_, _ = w.WriteString(`<img src="`)
-	_, _ = w.Write(util.EscapeHTML(img.Destination))
+	writeAddress(w, ResolveAddress(img.Destination))
 	_, _ = w.WriteString(`"`)
 
 	_, _ = w.WriteString(` alt="`)
 	for c := img.FirstChild(); c != nil; c = c.NextSibling() {
 		if t, ok := c.(*ast.Text); ok {
-			_, _ = w.Write(util.EscapeHTML(t.Value(source)))
+			writeText(w, t.Value(source))
 		}
 	}
 	_, _ = w.WriteString(`"`)
 
 	if img.Title != nil {
 		_, _ = w.WriteString(` title="`)
-		_, _ = w.Write(util.EscapeHTML(img.Title))
+		writeText(w, img.Title)
 		_, _ = w.WriteString(`"`)
 	}
 

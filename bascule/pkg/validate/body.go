@@ -31,12 +31,18 @@ func (c *checker) checkBody(f *contentFile) {
 		}
 		switch n := n.(type) {
 		case *ast.Link:
-			if message, fix := c.checkLink(f, string(n.Destination), false); message != "" {
+			if message, fix := c.checkLink(f, string(extensions.ResolveAddress(n.Destination)), false); message != "" {
 				add(find(source, n, n.Destination), message, fix)
+			}
+		case *ast.AutoLink:
+			address := n.URL(source)
+			if extensions.IsDangerousAddress(address) {
+				message, fix := c.checkLink(f, string(address), false)
+				add(find(source, n, address), message, fix)
 			}
 		case *ast.Image:
 			offset := find(source, n, n.Destination)
-			if message, fix := c.checkLink(f, string(n.Destination), true); message != "" {
+			if message, fix := c.checkLink(f, string(extensions.ResolveAddress(n.Destination)), true); message != "" {
 				add(offset, message, fix)
 			}
 			checkImageAttrs(n, func(message, fix string) { add(offset, message, fix) })
@@ -217,6 +223,9 @@ func checkImageAttrs(n *ast.Image, add func(message, fix string)) {
 func (c *checker) checkLink(f *contentFile, address string, isImage bool) (message, fix string) {
 	if address == "" {
 		return "lien sans adresse", "ajouter l'adresse entre les parenthèses"
+	}
+	if extensions.IsDangerousAddress([]byte(address)) {
+		return "adresse retirée du site, par sécurité : " + address, "écrire une adresse en https://, ou un chemin du site"
 	}
 	if internal, ok := strings.CutPrefix(address, "@/"); ok {
 		target, anchor, hasAnchor := strings.Cut(internal, "#")

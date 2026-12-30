@@ -286,6 +286,26 @@ Un [lien](@/blog/une),
 	)
 }
 
+func TestAddresses(t *testing.T) {
+	expect(t, newSite(t, map[string]string{
+		"medias/a_b&c.png": "",
+		"content/blog/un.md": `+++
+title = "Un"
++++
+
+[a](javascript:x) [b](javascript&colon;x)
+
+<javascript:y> ![c](data:text/html,x) ![d](data:image/png;base64,AA==)
+
+![e](/medias/a\_b&amp;c.png) [f](https://example.org?a=1&amp;b=2)
+`}),
+		"! content/blog/un.md:5 adresse retirée du site, par sécurité : javascript:x…https://",
+		"! content/blog/un.md:5 adresse retirée du site, par sécurité : javascript:x…https://",
+		"! content/blog/un.md:7 adresse retirée du site, par sécurité : javascript:y",
+		"! content/blog/un.md:7 adresse retirée du site, par sécurité : data:text/html,x",
+	)
+}
+
 func TestListPages(t *testing.T) {
 	expect(t, newSite(t, map[string]string{
 		"content/blog/_index.md": "+++\ntitle = \"Blog\"\npaginate_by = 1\n+++\n\n[2](/blog/page/2/) [3](/blog/page/3/)\n",

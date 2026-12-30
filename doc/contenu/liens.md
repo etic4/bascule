@@ -35,6 +35,10 @@ Le préfixe `@/` est remplacé par l'URL réelle de la page :
 
 Le chemin correspond au chemin relatif dans `content/`, sans l'extension `.md` et sans `_index.md` pour les sections.
 
+## Adresses retirées
+
+Une adresse qui peut exécuter un script est remplacée par une adresse vide, pour les liens comme pour les images : `javascript:`, `vbscript:`, `file:` et `data:`. Seules les images `data:` en PNG, GIF, JPEG ou WebP sont gardées. `bascule validate` signale ces adresses.
+
 ## Liens externes
 
 Par défaut, tous les liens commençant par `http://` ou `https://` reçoivent automatiquement les attributs `target="_blank"` et `rel="noopener"` :

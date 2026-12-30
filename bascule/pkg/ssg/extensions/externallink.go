@@ -2,7 +2,6 @@ package extensions
 
 import (
 	"bytes"
-	"strings"
 
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/ast"
@@ -26,19 +25,17 @@ func (r *ExternalLinkRenderer) RegisterFuncs(reg renderer.NodeRendererFuncRegist
 
 func (r *ExternalLinkRenderer) renderLink(w util.BufWriter, source []byte, node ast.Node, entering bool) (ast.WalkStatus, error) {
 	link := node.(*ast.Link)
-	dest := string(link.Destination)
-	isExternal := strings.HasPrefix(dest, "http://") || strings.HasPrefix(dest, "https://")
-
 	if entering {
+		address := ResolveAddress(link.Destination)
 		_, _ = w.WriteString(`<a href="`)
-		_, _ = w.Write(util.EscapeHTML(link.Destination))
+		writeAddress(w, address)
 		_, _ = w.WriteString(`"`)
 		if link.Title != nil {
 			_, _ = w.WriteString(` title="`)
-			_, _ = w.Write(util.EscapeHTML(link.Title))
+			writeText(w, link.Title)
 			_, _ = w.WriteString(`"`)
 		}
-		if isExternal {
+		if bytes.HasPrefix(address, []byte("http://")) || bytes.HasPrefix(address, []byte("https://")) {
 			_, _ = w.WriteString(` target="_blank" rel="noopener"`)
 		}
 		_, _ = w.WriteString(">")
@@ -60,9 +57,9 @@ func (r *ExternalLinkRenderer) renderAutoLink(w util.BufWriter, source []byte, n
 	if n.AutoLinkType == ast.AutoLinkEmail && !bytes.HasPrefix(bytes.ToLower(url), []byte("mailto:")) {
 		_, _ = w.WriteString("mailto:")
 	}
-	_, _ = w.Write(util.EscapeHTML(util.URLEscape(url, false)))
+	writeAddress(w, url)
 	_, _ = w.WriteString(`"`)
-	if n.AutoLinkType == ast.AutoLinkURL {
+	if n.AutoLinkType == ast.AutoLinkURL && !IsDangerousAddress(url) {
 		_, _ = w.WriteString(` target="_blank" rel="noopener"`)
 	}
 	_, _ = w.WriteString(`>`)
