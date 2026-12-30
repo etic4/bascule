@@ -31,8 +31,8 @@ func allExtensions() goldmark.Markdown {
 			NewTextAlignExtension(),
 			internalLinkExt,
 			NewExternalLinkExtension(),
+			NewHeadingIDsExtension(),
 		),
-		goldmark.WithParserOptions(parser.WithAutoHeadingID()),
 	)
 }
 

@@ -7,8 +7,11 @@ import (
 
 // ResolveAddress returns the address of a link or an image without the escapes
 // and the entities of Markdown: `a\_b&amp;c` is `a_b&c`.
-func ResolveAddress(destination []byte) []byte {
-	return util.ResolveEntityNames(util.ResolveNumericReferences(util.UnescapePunctuations(destination)))
+func ResolveAddress(destination []byte) []byte { return resolve(destination) }
+
+// resolve returns a text of the source without its escapes and entities.
+func resolve(source []byte) []byte {
+	return util.ResolveEntityNames(util.ResolveNumericReferences(util.UnescapePunctuations(source)))
 }
 
 // IsDangerousAddress tells if a resolved address is left out of the site, as it

@@ -44,14 +44,11 @@ func ParseMarkdown(source []byte, config *SiteConfig) ast.Node {
 
 // newMarkdown creates a goldmark instance with the site's extensions configured.
 func newMarkdown(config *SiteConfig) goldmark.Markdown {
-	mdExtensions := append(newMarkdownExtensions(config), extensions.NewInternalLinkExtension())
+	mdExtensions := append(newMarkdownExtensions(config), extensions.NewInternalLinkExtension(), extensions.NewHeadingIDsExtension())
 	if config.Build.ExternalLinksTargetBlank == nil || *config.Build.ExternalLinksTargetBlank {
 		mdExtensions = append(mdExtensions, extensions.NewExternalLinkExtension())
 	}
-	return goldmark.New(
-		goldmark.WithExtensions(mdExtensions...),
-		goldmark.WithParserOptions(parser.WithAutoHeadingID()),
-	)
+	return goldmark.New(goldmark.WithExtensions(mdExtensions...))
 }
 
 // LoadContent reads the content/ directory and returns sections with their pages.

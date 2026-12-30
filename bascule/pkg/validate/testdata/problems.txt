@@ -74,6 +74,10 @@
 ! ligne 1 HTML retiré du site : <br> → terminer la ligne par \
 @@@ commonmark : script
 ! ligne 1 HTML retiré du site : <script> → l'écrire en Markdown, ou le mettre dans un template ; pour afficher un <, écrire \<
+@@@ commonmark : titres mis en forme
+! ligne 1 image introuvable : /a.png → ajouter le fichier dans medias/, et écrire /medias/a.png
+! ligne 1 lien cassé : /e → indiquer un contenu qui existe, ou retirer le lien
+! ligne 1 HTML retiré du site : <i> → écrire *texte*
 @@@ images : simple
 ! ligne 1 image introuvable : /b.png → ajouter le fichier dans medias/, et écrire /medias/b.png
 ! ligne 1 image introuvable : /c.png → ajouter le fichier dans medias/, et écrire /medias/c.png

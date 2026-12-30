@@ -35,6 +35,16 @@ Le préfixe `@/` est remplacé par l'URL réelle de la page :
 
 Le chemin correspond au chemin relatif dans `content/`, sans l'extension `.md` et sans `_index.md` pour les sections.
 
+## Liens vers un titre
+
+Chaque titre reçoit un identifiant tiré de son texte visible, sans accents ni ponctuation : `## Été ==chaud=={#ff0000}` donne `ete-chaud`. Un texte déjà pris reçoit un numéro : `ete-chaud-1`. Un titre aligné (`<h2 style="text-align: center">`) a aussi son identifiant.
+
+```markdown
+Voir [plus bas](#ete-chaud), ou [dans une autre page](/blog/un/#ete-chaud).
+```
+
+L'éditeur propose les titres de la page dans la fenêtre des liens, et corrige ces liens quand un titre change.
+
 ## Adresses retirées
 
 Une adresse qui peut exécuter un script est remplacée par une adresse vide, pour les liens comme pour les images : `javascript:`, `vbscript:`, `file:` et `data:`. Seules les images `data:` en PNG, GIF, JPEG ou WebP sont gardées. `bascule validate` signale ces adresses.

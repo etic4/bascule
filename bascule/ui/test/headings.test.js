@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { readdirSync, readFileSync } from 'node:fs';
+import { describe, it, test } from 'node:test';
 import { extractHeadings } from '../static/editor/headings.js';
+import { parseMarkdown } from '../static/editor/markdown.js';
 
 // Minimal mock of a ProseMirror doc with descendants()
 function mockDoc(headings) {
@@ -78,4 +80,30 @@ describe('extractHeadings', () => {
 
     assert.deepEqual(extractHeadings(doc), []);
   });
+});
+
+// Titres écrits à la main sur plusieurs lignes, que l'éditeur montre comme du texte.
+const AUTRE_LECTURE = new Set(['fermeture en fin de texte', 'titre sur plusieurs paragraphes']);
+
+// Un lien vers un titre doit mener au titre du site. Un titre sans texte n'est
+// pas proposé ; sur le site, il s'appelle « heading ».
+test('les ancres sont les identifiants du site', () => {
+  const directory = new URL('../../pkg/ssg/testdata/render/', import.meta.url);
+  let count = 0;
+  for (const file of readdirSync(directory)) {
+    let name, source;
+    for (const part of `\n${readFileSync(new URL(file, directory), 'utf8')}`.split('\n@@@ ').slice(1)) {
+      const [title, ...lines] = part.split('\n');
+      if (title.startsWith('html, ')) continue;
+      if (title !== 'html') {
+        [name, source] = [title, lines.join('\n')];
+        continue;
+      }
+      const ids = [...lines.join('\n').matchAll(/<h[1-6]( id="([^"]*)")?/g)].map((m) => m[2]).filter((id) => !/^heading(-\d+)?$/.test(id));
+      if (AUTRE_LECTURE.has(name)) continue;
+      assert.deepEqual(extractHeadings(parseMarkdown(source)).map(({ slug }) => slug), ids, `${file} : ${name}`);
+      count += ids.length;
+    }
+  }
+  assert.ok(count > 20);
 });

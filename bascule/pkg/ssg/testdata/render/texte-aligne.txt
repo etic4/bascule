@@ -6,7 +6,7 @@
 <p style="text-align: left">c</p>
 @@@ html
 <p style="text-align: center">a</p>
-<h2 style="text-align: right">b</h2>
+<h2 id="b" style="text-align: right">b</h2>
 <p style="text-align: left">c</p>
 @@@ mise en forme
 <p style="text-align: center">**a** ==b=={#ff0000} ++c++ [d](@/e) `f`</p>
@@ -59,7 +59,7 @@ a
 b</h3>
 c
 @@@ html
-<h3 style="text-align: right">a
+<h3 id="a-b" style="text-align: right">a
 b</h3>
 <p>c</p>
 @@@ non fermé
@@ -211,8 +211,8 @@ a
 # a
 @@@ html
 <h1 id="a">a</h1>
-<h1 style="text-align: center">a</h1>
-<h1 id="a-1">a</h1>
+<h1 id="a-1" style="text-align: center">a</h1>
+<h1 id="a-2">a</h1>
 @@@ paragraphes, texte collé aux balises
 <p style="text-align: center">
 a
@@ -261,7 +261,7 @@ a
 b
 </h2>
 @@@ html
-<h2 style="text-align: center">a<br>
+<h2 id="a-b" style="text-align: center">a<br>
 b</h2>
 @@@ texte après la fermeture, dans une liste
 - <p style="text-align: center">a</p> b

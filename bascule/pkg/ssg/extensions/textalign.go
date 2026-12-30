@@ -254,6 +254,11 @@ func (r *textAlignRenderer) render(w util.BufWriter, source []byte, node ast.Nod
 	if entering {
 		_, _ = w.WriteString("<")
 		_, _ = w.WriteString(ta.Tag)
+		if id, ok := ta.AttributeString("id"); ok {
+			_, _ = w.WriteString(` id="`)
+			_, _ = w.Write(util.EscapeHTML(id.([]byte)))
+			_, _ = w.WriteString(`"`)
+		}
 		_, _ = w.WriteString(` style="text-align: `)
 		_, _ = w.WriteString(ta.Align)
 		_, _ = w.WriteString(`">`)

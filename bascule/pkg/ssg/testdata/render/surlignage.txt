@@ -48,7 +48,7 @@ d</u></p>
 @@@ dans un titre
 # ==a=={#ff0000} et ++b++
 @@@ html
-<h1 id="aff0000-et-b"><mark style="background-color: #ff0000">a</mark> et <u>b</u></h1>
+<h1 id="a-et-b"><mark style="background-color: #ff0000">a</mark> et <u>b</u></h1>
 @@@ ligne de signes
 a
 ==

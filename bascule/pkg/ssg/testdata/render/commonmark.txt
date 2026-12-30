@@ -35,8 +35,8 @@ Trois
 <h2 id="un-2">Un</h2>
 <h2 id="heading">!!!</h2>
 <h2 id="heading-1">???</h2>
-<h2 id="code-et-liena"><code>code</code> et <a href="/a">lien</a></h2>
-<h2 id="a-amp-b">A &amp; B</h2>
+<h2 id="code-et-lien"><code>code</code> et <a href="/a">lien</a></h2>
+<h2 id="a-b">A &amp; B</h2>
 @@@ emphases
 *a* _b_ **c** __d__ ***e*** *f **g** h* a*b*c 2 * 3 * 4
 @@@ html
@@ -208,3 +208,21 @@ c
 @@@ html
 <p>a b<br>
 c</p>
+@@@ titres mis en forme
+# ![a](/a.png) **b** `c d` [e](/e "f") <https://e.fr> <i>g</i> &eacute;
+
+h
+*i*
+===
+
+#
+@@@ html
+<h1 id="b-c-d-e-httpsefr-igi-e"><img src="/a.png" alt="a" /> <strong>b</strong> <code>c d</code> <a href="/e" title="f">e</a> <a href="https://e.fr" target="_blank" rel="noopener">https://e.fr</a> <!-- raw HTML omitted -->g<!-- raw HTML omitted --> é</h1>
+<h1 id="h-i">h
+<em>i</em></h1>
+<h1 id="heading"></h1>
+@@@ html, external_links_target_blank = false
+<h1 id="b-c-d-e-httpsefr-igi-e"><img src="/a.png" alt="a" /> <strong>b</strong> <code>c d</code> <a href="/e" title="f">e</a> <a href="https://e.fr">https://e.fr</a> <!-- raw HTML omitted -->g<!-- raw HTML omitted --> é</h1>
+<h1 id="h-i">h
+<em>i</em></h1>
+<h1 id="heading"></h1>

@@ -5,7 +5,7 @@
 @@@ titre : surligné
 ## ==a=={rgb(1, 2, 3)}
 @@@ html
-<h2 id="argb1-2-3"><mark style="background-color: #010203">a</mark></h2>
+<h2 id="a"><mark style="background-color: #010203">a</mark></h2>
 @@@ titre : souligné
 ## ++a ==b==++
 @@@ html
@@ -13,13 +13,13 @@
 @@@ titre : lien
 ## [a](https://e.fr?b&amp;c)
 @@@ html
-<h2 id="ahttpsefrbampc"><a href="https://e.fr?b&amp;c" target="_blank" rel="noopener">a</a></h2>
+<h2 id="a"><a href="https://e.fr?b&amp;c" target="_blank" rel="noopener">a</a></h2>
 @@@ html, external_links_target_blank = false
-<h2 id="ahttpsefrbampc"><a href="https://e.fr?b&amp;c">a</a></h2>
+<h2 id="a"><a href="https://e.fr?b&amp;c">a</a></h2>
 @@@ titre : image
 ## ![a](/b.png){width="10px" align="center"}
 @@@ html
-<h2 id="abpngwidth10px-aligncenter"><p style="text-align: center"><img src="/b.png" alt="a" style="width: 10px" /></p></h2>
+<h2 id="heading"><p style="text-align: center"><img src="/b.png" alt="a" style="width: 10px" /></p></h2>
 @@@ titre : code
 ## `==a== <b>`
 @@@ html
@@ -31,7 +31,7 @@
 @@@ titre : échappement
 ## \*a\* &amp; b
 @@@ html
-<h2 id="a-amp-b">*a* &amp; b</h2>
+<h2 id="a-b">*a* &amp; b</h2>
 @@@ liste : texte simple
 - a *b* **c**
 - fin
@@ -702,7 +702,7 @@ a <em>b</em> <strong>c</strong></p>
 :::
 @@@ html
 <div class="bloc-note">
-<h2 style="text-align: right">a <em>b</em> <strong>c</strong></h2>
+<h2 id="a-b-c" style="text-align: right">a <em>b</em> <strong>c</strong></h2>
 </div>
 @@@ texte aligné dans un bloc : surligné
 ::: note
@@ -710,7 +710,7 @@ a <em>b</em> <strong>c</strong></p>
 :::
 @@@ html
 <div class="bloc-note">
-<h2 style="text-align: right"><mark style="background-color: #010203">a</mark></h2>
+<h2 id="a" style="text-align: right"><mark style="background-color: #010203">a</mark></h2>
 </div>
 @@@ texte aligné dans un bloc : souligné
 ::: note
@@ -718,7 +718,7 @@ a <em>b</em> <strong>c</strong></p>
 :::
 @@@ html
 <div class="bloc-note">
-<h2 style="text-align: right"><u>a <mark style="background-color: #fef08a">b</mark></u></h2>
+<h2 id="a-b" style="text-align: right"><u>a <mark style="background-color: #fef08a">b</mark></u></h2>
 </div>
 @@@ texte aligné dans un bloc : lien
 ::: note
@@ -726,11 +726,11 @@ a <em>b</em> <strong>c</strong></p>
 :::
 @@@ html
 <div class="bloc-note">
-<h2 style="text-align: right"><a href="https://e.fr?b&amp;c" target="_blank" rel="noopener">a</a></h2>
+<h2 id="a" style="text-align: right"><a href="https://e.fr?b&amp;c" target="_blank" rel="noopener">a</a></h2>
 </div>
 @@@ html, external_links_target_blank = false
 <div class="bloc-note">
-<h2 style="text-align: right"><a href="https://e.fr?b&amp;c">a</a></h2>
+<h2 id="a" style="text-align: right"><a href="https://e.fr?b&amp;c">a</a></h2>
 </div>
 @@@ texte aligné dans un bloc : image
 ::: note
@@ -738,7 +738,7 @@ a <em>b</em> <strong>c</strong></p>
 :::
 @@@ html
 <div class="bloc-note">
-<h2 style="text-align: right"><p style="text-align: center"><img src="/b.png" alt="a" style="width: 10px" /></p></h2>
+<h2 id="heading" style="text-align: right"><p style="text-align: center"><img src="/b.png" alt="a" style="width: 10px" /></p></h2>
 </div>
 @@@ texte aligné dans un bloc : code
 ::: note
@@ -746,7 +746,7 @@ a <em>b</em> <strong>c</strong></p>
 :::
 @@@ html
 <div class="bloc-note">
-<h2 style="text-align: right"><code>==a== &lt;b&gt;</code></h2>
+<h2 id="a-b" style="text-align: right"><code>==a== &lt;b&gt;</code></h2>
 </div>
 @@@ texte aligné dans un bloc : html
 ::: note
@@ -754,7 +754,7 @@ a <em>b</em> <strong>c</strong></p>
 :::
 @@@ html
 <div class="bloc-note">
-<h2 style="text-align: right"><!-- raw HTML omitted -->a<!-- raw HTML omitted --></h2>
+<h2 id="bab" style="text-align: right"><!-- raw HTML omitted -->a<!-- raw HTML omitted --></h2>
 </div>
 @@@ texte aligné dans un bloc : échappement
 ::: note
@@ -762,5 +762,5 @@ a <em>b</em> <strong>c</strong></p>
 :::
 @@@ html
 <div class="bloc-note">
-<h2 style="text-align: right">*a* &amp; b</h2>
+<h2 id="a-b" style="text-align: right">*a* &amp; b</h2>
 </div>
