@@ -1,9 +1,11 @@
 # Build output
-/bascule
 testsite/public/
 testsite/bascule.defaults.toml
 testsite/.bascule
 
 public/
 .bascule/
+bascule/bascule
 bascule.defaults.toml
+
+.codegraph/
