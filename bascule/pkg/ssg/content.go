@@ -9,24 +9,20 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/ast"
-	"github.com/yuin/goldmark/extension"
-	"github.com/yuin/goldmark/parser"
-	"github.com/yuin/goldmark/text"
 
 	"bascule/pkg/ssg/extensions"
 )
 
 // newMarkdownExtensions returns the extensions that define the syntax of the
 // pages. Those that only change the links are added by newMarkdown.
-func newMarkdownExtensions(config *SiteConfig) []goldmark.Extender {
+func newMarkdownExtensions(config *SiteConfig) []extensions.Extension {
 	styleMap := make(map[string]string)
 	for _, bs := range config.BlockStyles {
 		styleMap[bs.Name] = bs.Class
 	}
-	return []goldmark.Extender{
-		extension.NewTable(),
+	return []extensions.Extension{
+		extensions.NewTableExtension(),
 		extensions.NewImageAttrsExtension(),
 		extensions.NewFencedDivExtension(styleMap),
 		extensions.NewHighlightExtension(),
@@ -38,17 +34,16 @@ func newMarkdownExtensions(config *SiteConfig) []goldmark.Extender {
 // ParseMarkdown returns the tree of a text, as a build reads it, but with its
 // links as they are written.
 func ParseMarkdown(source []byte, config *SiteConfig) ast.Node {
-	md := goldmark.New(goldmark.WithExtensions(newMarkdownExtensions(config)...))
-	return md.Parser().Parse(text.NewReader(source))
+	return extensions.New(newMarkdownExtensions(config)...).Parse(source)
 }
 
-// newMarkdown creates a goldmark instance with the site's extensions configured.
-func newMarkdown(config *SiteConfig) goldmark.Markdown {
+// newMarkdown returns the Markdown of the site.
+func newMarkdown(config *SiteConfig) *extensions.Markdown {
 	mdExtensions := append(newMarkdownExtensions(config), extensions.NewInternalLinkExtension(), extensions.NewHeadingIDsExtension())
 	if config.Build.ExternalLinksTargetBlank == nil || *config.Build.ExternalLinksTargetBlank {
 		mdExtensions = append(mdExtensions, extensions.NewExternalLinkExtension())
 	}
-	return goldmark.New(goldmark.WithExtensions(mdExtensions...))
+	return extensions.New(mdExtensions...)
 }
 
 // LoadContent reads the content/ directory and returns sections with their pages.
@@ -66,7 +61,7 @@ func LoadContent(root string, config *SiteConfig, overrides map[string]string) (
 
 // loadSections reads sections from a directory, recursively loading subsections.
 // urlPrefix is the URL path prefix (e.g. "" for top-level, "/parent/" for nested).
-func loadSections(dir string, urlPrefix string, md goldmark.Markdown, contentDir string, overrides map[string]string) ([]Section, error) {
+func loadSections(dir string, urlPrefix string, md *extensions.Markdown, contentDir string, overrides map[string]string) ([]Section, error) {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return nil, fmt.Errorf("erreur lecture %s : %w", dir, err)
@@ -345,12 +340,10 @@ func resolveInSections(sections []Section, prefix string, index map[string]conte
 	}
 }
 
-// renderMarkdown converts markdown text to HTML using the configured goldmark instance.
-// A fresh FrenchIDs context is created per call so duplicate counters reset per page.
-func renderMarkdown(md goldmark.Markdown, source string) string {
-	ctx := parser.NewContext(parser.WithIDs(extensions.NewFrenchIDs()))
+// renderMarkdown converts a text to HTML.
+func renderMarkdown(md *extensions.Markdown, source string) string {
 	var buf bytes.Buffer
-	if err := md.Convert([]byte(source), &buf, parser.WithContext(ctx)); err != nil {
+	if err := md.Convert([]byte(source), &buf); err != nil {
 		return source // fallback to raw text
 	}
 	return buf.String()
@@ -358,12 +351,5 @@ func renderMarkdown(md goldmark.Markdown, source string) string {
 
 // RenderMarkdownString converts markdown to HTML with the site's extensions configured.
 func RenderMarkdownString(source string, config *SiteConfig) string {
-	md := newMarkdown(config)
-
-	ctx := parser.NewContext(parser.WithIDs(extensions.NewFrenchIDs()))
-	var buf bytes.Buffer
-	if err := md.Convert([]byte(source), &buf, parser.WithContext(ctx)); err != nil {
-		return source
-	}
-	return buf.String()
+	return renderMarkdown(newMarkdown(config), source)
 }

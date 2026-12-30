@@ -4,8 +4,6 @@ import (
 	"bytes"
 	"strings"
 	"testing"
-
-	"github.com/yuin/goldmark"
 )
 
 func TestFencedDiv(t *testing.T) {
@@ -13,7 +11,7 @@ func TestFencedDiv(t *testing.T) {
 		"highlight": "bloc-highlight",
 		"alerte":    "bloc-alerte",
 	}
-	md := goldmark.New(goldmark.WithExtensions(NewFencedDivExtension(styleMap)))
+	md := New(NewFencedDivExtension(styleMap))
 
 	tests := []struct {
 		name     string
@@ -55,7 +53,7 @@ func TestFencedDiv(t *testing.T) {
 }
 
 func TestFencedDivCallout(t *testing.T) {
-	md := goldmark.New(goldmark.WithExtensions(NewFencedDivExtension(nil)))
+	md := New(NewFencedDivExtension(nil))
 
 	tests := []struct {
 		name     string
@@ -118,7 +116,7 @@ func TestFencedDivCallout(t *testing.T) {
 }
 
 func TestFencedDivCalloutBgImageAndGradient(t *testing.T) {
-	md := goldmark.New(goldmark.WithExtensions(NewFencedDivExtension(nil)))
+	md := New(NewFencedDivExtension(nil))
 
 	tests := []struct {
 		name     string
@@ -200,7 +198,7 @@ func TestFencedDivCalloutBgImageAndGradient(t *testing.T) {
 }
 
 func TestFencedDivCalloutXSS(t *testing.T) {
-	md := goldmark.New(goldmark.WithExtensions(NewFencedDivExtension(nil)))
+	md := New(NewFencedDivExtension(nil))
 
 	tests := []struct {
 		name       string
@@ -242,7 +240,7 @@ func TestFencedDivCalloutXSS(t *testing.T) {
 
 func TestFencedDivExistingStylesUnchanged(t *testing.T) {
 	styleMap := map[string]string{"highlight": "bloc-highlight"}
-	md := goldmark.New(goldmark.WithExtensions(NewFencedDivExtension(styleMap)))
+	md := New(NewFencedDivExtension(styleMap))
 	var buf bytes.Buffer
 	if err := md.Convert([]byte("::: highlight\nContent.\n:::\n"), &buf); err != nil {
 		t.Fatalf("error: %v", err)
@@ -253,7 +251,7 @@ func TestFencedDivExistingStylesUnchanged(t *testing.T) {
 }
 
 func TestFencedDivNilStyleMap(t *testing.T) {
-	md := goldmark.New(goldmark.WithExtensions(NewFencedDivExtension(nil)))
+	md := New(NewFencedDivExtension(nil))
 	var buf bytes.Buffer
 	err := md.Convert([]byte("::: test\nContent.\n:::\n"), &buf)
 	if err != nil {
@@ -265,7 +263,7 @@ func TestFencedDivNilStyleMap(t *testing.T) {
 }
 
 func TestFencedDivWithoutBlankLines(t *testing.T) {
-	md := goldmark.New(goldmark.WithExtensions(NewFencedDivExtension(nil), NewTextAlignExtension()))
+	md := New(NewFencedDivExtension(nil), NewTextAlignExtension())
 	for input, want := range map[string]string{
 		":::note\na\n:::\nsuite\n\nfin\n":                              "<div class=\"note\">\n<p>a</p>\n</div>\n<p>suite</p>\n<p>fin</p>\n",
 		":::note\n:::\nsuite\n":                                        "<div class=\"note\">\n</div>\n<p>suite</p>\n",

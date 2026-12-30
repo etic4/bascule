@@ -4,8 +4,6 @@ import (
 	"bytes"
 	"strings"
 	"testing"
-
-	"github.com/yuin/goldmark"
 )
 
 // Suite de régression côté bascule (fix niveau 2).
@@ -27,7 +25,7 @@ import (
 // --- Highlight : {rgb(...)} / {rgba(...)} / {#hex} convergent vers #hex ---
 
 func TestHighlight_rgbAttr_normalizedToHex(t *testing.T) {
-	md := goldmark.New(goldmark.WithExtensions(NewHighlightExtension()))
+	md := New(NewHighlightExtension())
 
 	tests := []struct {
 		name    string
@@ -62,7 +60,7 @@ func TestHighlight_rgbAttr_normalizedToHex(t *testing.T) {
 }
 
 func TestHighlight_invalidAttr_leavesDefault(t *testing.T) {
-	md := goldmark.New(goldmark.WithExtensions(NewHighlightExtension()))
+	md := New(NewHighlightExtension())
 
 	// `{invalid}` ne matche pas le regex élargi → reste en texte.
 	input := "==x=={invalid}\n"
@@ -82,9 +80,9 @@ func TestHighlight_invalidAttr_leavesDefault(t *testing.T) {
 // --- Callout : bg=rgb(...) et dérivés normalisent en #hex ---
 
 func TestCallout_rgbAttrs_normalizedToHex(t *testing.T) {
-	md := goldmark.New(goldmark.WithExtensions(
+	md := New(
 		NewFencedDivExtension(map[string]string{}),
-	))
+	)
 
 	tests := []struct {
 		name     string
@@ -149,9 +147,9 @@ func TestCallout_rgbAttrs_normalizedToHex(t *testing.T) {
 // --- Callout gradient : rgb() interne préservé et normalisé ---
 
 func TestCallout_gradientRGB_preservedAndNormalized(t *testing.T) {
-	md := goldmark.New(goldmark.WithExtensions(
+	md := New(
 		NewFencedDivExtension(map[string]string{}),
-	))
+	)
 
 	tests := []struct {
 		name     string
@@ -197,9 +195,9 @@ func TestCallout_gradientRGB_preservedAndNormalized(t *testing.T) {
 }
 
 func TestCallout_gradientInvalid_dropped(t *testing.T) {
-	md := goldmark.New(goldmark.WithExtensions(
+	md := New(
 		NewFencedDivExtension(map[string]string{}),
-	))
+	)
 
 	// Une seule couleur invalide → gradient entièrement jeté.
 	input := ":::callout gradient=to-right,notacolor,#0000ff\n\nx\n\n:::\n"

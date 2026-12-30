@@ -4,35 +4,20 @@ import (
 	"bytes"
 	"strings"
 	"testing"
-
-	"github.com/yuin/goldmark"
-	"github.com/yuin/goldmark/parser"
 )
 
-// allExtensions creates a goldmark instance with all Bascule extensions active,
+// allExtensions returns a Markdown with all Bascule extensions active,
 // reproducing the real pipeline from content.go (newMarkdown).
-func renderWithFrenchIDs(md goldmark.Markdown, source string) string {
-	ctx := parser.NewContext(parser.WithIDs(NewFrenchIDs()))
-	var buf bytes.Buffer
-	if err := md.Convert([]byte(source), &buf, parser.WithContext(ctx)); err != nil {
-		return source
-	}
-	return buf.String()
-}
-
-func allExtensions() goldmark.Markdown {
-	internalLinkExt := NewInternalLinkExtension()
-	return goldmark.New(
-		goldmark.WithExtensions(
-			NewImageAttrsExtension(),
-			NewFencedDivExtension(map[string]string{"highlight": "bloc-highlight"}),
-			NewHighlightExtension(),
-			NewUnderlineExtension(),
-			NewTextAlignExtension(),
-			internalLinkExt,
-			NewExternalLinkExtension(),
-			NewHeadingIDsExtension(),
-		),
+func allExtensions() *Markdown {
+	return New(
+		NewImageAttrsExtension(),
+		NewFencedDivExtension(map[string]string{"highlight": "bloc-highlight"}),
+		NewHighlightExtension(),
+		NewUnderlineExtension(),
+		NewTextAlignExtension(),
+		NewInternalLinkExtension(),
+		NewExternalLinkExtension(),
+		NewHeadingIDsExtension(),
 	)
 }
 
@@ -276,7 +261,11 @@ func TestIntegrationHeadingIDs(t *testing.T) {
 	md := allExtensions()
 
 	source := "## Déploiement\n\n## À propos\n\n## Déploiement\n"
-	output := renderWithFrenchIDs(md, source)
+	var buf bytes.Buffer
+	if err := md.Convert([]byte(source), &buf); err != nil {
+		t.Fatal(err)
+	}
+	output := buf.String()
 
 	wants := []string{
 		`<h2 id="deploiement">Déploiement</h2>`,
@@ -294,7 +283,11 @@ func TestIntegrationHeadingIDsWithAnchorLink(t *testing.T) {
 	md := allExtensions()
 
 	source := "## Introduction\n\nVoir la [section](#introduction).\n"
-	output := renderWithFrenchIDs(md, source)
+	var buf bytes.Buffer
+	if err := md.Convert([]byte(source), &buf); err != nil {
+		t.Fatal(err)
+	}
+	output := buf.String()
 
 	if !strings.Contains(output, `id="introduction"`) {
 		t.Errorf("heading missing id attribute\ngot: %s", output)

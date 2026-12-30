@@ -3,12 +3,10 @@ package extensions
 import (
 	"bytes"
 	"testing"
-
-	"github.com/yuin/goldmark"
 )
 
 func TestAddresses(t *testing.T) {
-	md := goldmark.New(goldmark.WithExtensions(NewImageAttrsExtension(), NewExternalLinkExtension()))
+	md := New(NewImageAttrsExtension(), NewExternalLinkExtension())
 	const blank = ` target="_blank" rel="noopener"`
 
 	for _, tt := range []struct{ name, input, want string }{

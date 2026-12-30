@@ -4,12 +4,10 @@ import (
 	"bytes"
 	"strings"
 	"testing"
-
-	"github.com/yuin/goldmark"
 )
 
 func TestUnderline(t *testing.T) {
-	md := goldmark.New(goldmark.WithExtensions(NewUnderlineExtension()))
+	md := New(NewUnderlineExtension())
 
 	tests := []struct {
 		name     string

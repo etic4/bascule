@@ -4,12 +4,10 @@ import (
 	"bytes"
 	"strings"
 	"testing"
-
-	"github.com/yuin/goldmark"
 )
 
 func TestTextAlign(t *testing.T) {
-	md := goldmark.New(goldmark.WithExtensions(NewTextAlignExtension()))
+	md := New(NewTextAlignExtension())
 
 	tests := []struct {
 		name     string
@@ -152,7 +150,7 @@ func TestTextAlign(t *testing.T) {
 }
 
 func TestTextAlignRejectsArbitraryHTML(t *testing.T) {
-	md := goldmark.New(goldmark.WithExtensions(NewTextAlignExtension()))
+	md := New(NewTextAlignExtension())
 	var buf bytes.Buffer
 	input := "<script>alert('xss')</script>\n"
 	if err := md.Convert([]byte(input), &buf); err != nil {
@@ -164,7 +162,7 @@ func TestTextAlignRejectsArbitraryHTML(t *testing.T) {
 }
 
 func TestTextAlignDistantClosingTag(t *testing.T) {
-	md := goldmark.New(goldmark.WithExtensions(NewTextAlignExtension()))
+	md := New(NewTextAlignExtension())
 
 	// A </p> far away (60 lines later) should NOT be captured as the closing tag.
 	var input strings.Builder
@@ -185,7 +183,7 @@ func TestTextAlignDistantClosingTag(t *testing.T) {
 }
 
 func TestTextAlignNearbyClosingTag(t *testing.T) {
-	md := goldmark.New(goldmark.WithExtensions(NewTextAlignExtension()))
+	md := New(NewTextAlignExtension())
 
 	var input strings.Builder
 	input.WriteString("<p style=\"text-align: center\">\n")

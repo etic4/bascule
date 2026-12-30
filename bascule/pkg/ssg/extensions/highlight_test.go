@@ -4,12 +4,10 @@ import (
 	"bytes"
 	"strings"
 	"testing"
-
-	"github.com/yuin/goldmark"
 )
 
 func TestHighlight(t *testing.T) {
-	md := goldmark.New(goldmark.WithExtensions(NewHighlightExtension()))
+	md := New(NewHighlightExtension())
 
 	tests := []struct {
 		name     string

@@ -4,12 +4,10 @@ import (
 	"bytes"
 	"strings"
 	"testing"
-
-	"github.com/yuin/goldmark"
 )
 
 func TestInternalLink(t *testing.T) {
-	md := goldmark.New(goldmark.WithExtensions(NewInternalLinkExtension()))
+	md := New(NewInternalLinkExtension())
 
 	tests := []struct {
 		name     string

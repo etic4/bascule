@@ -4,12 +4,10 @@ import (
 	"bytes"
 	"strings"
 	"testing"
-
-	"github.com/yuin/goldmark"
 )
 
 func TestImageAttrs(t *testing.T) {
-	md := goldmark.New(goldmark.WithExtensions(NewImageAttrsExtension()))
+	md := New(NewImageAttrsExtension())
 
 	tests := []struct {
 		name     string
@@ -96,13 +94,13 @@ func TestImageAttrs(t *testing.T) {
 // TestImageAttrsWithAllExtensions tests image attrs when ALL extensions are
 // registered together (same combo as newMarkdown in content.go).
 func TestImageAttrsWithAllExtensions(t *testing.T) {
-	md := goldmark.New(goldmark.WithExtensions(
+	md := New(
 		NewImageAttrsExtension(),
 		NewFencedDivExtension(nil),
 		NewHighlightExtension(),
 		NewUnderlineExtension(),
 		NewTextAlignExtension(),
-	))
+	)
 
 	tests := []struct {
 		name     string
@@ -214,7 +212,7 @@ func TestImageAttrsWithAllExtensions(t *testing.T) {
 }
 
 func TestImageAttrsXSS(t *testing.T) {
-	md := goldmark.New(goldmark.WithExtensions(NewImageAttrsExtension()))
+	md := New(NewImageAttrsExtension())
 
 	tests := []struct {
 		name        string
