@@ -100,7 +100,15 @@ func ProcessImage(root string, filename string, config Config) (*MediaInfo, erro
 	return processImageTo(ProcessedDir(root), root, filename, config)
 }
 
-func processImageTo(outDir string, root string, filename string, config Config) (*MediaInfo, error) {
+func processImageTo(outDir, root, filename string, config Config) (info *MediaInfo, err error) {
+	err = inTurn(func() error {
+		info, err = writeVariants(outDir, root, filename, config)
+		return err
+	})
+	return info, err
+}
+
+func writeVariants(outDir, root, filename string, config Config) (*MediaInfo, error) {
 	srcPath := filepath.Join(MediaDir(root), filename)
 	if err := os.MkdirAll(outDir, 0755); err != nil {
 		return nil, fmt.Errorf("création medias output : %w", err)
@@ -255,10 +263,26 @@ type ResizeDims struct {
 // EditImage applies editing operations to an image and saves the result: in place
 // of the image, or in another file whose name is still free.
 func EditImage(root, filename string, req EditRequest, config Config) (*MediaInfo, error) {
-	srcPath := filepath.Join(MediaDir(root), filename)
-	img, err := imaging.Open(srcPath)
+	outFilename := filename
+	if req.SaveAs != "" {
+		outFilename = freeName(MediaDir(root), SanitizeFilename(req.SaveAs))
+	}
+	if err := inTurn(func() error { return writeEdited(root, filename, outFilename, req, config) }); err != nil {
+		return nil, err
+	}
+
+	// Regenerate variants + thumbnail
+	info, err := ProcessImage(root, outFilename, config)
 	if err != nil {
-		return nil, fmt.Errorf("ouverture image : %w", err)
+		return nil, fmt.Errorf("traitement image éditée : %w", err)
+	}
+	return info, nil
+}
+
+func writeEdited(root, filename, outFilename string, req EditRequest, config Config) error {
+	img, err := imaging.Open(filepath.Join(MediaDir(root), filename))
+	if err != nil {
+		return fmt.Errorf("ouverture image : %w", err)
 	}
 
 	// Apply operations in order: crop → resize → rotate → flip → adjustments
@@ -297,11 +321,6 @@ func EditImage(root, filename string, req EditRequest, config Config) (*MediaInf
 		img = imaging.AdjustSaturation(img, req.Saturation)
 	}
 
-	// Determine output filename
-	outFilename := filename
-	if req.SaveAs != "" {
-		outFilename = freeName(MediaDir(root), SanitizeFilename(req.SaveAs))
-	}
 	outPath := filepath.Join(MediaDir(root), outFilename)
 
 	ext := strings.ToLower(filepath.Ext(outFilename))
@@ -310,16 +329,9 @@ func EditImage(root, filename string, req EditRequest, config Config) (*MediaInf
 		quality = 85
 	}
 	if err := saveImage(img, outPath, ext, quality); err != nil {
-		return nil, fmt.Errorf("sauvegarde image éditée : %w", err)
+		return fmt.Errorf("sauvegarde image éditée : %w", err)
 	}
-
-	// Regenerate variants + thumbnail
-	info, err := ProcessImage(root, outFilename, config)
-	if err != nil {
-		return nil, fmt.Errorf("traitement image éditée : %w", err)
-	}
-
-	return info, nil
+	return nil
 }
 
 // --- Helpers ---
@@ -347,6 +359,10 @@ func freeName(dir, name string) string {
 }
 
 func reduceOriginal(path string, maxWidth int, quality int) error {
+	return inTurn(func() error { return shrink(path, maxWidth, quality) })
+}
+
+func shrink(path string, maxWidth int, quality int) error {
 	img, err := imaging.Open(path)
 	if err != nil {
 		return nil // Not an image, skip
