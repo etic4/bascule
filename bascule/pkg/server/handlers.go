@@ -115,8 +115,12 @@ func (s *Server) HandleDeleteContent(c echo.Context) error {
 	writeFn := func() error {
 		return editor.DeleteContent(s.ProjectRoot, path)
 	}
-	if err := s.mutate(username, writeFn, fmt.Sprintf("Suppression %s", path),
-		[]string{filepath.Join("content", path)}); err != nil {
+	err := s.mutate(username, writeFn, fmt.Sprintf("Suppression %s", path),
+		[]string{filepath.Join("content", path)})
+	if errors.Is(err, ssg.ErrLastSection) {
+		return c.JSON(http.StatusConflict, map[string]string{"error": err.Error()})
+	}
+	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
 

@@ -89,6 +89,8 @@
   "select_file": "Select a file from the sidebar",
 
   "new_page_title": "New page",
+  "new_section": "New section",
+  "menu_full": "The menu of the site is limited to {max} sections (max_sections in site.toml).",
   "new_subsection_title": "New subsection",
   "slug_label": "Slug",
   "title_label": "Title",
@@ -97,7 +99,7 @@
   "cancel": "Cancel",
   "create": "Create",
   "title_required": "Title is required.",
-  "slug_exists": "This slug already exists in this section.",
+  "slug_exists": "This slug already exists.",
   "slug_info": "The slug is the URL identifier for your content. It appears in the page's web address.",
 
   "new_page_ctx": "New page",
@@ -116,6 +118,7 @@
   "tooltip_add_content": "Add content",
   "tooltip_publish": "Publish the site",
   "tooltip_delete": "Delete the current page",
+  "tooltip_delete_last_section": "A site must keep at least one section",
   "tooltip_save": "Save (Ctrl+S)",
   "tooltip_toggle_sidebar": "Toggle sidebar",
 

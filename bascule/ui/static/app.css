@@ -460,6 +460,35 @@ body {
   background: var(--bg-hover);
 }
 
+/* New section, at the end of the tree */
+.sidebar-new-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: calc(100% - 16px);
+  margin: 4px 8px 0;
+  padding: 7px 12px 7px 32px;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--sidebar-text-tertiary);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  text-align: left;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.sidebar-new-section:hover:not(:disabled) {
+  background: var(--sidebar-hover);
+  color: var(--sidebar-text);
+}
+
+.sidebar-new-section:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* Subsection title */
 .sidebar-subsection-title {
   padding: 7px 12px 7px 40px;

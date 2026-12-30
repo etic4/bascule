@@ -26,6 +26,9 @@ name = "alerte"
 label = "Alerte"
 class = "bloc-alerte"
 
+[menu]
+max_sections = 6
+
 [medias]
 widths = [320, 640, 1024]
 max_original_width = 0
@@ -80,6 +83,14 @@ Ce qui produit :
 ```
 
 La classe CSS correspondante doit être définie dans `css/style.css`.
+
+## Section `[menu]`
+
+| Champ | Type | Défaut | Description |
+|-------|------|--------|-------------|
+| `max_sections` | int | `0` | Nombre de sections à la racine de `content/` que le menu du site peut afficher (`0` = pas de limite) |
+
+La limite dépend des templates et du CSS du site : c'est à leur auteur de la fixer. L'administration ne propose plus de nouvelle section quand elle est atteinte, et `bascule validate` signale son dépassement. Les sous-sections ne comptent pas.
 
 ## Section `[medias]`
 

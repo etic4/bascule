@@ -88,7 +88,7 @@
   <button type="button" class="btn-save" title="{{t "tooltip_save"}}" disabled>{{icon "save" 18}} {{t "save"}}</button>
   <form id="delete-page" data-target="{{or .Section .Path}}"
     data-confirm="{{if .Section}}{{t "confirm_delete_section" "path" .Section}}{{else}}{{t "confirm_delete" "path" .Path}}{{end}}" data-confirm-label="{{t "delete"}}">
-    <button class="btn-icon btn-icon-danger" title="{{t "tooltip_delete"}}">{{icon "delete-bin" 24}}</button>
+    <button class="btn-icon btn-icon-danger"{{if .IsLast}} disabled{{end}} title="{{if .IsLast}}{{t "tooltip_delete_last_section"}}{{else}}{{t "tooltip_delete"}}{{end}}">{{icon "delete-bin" 24}}</button>
   </form>
 </div>
 {{- end}}

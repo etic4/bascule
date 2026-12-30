@@ -8,8 +8,14 @@ type SiteConfig struct {
 	Language    string       `toml:"language"`
 	Build       BuildConfig  `toml:"build"`
 	BlockStyles []BlockStyle `toml:"block_styles"`
+	Menu        MenuConfig   `toml:"menu"`
 	Medias      MediasConfig `toml:"medias"`
 	Snapshots   SnapshotsConfig `toml:"snapshots"`
+}
+
+// MenuConfig describes what the main menu of the site can display.
+type MenuConfig struct {
+	MaxSections int `toml:"max_sections"` // sections at the root of content/, 0: no limit
 }
 
 // MediasConfig holds media processing settings.

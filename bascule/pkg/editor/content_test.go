@@ -3,11 +3,14 @@ package editor
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 	"reflect"
 	"testing"
+
+	"bascule/pkg/ssg"
 )
 
 func setupTestContent(t *testing.T) string {
@@ -143,7 +146,7 @@ func TestCreatePage(t *testing.T) {
 
 func TestCreateSectionReservedSlug(t *testing.T) {
 	dir := setupTestContent(t)
-	for _, slug := range ReservedSlugs {
+	for _, slug := range ssg.ReservedNames {
 		err := CreateSection(dir, slug, "Test", 1)
 		if err == nil {
 			t.Errorf("CreateSection(%q) should fail for reserved slug", slug)
@@ -423,5 +426,47 @@ func TestSectionSortedByDate(t *testing.T) {
 	}
 	if got := strings.Join(names, " "); got != "nouveau recent ancien annexes" {
 		t.Errorf("ordre : %s", got)
+	}
+}
+
+func TestLastSectionIsKept(t *testing.T) {
+	dir := setupTestContent(t)
+	names, err := ssg.SectionNames(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range names[1:] {
+		if err := DeleteContent(dir, name+"/"); err != nil {
+			t.Fatalf("DeleteContent(%q): %v", name, err)
+		}
+	}
+	for _, path := range []string{names[0], names[0] + "/", "./" + names[0], "x/../" + names[0]} {
+		if err := DeleteContent(dir, path); !errors.Is(err, ssg.ErrLastSection) {
+			t.Errorf("DeleteContent(%q): %v", path, err)
+		}
+	}
+	if err := CreateSubsection(dir, names[0], "sous", "Sous", 10); err != nil {
+		t.Fatal(err)
+	}
+	if err := DeleteContent(dir, names[0]+"/sous/"); err != nil {
+		t.Errorf("a subsection can always be deleted: %v", err)
+	}
+}
+
+func TestCreateSectionMenuLimit(t *testing.T) {
+	dir := setupTestContent(t)
+	names, _ := ssg.SectionNames(dir)
+	site := fmt.Sprintf("title = \"Site\"\n[menu]\nmax_sections = %d\n", len(names)+1)
+	if err := os.WriteFile(filepath.Join(dir, "site.toml"), []byte(site), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := CreateSection(dir, "derniere", "Dernière", 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := CreateSection(dir, "de-trop", "De trop", 1); !errors.Is(err, ssg.ErrMenuFull) {
+		t.Errorf("CreateSection: %v", err)
+	}
+	if err := CreateSubsection(dir, "derniere", "sous", "Sous", 1); err != nil {
+		t.Errorf("a subsection is not in the main menu: %v", err)
 	}
 }

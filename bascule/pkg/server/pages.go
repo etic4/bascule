@@ -11,6 +11,7 @@ import (
 	"bascule/pkg/auth"
 	"bascule/pkg/editor"
 	"bascule/pkg/snapshot"
+	"bascule/pkg/ssg"
 )
 
 // registerPages registers the pages of the admin, rendered by the server.
@@ -81,8 +82,7 @@ type page struct {
 	Active   string // current entry of the menu
 	Username string
 	IsAdmin  bool
-	Tree     []treeNode
-	TreeErr  error
+	contentMenu
 	Snapshot snapshotStatus
 	Data     any // data of the page itself
 }
@@ -95,11 +95,30 @@ func (s *Server) renderPage(c echo.Context, status int, name string, data any) e
 	if name == "editor" {
 		current = c.QueryParam("path")
 	}
-	p.Tree, p.TreeErr = s.contentTree(current)
+	p.contentMenu = s.contentMenu(current)
 	return s.UI.Render(c.Response(), c.Request(), status, name, p)
 }
 
 // --- Content tree of the sidebar ---
+
+// contentMenu is the data of the "content-tree" template.
+type contentMenu struct {
+	Tree        []treeNode
+	TreeErr     error
+	MaxSections int // limit of the main menu when it is reached, otherwise 0
+}
+
+// contentMenu returns the content of the site; current is the file being edited.
+func (s *Server) contentMenu(current string) contentMenu {
+	var menu contentMenu
+	menu.Tree, menu.TreeErr = s.contentTree(current)
+	names, err := ssg.SectionNames(s.ProjectRoot)
+	config, configErr := ssg.ReadSiteConfig(s.ProjectRoot)
+	if err == nil && configErr == nil && config.MenuIsFull(len(names)) {
+		menu.MaxSections = config.Menu.MaxSections
+	}
+	return menu
+}
 
 // treeNode is a section or a page in the sidebar.
 type treeNode struct {

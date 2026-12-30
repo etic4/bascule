@@ -14,7 +14,7 @@ async function change(url, params) {
   document.dispatchEvent(new Event('bascule:tree'));
 }
 
-// --- Nouvelle page, nouvelle sous-section ---
+// --- Nouvelle page, nouvelle section ---
 
 const SLUG_CHECK_MS = 300;
 const dialog = document.getElementById('content-dialog');
@@ -26,14 +26,24 @@ const submit = form.querySelector('[type="submit"]');
 let slugTyped = false; // sinon, il suit le titre
 let checkTimer;
 
+function openDialog(newType, section, heading) {
+  type.value = newType;
+  parent.value = section;
+  dialog.querySelector('h2').textContent = heading;
+  dialog.showModal();
+}
+
 document.getElementById('add-menu').addEventListener('click', (e) => {
   const button = e.target.closest('[data-type]');
   if (!button) return;
-  type.value = button.dataset.type;
-  parent.value = button.parentElement.dataset.parent;
-  dialog.querySelector('h2').textContent = button.dataset.title;
   button.parentElement.hidePopover();
-  dialog.showModal();
+  openDialog(button.dataset.type, button.parentElement.dataset.parent, button.dataset.title);
+});
+
+// Sans parent, la section est à la racine du site.
+sidebar.addEventListener('click', (e) => {
+  const button = e.target.closest('.sidebar-new-section');
+  if (button) openDialog('subsection', '', button.dataset.title);
 });
 
 title.addEventListener('input', () => {

@@ -10,6 +10,7 @@ import (
 	"github.com/labstack/echo/v4"
 
 	"bascule/pkg/editor"
+	"bascule/pkg/ssg"
 	"bascule/pkg/ssg/extensions"
 )
 
@@ -18,12 +19,10 @@ import (
 // is the file being edited, if there is one.
 
 func (s *Server) partContentTree(c echo.Context) error {
-	var p page
-	p.Tree, p.TreeErr = s.contentTree(c.FormValue("current"))
-	return s.UI.RenderPart(c.Response(), c.Request(), http.StatusOK, "dashboard", "content-tree", p)
+	return s.UI.RenderPart(c.Response(), c.Request(), http.StatusOK, "dashboard", "content-tree", s.contentMenu(c.FormValue("current")))
 }
 
-var errSlugTaken = errors.New("ce slug existe déjà dans cette section")
+var errSlugTaken = errors.New("ce slug existe déjà")
 
 // createContent — POST /admin/content
 //
@@ -77,7 +76,7 @@ func (s *Server) createContent(c echo.Context) error {
 		}
 		return create(last + 10)
 	}, message+path.Join(parent, slug), []string{path.Join("content", parent, file)})
-	if errors.Is(err, errSlugTaken) {
+	if errors.Is(err, errSlugTaken) || errors.Is(err, ssg.ErrMenuFull) {
 		return c.String(http.StatusConflict, err.Error())
 	}
 	if err != nil {

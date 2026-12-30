@@ -21,20 +21,6 @@ import (
 // ErrConflict is returned when the expected file hash doesn't match the current file.
 var ErrConflict = errors.New("conflit : le fichier a été modifié par un autre utilisateur")
 
-// ReservedSlugs lists names that cannot be used as content sections.
-var ReservedSlugs = []string{"admin", "api", "css", "static", "medias"}
-
-// IsReservedSlug returns true if the slug matches a reserved name (case-insensitive).
-func IsReservedSlug(slug string) bool {
-	lower := strings.ToLower(slug)
-	for _, r := range ReservedSlugs {
-		if lower == strings.ToLower(r) {
-			return true
-		}
-	}
-	return false
-}
-
 // ContentNode represents a section or page in the content tree.
 type ContentNode struct {
 	Name      string        `json:"name"`
@@ -76,15 +62,6 @@ func SafePath(root, relPath string) (string, error) {
 		return "", fmt.Errorf("accès interdit : chemin hors de content/")
 	}
 	return abs, nil
-}
-
-// checkSlug rejects names that would not designate a single visible entry
-// directly inside their parent directory.
-func checkSlug(slug string) error {
-	if slug == "" || strings.HasPrefix(slug, ".") || slug == "_index" || strings.ContainsAny(slug, "/\\\x00") {
-		return fmt.Errorf("nom invalide : %q", slug)
-	}
-	return nil
 }
 
 // ListContent walks content/ and returns the section/page tree.
@@ -355,15 +332,20 @@ func Reorder(root string, paths []string) error {
 
 // CreateSection creates a new section (directory + _index.md).
 func CreateSection(root, slug, title string, weight int64) error {
-	if IsReservedSlug(slug) {
-		return fmt.Errorf("le nom '%s' est réservé et ne peut pas être utilisé comme section", slug)
-	}
-	if err := checkSlug(slug); err != nil {
+	if err := ssg.CheckSectionName(slug); err != nil {
 		return err
 	}
 	sectionDir := filepath.Join(ContentDir(root), slug)
 	if _, err := os.Stat(sectionDir); err == nil {
 		return fmt.Errorf("la section '%s' existe déjà", slug)
+	}
+	names, err := ssg.SectionNames(root)
+	if err != nil {
+		return err
+	}
+	// An unreadable site.toml sets no limit: publishing reports it.
+	if config, err := ssg.ReadSiteConfig(root); err == nil && config.MenuIsFull(len(names)) {
+		return fmt.Errorf("%w (max_sections = %d dans site.toml)", ssg.ErrMenuFull, config.Menu.MaxSections)
 	}
 	if err := os.MkdirAll(sectionDir, 0755); err != nil {
 		return fmt.Errorf("erreur création dossier : %w", err)
@@ -382,7 +364,7 @@ func CreateSection(root, slug, title string, weight int64) error {
 // CreatePage creates a new page in a section, with the default values of its
 // other fields.
 func CreatePage(root, section, slug, title string, weight int64, defaults map[string]any) error {
-	if err := checkSlug(slug); err != nil {
+	if err := ssg.CheckName(slug); err != nil {
 		return err
 	}
 	sectionDir, err := SafePath(root, section)
@@ -414,7 +396,8 @@ func CreatePage(root, section, slug, title string, weight int64, defaults map[st
 	return os.WriteFile(pagePath, []byte(content), 0644)
 }
 
-// DeleteContent removes a file or directory under content/.
+// DeleteContent removes a file or directory under content/, except the last
+// section of the site.
 func DeleteContent(root, relPath string) error {
 	absPath, err := SafePath(root, relPath)
 	if err != nil {
@@ -432,6 +415,15 @@ func DeleteContent(root, relPath string) error {
 		return fmt.Errorf("chemin introuvable : %w", err)
 	}
 	if info.IsDir() {
+		if filepath.Dir(absPath) == contentAbs {
+			names, err := ssg.SectionNames(root)
+			if err != nil {
+				return err
+			}
+			if len(names) <= 1 {
+				return ssg.ErrLastSection
+			}
+		}
 		return os.RemoveAll(absPath)
 	}
 	return os.Remove(absPath)
@@ -439,10 +431,7 @@ func DeleteContent(root, relPath string) error {
 
 // CreateSubsection creates a new subsection (directory + _index.md) inside a parent section.
 func CreateSubsection(root, parent, slug, title string, weight int64) error {
-	if IsReservedSlug(slug) {
-		return fmt.Errorf("le nom '%s' est réservé et ne peut pas être utilisé", slug)
-	}
-	if err := checkSlug(slug); err != nil {
+	if err := ssg.CheckSectionName(slug); err != nil {
 		return err
 	}
 	parentDir, err := SafePath(root, parent)
@@ -472,7 +461,7 @@ func CreateSubsection(root, parent, slug, title string, weight int64) error {
 
 // CheckSlugExists returns true if a page or subsection with that slug already exists in the given section.
 func CheckSlugExists(root, section, slug string) bool {
-	if checkSlug(slug) != nil {
+	if ssg.CheckName(slug) != nil {
 		return false
 	}
 	sectionDir, err := SafePath(root, section)

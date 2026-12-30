@@ -27,6 +27,7 @@ type editPage struct {
 	Publish publishState
 	Styles  []ssg.BlockStyle // of the blocks, in site.toml
 	Section string           // directory to delete when the file is the _index.md of a section
+	IsLast  bool             // this section is the only one of the site: it cannot be deleted
 	Message string           // key of a text, about what the user just did
 	Error   string           // why the file could not be read
 }
@@ -36,6 +37,8 @@ func (s *Server) pageEdit(c echo.Context) error {
 	data, status := editPage{Path: c.QueryParam("path")}, http.StatusOK
 	if dir, name := path.Split(path.Clean(data.Path)); dir != "" && name == "_index.md" {
 		data.Section = dir
+		names, err := ssg.SectionNames(s.ProjectRoot)
+		data.IsLast = err == nil && len(names) == 1 && names[0]+"/" == dir
 	}
 	if key := c.QueryParam("ok"); key == "deleted" || key == "page_restored" {
 		data.Message = key
@@ -191,8 +194,7 @@ func (s *Server) partEditState(c echo.Context) error {
 	if saved, err := strconv.ParseInt(c.QueryParam("saved"), 10, 64); err == nil && saved > 0 {
 		state.Saved = time.UnixMilli(saved)
 	}
-	p := page{Data: state}
-	p.Tree, p.TreeErr = s.contentTree(file)
+	p := page{Data: state, contentMenu: s.contentMenu(file)}
 	return s.UI.RenderPart(c.Response(), c.Request(), http.StatusOK, "editor", "edit-state", p)
 }
 

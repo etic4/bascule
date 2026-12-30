@@ -25,6 +25,10 @@ Bienvenue sur notre blog. Retrouvez ici nos derniers articles.
 
 Le contenu Markdown après le front matter est le texte d'introduction de la section. Il est rendu en HTML et disponible dans les templates via `section.content`.
 
+Dans l'administration, « Nouvelle section », sous l'arbre du contenu, fait la même chose. Une section se supprime depuis sa page, avec tout ce qu'elle contient.
+
+Un site garde au moins une section : l'administration refuse de supprimer la dernière. Le nombre de sections peut aussi être limité à ce que le menu peut afficher, avec [`max_sections`](../premiers-pas/configuration.md#section-menu). Les noms `admin`, `api`, `css`, `static` et `medias` sont réservés.
+
 ## Front matter de section
 
 | Champ | Type | Description |

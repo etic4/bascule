@@ -106,3 +106,31 @@ func TestReorderContent(t *testing.T) {
 	c.call("POST", "/admin/content/reorder", "", 400)
 	c.call("POST", "/admin/content/reorder", order("../site.toml"), 500)
 }
+
+func TestRootSections(t *testing.T) {
+	c := newAPIClient(t)
+	// The test site has a single section.
+	page := string(c.call("GET", "/admin/edit?path=blog/_index.md", "", 200))
+	contains(t, page, "sidebar-new-section", `disabled title="Un site doit garder au moins une section"`)
+	if body := string(c.call("DELETE", "/api/content/blog/", "", 409)); !strings.Contains(body, "au moins une section") {
+		t.Errorf("message : %s", body)
+	}
+	c.readSite("content/blog/article.md")
+
+	c.call("POST", "/admin/content", "type=subsection&title=Docs", 200)
+	if page := string(c.call("GET", "/admin/edit?path=blog/_index.md", "", 200)); strings.Contains(page, "disabled title=") {
+		t.Error("la section peut être supprimée : ce n'est plus la seule")
+	}
+
+	c.writePage("../site.toml", c.readSite("site.toml")+"\n[menu]\nmax_sections = 3\n")
+	if html := string(c.call("POST", "/admin/content", "type=subsection&title=Agenda", 200)); !strings.Contains(html, "limité à 3 sections") {
+		t.Errorf("le menu est plein :\n%s", html)
+	}
+	c.call("POST", "/admin/content", "type=subsection&title=Encore", 409)
+	c.call("POST", "/admin/content", "type=subsection&parent=docs&title=Encore", 200)
+	if html := string(c.call("GET", "/admin/edit/state?path=docs/_index.md", "", 200)); !strings.Contains(html, "limité à 3 sections") {
+		t.Error("la limite disparaît quand l'éditeur met l'arbre à jour")
+	}
+	c.call("DELETE", "/api/content/blog/", "", 200)
+	c.call("POST", "/admin/content", "type=subsection&title=Encore", 200)
+}
