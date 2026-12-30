@@ -5,6 +5,7 @@ import (
 	"html"
 	"math"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"sync"
 	"unicode/utf8"
@@ -117,8 +118,12 @@ func filterThumbURL(in *pongo2.Value, param *pongo2.Value) (*pongo2.Value, *pong
 	return pongo2.AsValue(path), nil
 }
 
-// stripHTML removes HTML tags from a string.
+// styleElement matches the style that a callout with a text color contains.
+var styleElement = regexp.MustCompile(`(?s)<style>.*?</style>`)
+
+// stripHTML removes HTML tags and styles from a string.
 func stripHTML(s string) string {
+	s = styleElement.ReplaceAllString(s, "")
 	var result strings.Builder
 	inTag := false
 	for _, r := range s {

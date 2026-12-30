@@ -260,3 +260,13 @@ func TestThumbURLMatchesGeneratedFile(t *testing.T) {
 		}
 	}
 }
+
+func TestExcerptIgnoresCalloutStyle(t *testing.T) {
+	html := RenderMarkdownString(":::callout bg=#000000 text=#ffffff\nBonjour\n:::\n", &SiteConfig{})
+	if !strings.Contains(html, "<style>") {
+		t.Fatal("le test suppose un style dans l'encadré")
+	}
+	if got := strings.TrimSpace(stripHTML(html)); got != "Bonjour" {
+		t.Errorf("texte = %q", got)
+	}
+}
