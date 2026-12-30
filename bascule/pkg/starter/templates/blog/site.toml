@@ -1,7 +1,13 @@
-title = "Mon Blog"
-base_url = "https://example.com"
+title = "Mon blog"
+base_url = "https://example.com" # adresse publique, pour sitemap.xml et feed.xml
 description = "Un blog créé avec Bascule"
 language = "fr"
 
 [build]
 output_dir = "public"
+generate_feed = true
+feed_limit = 100 # le flux suit l'ordre des sections : au-delà, les derniers articles manqueraient
+
+# Les miniatures carrées servent aux cartes et à la galerie.
+[medias]
+thumbnail_width = 480

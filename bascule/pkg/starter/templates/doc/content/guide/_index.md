@@ -1,6 +1,7 @@
 +++
 title = "Guide"
-weight = 1
+weight = 10
+resume = "Organiser le contenu, écrire une page, changer l'apparence."
 +++
 
-Guides pas-à-pas pour bien démarrer.
+À lire dans l'ordre pour prendre le site en main.

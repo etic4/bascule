@@ -3,7 +3,11 @@ package starter
 import (
 	"os"
 	"path/filepath"
+	"regexp"
+	"strings"
 	"testing"
+
+	"bascule/pkg/ssg"
 )
 
 func TestAvailableTemplates(t *testing.T) {
@@ -48,7 +52,7 @@ func TestInitProjectBlog(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(dir, "content", "articles", "_schema.toml")); err != nil {
 		t.Error("blog should have articles/_schema.toml")
 	}
-	if _, err := os.Stat(filepath.Join(dir, "content", "articles", "premier-article.md")); err != nil {
+	if _, err := os.Stat(filepath.Join(dir, "content", "articles", "bienvenue.md")); err != nil {
 		t.Error("blog should have sample article")
 	}
 }
@@ -62,8 +66,8 @@ func TestInitProjectDoc(t *testing.T) {
 
 	checks := []string{
 		"content/guide/_index.md",
-		"content/guide/installation.md",
-		"content/reference/_index.md",
+		"content/guide/organisation.md",
+		"content/reference/templates/_index.md",
 	}
 	for _, f := range checks {
 		if _, err := os.Stat(filepath.Join(dir, f)); err != nil {
@@ -87,5 +91,41 @@ func TestInitProjectNonEmptyDir(t *testing.T) {
 	err := InitProject("minimal", dir)
 	if err == nil {
 		t.Error("non-empty directory should fail")
+	}
+}
+
+// Every template must build, and its links and images must lead somewhere.
+func TestTemplatesBuild(t *testing.T) {
+	address := regexp.MustCompile(`(?:href|src)="(/[^"#]*)`)
+	for _, name := range AvailableTemplates() {
+		t.Run(name, func(t *testing.T) {
+			dir := filepath.Join(t.TempDir(), "newsite")
+			if err := InitProject(name, dir); err != nil {
+				t.Fatal(err)
+			}
+			if err := ssg.Build(dir); err != nil {
+				t.Fatal(err)
+			}
+			public := filepath.Join(dir, "public")
+			err := filepath.WalkDir(public, func(file string, d os.DirEntry, err error) error {
+				if err != nil || filepath.Ext(file) != ".html" {
+					return err
+				}
+				html, err := os.ReadFile(file)
+				for _, match := range address.FindAllStringSubmatch(string(html), -1) {
+					target := match[1]
+					if strings.HasSuffix(target, "/") {
+						target += "index.html"
+					}
+					if _, err := os.Stat(filepath.Join(public, target)); err != nil {
+						t.Errorf("%s: broken link %s", file, match[1])
+					}
+				}
+				return err
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+		})
 	}
 }

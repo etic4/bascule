@@ -1,0 +1,28 @@
+{# La section « galerie ». « paginator » existe parce que son _index.md contient « paginate_by ». #}
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} — {{ site.title }}{% endblock %}
+
+{% block content %}
+<div class="intro">
+    <h1>{{ section.title }}</h1>
+    {{ section.content|safe }}
+</div>
+
+<div class="galerie">
+    {% for p in paginator.pages %}
+    <a href="{{ p.url }}">
+        {% if p.image %}<img src="{{ p.image|thumb_url }}" alt="">{% endif %}
+        {{ p.title }}
+    </a>
+    {% endfor %}
+</div>
+
+{% if paginator.total_pages > 1 %}
+<nav class="pagination" aria-label="Pages de la galerie">
+    {% if paginator.previous %}<a href="{{ paginator.previous }}">Précédente</a>{% endif %}
+    <span>Page {{ paginator.current_index }} sur {{ paginator.total_pages }}</span>
+    {% if paginator.next %}<a href="{{ paginator.next }}">Suivante</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

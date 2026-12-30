@@ -1,0 +1,5 @@
+# Champs des pages de cette section, tels que l'administration les présente.
+
+[fields.resume]
+label = "Résumé"
+help = "Affiché dans la liste des notes"

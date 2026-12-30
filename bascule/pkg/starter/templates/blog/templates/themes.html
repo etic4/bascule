@@ -1,0 +1,26 @@
+{# La section « themes » : « site.tags » réunit les champs « tags » de toutes les pages. #}
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} — {{ site.title }}{% endblock %}
+
+{% block content %}
+<div class="intro">
+    <h1>{{ section.title }}</h1>
+    {{ section.content|safe }}
+</div>
+
+<div class="index">
+    {% for t in site.tags %}
+    <section id="{{ t }}">
+        <h2>{{ t|capfirst }}</h2>
+        <ul>
+            {% for s in nav.sections %}
+            {% for p in s.pages reversed %}
+            {% if p.tags and t in p.tags %}<li><a href="{{ p.url }}">{{ p.title }}</a></li>{% endif %}
+            {% endfor %}
+            {% endfor %}
+        </ul>
+    </section>
+    {% endfor %}
+</div>
+{% endblock %}

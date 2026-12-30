@@ -1,7 +1,18 @@
+{# Une section : son texte, puis ses sous-sections et ses pages. Un fichier notes.html remplacerait celui-ci pour la section « notes ». #}
 {% extends "base.html" %}
+
 {% block title %}{{ section.title }} — {{ site.title }}{% endblock %}
+
 {% block content %}
 <h1>{{ section.title }}</h1>
-{{ section.content | safe }}
-{% for page in section.pages %}<a href="{{ page.url }}">{{ page.title }}</a>{% endfor %}
+{{ section.content|safe }}
+
+{% for s in section.subsections %}
+<h2><a href="{{ s.url }}">{{ s.title }}</a></h2>
+{% endfor %}
+
+{% for p in section.pages %}
+<h2><a href="{{ p.url }}">{{ p.title }}</a></h2>
+{% if p.resume %}<p>{{ p.resume }}</p>{% endif %}
+{% endfor %}
 {% endblock %}

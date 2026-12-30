@@ -1,0 +1,33 @@
+{# Une page de la section « articles ». Ses thèmes mènent à la section « themes ». #}
+{% extends "base.html" %}
+
+{% block title %}{{ page.title }} — {{ site.title }}{% endblock %}
+{% block description %}{% include "partials/resume.html" with p=page %}{% endblock %}
+
+{% block content %}
+<article>
+    <header class="titre">
+        {% include "partials/infos.html" with p=page %}
+        <h1>{{ page.title }}</h1>
+        {% if page.author %}<p class="auteur">Par {{ page.author }}</p>{% endif %}
+    </header>
+    {% if page.image %}<img class="bandeau" src="{{ page.image|media_url }}" alt="">{% endif %}
+    <div class="texte">
+        {{ page.content|safe }}
+        {% if page.tags %}
+        <p class="themes">
+            {% for t in page.tags %}<a href="/themes/#{{ t }}">{{ t }}</a>{% endfor %}
+        </p>
+        {% endif %}
+    </div>
+</article>
+
+<nav class="voisins" aria-label="Autres articles">
+    {% for p in section.pages %}
+    {% if p.url == page.url %}
+    {% if not forloop.First %}{% with v=section.pages[forloop.Counter0-1] %}<a href="{{ v.url }}"><span>Article précédent</span>{{ v.title }}</a>{% endwith %}{% endif %}
+    {% if not forloop.Last %}{% with v=section.pages[forloop.Counter] %}<a class="suivant" href="{{ v.url }}"><span>Article suivant</span>{{ v.title }}</a>{% endwith %}{% endif %}
+    {% endif %}
+    {% endfor %}
+</nav>
+{% endblock %}

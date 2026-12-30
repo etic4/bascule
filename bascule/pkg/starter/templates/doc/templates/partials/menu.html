@@ -1,0 +1,19 @@
+{# Les sections, leurs pages, puis leurs sous-sections. « aria-current » marque la page affichée. #}
+{% for s in nav.sections %}
+<a class="section" href="{{ s.url }}"{% if s.url == section.url and not page %} aria-current="page"{% endif %}>{{ s.title }}</a>
+<ul>
+    {% for p in s.pages %}
+    <li><a href="{{ p.url }}"{% if p.url == page.url %} aria-current="page"{% endif %}>{{ p.title }}</a></li>
+    {% endfor %}
+    {% for sous in s.subsections %}
+    <li>
+        <a href="{{ sous.url }}"{% if sous.url == section.url and not page %} aria-current="page"{% endif %}>{{ sous.title }}</a>
+        <ul>
+            {% for p in sous.pages %}
+            <li><a href="{{ p.url }}"{% if p.url == page.url %} aria-current="page"{% endif %}>{{ p.title }}</a></li>
+            {% endfor %}
+        </ul>
+    </li>
+    {% endfor %}
+</ul>
+{% endfor %}

@@ -1,0 +1,2 @@
+{# Le résumé d'un article « p », ou à défaut le début de son texte. #}
+{% if p.resume %}{{ p.resume }}{% else %}{{ p.content|excerpt:160 }}{% endif %}

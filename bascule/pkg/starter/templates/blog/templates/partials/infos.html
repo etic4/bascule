@@ -1,0 +1,4 @@
+{# La date et la durée de lecture d'un article « p ». La date est écrite 2026-01-31 dans le contenu. #}
+<p class="infos">
+    {% if p.date %}{% with jour=p.date|stringformat:"%v" %}<time datetime="{{ jour|slice:":10" }}">{{ jour|slice:"8:10" }}/{{ jour|slice:"5:7" }}/{{ jour|slice:":4" }}</time> · {% endwith %}{% endif %}{{ p.content|reading_time }} de lecture
+</p>

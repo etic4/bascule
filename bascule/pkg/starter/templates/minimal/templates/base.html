@@ -1,12 +1,25 @@
+{# La structure commune. Les autres templates remplissent les blocs « title » et « content ». #}
 <!DOCTYPE html>
 <html lang="{{ site.language }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}{{ site.title }}{% endblock %}</title>
-    <link rel="stylesheet" href="{{ "css/style.css" | static_url }}">
+    <meta name="description" content="{{ site.description }}">
+    <link rel="stylesheet" href="{{ "css/style.css"|static_url }}">
 </head>
 <body>
-    <main>{% block content %}{% endblock %}</main>
+    <header>
+        <a href="/">{{ site.title }}</a>
+        <nav>
+            {% for s in nav.sections %}
+            <a href="{{ s.url }}"{% if s.url == section.url %} aria-current="true"{% endif %}>{{ s.title }}</a>
+            {% endfor %}
+        </nav>
+    </header>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+    <footer>{{ site.description }}</footer>
 </body>
 </html>

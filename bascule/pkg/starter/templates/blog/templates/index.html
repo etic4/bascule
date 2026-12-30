@@ -1,5 +1,22 @@
+{# L'accueil : le texte de content/_index.md, puis les derniers articles. #}
 {% extends "base.html" %}
+
 {% block content %}
-<h1>{{ site.title }}</h1>
-<p>{{ site.description }}</p>
+<div class="intro">
+    <h1>{{ site.title }}</h1>
+    {{ page.content|safe }}
+</div>
+
+{% for s in nav.sections %}
+{% if s.name == "articles" %}
+<div class="cartes">
+    {% for p in s.pages reversed %}
+    {% if forloop.Counter <= 5 %}
+    {% include "partials/carte.html" with une=forloop.First %}
+    {% endif %}
+    {% endfor %}
+</div>
+<p class="suite"><a href="{{ s.url }}">Tous les articles</a></p>
+{% endif %}
+{% endfor %}
 {% endblock %}

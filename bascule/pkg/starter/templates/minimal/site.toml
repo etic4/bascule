@@ -1,5 +1,5 @@
-title = "Mon Site"
-base_url = "https://example.com"
+title = "Mon site"
+base_url = "https://example.com" # adresse publique, pour sitemap.xml
 description = "Un site créé avec Bascule"
 language = "fr"
 

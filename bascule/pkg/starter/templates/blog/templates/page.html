@@ -1,12 +1,14 @@
+{# Toute page qui n'est pas un article, comme celles de la galerie. #}
 {% extends "base.html" %}
+
 {% block title %}{{ page.title }} — {{ site.title }}{% endblock %}
+{% block description %}{{ page.content|excerpt:160 }}{% endblock %}
+
 {% block content %}
 <article>
-    <header>
-        <h1>{{ page.title }}</h1>
-        {% if page.author %}<p class="meta">Par {{ page.author }}</p>{% endif %}
-        {% if page.date %}<time>{{ page.date }}</time>{% endif %}
-    </header>
-    <div>{{ page.content | safe }}</div>
+    <header class="titre"><h1>{{ page.title }}</h1></header>
+    {% if page.image %}<img class="bandeau" src="{{ page.image|media_url }}" alt="">{% endif %}
+    <div class="texte">{{ page.content|safe }}</div>
 </article>
+<p class="suite"><a href="{{ section.url }}">{{ section.title }}</a></p>
 {% endblock %}

@@ -1,6 +1,6 @@
 +++
 title = "Articles"
-weight = 1
+weight = 10
 +++
 
-Tous les articles.
+Du plus récent au plus ancien.

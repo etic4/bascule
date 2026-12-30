@@ -1,22 +1,29 @@
+{# La structure commune. Les autres templates remplissent ses blocs. #}
 <!DOCTYPE html>
 <html lang="{{ site.language }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}{{ site.title }}{% endblock %}</title>
-    <meta name="description" content="{{ site.description }}">
-    <link rel="stylesheet" href="{{ "css/style.css" | static_url }}">
+    <meta name="description" content="{% block description %}{{ site.description }}{% endblock %}">
+    <link rel="stylesheet" href="{{ "css/style.css"|static_url }}">
+    <link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="{{ "feed.xml"|static_url }}">
 </head>
 <body>
-    <nav>
-        <a href="{{ site.base_url }}" class="site-name">{{ site.title }}</a>
-        <ul>
+    <header class="entete">
+        <a class="nom" href="/">{{ site.title }}</a>
+        <nav>
             {% for s in nav.sections %}
-            <li><a href="{{ s.url }}">{{ s.title }}</a></li>
+            <a href="{{ s.url }}"{% if s.url == section.url %} aria-current="true"{% endif %}>{{ s.title }}</a>
             {% endfor %}
-        </ul>
-    </nav>
-    <main>{% block content %}{% endblock %}</main>
-    <footer><p>&copy; 2026 {{ site.title }}</p></footer>
+        </nav>
+    </header>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="pied">
+        <span>© {% now "2006" %} {{ site.title }}</span>
+        <a href="{{ "feed.xml"|static_url }}">Flux Atom</a>
+    </footer>
 </body>
 </html>

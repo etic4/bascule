@@ -1,3 +1,5 @@
+# Champs des articles, tels que l'administration les présente.
+
 [fields.title]
 label = "Titre de l'article"
 required = true
@@ -9,6 +11,20 @@ required = true
 
 [fields.author]
 label = "Auteur"
+placeholder = "Prénom Nom"
+
+[fields.resume]
+label = "Résumé"
+help = "Affiché dans les listes. Sans résumé, c'est le début du texte."
+
+[fields.image]
+label = "Image"
+type = "image"
+help = "Nom d'un fichier de la page Médias, par exemple vallee.jpg"
+
+[fields.tags]
+label = "Thèmes"
+type = "tags"
 
 [fields.weight]
 hidden = true

@@ -1,0 +1,26 @@
+{# La section « articles ». Une page ajoutée se place à la fin : « reversed » la met en tête. #}
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} — {{ site.title }}{% endblock %}
+
+{% block content %}
+<div class="intro">
+    <h1>{{ section.title }}</h1>
+    {{ section.content|safe }}
+</div>
+
+<div class="liste">
+    {% for p in section.pages reversed %}
+    <article>
+        <div>
+            {% include "partials/infos.html" %}
+            <h2><a href="{{ p.url }}">{{ p.title }}</a></h2>
+            <p>{% include "partials/resume.html" %}</p>
+        </div>
+        {% if p.image %}<img src="{{ p.image|thumb_url }}" alt="">{% endif %}
+    </article>
+    {% empty %}
+    <p>Aucun article pour le moment.</p>
+    {% endfor %}
+</div>
+{% endblock %}

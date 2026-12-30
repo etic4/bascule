@@ -1,12 +1,18 @@
+{# Toute section qui n'a pas de template à son nom, comme « a-propos ». #}
 {% extends "base.html" %}
+
 {% block title %}{{ section.title }} — {{ site.title }}{% endblock %}
+
 {% block content %}
-<h1>{{ section.title }}</h1>
-{{ section.content | safe }}
-{% for page in section.pages %}
-<article>
-    <h2><a href="{{ page.url }}">{{ page.title }}</a></h2>
-    {% if page.date %}<time>{{ page.date }}</time>{% endif %}
-</article>
-{% endfor %}
+<div class="intro"><h1>{{ section.title }}</h1></div>
+<div class="texte">
+    {{ section.content|safe }}
+    {% for s in section.subsections %}
+    <h2><a href="{{ s.url }}">{{ s.title }}</a></h2>
+    {% endfor %}
+    {% for p in section.pages %}
+    <h2><a href="{{ p.url }}">{{ p.title }}</a></h2>
+    <p>{{ p.content|excerpt:180 }}</p>
+    {% endfor %}
+</div>
 {% endblock %}

@@ -1,36 +1,23 @@
 +++
 title = "Configuration"
-weight = 1
+weight = 10
+resume = "Les réglages de site.toml."
 +++
 
-## site.toml
+Les réglages du site sont dans `site.toml`, à la racine du projet.
 
-Le fichier `site.toml` à la racine du projet contient la configuration principale :
+## Site
 
-```
-title = "Mon Site"
-base_url = "https://example.com"
-description = "Description du site"
-language = "fr"
+- `title` : nom du site, dans l'en-tête et le titre des pages
+- `base_url` : adresse publique, utilisée par `sitemap.xml` et le flux
+- `description` : description du site pour les moteurs de recherche
+- `language` : langue du contenu, `fr` par défaut
 
-[build]
-output_dir = "public"
-```
+## Publication
 
-## Options principales
+Dans la table `[build]` :
 
-- `title` — Titre du site, affiché dans la barre de navigation
-- `base_url` — URL de base pour la génération des liens absolus
-- `description` — Description du site pour les métadonnées
-- `language` — Langue du contenu (ex : `fr`, `en`)
-
-## Block styles
-
-Les block styles permettent de définir des blocs de contenu stylisés :
-
-```
-[[block_styles]]
-name = "note"
-label = "Note"
-class = "bloc-note"
-```
+- `output_dir` : dossier du site publié (`"public"` par défaut)
+- `external_links_target_blank` : ouvre les liens externes dans un nouvel onglet (`true` par défaut)
+- `generate_feed` : produit un flux Atom, `feed.xml` (`false` par défaut)
+- `feed_limit` : nombre de pages dans le flux (`20` par défaut)

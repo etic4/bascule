@@ -1,6 +1,7 @@
 +++
 title = "Référence"
-weight = 2
+weight = 20
+resume = "Les réglages du site et ce que les templates peuvent afficher."
 +++
 
-Documentation de référence.
+À consulter au besoin.

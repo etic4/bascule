@@ -1,0 +1,11 @@
+{# Un article « p » sur l'accueil. « une » met le plus récent en avant. #}
+<article class="carte{% if une %} une{% endif %}">
+    {% if p.image %}
+    <img src="{% if une %}{{ p.image|media_url }}{% else %}{{ p.image|thumb_url }}{% endif %}" alt="">
+    {% endif %}
+    <div>
+        {% include "partials/infos.html" %}
+        <h2><a href="{{ p.url }}">{{ p.title }}</a></h2>
+        <p>{% include "partials/resume.html" %}</p>
+    </div>
+</article>

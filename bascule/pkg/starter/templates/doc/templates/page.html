@@ -1,8 +1,28 @@
+{# Une page, son sommaire et ses voisines dans la section. #}
 {% extends "base.html" %}
+
 {% block title %}{{ page.title }} — {{ site.title }}{% endblock %}
+{% block description %}{% if page.resume %}{{ page.resume }}{% else %}{{ page.content|excerpt:160 }}{% endif %}{% endblock %}
+
 {% block content %}
+{% include "partials/chemin.html" %}
 <article>
     <h1>{{ page.title }}</h1>
-    <div>{{ page.content | safe }}</div>
+    {% if page.resume %}<p class="resume">{{ page.resume }}</p>{% endif %}
+    {{ page.content|safe }}
 </article>
+
+<nav class="voisines" aria-label="Pages voisines">
+    {% for p in section.pages %}
+    {% if p.url == page.url %}
+    {% if not forloop.First %}{% with v=section.pages[forloop.Counter0-1] %}<a href="{{ v.url }}"><span>Page précédente</span>{{ v.title }}</a>{% endwith %}{% endif %}
+    {% if not forloop.Last %}{% with v=section.pages[forloop.Counter] %}<a class="suivante" href="{{ v.url }}"><span>Page suivante</span>{{ v.title }}</a>{% endwith %}{% endif %}
+    {% endif %}
+    {% endfor %}
+</nav>
+{% endblock %}
+
+{% block sommaire %}
+<nav class="sommaire" aria-label="Sur cette page" hidden></nav>
+<script src="{{ "static/sommaire.js"|static_url }}" defer></script>
 {% endblock %}

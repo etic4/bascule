@@ -1,10 +1,154 @@
-body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; max-width: 700px; margin: 0 auto; padding: 1rem; line-height: 1.7; color: #333; }
-nav { display: flex; align-items: center; gap: 2rem; padding: 1rem 0; border-bottom: 1px solid #eee; margin-bottom: 2rem; }
-nav .site-name { font-weight: bold; text-decoration: none; color: #333; }
-nav ul { display: flex; list-style: none; gap: 1.5rem; }
-nav a { color: #555; text-decoration: none; }
-h1 { margin-bottom: 1rem; }
-a { color: #2563eb; }
-article { margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 1px solid #eee; }
-.meta, time { color: #666; font-size: 0.9rem; }
-footer { margin-top: 3rem; padding: 1rem 0; border-top: 1px solid #eee; color: #999; }
+:root {
+    --fond: #fff;
+    --encre: #1b2421;
+    --discret: #5d6a65;
+    --filet: #dbe3df;
+    --teinte: #eef4f1;
+    --accent: #0b6b50;
+    --texte: Georgia, "Noto Serif", serif;
+    --titres: system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    max-width: 62rem;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    background: var(--fond);
+    color: var(--encre);
+    font: 1.125rem/1.7 var(--texte);
+}
+
+h1, h2, h3 {
+    font-family: var(--titres);
+    font-weight: 750;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+}
+
+h1 { margin: 0; font-size: clamp(2rem, 6vw, 3rem); letter-spacing: -0.03em; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.2rem; }
+a { color: var(--accent); text-underline-offset: 0.2em; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+img { display: block; max-width: 100%; height: auto; border-radius: 6px; }
+
+/* --- En-tête et pied --- */
+
+.entete, .pied {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    font: 1rem/1.5 var(--titres);
+}
+
+.entete { padding: 1.5rem 0; }
+.entete a { color: inherit; text-decoration: none; }
+.entete .nom { font-size: 1.15rem; font-weight: 750; }
+.entete nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+.entete nav a { padding: 0.25rem 0; border-bottom: 2px solid transparent; }
+.entete nav a:hover { color: var(--accent); }
+.entete nav a[aria-current] { border-color: var(--accent); }
+
+.pied {
+    margin-top: 5rem;
+    padding: 1.5rem 0 2.5rem;
+    border-top: 1px solid var(--filet);
+    color: var(--discret);
+    font-size: 0.9rem;
+}
+
+/* --- Listes d'articles --- */
+
+.intro { max-width: 38rem; margin: 3rem 0; }
+.intro p { margin: 1rem 0 0; color: var(--discret); }
+.infos { margin: 0; color: var(--discret); font: 0.9rem/1.5 var(--titres); }
+
+.cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: 3rem 2rem; }
+.carte img { width: 100%; aspect-ratio: 16 / 9; margin-bottom: 1.25rem; object-fit: cover; }
+.carte h2, .liste h2 { margin: 0.35rem 0 0.5rem; }
+.carte p:last-child, .liste p:last-child { margin: 0; }
+.carte h2 a, .liste h2 a { color: inherit; text-decoration: none; }
+.carte h2 a:hover, .liste h2 a:hover { color: var(--accent); text-decoration: underline; }
+
+.une { grid-column: 1 / -1; }
+.une img { aspect-ratio: 21 / 9; }
+.une > div { max-width: 42rem; }
+.une h2 { font-size: 2.1rem; }
+
+.liste article {
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: 2rem 0;
+    border-top: 1px solid var(--filet);
+}
+
+.liste article > div { max-width: 38rem; }
+.liste img { width: 10rem; height: 10rem; object-fit: cover; }
+
+.suite { margin-top: 3rem; font-family: var(--titres); }
+
+/* --- Un article, une page --- */
+
+.titre, .texte, .voisins { max-width: 40rem; margin-inline: auto; }
+.titre { margin-block: 3rem 2rem; }
+.titre h1 { margin-top: 0.5rem; }
+.auteur { margin: 0.75rem 0 0; color: var(--discret); }
+.bandeau { width: 100%; aspect-ratio: 21 / 9; margin-bottom: 2.5rem; object-fit: cover; }
+
+/* Sans image, une section garde son texte aligné sur son titre. */
+.intro + .texte { margin-inline: 0; }
+
+.texte h2 { margin: 2.5rem 0 0.75rem; }
+.texte img { margin-block: 2rem; }
+.texte p[style*="center"] img { margin-inline: auto; }
+.texte blockquote { margin: 1.5rem 0; padding-left: 1.25rem; border-left: 3px solid var(--accent); font-style: italic; }
+.texte li { margin-block: 0.25rem; }
+
+code { padding: 0.1em 0.35em; border-radius: 4px; background: var(--teinte); font: 0.85em/1.5 ui-monospace, monospace; }
+pre { padding: 1rem 1.25rem; border-radius: 6px; background: var(--teinte); overflow-x: auto; }
+pre code { padding: 0; }
+
+table { width: 100%; border-collapse: collapse; font: 0.95rem/1.5 var(--titres); }
+th, td { padding: 0.6rem 1rem 0.6rem 0; border-bottom: 1px solid var(--filet); text-align: left; vertical-align: top; }
+
+.callout { margin: 1.5rem 0; border-radius: 6px; }
+.callout > style + *, .callout > :first-child { margin-top: 0; }
+.callout > :last-child { margin-bottom: 0; }
+
+.themes { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 3rem; font: 0.9rem/1.5 var(--titres); }
+.themes a { padding: 0.2rem 0.75rem; border-radius: 1rem; background: var(--teinte); text-decoration: none; }
+.themes a:hover { text-decoration: underline; }
+
+.voisins { display: flex; justify-content: space-between; gap: 2rem; margin-top: 3rem; font: 600 1rem/1.4 var(--titres); }
+.voisins span { display: block; color: var(--discret); font-size: 0.9rem; font-weight: 400; }
+.voisins .suivant { margin-left: auto; text-align: right; }
+
+/* --- Thèmes et galerie --- */
+
+.index { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 2rem; }
+.index section { padding-top: 1rem; border-top: 1px solid var(--filet); }
+.index section:target { border-color: var(--accent); }
+.index h2 { margin: 0; }
+.index ul { margin: 0.75rem 0 0; padding: 0; list-style: none; }
+
+.galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(45%, 13rem), 1fr)); gap: 1.5rem; }
+.galerie a { color: inherit; font-family: var(--titres); text-decoration: none; }
+.galerie a:hover { color: var(--accent); text-decoration: underline; }
+.galerie img { width: 100%; aspect-ratio: 1; margin-bottom: 0.5rem; object-fit: cover; }
+
+.pagination { display: flex; gap: 1.5rem; margin-top: 3rem; font-family: var(--titres); }
+.pagination span { color: var(--discret); }
+
+@media (max-width: 36rem) {
+    .intro { margin: 2rem 0; }
+    .une img, .bandeau { aspect-ratio: 16 / 9; }
+    .une h2 { font-size: 1.6rem; }
+    .liste article { gap: 1rem; }
+    .liste img { width: 5rem; height: 5rem; }
+}
