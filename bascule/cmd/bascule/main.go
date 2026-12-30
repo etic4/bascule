@@ -11,6 +11,7 @@ import (
 	"syscall"
 	"time"
 
+	"bascule/licenses"
 	"bascule/pkg/auth"
 	"bascule/pkg/migrate"
 	"bascule/pkg/server"
@@ -43,6 +44,8 @@ func main() {
 		exitOnError(cmdRestore(os.Args[2:], os.Stdout))
 	case "backup":
 		exitOnError(cmdBackup(os.Args[2:], os.Stdout))
+	case "licenses":
+		fmt.Printf("%s\n%s", licenses.AGPL, licenses.ThirdParty)
 	case "help", "--help", "-h":
 		printUsage()
 	default:
@@ -188,4 +191,5 @@ func printUsage() {
 	fmt.Println("  snapshot       Enregistrer l'état du site, ou lister les snapshots (snapshot list)")
 	fmt.Println("  restore        Remettre le site, ou un fichier, dans l'état d'un snapshot")
 	fmt.Println("  backup         Copier l'historique du site dans un fichier")
+	fmt.Println("  licenses       Afficher la licence de Bascule et celles de ce qu'il contient")
 }

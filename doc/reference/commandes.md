@@ -71,6 +71,10 @@ bascule backup [--root <dossier>] <fichier>
 
 Copie l'historique dans un fichier, qui ne doit pas exister. Fonctionne pendant que le serveur tourne.
 
+## `licenses`
+
+Affiche la licence de Bascule, puis celles des logiciels que contient l'exécutable.
+
 ## `help`
 
 Affiche la liste des commandes.

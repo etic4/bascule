@@ -40,3 +40,19 @@ bascule/bascule serve --root mon-site --ui bascule/ui    # relit l'administratio
 ```
 
 Le Markdown est converti par goldmark, les templates sont lus par pongo2, le serveur utilise Echo, l'éditeur ProseMirror, et l'historique est une base SQLite.
+
+## Licence
+
+Copyright © 2026 etica et les personnes qui contribuent à Bascule.
+
+| Partie | Licence |
+|--------|---------|
+| Code | [AGPL-3.0-or-later](LICENSE) : la version 3 de la GNU Affero General Public License, ou toute version ultérieure |
+| Modèles de site de `bascule init` | [CC0 1.0](bascule/pkg/starter/LICENSE) : aucune condition |
+| Documentation (`doc/`) | [CC BY-SA 4.0](doc/LICENSE) |
+
+**Les sites construits avec Bascule appartiennent à leurs auteurs.** Ni leur contenu, ni leurs templates, ni les pages produites ne sont soumis à l'AGPL.
+
+Qui met en ligne une version modifiée de Bascule doit en proposer le code source aux personnes qui utilisent son administration. Une version non modifiée n'impose rien de tel.
+
+Bascule est fourni sans aucune garantie. L'exécutable contient d'autres logiciels libres, dont `bascule licenses` affiche les licences.

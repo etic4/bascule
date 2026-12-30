@@ -12,8 +12,13 @@ Générateur de sites statiques avec interface d'administration, en un seul bina
 - `bascule/ui/` : pages de l'administration générées par le serveur (templates, style, scripts, textes), embarquées dans le binaire ; `serve --ui bascule/ui` les relit à chaque page
 - `e2e/` : tests e2e et captures d'écran (Playwright, seule dépendance npm)
 - `tools/vendor/` : produit `bascule/ui/static/vendor/` (ProseMirror figé) ; `npm ci && npm run build`, seulement pour le mettre à jour
+- `bascule/licenses/` : licences affichées par `bascule licenses` ; relancer `tools/licenses.sh` quand une dépendance ou les icônes changent
 - `doc/` : documentation utilisateur, de dev à dev ; un dossier par section, dont `_meta.toml` donne le titre et l'ordre des pages. Une information n'est donnée qu'à un endroit : les listes complètes sont dans `doc/reference/`
 - `make build` (Go seul), `make test` ; e2e : `make test-e2e`
+
+## Licences
+
+Code en AGPL-3.0-or-later, modèles de `bascule init` en CC0, `doc/` en CC BY-SA 4.0. N'ajouter que des dépendances compatibles avec l'AGPL (MIT, BSD, ISC, Apache 2.0…).
 
 ## Contenu des sites
 
