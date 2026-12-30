@@ -45,7 +45,7 @@ func Build(root string) error {
 	if err != nil {
 		return fmt.Errorf("rendu index : %w", err)
 	}
-	if err := writeFile(filepath.Join(outputDir, "index.html"), indexHTML); err != nil {
+	if err := tmplSet.writePage(filepath.Join(outputDir, "index.html"), indexHTML); err != nil {
 		return err
 	}
 
@@ -75,6 +75,12 @@ func Build(root string) error {
 		}
 		if err := copyDir(cssDir, cssDest); err != nil {
 			return fmt.Errorf("copie css/ : %w", err)
+		}
+	}
+
+	for _, dir := range []string{"static", "css"} {
+		if err := addSubpathToStylesheets(filepath.Join(outputDir, dir), config.Subpath()); err != nil {
+			return fmt.Errorf("adresses dans %s/ : %w", dir, err)
 		}
 	}
 
@@ -147,12 +153,12 @@ func loadSite(root string, overrides map[string]string) (*loadedSite, error) {
 	return &loadedSite{config, sections, homePage, templates}, nil
 }
 
-// writeFile writes content to a file, creating parent directories as needed.
-func writeFile(path, content string) error {
+// writePage writes a page to a file, creating parent directories as needed.
+func (ts *TemplateSet) writePage(path, content string) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
 		return fmt.Errorf("création dossier : %w", err)
 	}
-	content = collapseBlankLines(content)
+	content = addSubpath(collapseBlankLines(content), ts.config.Subpath())
 	return os.WriteFile(path, []byte(content), 0644)
 }
 
@@ -336,7 +342,7 @@ func renderSections(parentDir string, sections []Section, allSections []Section,
 				if err != nil {
 					return fmt.Errorf("rendu section paginée %q : %w", section.Name, err)
 				}
-				if err := writeFile(filepath.Join(sectionDir, pp.OutputPath), html); err != nil {
+				if err := tmplSet.writePage(filepath.Join(sectionDir, pp.OutputPath), html); err != nil {
 					return err
 				}
 			}
@@ -345,7 +351,7 @@ func renderSections(parentDir string, sections []Section, allSections []Section,
 			if err != nil {
 				return fmt.Errorf("rendu section %q : %w", section.Name, err)
 			}
-			if err := writeFile(filepath.Join(sectionDir, "index.html"), sectionHTML); err != nil {
+			if err := tmplSet.writePage(filepath.Join(sectionDir, "index.html"), sectionHTML); err != nil {
 				return err
 			}
 		}
@@ -361,7 +367,7 @@ func renderSections(parentDir string, sections []Section, allSections []Section,
 			if err != nil {
 				return fmt.Errorf("rendu page %q : %w", page.Name, err)
 			}
-			if err := writeFile(filepath.Join(pageDir, "index.html"), pageHTML); err != nil {
+			if err := tmplSet.writePage(filepath.Join(pageDir, "index.html"), pageHTML); err != nil {
 				return err
 			}
 		}

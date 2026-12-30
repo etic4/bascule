@@ -1,6 +1,6 @@
 # Héberger les fichiers
 
-`public/` se dépose partout où l'on peut mettre des fichiers. Une seule contrainte : le site doit être à la racine d'un domaine, car ses liens commencent par `/`.
+`public/` se dépose partout où l'on peut mettre des fichiers.
 
 ## Sur un serveur, avec rsync
 
@@ -42,7 +42,21 @@ pages:
 
 `make build` produit un exécutable sans dépendance, qui fonctionne dans toute image Linux de la même architecture.
 
-Sur GitHub Pages et GitLab Pages, un site de projet est servi par défaut dans un sous-dossier, comme `moi.github.io/atelier/`. Les liens y seraient cassés. Utilisez un domaine à vous, ou le dépôt spécial qui correspond à la racine.
+## Dans un sous-dossier du domaine
+
+Sur GitHub Pages, GitLab Pages ou Codeberg Pages, un site de projet est servi par défaut dans un sous-dossier, comme `moi.github.io/atelier/`. Indiquez l'adresse complète dans `site.toml` :
+
+```toml
+base_url = "https://moi.github.io/atelier"
+```
+
+Rien d'autre ne change. Dans les pages et les templates, les liens s'écrivent toujours depuis la racine du site (`/journal/`, `/css/style.css`) : le build ajoute `/atelier` dans les fichiers qu'il produit. Le site construit ne fonctionne alors que dans ce sous-dossier.
+
+Le build corrige les liens du HTML, ceux des balises `<style>` et ceux des fichiers `.css`. Il ne touche pas aux scripts : si l'un d'eux a besoin d'une adresse, donnez-la-lui dans la page, par un attribut `data-src` ou `data-href`, qui est corrigé comme les autres.
+
+```html
+<div id="carte" data-src="/static/points.json"></div>
+```
 
 ## Des fichiers à la racine
 

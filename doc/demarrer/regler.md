@@ -11,7 +11,7 @@ description = "Réparation de vélos et journal d'atelier"
 language = "fr"
 ```
 
-`base_url` sert à produire les adresses complètes de `sitemap.xml` et de `feed.xml`. Si l'adresse définitive n'est pas connue, laissez `https://example.com` : le reste du site fonctionne sans elle, puisque ses liens commencent par `/`.
+`base_url` sert à produire les adresses complètes de `sitemap.xml` et de `feed.xml`. Si l'adresse définitive n'est pas connue, laissez `https://example.com` : le reste du site fonctionne sans elle. Un sous-dossier, comme dans `https://moi.github.io/atelier`, compte en revanche : le build l'ajoute à tous les liens.
 
 Ces liens ont une conséquence : le site doit se trouver à la racine d'un domaine ou d'un sous-domaine. `https://blog.example.com/` convient, pas `https://example.com/blog/`.
 

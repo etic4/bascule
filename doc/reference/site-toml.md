@@ -39,7 +39,7 @@ En TOML, les réglages sans table (`title`, `base_url`…) doivent venir avant l
 | Réglage | Défaut | Rôle |
 |---------|--------|------|
 | `title` | | nom du site |
-| `base_url` | | adresse publique, avec `https://`, pour le sitemap et le flux. Un domaine accentué s'écrit sous sa forme technique, `xn--…` |
+| `base_url` | | adresse publique, avec `https://`, pour le sitemap et le flux. Si elle contient un sous-dossier, il est ajouté aux liens du site : voir [Héberger les fichiers](../mise-en-ligne/hebergement-statique.md#dans-un-sous-dossier-du-domaine). Un domaine accentué s'écrit sous sa forme technique, `xn--…` |
 | `description` | | description du site |
 | `language` | `"fr"` | langue du contenu, transmise aux templates |
 

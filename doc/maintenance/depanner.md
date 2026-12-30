@@ -38,7 +38,7 @@ Un template utilise le filtre `date` sur une date écrite entre guillemets. Util
 
 ### Tout est cassé, sauf l'accueil
 
-Le site est-il dans un sous-dossier, comme `example.com/atelier/` ? Ses liens commencent par `/` : il lui faut la racine d'un domaine.
+Le site est-il dans un sous-dossier, comme `example.com/atelier/` ? `base_url` doit le contenir, et le site être reconstruit. À l'inverse, un site construit pour un sous-dossier ne marche pas à la racine d'un domaine.
 
 ## Dans l'administration
 

@@ -84,7 +84,7 @@ func generateFeed(outputDir string, config *SiteConfig, sections []Section) erro
 		if ps.page.Content != "" {
 			entry.Content = atomContent{
 				Type:  "html",
-				Value: ps.page.Content,
+				Value: addSubpath(ps.page.Content, config.Subpath()),
 			}
 		}
 		feed.Entries = append(feed.Entries, entry)
