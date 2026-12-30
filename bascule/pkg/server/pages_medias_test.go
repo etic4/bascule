@@ -98,3 +98,15 @@ func TestDeleteMediaStaysInMedias(t *testing.T) {
 		t.Error("le média existe encore")
 	}
 }
+
+// A preview displays the thumbnails before the first publication.
+func TestThumbnailsAreServed(t *testing.T) {
+	c := newAPIClient(t)
+	if err := os.WriteFile(filepath.Join(c.dir, "medias", "photo.png"), pngBytes(t, 400, 300), 0644); err != nil {
+		t.Fatal(err)
+	}
+	c.call("GET", "/medias/photo-thumb.png", "", 200)
+	c.call("GET", "/medias/photo.png", "", 200)
+	c.call("GET", "/medias/absente-thumb.png", "", 404)
+	c.call("GET", "/medias/..%2Fsite.toml", "", 404)
+}

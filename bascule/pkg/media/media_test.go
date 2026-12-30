@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 )
 
 func createTestImage(t *testing.T, path string, width, height int, format string) {
@@ -209,5 +210,43 @@ func TestSanitizeFilename(t *testing.T) {
 		if got != tt.expected {
 			t.Errorf("sanitize(%q) = %q, want %q", tt.input, got, tt.expected)
 		}
+	}
+}
+
+func TestVariantIsGeneratedOnDemand(t *testing.T) {
+	dir := setupTestProject(t)
+	createTestImage(t, filepath.Join(dir, "medias", "photo.JPG"), 800, 600, "jpeg")
+	published := filepath.Join(dir, "public", "medias")
+	get := func(name string, configTime time.Time) string {
+		t.Helper()
+		path, err := Variant(dir, published, name, configTime, DefaultConfig())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
+	for _, name := range []string{"photo-thumb.jpg", "photo-320w.jpg"} {
+		if path := get(name, time.Time{}); path != filepath.Join(published, name) {
+			t.Errorf("%s : %q", name, path)
+		} else if _, err := os.Stat(path); err != nil {
+			t.Error(err)
+		}
+	}
+	for _, name := range []string{"photo-1024w.jpg", "photo-autre.jpg", "absente-thumb.jpg", "photo.JPG"} {
+		if path := get(name, time.Time{}); path != "" {
+			t.Errorf("%s ne correspond à aucune variante : %q", name, path)
+		}
+	}
+
+	thumb := filepath.Join(published, "photo-thumb.jpg")
+	old := time.Now().Add(-time.Hour)
+	os.Chtimes(thumb, old, old)
+	os.Chtimes(filepath.Join(dir, "medias", "photo.JPG"), old.Add(-time.Hour), old.Add(-time.Hour))
+	modified := func() time.Time { info, _ := os.Stat(thumb); return info.ModTime() }
+	if get("photo-thumb.jpg", time.Time{}); !modified().Equal(old) {
+		t.Error("une miniature à jour ne doit pas être refaite")
+	}
+	if get("photo-thumb.jpg", old.Add(time.Minute)); modified().Equal(old) {
+		t.Error("un changement des réglages doit refaire la miniature")
 	}
 }

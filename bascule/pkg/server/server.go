@@ -189,7 +189,11 @@ func (s *Server) NewEcho() *echo.Echo {
 	for _, dir := range []string{"css", "static", "medias"} {
 		absPath := filepath.Join(absRoot, dir)
 		if info, err := os.Stat(absPath); err == nil && info.IsDir() {
-			e.Group("/"+dir, checkEachTime).Static("/", absPath)
+			group := e.Group("/"+dir, checkEachTime)
+			if dir == "medias" {
+				group.Use(s.serveVariants)
+			}
+			group.Static("/", absPath)
 		}
 	}
 

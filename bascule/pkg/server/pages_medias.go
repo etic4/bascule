@@ -11,10 +11,12 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/labstack/echo/v4"
 
 	"bascule/pkg/media"
+	"bascule/pkg/ssg"
 )
 
 // mediaItem is a file of the media library.
@@ -113,6 +115,37 @@ func (s *Server) deleteMedia(c echo.Context) error {
 		return c.String(http.StatusInternalServerError, err.Error())
 	}
 	return s.partMedias(c)
+}
+
+// serveVariants answers for the variants and thumbnails, which are not in
+// medias/: a preview asks for them as the published page does.
+func (s *Server) serveVariants(next echo.HandlerFunc) echo.HandlerFunc {
+	return func(c echo.Context) error {
+		name := strings.TrimPrefix(c.Request().URL.Path, "/medias/")
+		if !validMediaName(name) {
+			return next(c)
+		}
+		if _, err := os.Stat(filepath.Join(media.MediaDir(s.ProjectRoot), name)); err == nil {
+			return next(c)
+		}
+		config, err := ssg.ReadSiteConfig(s.ProjectRoot)
+		if err != nil {
+			return err
+		}
+		var configTime time.Time
+		if info, err := os.Stat(filepath.Join(s.ProjectRoot, "site.toml")); err == nil {
+			configTime = info.ModTime()
+		}
+		published := filepath.Join(s.ProjectRoot, config.Build.OutputDir, "medias")
+		file, err := media.Variant(s.ProjectRoot, published, name, configTime, config.MediaConfig())
+		if err != nil {
+			return err
+		}
+		if file == "" {
+			return next(c)
+		}
+		return c.File(file)
+	}
 }
 
 // validMediaName rejects the names that lead out of medias/.
