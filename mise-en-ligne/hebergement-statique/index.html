@@ -229,10 +229,13 @@ rsync -av --delete public/ moi@serveur:/var/www/atelier/
 {% endblock %}
 </code></pre>
 <p>GitHub Pages, GitLab Pages, Codeberg Pages, Netlify et Cloudflare Pages l'affichent d'eux-mêmes. Caddy a besoin de ces lignes, dans le bloc du site :</p>
-<pre><code class="language-caddy">handle_errors 404 {
-	root * /var/www/atelier
-	rewrite * /404.html
-	file_server
+<pre><code class="language-caddy">handle_errors {
+	@introuvable expression {err.status_code} == 404
+	handle @introuvable {
+		root * /var/www/atelier
+		rewrite * /404.html
+		file_server
+	}
 }
 </code></pre>
 
