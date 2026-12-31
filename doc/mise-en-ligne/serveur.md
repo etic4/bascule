@@ -76,10 +76,13 @@ atelier-du-pignon.example {
 		encode zstd gzip
 		file_server
 	}
-	handle_errors 404 {
-		root * /srv/atelier/site/public
-		rewrite * /404.html
-		file_server
+	handle_errors {
+		@introuvable expression {err.status_code} == 404
+		handle @introuvable {
+			root * /srv/atelier/site/public
+			rewrite * /404.html
+			file_server
+		}
 	}
 }
 ```

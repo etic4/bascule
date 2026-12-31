@@ -88,9 +88,12 @@ Si `templates/404.html` existe, le build en fait `public/404.html`. Le template 
 GitHub Pages, GitLab Pages, Codeberg Pages, Netlify et Cloudflare Pages l'affichent d'eux-mêmes. Caddy a besoin de ces lignes, dans le bloc du site :
 
 ```caddy
-handle_errors 404 {
-	root * /var/www/atelier
-	rewrite * /404.html
-	file_server
+handle_errors {
+	@introuvable expression {err.status_code} == 404
+	handle @introuvable {
+		root * /var/www/atelier
+		rewrite * /404.html
+		file_server
+	}
 }
 ```
