@@ -1,0 +1,20 @@
+# Un site et son administration. @DOMAINE@, @NOM@ et @PORT@ sont remplacés par installer.sh.
+@DOMAINE@ {
+	@bascule path /admin /admin/* /api/*
+	handle @bascule {
+		reverse_proxy localhost:@PORT@
+	}
+	handle {
+		root * /srv/bascule/@NOM@/public
+		encode zstd gzip
+		file_server
+	}
+	handle_errors {
+		@introuvable expression {err.status_code} == 404
+		handle @introuvable {
+			root * /srv/bascule/@NOM@/public
+			rewrite * /404.html
+			file_server
+		}
+	}
+}

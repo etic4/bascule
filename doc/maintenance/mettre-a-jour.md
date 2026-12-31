@@ -26,6 +26,12 @@ sudo -u atelier bascule build --root /srv/atelier/site
 
 Le site public reste en ligne pendant l'arrêt. Les personnes connectées à l'administration devront se reconnecter. Gardez l'ancien exécutable le temps de vérifier.
 
+Pour un serveur installé avec le [script](../mise-en-ligne/serveur.md), une commande compile la version du dépôt, l'envoie et redémarre les sites en marche. Si l'un d'eux ne démarre pas, l'ancienne version est remise en place ; sinon, elle est gardée sous le nom `bascule.precedent` :
+
+```bash
+deploiement/installer.sh --serveur root@serveur --mise-a-jour
+```
+
 ## Passer de Margo à Bascule
 
 Margo est l'ancien nom de Bascule. Un site Margo est repris au premier lancement, sans conversion :

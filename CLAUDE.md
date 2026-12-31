@@ -12,6 +12,7 @@ Générateur de sites statiques avec interface d'administration, en un seul bina
 - `bascule/ui/` : pages de l'administration générées par le serveur (templates, style, scripts, textes), embarquées dans le binaire ; `serve --ui bascule/ui` les relit à chaque page
 - `e2e/` : tests e2e et captures d'écran (Playwright, seule dépendance npm)
 - `tools/vendor/` : produit `bascule/ui/static/vendor/` (ProseMirror figé) ; `npm ci && npm run build`, seulement pour le mettre à jour
+- `deploiement/` : `installer.sh` installe un site et son administration sur un serveur Debian, avec un service systemd par site et Caddy ; à essayer sur une machine jetable après une modification
 - `bascule/licenses/` : licences affichées par `bascule licenses` ; relancer `tools/licenses.sh` quand une dépendance ou les icônes changent
 - `doc/` : documentation utilisateur, de dev à dev ; un dossier par section, dont `_meta.toml` donne le titre et l'ordre des pages. Une information n'est donnée qu'à un endroit : les listes complètes sont dans `doc/reference/`
 - `site/` : réglages, templates et styles du site de la documentation ; `make site` (`bascule/cmd/docsite`) le construit à partir de `doc/`, dans `build/site/public/`

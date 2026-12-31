@@ -107,6 +107,18 @@ Caddy s'occupe du certificat HTTPS. Avec un autre serveur web, transmettez les e
 
 Il reste à mettre en place une [sauvegarde](../maintenance/sauvegarder.md) : l'historique est sur le même disque que le site.
 
+## Avec le script d'installation
+
+Le [dépôt de Bascule](https://github.com/etic4/bascule) contient `deploiement/installer.sh`, qui fait cette installation depuis votre machine. Il demande Go, et un accès SSH au serveur en root ou avec `sudo` sans mot de passe :
+
+```bash
+deploiement/installer.sh --serveur root@serveur --domaine atelier-du-pignon.example --site mon-site --installer-caddy
+```
+
+Le site `atelier-du-pignon` a alors son utilisateur `bascule-atelier-du-pignon`, son dossier `/srv/bascule/atelier-du-pignon` et son service `bascule@atelier-du-pignon` ; `--nom` choisit un nom plus court. Un site déjà installé n'est jamais écrasé, et `--help` liste les options.
+
+Le script publie à la racine du domaine : `output_dir` doit rester `public`, et `base_url` ne doit pas avoir de sous-dossier. Il a été essayé sur Debian 13.
+
 ## Plusieurs sites
 
 Un processus par site, chacun avec son utilisateur, son service et son port. Ils peuvent partager l'exécutable.

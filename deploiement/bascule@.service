@@ -1,0 +1,36 @@
+# Un processus par site : l'instance bascule@atelier lit /etc/bascule/atelier.env
+# et travaille dans /srv/bascule/atelier, sous l'utilisateur bascule-atelier.
+[Unit]
+Description=Bascule - %i
+After=network.target
+
+[Service]
+User=bascule-%i
+Group=bascule-%i
+EnvironmentFile=/etc/bascule/%i.env
+WorkingDirectory=/srv/bascule/%i
+ExecStart=/usr/local/bin/bascule serve --port ${PORT}
+Restart=on-failure
+RestartSec=2
+
+# Une photo de 24 Mpx demande environ 200 Mo, le temps de la réduire.
+Environment=GOMEMLIMIT=300MiB
+MemoryMax=450M
+
+# Bascule n'écrit que dans le dossier du site.
+ProtectSystem=strict
+ReadWritePaths=/srv/bascule/%i
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+NoNewPrivileges=true
+CapabilityBoundingSet=
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target
