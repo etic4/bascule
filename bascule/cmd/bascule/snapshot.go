@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"text/tabwriter"
 
+	"bascule/pkg/migrate"
 	"bascule/pkg/snapshot"
 )
 
@@ -31,13 +32,21 @@ func exitOnError(err error) {
 // openHistory opens the history of a site. The site itself may be missing: a
 // backup can be restored in an empty directory.
 func openHistory(root string) (*snapshot.Store, error) {
-	migrateSite(root)
+	if err := migrate.FromMargo(root); err != nil {
+		return nil, err
+	}
 	_, siteErr := os.Stat(filepath.Join(root, "site.toml"))
 	_, dbErr := os.Stat(filepath.Join(root, ".bascule", "snapshots.db"))
 	if siteErr != nil && dbErr != nil {
 		return nil, fmt.Errorf("%s n'est pas un site Bascule", root)
 	}
 	return snapshot.Open(root)
+}
+
+// sitePath returns a typed path as the history writes it: ./content//a.md is
+// content/a.md.
+func sitePath(path string) string {
+	return filepath.ToSlash(filepath.Clean(path))
 }
 
 func cmdSnapshot(args []string, out io.Writer) error {
@@ -87,7 +96,7 @@ func cmdSnapshotList(args []string, out io.Writer) error {
 	defer store.Close()
 	var list []snapshot.Snapshot
 	if *file != "" {
-		list, err = store.FileHistory(*file)
+		list, err = store.FileHistory(sitePath(*file))
 		list = list[:min(*limit, len(list))]
 	} else {
 		list, err = store.List(*limit)
@@ -131,7 +140,7 @@ func cmdRestore(args []string, out io.Writer) error {
 	}
 	defer store.Close()
 	if fileGiven {
-		_, err = store.RestoreFile(id, *file, "")
+		_, err = store.RestoreFile(id, sitePath(*file), "")
 	} else {
 		_, err = store.RestoreSite(id, "")
 	}

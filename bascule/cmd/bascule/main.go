@@ -3,10 +3,15 @@ package main
 import (
 	"bufio"
 	"context"
+	"errors"
 	"fmt"
 	"io"
+	"io/fs"
+	"net"
 	"os"
 	"os/signal"
+	"path/filepath"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -39,15 +44,17 @@ func main() {
 
 	switch name {
 	case "build":
-		cmdBuild(args)
+		exitOnError(cmdBuild(args))
 	case "validate":
 		os.Exit(cmdValidate(args, os.Stdout))
 	case "serve":
-		cmdServe(args)
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+		context.AfterFunc(ctx, stop) // a second signal stops immediately
+		exitOnError(cmdServe(ctx, args, os.Stdout))
 	case "init":
 		exitOnError(cmdInit(args, os.Stdout))
 	case "create-admin":
-		cmdCreateAdmin(args)
+		exitOnError(cmdCreateAdmin(args, os.Stdin, os.Stdout))
 	case "snapshot":
 		exitOnError(cmdSnapshot(args, os.Stdout))
 	case "restore":
@@ -66,80 +73,104 @@ func main() {
 	}
 }
 
-func cmdBuild(args []string) {
-	fs := newFlags("build")
-	root := rootFlag(fs)
-	parseOptions(fs, args)
+// checkSite returns an error if root is not a site: a command would create its
+// files there.
+func checkSite(root string) error {
+	if _, err := os.Stat(filepath.Join(root, "site.toml")); err != nil {
+		if !errors.Is(err, fs.ErrNotExist) && !errors.Is(err, syscall.ENOTDIR) {
+			return err
+		}
+		return fmt.Errorf("%s n'est pas un site Bascule : il n'y a pas de site.toml.\nIndiquer la racine du site avec --root, ou créer un site avec « bascule init »", root)
+	}
+	return nil
+}
+
+func cmdBuild(args []string) error {
+	flags := newFlags("build")
+	root := rootFlag(flags)
+	parseOptions(flags, args)
+	if err := checkSite(*root); err != nil {
+		return err
+	}
 
 	// They do not prevent the publication, unless the build itself fails.
 	printProblems(os.Stderr, validate.Site(*root))
-	if err := ssg.Build(*root); err != nil {
-		fmt.Fprintf(os.Stderr, "Erreur : %v\n", err)
-		os.Exit(1)
-	}
+	return ssg.Build(*root)
 }
 
-func cmdServe(args []string) {
-	fset := newFlags("serve")
-	root := rootFlag(fset)
-	port := fset.String("port", "8090", "`numéro` du port ; sans cette option, 8090")
-	uiDir := fset.String("ui", "", "relire les pages de l'administration dans ce `dossier`, pour développer Bascule")
-	parseOptions(fset, args)
+// cmdServe runs until ctx is done.
+func cmdServe(ctx context.Context, args []string, out io.Writer) error {
+	flags := newFlags("serve")
+	root := rootFlag(flags)
+	port := flags.String("port", "8090", "`numéro` du port ; sans cette option, 8090")
+	uiDir := flags.String("ui", "", "relire les pages de l'administration dans ce `dossier`, pour développer Bascule")
+	parseOptions(flags, args)
+	if _, err := strconv.ParseUint(*port, 10, 16); err != nil {
+		return usageError(flags, "--port doit être un nombre entre 0 et 65535, reçu : "+*port)
+	}
+	if err := checkSite(*root); err != nil {
+		return err
+	}
+	// Before anything is written or announced.
+	listener, err := net.Listen("tcp", "localhost:"+*port)
+	if errors.Is(err, syscall.EADDRINUSE) {
+		return fmt.Errorf("le port %s est déjà utilisé, peut-être par un autre « bascule serve ».\nEn choisir un autre avec --port", *port)
+	}
+	if err != nil {
+		return fmt.Errorf("impossible d'écouter sur le port %s : %w", *port, err)
+	}
+	defer listener.Close()
 
-	migrateSite(*root)
+	if err := migrate.FromMargo(*root); err != nil {
+		return err
+	}
 	srv, err := server.NewServer(*root)
-	exitOnError(err)
+	if err != nil {
+		return err
+	}
 	if *uiDir != "" {
-		pages, err := ui.FromDir(*uiDir)
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "Erreur : %v\n", err)
-			os.Exit(1)
+		if srv.UI, err = ui.FromDir(*uiDir); err != nil {
+			return err
 		}
-		srv.UI = pages
 	}
 	if err := srv.InitSchema(); err != nil {
-		fmt.Fprintf(os.Stderr, "Erreur initialisation : %v\n", err)
-		os.Exit(1)
+		return fmt.Errorf("lecture du site : %w", err)
 	}
 
 	e := srv.NewEcho()
-	fmt.Printf("Bascule serve sur http://localhost:%s/\n", *port)
+	e.Listener, e.HidePort = listener, true
+	fmt.Fprintf(out, "Bascule serve sur http://localhost:%d/\n", listener.Addr().(*net.TCPAddr).Port)
 	if srv.SetupCode != "" {
-		fmt.Printf("Aucun compte n'existe. Code pour créer le premier : %s\n", srv.SetupCode)
+		fmt.Fprintf(out, "Aucun compte n'existe. Code pour créer le premier : %s\n", srv.SetupCode)
 	}
 	// The site stays editable without its history.
 	if err := srv.StartSnapshots(); err != nil {
 		fmt.Fprintf(os.Stderr, "Attention : snapshots désactivés : %v\n", err)
 	}
+	defer srv.StopSnapshots()
 
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
 	failed := make(chan error, 1)
-	go func() { failed <- e.Start("localhost:" + *port) }()
-
+	go func() { failed <- e.Start("") }()
 	select {
 	case err := <-failed:
-		srv.StopSnapshots()
-		fmt.Fprintf(os.Stderr, "Erreur serveur : %v\n", err)
-		os.Exit(1)
+		return fmt.Errorf("serveur arrêté : %w", err)
 	case <-ctx.Done():
-		stop() // a second signal stops immediately
 		timeout, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
 		e.Shutdown(timeout)
-		srv.StopSnapshots()
+		return nil
 	}
 }
 
 func cmdInit(args []string, out io.Writer) error {
-	fs := newFlags("init")
-	template := fs.String("template", "minimal", "`nom` du modèle : "+strings.Join(starter.AvailableTemplates(), ", ")+" ; sans cette option, minimal")
-	arguments := parse(fs, args)
+	flags := newFlags("init")
+	template := flags.String("template", "minimal", "`nom` du modèle : "+strings.Join(starter.AvailableTemplates(), ", ")+" ; sans cette option, minimal")
+	arguments := parse(flags, args)
 	if len(arguments) == 0 {
-		return usageError(fs, "il manque le dossier à créer")
+		return usageError(flags, "il manque le dossier à créer")
 	}
 	if len(arguments) > 1 {
-		return usageError(fs, "un seul dossier est attendu, reçu : "+strings.Join(arguments, ", "))
+		return usageError(flags, "un seul dossier est attendu, reçu : "+strings.Join(arguments, ", "))
 	}
 	targetDir := arguments[0]
 
@@ -153,40 +184,38 @@ func cmdInit(args []string, out io.Writer) error {
 	return nil
 }
 
-func cmdCreateAdmin(args []string) {
-	fs := newFlags("create-admin")
-	root := rootFlag(fs)
-	parseOptions(fs, args)
+func cmdCreateAdmin(args []string, in io.Reader, out io.Writer) error {
+	flags := newFlags("create-admin")
+	root := rootFlag(flags)
+	parseOptions(flags, args)
+	if err := checkSite(*root); err != nil {
+		return err
+	}
 
-	reader := bufio.NewReader(os.Stdin)
-	fmt.Print("Nom d'utilisateur : ")
+	reader := bufio.NewReader(in)
+	fmt.Fprint(out, "Nom d'utilisateur : ")
 	username, _ := reader.ReadString('\n')
 	username = strings.TrimSpace(username)
 
-	fmt.Print("Mot de passe : ")
+	fmt.Fprint(out, "Mot de passe : ")
 	password, _ := reader.ReadString('\n')
-	password = strings.TrimSpace(password)
+	// Its spaces count, as on the login page.
+	password = strings.TrimRight(password, "\r\n")
 
 	if username == "" || password == "" {
-		fmt.Fprintln(os.Stderr, "Nom d'utilisateur et mot de passe requis")
-		os.Exit(1)
+		return errors.New("nom d'utilisateur et mot de passe requis")
 	}
 
-	migrateSite(*root)
+	if err := migrate.FromMargo(*root); err != nil {
+		return err
+	}
 	store := auth.NewUserStore(*root)
-	exitOnError(store.Load())
+	if err := store.Load(); err != nil {
+		return err
+	}
 	if err := store.CreateUser(username, password, "admin"); err != nil {
-		fmt.Fprintf(os.Stderr, "Erreur : %v\n", err)
-		os.Exit(1)
+		return err
 	}
-	fmt.Printf("Admin '%s' créé.\n", username)
-}
-
-// migrateSite reprend les données d'un site Margo. Un échec arrête le programme :
-// sans les comptes existants, l'administration demanderait d'en créer un premier.
-func migrateSite(root string) {
-	if err := migrate.FromMargo(root); err != nil {
-		fmt.Fprintf(os.Stderr, "Erreur : %v\n", err)
-		os.Exit(1)
-	}
+	fmt.Fprintf(out, "Admin '%s' créé.\n", username)
+	return nil
 }
