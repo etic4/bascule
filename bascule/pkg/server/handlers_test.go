@@ -49,7 +49,10 @@ base_url = "https://test.fr"
 func createServerWithAdmin(t *testing.T) (*Server, string) {
 	t.Helper()
 	dir := createTestSite(t)
-	srv := NewServer(dir)
+	srv, err := NewServer(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
 	srv.InitSchema()
 
 	// Create admin user

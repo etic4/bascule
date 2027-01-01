@@ -10,7 +10,10 @@ import (
 
 func newSiteWithoutAccount(t *testing.T) *apiClient {
 	t.Helper()
-	srv := NewServer(createTestSite(t))
+	srv, err := NewServer(createTestSite(t))
+	if err != nil {
+		t.Fatal(err)
+	}
 	return &apiClient{t: t, e: srv.NewEcho(), srv: srv}
 }
 
@@ -126,7 +129,7 @@ func TestSetupCodeOnlyWithoutAccount(t *testing.T) {
 	if first := srv.SetupCode; len(first) != 9 {
 		t.Errorf("code = %q", first)
 	}
-	if again := NewServer(dir); again.SetupCode != "" {
+	if again, err := NewServer(dir); err != nil || again.SetupCode != "" {
 		t.Error("un site avec un compte n'a pas besoin de code")
 	}
 }

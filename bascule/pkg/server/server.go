@@ -39,12 +39,14 @@ type Server struct {
 }
 
 // NewServer creates a new Bascule server.
-func NewServer(projectRoot string) *Server {
+func NewServer(projectRoot string) (*Server, error) {
+	// Without the accounts, the admin would ask to create a first one.
+	users := auth.NewUserStore(projectRoot)
+	if err := users.Load(); err != nil {
+		return nil, err
+	}
 	os.MkdirAll(filepath.Join(projectRoot, ".bascule"), 0700)
 	ensureGitignore(projectRoot)
-
-	users := auth.NewUserStore(projectRoot)
-	users.Load()
 
 	// Rate limit par défaut : 5 logins/min par IP. Override via BASCULE_LOGIN_RATE_LIMIT
 	// pour les environnements de test (E2E avec plusieurs dizaines de logins).
@@ -73,7 +75,7 @@ func NewServer(projectRoot string) *Server {
 		Sessions:    auth.NewSessionStore(5 * time.Minute),
 		RateLimiter: auth.NewRateLimiter(rateLimit, 1*time.Minute),
 		UI:          pages,
-	}
+	}, nil
 }
 
 // requiredIgnores lists paths that must appear in the project .gitignore.

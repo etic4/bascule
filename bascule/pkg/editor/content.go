@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"bascule/pkg/atomicfile"
 	"bascule/pkg/ssg"
 )
 
@@ -301,7 +302,7 @@ func WriteFile(root, relPath string, fm map[string]any, body string) error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(absPath, []byte(content), 0644)
+	return atomicfile.WriteFile(absPath, []byte(content), 0644)
 }
 
 // Reorder gives the files increasing weights, in the order of paths. Nothing is

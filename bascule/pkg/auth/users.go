@@ -7,12 +7,16 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
+
+	"bascule/pkg/atomicfile"
 )
 
 var (
 	ErrUserExists   = errors.New("ce nom d'utilisateur est déjà pris")
 	ErrUserNotFound = errors.New("utilisateur introuvable")
+	errNotLoaded    = errors.New("users.json n'a pas pu être lu : il n'est pas modifié")
 )
 
 // User represents a user account.
@@ -26,7 +30,10 @@ type User struct {
 type UserStore struct {
 	path  string
 	users []User
-	mu    sync.RWMutex
+	// unread is true when the file exists but could not be read: writing it
+	// would delete the accounts it contains.
+	unread bool
+	mu     sync.RWMutex
 }
 
 // NewUserStore creates a user store backed by a JSON file.
@@ -42,6 +49,7 @@ func (s *UserStore) Load() error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
+	s.unread = true
 	data, err := os.ReadFile(s.path)
 	if err != nil && os.IsNotExist(err) {
 		// Fallback: try legacy path at project root
@@ -58,34 +66,28 @@ func (s *UserStore) Load() error {
 	}
 	if err != nil {
 		if os.IsNotExist(err) {
-			s.users = nil
+			s.users, s.unread = nil, false
 			return nil
 		}
 		return fmt.Errorf("erreur lecture users.json : %w", err)
 	}
-	return json.Unmarshal(data, &s.users)
-}
-
-// Save writes users to the JSON file.
-func (s *UserStore) Save() error {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-
-	data, err := json.MarshalIndent(s.users, "", "  ")
-	if err != nil {
-		return err
+	var users []User
+	if err := json.Unmarshal(data, &users); err != nil {
+		return fmt.Errorf("%s est illisible : %w", s.path, err)
 	}
-	return os.WriteFile(s.path, data, 0600)
+	s.users, s.unread = users, false
+	return nil
 }
 
-// FindUser returns a user by username, or nil if not found.
+// FindUser returns a copy of a user, or nil if not found.
 func (s *UserStore) FindUser(username string) *User {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 
 	for i := range s.users {
 		if s.users[i].Username == username {
-			return &s.users[i]
+			user := s.users[i]
+			return &user
 		}
 	}
 	return nil
@@ -107,12 +109,7 @@ func (s *UserStore) CreateUser(username, password, role string) error {
 		return fmt.Errorf("erreur hachage mot de passe : %w", err)
 	}
 
-	s.users = append(s.users, User{
-		Username: username,
-		Hash:     hash,
-		Role:     role,
-	})
-	return s.saveUnlocked()
+	return s.replace(append(slices.Clone(s.users), User{Username: username, Hash: hash, Role: role}))
 }
 
 // DeleteUser removes a user by username.
@@ -122,8 +119,7 @@ func (s *UserStore) DeleteUser(username string) error {
 
 	for i, u := range s.users {
 		if u.Username == username {
-			s.users = append(s.users[:i], s.users[i+1:]...)
-			return s.saveUnlocked()
+			return s.replace(slices.Delete(slices.Clone(s.users), i, i+1))
 		}
 	}
 	return fmt.Errorf("%w : %s", ErrUserNotFound, username)
@@ -155,8 +151,9 @@ func (s *UserStore) ChangePassword(username, newPassword string) error {
 			if err != nil {
 				return fmt.Errorf("erreur hachage mot de passe : %w", err)
 			}
-			s.users[i].Hash = hash
-			return s.saveUnlocked()
+			users := slices.Clone(s.users)
+			users[i].Hash = hash
+			return s.replace(users)
 		}
 	}
 	return fmt.Errorf("%w : %s", ErrUserNotFound, username)
@@ -169,13 +166,22 @@ func (s *UserStore) HasUsers() bool {
 	return len(s.users) > 0
 }
 
-func (s *UserStore) saveUnlocked() error {
-	data, err := json.MarshalIndent(s.users, "", "  ")
+// replace saves the accounts, then uses them. If they cannot be saved, nothing
+// changes.
+func (s *UserStore) replace(users []User) error {
+	if s.unread {
+		return errNotLoaded
+	}
+	data, err := json.MarshalIndent(users, "", "  ")
 	if err != nil {
 		return err
 	}
 	if err := os.MkdirAll(filepath.Dir(s.path), 0700); err != nil {
 		return err
 	}
-	return os.WriteFile(s.path, data, 0600)
+	if err := atomicfile.WriteFile(s.path, data, 0600); err != nil {
+		return err
+	}
+	s.users = users
+	return nil
 }

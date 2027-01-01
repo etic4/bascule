@@ -87,7 +87,8 @@ func cmdServe(args []string) {
 	parseOptions(fset, args)
 
 	migrateSite(*root)
-	srv := server.NewServer(*root)
+	srv, err := server.NewServer(*root)
+	exitOnError(err)
 	if *uiDir != "" {
 		pages, err := ui.FromDir(*uiDir)
 		if err != nil {
@@ -173,7 +174,7 @@ func cmdCreateAdmin(args []string) {
 
 	migrateSite(*root)
 	store := auth.NewUserStore(*root)
-	store.Load()
+	exitOnError(store.Load())
 	if err := store.CreateUser(username, password, "admin"); err != nil {
 		fmt.Fprintf(os.Stderr, "Erreur : %v\n", err)
 		os.Exit(1)
