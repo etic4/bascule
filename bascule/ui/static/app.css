@@ -2013,7 +2013,7 @@ body {
     padding: 10px 12px;
   }
 
-  .toolbar {
+  .toolbar:not(.toolbar-measure) {
     padding: 4px 8px;
   }
 
