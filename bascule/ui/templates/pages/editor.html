@@ -27,6 +27,7 @@
   <div class="editor-column">
     {{if .Path}}
     {{template "page-fields" .}}
+    {{template "page-images" .Form.Images}}
     <div id="source-notice" class="content-source-notice" hidden>
       {{icon "link" 24}}
       <p>{{t "content_source_notice"}}</p>
@@ -102,6 +103,24 @@
     <button class="btn-icon btn-icon-danger"{{if .IsLast}} disabled{{end}} title="{{if .IsLast}}{{t "tooltip_delete_last_section"}}{{else}}{{t "tooltip_delete"}}{{end}}">{{icon "trash-2" 24}}</button>
   </form>
 </div>
+{{- end}}
+
+{{/* Images of the page that are not in its text (page-fields.js) */}}
+{{define "page-images" -}}
+{{if .}}
+<div class="page-images">
+  {{range .}}
+  <div class="page-image" data-image="{{.Name}}" role="group" aria-label="{{or .Label (fieldName .Name)}}">
+    <span class="page-image-label">{{or .Label (fieldName .Name)}}{{if .Required}} *{{end}}</span>
+    <button type="button" class="page-image-thumb" data-pick title="{{t "page_image_change"}}" hidden><img alt=""></button>
+    <span class="page-image-name" data-missing="{{t "page_image_missing"}}" hidden></span>
+    <button type="button" class="btn btn-small" data-pick data-add>{{icon "image" 16}} {{t "page_image_add"}}</button>
+    <button type="button" class="btn btn-small" data-pick data-change hidden>{{t "page_image_change"}}</button>
+    {{if not .Required}}<button type="button" class="btn btn-small" data-remove hidden>{{t "page_image_remove"}}</button>{{end}}
+  </div>
+  {{end}}
+</div>
+{{end}}
 {{- end}}
 
 {{/* --- State of the publication, asked again by status-bar.js --- */}}

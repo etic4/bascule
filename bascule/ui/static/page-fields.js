@@ -1,5 +1,5 @@
-// page-fields.js — Champs du front matter : titre, « ne pas publier », et le
-// dialogue des autres champs.
+// page-fields.js — Champs du front matter : titre, « ne pas publier », images de la
+// page, et le dialogue des autres champs.
 import { pickImage } from './media-picker.js';
 
 /**
@@ -16,6 +16,8 @@ export function setupFields({ get, set }) {
     draft.checked = !!get().draft;
     draft.addEventListener('change', () => set({ ...get(), draft: draft.checked }));
   }
+
+  const showImages = setupImages({ get, set });
 
   // Rien ne change dans la page avant « Enregistrer ».
   const dialog = document.getElementById('settings-dialog');
@@ -59,9 +61,9 @@ export function setupFields({ get, set }) {
 
   dialog.addEventListener('click', async (e) => {
     const name = e.target.closest('[data-pick]')?.dataset.pick;
-    const image = name && await pickImage();
+    const image = name && await pickName();
     if (!image) return;
-    changes[name] = image.src.replace('/medias/', '');
+    changes[name] = image;
     dialog.querySelector(`[data-field="${CSS.escape(name)}"]`).value = changes[name];
   });
 
@@ -69,6 +71,7 @@ export function setupFields({ get, set }) {
     if (!checkDialog()) return;
     dialog.close();
     set(changes);
+    showImages();
   });
 
   return () => {
@@ -83,6 +86,63 @@ export function setupFields({ get, set }) {
     }
     return !missing;
   };
+}
+
+/** Nom d'un média choisi dans la galerie, tel qu'il s'écrit dans un champ. */
+const pickName = async () => (await pickImage())?.src.replace('/medias/', '');
+
+/** Adresse de l'image d'un champ, comme le filtre media_url des templates. */
+function imageURL(value) {
+  if (/^(\/|https?:)/.test(value)) return value;
+  return `/medias/${value.split('/').map(encodeURIComponent).join('/')}`;
+}
+
+/**
+ * Images qui accompagnent la page sans être dans son texte. Rend la fonction qui
+ * montre celles du front matter.
+ */
+function setupImages({ get, set }) {
+  const fields = [...document.querySelectorAll('[data-image]')].map((box) => {
+    const name = box.dataset.image;
+    const thumb = box.querySelector('.page-image-thumb');
+    const image = thumb.querySelector('img');
+    const text = box.querySelector('.page-image-name');
+    const add = box.querySelector('[data-add]');
+
+    function show() {
+      const value = String(get()[name] ?? '');
+      for (const part of box.querySelectorAll('.page-image-thumb, .page-image-name, [data-change], [data-remove]')) part.hidden = !value;
+      add.hidden = !!value;
+      box.classList.remove('missing');
+      text.textContent = value;
+      if (value) image.src = imageURL(value);
+      else image.removeAttribute('src');
+    }
+
+    image.addEventListener('error', () => {
+      thumb.hidden = true;
+      box.classList.add('missing');
+      text.textContent = text.dataset.missing.replace('{name}', () => get()[name]);
+    });
+
+    box.addEventListener('click', async (e) => {
+      if (e.target.closest('[data-remove]')) {
+        const { [name]: removed, ...others } = get();
+        set(others);
+        show();
+        add.focus();
+      } else if (e.target.closest('[data-pick]')) {
+        const picked = await pickName();
+        if (!picked) return;
+        set({ ...get(), [name]: picked });
+        show();
+      }
+    });
+    return show;
+  });
+  const showAll = () => fields.forEach((show) => show());
+  showAll();
+  return showAll;
 }
 
 /** Une date écrite autrement (avec une heure, par exemple) reste visible, comme texte. */

@@ -1,5 +1,5 @@
 [fields.image]
-label = "Image"
+label = "Image de couverture"
 type = "image"
 required = true
 help = "Nom d'un fichier de la page Médias, par exemple vallee.jpg"

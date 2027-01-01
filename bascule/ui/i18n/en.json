@@ -23,6 +23,10 @@
 
   "fm_title": "Title",
   "fm_preferences": "Settings",
+  "page_image_add": "Add an image",
+  "page_image_change": "Change",
+  "page_image_remove": "Remove",
+  "page_image_missing": "Image not found: {name}",
   "save": "Save",
   "unsaved_changes_message": "You have unsaved changes.",
   "unsaved_save_and_navigate": "Save and continue",

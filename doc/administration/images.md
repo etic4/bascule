@@ -12,7 +12,11 @@ Les fichiers sont dans `medias/`. Vous pouvez également les y copier directemen
 
 Le bouton « Image » de l'éditeur ouvre la même galerie. Choisissez l'image et remplissez le texte alternatif, qui la décrit pour qui ne la voit pas. Un clic sur l'image insérée permet ensuite de régler sa largeur.
 
-Dans « Paramètres », un champ de type image ouvre aussi la galerie.
+## Image de couverture
+
+Certaines pages ont une image qui n'est pas dans leur texte : c'est le site qui la place, par exemple sous le titre ou dans les listes. Elle apparaît en miniature au-dessus du texte, avec « Changer » et « Retirer ». S'il n'y en a pas, « Ajouter une image » ouvre la galerie.
+
+Cette ligne est présente pour chaque champ de type `image` déclaré dans [`_schema.toml`](../reference/schema-toml.md). Le champ est aussi dans « Paramètres ».
 
 ## Retoucher
 

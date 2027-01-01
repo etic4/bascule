@@ -62,6 +62,9 @@ func TestEditForm(t *testing.T) {
 	if form := c.srv.editForm("blog/_index.md", nil); form.HasDraft || len(form.Fields) != 1 || form.Fields[0].Name != "sort_by" {
 		t.Errorf("champs de la section : %+v", form)
 	}
+	if images := (editForm{Fields: []schema.FieldDef{{Name: "date", Type: "date"}, {Name: "photo", Type: "image"}}}).Images(); len(images) != 1 || images[0].Name != "photo" {
+		t.Errorf("images de la page : %+v", images)
+	}
 	if form := c.srv.editForm("_index.md", nil); len(form.Fields) != 0 {
 		t.Errorf("champs de l'accueil : %+v", form)
 	}

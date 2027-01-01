@@ -92,6 +92,12 @@ type editForm struct {
 	Fields     []schema.FieldDef // in the settings dialog
 }
 
+// Images returns the fields that the page shows above its text, so that they are
+// not forgotten in the settings.
+func (f editForm) Images() []schema.FieldDef {
+	return slices.DeleteFunc(slices.Clone(f.Fields), func(field schema.FieldDef) bool { return field.Type != "image" })
+}
+
 func (s *Server) editForm(file string, frontMatter map[string]any) editForm {
 	var fields []schema.FieldDef
 	if site := s.siteSchema(); site != nil {

@@ -37,7 +37,7 @@ Une propriété absente garde la valeur déduite du contenu.
 | `number` | nombre | `20` |
 | `date` | sélecteur de date | `"2026-03-14"` |
 | `boolean` | case à cocher | `true` |
-| `image` | nom et choix dans la galerie | `"patin.jpg"` |
+| `image` | nom et choix dans la galerie, avec une miniature au-dessus du texte | `"patin.jpg"` |
 | `select` | menu déroulant | `"facile"` |
 | `tags` | étiquettes, avec celles déjà utilisées | `["un", "deux"]` |
 

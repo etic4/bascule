@@ -18,7 +18,7 @@ label = "Résumé"
 help = "Affiché dans les listes. Sans résumé, c'est le début du texte."
 
 [fields.image]
-label = "Image"
+label = "Image de couverture"
 type = "image"
 help = "Affichée dans les listes et en haut de l'article."
 

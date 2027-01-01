@@ -23,6 +23,10 @@
 
   "fm_title": "Titre",
   "fm_preferences": "Paramètres",
+  "page_image_add": "Ajouter une image",
+  "page_image_change": "Changer",
+  "page_image_remove": "Retirer",
+  "page_image_missing": "Image introuvable : {name}",
   "save": "Enregistrer",
   "unsaved_changes_message": "Vous avez des modifications non enregistrées.",
   "unsaved_save_and_navigate": "Enregistrer et continuer",

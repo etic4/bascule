@@ -105,6 +105,35 @@ Contenu du premier article.
     expect(readSiteFile(FILE)).toContain('date = "2026-03-04"');
   });
 
+  test('l\'image de la page est visible au-dessus du texte', async ({ page }) => {
+    writeSiteFile('medias/photo 1.png', makePng(400, 200));
+    writeSiteFile('content/articles/_schema.toml', '[fields.photo]\ntype = "image"\nlabel = "Couverture"\n');
+    await publishSite();
+    await openContent(page, 'Articles', 'Premier article');
+    const box = page.getByRole('group', { name: 'Couverture' });
+    await expect(box.locator('img')).toBeHidden();
+    await box.getByRole('button', { name: 'Ajouter une image' }).click();
+    const picker = page.locator('.media-picker-dialog');
+    await picker.locator('.media-picker-item').click();
+    await picker.getByRole('button', { name: 'Insérer' }).click();
+    await expect(box.locator('img')).toBeVisible();
+    await expect.poll(() => box.locator('img').evaluate((img) => img.naturalWidth)).toBe(400);
+    await save(page);
+    expect(readSiteFile(FILE)).toContain('photo = "photo 1.png"');
+
+    // Le dialogue change aussi la miniature ; une image absente est signalée.
+    await page.locator('.btn-preferences').click();
+    const dialog = page.locator('#settings-dialog');
+    await dialog.locator('[data-field="photo"]').fill('absente.png');
+    await dialog.getByRole('button', { name: 'Enregistrer' }).click();
+    await expect(box).toContainText('Image introuvable : absente.png');
+
+    await box.getByRole('button', { name: 'Retirer' }).click();
+    await expect(box.getByRole('button', { name: 'Ajouter une image' })).toBeFocused();
+    await save(page);
+    expect(readSiteFile(FILE)).not.toContain('photo =');
+  });
+
   test('un champ obligatoire vide empêche d\'enregistrer', async ({ page }) => {
     writeSiteFile('content/articles/_schema.toml', '[fields.lieu]\nrequired = true\n\n[fields.themes]\ntype = "tags"\nrequired = true\n');
     await publishSite();
