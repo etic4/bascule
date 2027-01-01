@@ -14,7 +14,7 @@ bascule init --template blog mon-site
 
 Ce ne sont pas des thèmes, au sens de Hugo ou de Zola : `init` copie les fichiers, et le lien avec l'exemple s'arrête là. Vous modifiez `templates/` et `css/` directement, et une nouvelle version de Bascule n'y touchera pas.
 
-`init` refuse un dossier qui n'est pas vide.
+`init` crée le dossier, ou accepte un dossier existant s'il est vide. Il refuse tous les autres, même s'ils ne contiennent qu'un fichier caché ou un `.git/` : lancez `git init` après.
 
 Pour adapter un exemple, dans l'ordre : `site.toml`, puis le contenu de `content/`, puis les couleurs en tête de `css/style.css`, puis les templates. Supprimez les sections inutiles avec le template qui porte leur nom.
 
