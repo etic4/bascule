@@ -204,7 +204,10 @@ options = [
 <h2 id="bon-a-savoir">Bon à savoir</h2>
 <ul>
 <li>Le fichier vaut pour toute la section, sous-sections comprises. Il est ignoré dans une sous-section.</li>
-<li><code>default</code> remplit les nouvelles pages créées dans l'administration. Les anciennes ne changent pas.</li>
+<li>À la création d'une page, les champs obligatoires et ceux qui ont un <code>default</code> sont affichés ; les autres sont proposés sous « Ajouter un champ ». Les pages existantes ne changent pas.</li>
+<li>Les « Paramètres » d'une section proposent toujours son tri et le nombre de pages par liste.</li>
+<li>À la création d'une section, les champs proposés sont le tri, la pagination et ceux des autres sections de premier niveau.</li>
+<li>Un champ qui contient une table, ou une liste d'autre chose que des textes, n'est pas affiché.</li>
 <li>Le schéma est lu au lancement de <code>serve</code> et à chaque publication.</li>
 <li><code>bascule validate</code> l'applique à toutes les pages. Rendre un champ obligatoire donne donc la liste de celles où il manque : c'est un bon moyen de compléter un site existant.</li>
 <li><code>bascule serve</code> écrit ce qu'il a déduit dans <code>bascule.defaults.toml</code>. Ce fichier est là pour information, et réécrit à chaque fois.</li>
