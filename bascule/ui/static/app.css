@@ -765,6 +765,12 @@ body {
   flex: none;
 }
 
+.title-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .content-source-banner {
   display: flex;
   align-items: center;
@@ -803,14 +809,14 @@ body {
   border-radius: var(--radius-sm);
   background: none;
   cursor: pointer;
-  color: var(--text-tertiary);
+  color: var(--text-secondary); /* as the icons of the toolbar */
   transition: all var(--transition-fast);
   flex-shrink: 0;
 }
 
 .btn-preferences:hover {
   background: var(--bg-hover);
-  color: var(--text-secondary);
+  color: var(--text);
   border-color: var(--border);
 }
 

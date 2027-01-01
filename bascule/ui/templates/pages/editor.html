@@ -76,10 +76,15 @@
 
 {{define "page-fields" -}}
 <div class="frontmatter-form">
-  <label>
-    {{if .Form.TitleLabel}}{{.Form.TitleLabel}}{{else}}{{t "fm_title"}}{{end}}
-    <input type="text" id="page-title" value="{{with index .File.FrontMatter "title"}}{{.}}{{end}}" autocomplete="off"{{if .Form.NeedsTitle}} required{{end}}>
-  </label>
+  <div class="title-field">
+    <label>
+      {{if .Form.TitleLabel}}{{.Form.TitleLabel}}{{else}}{{t "fm_title"}}{{end}}
+      <input type="text" id="page-title" value="{{with index .File.FrontMatter "title"}}{{.}}{{end}}" autocomplete="off"{{if .Form.NeedsTitle}} required{{end}}>
+    </label>
+    {{if .Form.Fields}}
+    <button type="button" class="btn-preferences" title="{{t "fm_preferences"}}">{{icon "settings" 18}}</button>
+    {{end}}
+  </div>
   {{if .Form.HasDraft}}
   <label class="draft-toggle" title="{{t "draft_hide_help"}}">
     <input type="checkbox" id="page-draft"{{if index .File.FrontMatter "draft"}} checked{{end}} autocomplete="off">
@@ -91,9 +96,6 @@
     {{icon "link" 14}} <span></span>
     <a class="btn-link">{{t "go_to_source"}}</a>
   </div>
-  {{if .Form.Fields}}
-  <button type="button" class="btn-preferences" title="{{t "fm_preferences"}}">{{icon "settings" 18}}</button>
-  {{end}}
   <button type="button" class="btn-save" title="{{t "tooltip_save"}}" disabled>{{icon "save" 18}} {{t "save"}}</button>
   <form id="delete-page" data-target="{{or .Section .Path}}"
     data-confirm="{{if .Section}}{{t "confirm_delete_section" "path" .Section}}{{else}}{{t "confirm_delete" "path" .Path}}{{end}}" data-confirm-label="{{t "delete"}}">
