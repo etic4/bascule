@@ -6,8 +6,11 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/BurntSushi/toml"
+
+	"bascule/pkg/ssg"
 )
 
 // IntrospectContent analyzes content/ and returns detected schemas per section.
@@ -20,7 +23,7 @@ func IntrospectContent(contentDir string) (map[string]SectionSchema, error) {
 	sections := make(map[string]SectionSchema)
 
 	for _, entry := range entries {
-		if !entry.IsDir() {
+		if !entry.IsDir() || ssg.IsHidden(entry.Name()) {
 			continue
 		}
 		dirName := entry.Name()
@@ -33,12 +36,10 @@ func IntrospectContent(contentDir string) (map[string]SectionSchema, error) {
 		// Parse _index.md for section fields
 		indexPath := filepath.Join(dirPath, "_index.md")
 		if data, err := os.ReadFile(indexPath); err == nil {
-			if tomlStr, ok := extractFrontMatterTOML(string(data)); ok {
-				if raw, err := parseTOML(tomlStr); err == nil {
-					sectionFields = extractFieldDefs(raw)
-					if t, ok := raw["title"].(string); ok && t != "" {
-						sectionTitle = t
-					}
+			if raw, ok := readFrontMatter(data); ok {
+				sectionFields = extractFieldDefs(raw)
+				if t, ok := raw["title"].(string); ok && t != "" {
+					sectionTitle = t
 				}
 			}
 		}
@@ -49,7 +50,7 @@ func IntrospectContent(contentDir string) (map[string]SectionSchema, error) {
 		files, _ := os.ReadDir(dirPath)
 		for _, f := range files {
 			fname := f.Name()
-			if f.IsDir() || fname == "_index.md" || !strings.HasSuffix(fname, ".md") {
+			if f.IsDir() || ssg.IsHidden(fname) || fname == "_index.md" || !strings.HasSuffix(fname, ".md") {
 				continue
 			}
 			filePath := filepath.Join(dirPath, fname)
@@ -57,12 +58,8 @@ func IntrospectContent(contentDir string) (map[string]SectionSchema, error) {
 			if err != nil {
 				continue
 			}
-			tomlStr, ok := extractFrontMatterTOML(string(data))
+			raw, ok := readFrontMatter(data)
 			if !ok {
-				continue
-			}
-			raw, err := parseTOML(tomlStr)
-			if err != nil {
 				continue
 			}
 			for k, v := range raw {
@@ -108,18 +105,11 @@ func parseTOML(tomlStr string) (map[string]any, error) {
 	return raw, nil
 }
 
-// extractFrontMatterTOML extracts the TOML string between +++ delimiters.
-func extractFrontMatterTOML(content string) (string, bool) {
-	trimmed := strings.TrimLeft(content, " \t\n\r")
-	if !strings.HasPrefix(trimmed, "+++") {
-		return "", false
-	}
-	after := trimmed[3:]
-	end := strings.Index(after, "+++")
-	if end < 0 {
-		return "", false
-	}
-	return after[:end], true
+// readFrontMatter returns the fields of a page, or false if there are none or if
+// they cannot be read.
+func readFrontMatter(content []byte) (map[string]any, bool) {
+	fields, _, err := ssg.ParseFrontMatter(string(content))
+	return fields, err == nil && len(fields) > 0
 }
 
 // inferFieldType deduces field type from key name and value.
@@ -145,8 +135,12 @@ func inferFieldType(key string, value any) string {
 			return "tags"
 		}
 	}
-	if strings.Contains(key, "date") {
-		if _, ok := value.(string); ok {
+	if _, ok := value.(time.Time); ok {
+		return "date"
+	}
+	// "candidate" also contains "date": the value decides.
+	if text, ok := value.(string); ok && strings.Contains(key, "date") {
+		if text == "" && key == "date" || !ssg.PageDate(map[string]any{"date": text}).IsZero() {
 			return "date"
 		}
 	}
@@ -191,19 +185,15 @@ func collectTagOptions(sectionDir string, fields []FieldDef) []FieldDef {
 	files, _ := os.ReadDir(sectionDir)
 	for _, f := range files {
 		fname := f.Name()
-		if f.IsDir() || fname == "_index.md" || !strings.HasSuffix(fname, ".md") {
+		if f.IsDir() || ssg.IsHidden(fname) || fname == "_index.md" || !strings.HasSuffix(fname, ".md") {
 			continue
 		}
 		data, err := os.ReadFile(filepath.Join(sectionDir, fname))
 		if err != nil {
 			continue
 		}
-		tomlStr, ok := extractFrontMatterTOML(string(data))
+		raw, ok := readFrontMatter(data)
 		if !ok {
-			continue
-		}
-		raw, err := parseTOML(tomlStr)
-		if err != nil {
 			continue
 		}
 		for fieldName := range tagFieldNames {

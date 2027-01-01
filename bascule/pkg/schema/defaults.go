@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+
+	"github.com/BurntSushi/toml"
 )
 
 // GenerateDefaultsFile writes bascule.defaults.toml with the detected schema.
@@ -24,7 +26,7 @@ func GenerateDefaultsFile(root string, schemas map[string]SectionSchema) error {
 
 	for _, name := range sectionNames {
 		cfg := schemas[name]
-		sb.WriteString(fmt.Sprintf("[sections.%s]\n", name))
+		sb.WriteString(fmt.Sprintf("[%s]\n", toml.Key{"sections", name}))
 		if len(cfg.SectionFields) > 0 {
 			sb.WriteString("section_fields = [\n")
 			for _, f := range cfg.SectionFields {
@@ -180,11 +182,9 @@ func collectContentSourceOptions(contentDir string, schemas map[string]SectionSc
 	indexPath := filepath.Join(contentDir, "_index.md")
 	if data, err := os.ReadFile(indexPath); err == nil {
 		homeTitle := "Accueil"
-		if tomlStr, ok := extractFrontMatterTOML(string(data)); ok {
-			if raw, err := parseTOML(tomlStr); err == nil {
-				if t, ok := raw["title"].(string); ok && t != "" {
-					homeTitle = t
-				}
+		if raw, ok := readFrontMatter(data); ok {
+			if t, ok := raw["title"].(string); ok && t != "" {
+				homeTitle = t
 			}
 		}
 		options = append(options, SelectOption{Value: "_index", Label: homeTitle})

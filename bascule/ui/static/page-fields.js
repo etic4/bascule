@@ -52,7 +52,7 @@ export function setupFields({ get, set }) {
     if (!name) return;
     if (field.type === 'checkbox') changes[name] = field.checked;
     else if (!field.value && field.required) delete changes[name];
-    else if (field.type === 'number') changes[name] = parseInt(field.value) || 0;
+    else if (field.type === 'number') changes[name] = parseFloat(field.value) || 0;
     else if (field.tagName === 'SELECT' && !field.value) delete changes[name];
     else changes[name] = field.value;
   });

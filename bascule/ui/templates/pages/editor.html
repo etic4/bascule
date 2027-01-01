@@ -168,7 +168,7 @@
         {{if eq .Type "boolean"}}
         <input type="checkbox" data-field="{{.Name}}">
         {{else if eq .Type "number"}}
-        <input type="number" data-field="{{.Name}}"{{if .Required}} required{{end}}>
+        <input type="number"{{if and (ne .Name "weight") (ne .Name "paginate_by")}} step="any"{{end}} data-field="{{.Name}}"{{if .Required}} required{{end}}>
         {{else if eq .Type "select"}}
         <select data-field="{{.Name}}"{{if .Required}} required{{end}}>
           <option value="">—</option>
