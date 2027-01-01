@@ -112,7 +112,7 @@ func (l texts) ago(then, now time.Time) string {
 
 // shortAgo is a shorter ago, used in the activity log. Beyond 30 days, it
 // returns the date.
-func shortAgo(then, now time.Time) string {
+func (l texts) shortAgo(then, now time.Time) string {
 	switch d := now.Sub(then); {
 	case d < time.Minute:
 		return "< 1 min"
@@ -121,7 +121,7 @@ func shortAgo(then, now time.Time) string {
 	case d < 24*time.Hour:
 		return fmt.Sprintf("%dh", int(d.Hours()))
 	case d < 30*24*time.Hour:
-		return fmt.Sprintf("%dj", int(d.Hours()/24))
+		return l.t("time_short_days", "n", int(d.Hours()/24))
 	default:
 		return then.Format("02/01/2006")
 	}

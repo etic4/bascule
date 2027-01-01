@@ -54,7 +54,7 @@ func TestAgo(t *testing.T) {
 		{31 * 24 * time.Hour, "il y a 31 j", "29/01/2026"},
 	} {
 		then := now.Add(-tc.elapsed)
-		if long, short := fr.ago(then, now), shortAgo(then, now); long != tc.long || short != tc.short {
+		if long, short := fr.ago(then, now), fr.shortAgo(then, now); long != tc.long || short != tc.short {
 			t.Errorf("%v : %q, %q", tc.elapsed, long, short)
 		}
 	}

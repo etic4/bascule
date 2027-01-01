@@ -41,7 +41,7 @@ func (s *Server) login(c echo.Context) error {
 	status := http.StatusUnauthorized
 	if !s.RateLimiter.Allow(c.RealIP()) {
 		status, form.Error = http.StatusTooManyRequests, "too_many_attempts"
-	} else if user := s.Users.FindUser(form.Username); user != nil && auth.VerifyPassword(user.Hash, c.FormValue("password")) {
+	} else if user := s.findUser(form.Username); user != nil && auth.VerifyPassword(user.Hash, c.FormValue("password")) {
 		// Single session: refused even to the same user. The other one expires
 		// by itself, a few minutes after its browser is closed.
 		s.loginMu.Lock()
@@ -58,6 +58,14 @@ func (s *Server) login(c echo.Context) error {
 		form.LockedBy, form.LockedSince = other, since
 	}
 	return s.UI.Render(c.Response(), c.Request(), status, "login", form)
+}
+
+// findUser ignores the spaces that a keyboard adds after a name.
+func (s *Server) findUser(name string) *auth.User {
+	if user := s.Users.FindUser(name); user != nil {
+		return user
+	}
+	return s.Users.FindUser(strings.TrimSpace(name))
 }
 
 func (s *Server) openSession(c echo.Context, username, role, next string) error {
@@ -102,7 +110,7 @@ func (s *Server) setup(c echo.Context) error {
 	if s.Users.HasUsers() {
 		return c.Redirect(http.StatusSeeOther, "/admin/login")
 	}
-	form := setupForm{Username: c.FormValue("username"), Code: c.FormValue("code")}
+	form := setupForm{Username: strings.TrimSpace(c.FormValue("username")), Code: c.FormValue("code")}
 	password := c.FormValue("password")
 	status := http.StatusBadRequest
 	switch {
@@ -113,10 +121,14 @@ func (s *Server) setup(c echo.Context) error {
 	case form.Username == "" || password == "":
 		form.Error = "error"
 	default:
-		if err := s.Users.CreateUser(form.Username, password, "admin"); err != nil {
+		err := s.Users.CreateUser(form.Username, password, "admin")
+		if err == nil {
+			return s.openSession(c, form.Username, "admin", "/admin/")
+		}
+		if !errors.Is(err, auth.ErrPasswordTooLong) {
 			return err
 		}
-		return s.openSession(c, form.Username, "admin", "/admin/")
+		form.Error = "password_too_long"
 	}
 	return s.UI.Render(c.Response(), c.Request(), status, "setup", form)
 }
@@ -145,17 +157,21 @@ func (s *Server) pageUsers(c echo.Context) error {
 
 // createUser — POST /admin/users
 func (s *Server) createUser(c echo.Context) error {
-	username, password, role := c.FormValue("username"), c.FormValue("password"), c.FormValue("role")
+	username, password, role := strings.TrimSpace(c.FormValue("username")), c.FormValue("password"), c.FormValue("role")
 	failure := "error" // the form does not send such a request
 	if username != "" && password != "" && (role == "admin" || role == "editor") {
 		err := s.Users.CreateUser(username, password, role)
 		if err == nil {
 			return c.Redirect(http.StatusSeeOther, "/admin/users")
 		}
-		if !errors.Is(err, auth.ErrUserExists) {
+		switch {
+		case errors.Is(err, auth.ErrUserExists):
+			failure = "user_exists"
+		case errors.Is(err, auth.ErrPasswordTooLong):
+			failure = "password_too_long"
+		default:
 			return err
 		}
-		failure = "user_exists"
 	}
 	return s.renderPage(c, http.StatusConflict, "users", usersPage{
 		Users: s.Users.ListUsers(), Error: failure, Username: username, Role: role,

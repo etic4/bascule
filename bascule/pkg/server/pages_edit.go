@@ -94,11 +94,11 @@ type editForm struct {
 
 func (s *Server) editForm(file string, frontMatter map[string]any) editForm {
 	var fields []schema.FieldDef
-	if s.Schema != nil {
+	if site := s.siteSchema(); site != nil {
 		section, _, _ := strings.Cut(file, "/")
-		fields = s.Schema.Sections[section].PageFields
+		fields = site.Sections[section].PageFields
 		if path.Base(file) == "_index.md" {
-			fields = s.Schema.Sections[section].SectionFields
+			fields = site.Sections[section].SectionFields
 		}
 	}
 	if len(fields) == 0 { // home page, or section created since the last publication
@@ -130,12 +130,13 @@ func (s *Server) editForm(file string, frontMatter map[string]any) editForm {
 // pageDefaults returns the values that _schema.toml gives to the new pages of a
 // section.
 func (s *Server) pageDefaults(section string) map[string]any {
-	if s.Schema == nil {
+	site := s.siteSchema()
+	if site == nil {
 		return nil
 	}
 	values := map[string]any{}
 	name, _, _ := strings.Cut(section, "/")
-	for _, field := range s.Schema.Sections[name].PageFields {
+	for _, field := range site.Sections[name].PageFields {
 		if field.Default != nil && field.Default != any(false) { // a missing boolean is already false
 			values[field.Name] = field.Default
 		}

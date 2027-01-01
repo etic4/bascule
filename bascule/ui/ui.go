@@ -121,9 +121,12 @@ func (f *files) funcs(r *http.Request) template.FuncMap {
 		"words":      strings.Fields,
 		"icon":       f.icon,
 		"sourceURL":  func() string { return sourceURL },
-		"dateTime":   func(d time.Time) string { return d.In(zone).Format("02/01/06 à 15:04") },
-		"ago":        func(d time.Time) string { return texts.ago(d, now) },
-		"shortAgo":   func(d time.Time) string { return shortAgo(d.In(zone), now) },
+		"dateTime": func(d time.Time) string {
+			d = d.In(zone)
+			return texts.t("time_date", "date", d.Format("02/01/06"), "time", d.Format("15:04"))
+		},
+		"ago":      func(d time.Time) string { return texts.ago(d, now) },
+		"shortAgo": func(d time.Time) string { return texts.shortAgo(d.In(zone), now) },
 	}
 }
 

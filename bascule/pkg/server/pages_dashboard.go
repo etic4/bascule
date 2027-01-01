@@ -60,11 +60,23 @@ func (s *Server) pageDashboard(c echo.Context) error {
 	}{Activity: s.recentActivity(3)}
 	// An unreadable content is reported by the sidebar.
 	content, _ := editor.ListContent(s.ProjectRoot)
-	data.Sections = len(content)
-	for _, section := range content {
-		data.Pages += len(section.Children)
-	}
+	data.Sections, data.Pages = countContent(content)
 	return s.renderPage(c, http.StatusOK, "dashboard", data)
+}
+
+// countContent counts the sub-sections as sections, and leaves out the home page.
+func countContent(nodes []editor.ContentNode) (sections, pages int) {
+	for _, node := range nodes {
+		switch {
+		case node.IsSection:
+			inside, pagesInside := countContent(node.Children)
+			sections += 1 + inside
+			pages += pagesInside
+		case node.Path != "_index.md":
+			pages++
+		}
+	}
+	return sections, pages
 }
 
 // pageActivity — GET /admin/activity

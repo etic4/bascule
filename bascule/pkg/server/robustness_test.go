@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -29,6 +30,57 @@ func TestServerRefusesUnreadableAccounts(t *testing.T) {
 	if _, err := NewServer(dir); err == nil {
 		t.Error("l'administration demanderait de créer un premier compte")
 	}
+}
+
+func TestDashboardCounts(t *testing.T) {
+	c := newAPIClient(t)
+	for _, section := range []string{"blog", "a-propos"} { // selon createTestSite
+		os.RemoveAll(filepath.Join(c.dir, "content", section))
+	}
+	c.write("content/_index.md", "+++\ntitle = \"Accueil\"\n+++\n")
+	c.write("content/un/_index.md", "")
+	c.write("content/un/a.md", "")
+	c.write("content/un/sous/_index.md", "")
+	c.write("content/un/sous/b.md", "")
+	c.write("content/un/sous/c.md", "")
+	contains(t, c.get("/admin/", "", 200).Body.String(), `<span class="stat-value">2</span>`, `<span class="stat-value">3</span>`)
+}
+
+func TestActiveSectionInTree(t *testing.T) {
+	c := newAPIClient(t)
+	c.write("content/monblog/_index.md", "")
+	c.write("content/monblog/blog/x.md", "")
+	tree, err := c.srv.contentTree("monblog/blog/x.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, node := range tree {
+		if node.Active != (node.Key == "monblog") {
+			t.Errorf("%s : Active = %v", node.Key, node.Active)
+		}
+	}
+}
+
+func TestLongPasswords(t *testing.T) {
+	long := strings.Repeat("é", 40)
+	c := newAPIClient(t)
+	form := url.Values{"username": {"max"}, "password": {long}, "role": {"editor"}}.Encode()
+	contains(t, string(c.call("POST", "/admin/users", form, 409)), "72")
+	contains(t, string(c.call("PUT", "/api/me/password", `{"current_password":"password123","new_password":"`+long+`"}`, 400)), "72")
+
+	c = newSiteWithoutAccount(t)
+	contains(t, string(c.call("POST", "/admin/setup", url.Values{"username": {"a"}, "password": {long}, "code": {c.srv.SetupCode}}.Encode(), 400)), "72")
+}
+
+func TestUsernamesAreTrimmed(t *testing.T) {
+	c := newAPIClient(t)
+	c.call("POST", "/admin/users", "username=+max+&password=secret&role=editor", 303)
+	if c.srv.Users.FindUser("max") == nil {
+		t.Error("le nom garde ses espaces")
+	}
+	c.call("POST", "/admin/users", "username=+++&password=secret&role=editor", 409)
+	c.call("POST", "/admin/logout", "", 303)
+	c.call("POST", "/admin/login", "username=max+&password=secret", 303)
 }
 
 // Le nom d'une page peut contenir tout ce que permet un fichier.
@@ -96,4 +148,16 @@ func TestPagesOutsideThePath(t *testing.T) {
 	c.get("/admin/edit?path=blog/_schema.toml", "", 500)
 	c.get("/admin/edit?path=../site.toml", "", 500)
 	c.get("/admin/edit?path=blog/absente.md", "", 404)
+}
+
+// Publier et consulter en même temps : à lancer avec -race.
+func TestConcurrentUse(t *testing.T) {
+	c := newAPIClient(t)
+	var wg sync.WaitGroup
+	for range 4 {
+		wg.Go(func() { c.call("POST", "/api/build", "", 200) })
+		wg.Go(func() { c.get("/admin/edit?path=blog/article.md", "", 200) })
+		wg.Go(func() { c.srv.Users.ListUsers() })
+	}
+	wg.Wait()
 }

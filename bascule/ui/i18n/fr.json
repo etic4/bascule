@@ -161,6 +161,7 @@
   "users_role_editor": "Éditeur",
   "user_exists": "Ce nom d'utilisateur est déjà pris",
   "user_missing": "Ce compte n'existe plus",
+  "password_too_long": "Mot de passe trop long : 72 octets au plus, un accent comptant pour deux",
 
   "preferences": "Préférences",
   "theme_section": "Thème",
@@ -272,6 +273,8 @@
   "time_minutes": "il y a {n} min",
   "time_hours": "il y a {n} h",
   "time_days": "il y a {n} j",
+  "time_short_days": "{n}j",
+  "time_date": "{date} à {time}",
   "draft_hide_help": "Cette page ne sera pas générée, même après publication.",
 
   "language": "Langue",

@@ -161,6 +161,7 @@
   "users_role_editor": "Editor",
   "user_exists": "This username is already taken",
   "user_missing": "This account no longer exists",
+  "password_too_long": "Password too long: 72 bytes at most",
 
   "preferences": "Preferences",
   "theme_section": "Theme",
@@ -272,6 +273,8 @@
   "time_minutes": "{n}m ago",
   "time_hours": "{n}h ago",
   "time_days": "{n}d ago",
+  "time_short_days": "{n}d",
+  "time_date": "{date} at {time}",
   "draft_hide_help": "This page won't be generated, even after publishing.",
 
   "language": "Language",

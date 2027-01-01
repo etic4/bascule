@@ -22,7 +22,7 @@ import (
 // Server contains the Bascule server state.
 type Server struct {
 	ProjectRoot string
-	Schema      *schema.SiteSchema
+	Schema      *schema.SiteSchema // read with siteSchema
 	Users       *auth.UserStore
 	Sessions    *auth.SessionStore
 	RateLimiter *auth.RateLimiter
@@ -31,7 +31,9 @@ type Server struct {
 	// loginMu sérialise la section « vérifier qu'aucune session n'est active
 	// puis créer la session » : deux requêtes concurrentes ne peuvent pas créer
 	// chacune la leur. De même pour le premier compte.
-	loginMu sync.Mutex
+	loginMu  sync.Mutex
+	schemaMu sync.RWMutex
+
 	// filesMu serializes writes to the site files, so that a snapshot never
 	// captures a half-written one.
 	filesMu   sync.Mutex
@@ -142,8 +144,18 @@ func (s *Server) InitSchema() error {
 	if err != nil {
 		return err
 	}
+	s.schemaMu.Lock()
+	defer s.schemaMu.Unlock()
 	s.Schema = siteSchema
 	return nil
+}
+
+// siteSchema returns the current schema, nil if there is none. It is replaced
+// after a publication, never changed.
+func (s *Server) siteSchema() *schema.SiteSchema {
+	s.schemaMu.RLock()
+	defer s.schemaMu.RUnlock()
+	return s.Schema
 }
 
 // RegisterRoutes registers the routes that the scripts of the admin call for

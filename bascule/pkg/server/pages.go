@@ -166,7 +166,7 @@ func (s *Server) contentTree(current string) ([]treeNode, error) {
 		}
 		if node.IsSection && !n.Home {
 			n.Path = strings.TrimSuffix(node.Path, "/") + "/_index.md"
-			n.Active = strings.Contains(current, n.Key+"/")
+			n.Active = strings.HasPrefix(current, n.Key+"/")
 		} else {
 			n.Active = current == n.Path
 		}

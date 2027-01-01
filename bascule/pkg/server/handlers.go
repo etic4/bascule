@@ -55,7 +55,11 @@ func (s *Server) HandleChangePassword(c echo.Context) error {
 		return c.JSON(http.StatusUnprocessableEntity, map[string]string{"error": "mot de passe actuel incorrect"})
 	}
 
-	if err := s.Users.ChangePassword(username, req.NewPassword); err != nil {
+	err := s.Users.ChangePassword(username, req.NewPassword)
+	if errors.Is(err, auth.ErrPasswordTooLong) {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
+	}
+	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
 	return c.JSON(http.StatusOK, map[string]string{"status": "ok"})
