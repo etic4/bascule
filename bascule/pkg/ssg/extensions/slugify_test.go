@@ -18,7 +18,7 @@ func TestSlugify(t *testing.T) {
 		{"123 Numéros", "123-numeros"},
 		{"---Tirets---", "tirets"},
 		{"", ""},
-		{"Œuvres récentes", "uvres-recentes"},
+		{"Œuvres récentes", "oeuvres-recentes"},
 		{"Heading with CAPS", "heading-with-caps"},
 		{"café crème", "cafe-creme"},
 		{"Événements à venir", "evenements-a-venir"},
