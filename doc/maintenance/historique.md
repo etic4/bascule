@@ -38,7 +38,7 @@ bascule restore --file content/journal/freins.md 12
 bascule restore 12
 ```
 
-`12` est le numéro du snapshot. Les options se placent avant lui. La première commande remet un fichier, la seconde tout le site : les fichiers ajoutés depuis sont alors supprimés.
+`12` est le numéro du snapshot. La première commande remet un fichier, la seconde tout le site : les fichiers ajoutés depuis sont alors supprimés.
 
 L'état d'avant est enregistré d'abord, donc une restauration s'annule de la même façon. Il faut ensuite publier pour que le site public change.
 

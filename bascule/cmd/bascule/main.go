@@ -3,8 +3,8 @@ package main
 import (
 	"bufio"
 	"context"
-	"flag"
 	"fmt"
+	"io"
 	"os"
 	"os/signal"
 	"strings"
@@ -23,42 +23,53 @@ import (
 
 func main() {
 	if len(os.Args) < 2 {
-		printUsage()
+		printUsage(os.Stderr)
 		os.Exit(1)
 	}
 
-	switch os.Args[1] {
+	name, args := os.Args[1], os.Args[2:]
+	if name == "help" || name == "--help" || name == "-h" {
+		if len(args) == 0 {
+			printUsage(os.Stdout)
+			return
+		}
+		// "help snapshot list" is "snapshot list --help".
+		name, args = args[0], append(args[1:], "--help")
+	}
+
+	switch name {
 	case "build":
-		cmdBuild(os.Args[2:])
+		cmdBuild(args)
 	case "validate":
-		os.Exit(cmdValidate(os.Args[2:], os.Stdout))
+		os.Exit(cmdValidate(args, os.Stdout))
 	case "serve":
-		cmdServe(os.Args[2:])
+		cmdServe(args)
 	case "init":
-		cmdInit(os.Args[2:])
+		exitOnError(cmdInit(args, os.Stdout))
 	case "create-admin":
-		cmdCreateAdmin(os.Args[2:])
+		cmdCreateAdmin(args)
 	case "snapshot":
-		exitOnError(cmdSnapshot(os.Args[2:], os.Stdout))
+		exitOnError(cmdSnapshot(args, os.Stdout))
 	case "restore":
-		exitOnError(cmdRestore(os.Args[2:], os.Stdout))
+		exitOnError(cmdRestore(args, os.Stdout))
 	case "backup":
-		exitOnError(cmdBackup(os.Args[2:], os.Stdout))
+		exitOnError(cmdBackup(args, os.Stdout))
 	case "licenses":
+		parseOptions(newFlags("licenses"), args)
 		fmt.Printf("%s\n%s", licenses.AGPL, licenses.ThirdParty)
-	case "help", "--help", "-h":
-		printUsage()
+	case "help":
+		printUsage(os.Stdout)
 	default:
-		fmt.Fprintf(os.Stderr, "commande inconnue : %s\n", os.Args[1])
-		printUsage()
+		fmt.Fprintf(os.Stderr, "Erreur : commande inconnue : %s\n\n", name)
+		printUsage(os.Stderr)
 		os.Exit(1)
 	}
 }
 
 func cmdBuild(args []string) {
-	fs := flag.NewFlagSet("build", flag.ExitOnError)
-	root := fs.String("root", ".", "racine du projet")
-	fs.Parse(args)
+	fs := newFlags("build")
+	root := rootFlag(fs)
+	parseOptions(fs, args)
 
 	// They do not prevent the publication, unless the build itself fails.
 	printProblems(os.Stderr, validate.Site(*root))
@@ -69,11 +80,11 @@ func cmdBuild(args []string) {
 }
 
 func cmdServe(args []string) {
-	fset := flag.NewFlagSet("serve", flag.ExitOnError)
-	root := fset.String("root", ".", "racine du projet")
-	port := fset.String("port", "8090", "port d'écoute")
-	uiDir := fset.String("ui", "", "relire l'interface d'administration depuis ce dossier (développement)")
-	fset.Parse(args)
+	fset := newFlags("serve")
+	root := rootFlag(fset)
+	port := fset.String("port", "8090", "`numéro` du port ; sans cette option, 8090")
+	uiDir := fset.String("ui", "", "relire les pages de l'administration dans ce `dossier`, pour développer Bascule")
+	parseOptions(fset, args)
 
 	migrateSite(*root)
 	srv := server.NewServer(*root)
@@ -119,32 +130,32 @@ func cmdServe(args []string) {
 	}
 }
 
-func cmdInit(args []string) {
-	fs := flag.NewFlagSet("init", flag.ExitOnError)
-	template := fs.String("template", "minimal", "template de démarrage (minimal, blog, doc)")
-	fs.Parse(args)
-
-	if fs.NArg() < 1 {
-		fmt.Fprintln(os.Stderr, "Usage : bascule init [--template <nom>] <dossier>")
-		fmt.Fprintf(os.Stderr, "Templates disponibles : %s\n", strings.Join(starter.AvailableTemplates(), ", "))
-		os.Exit(1)
+func cmdInit(args []string, out io.Writer) error {
+	fs := newFlags("init")
+	template := fs.String("template", "minimal", "`nom` du modèle : "+strings.Join(starter.AvailableTemplates(), ", ")+" ; sans cette option, minimal")
+	arguments := parse(fs, args)
+	if len(arguments) == 0 {
+		return usageError(fs, "il manque le dossier à créer")
 	}
-	targetDir := fs.Arg(0)
+	if len(arguments) > 1 {
+		return usageError(fs, "un seul dossier est attendu, reçu : "+strings.Join(arguments, ", "))
+	}
+	targetDir := arguments[0]
 
 	if err := starter.InitProject(*template, targetDir); err != nil {
-		fmt.Fprintf(os.Stderr, "Erreur : %v\n", err)
-		os.Exit(1)
+		return err
 	}
-	fmt.Printf("Projet créé dans %s/ (template : %s)\n", targetDir, *template)
-	fmt.Println("Prochaines étapes :")
-	fmt.Printf("  bascule build --root %s\n", targetDir)
-	fmt.Printf("  bascule serve --root %s\n", targetDir)
+	fmt.Fprintf(out, "Site créé dans %s (modèle : %s)\n", targetDir, *template)
+	fmt.Fprintln(out, "Prochaines étapes :")
+	fmt.Fprintf(out, "  bascule build --root %s\n", targetDir)
+	fmt.Fprintf(out, "  bascule serve --root %s\n", targetDir)
+	return nil
 }
 
 func cmdCreateAdmin(args []string) {
-	fs := flag.NewFlagSet("create-admin", flag.ExitOnError)
-	root := fs.String("root", ".", "racine du projet")
-	fs.Parse(args)
+	fs := newFlags("create-admin")
+	root := rootFlag(fs)
+	parseOptions(fs, args)
 
 	reader := bufio.NewReader(os.Stdin)
 	fmt.Print("Nom d'utilisateur : ")
@@ -177,19 +188,4 @@ func migrateSite(root string) {
 		fmt.Fprintf(os.Stderr, "Erreur : %v\n", err)
 		os.Exit(1)
 	}
-}
-
-func printUsage() {
-	fmt.Println("Usage : bascule <commande> [options]")
-	fmt.Println()
-	fmt.Println("Commandes :")
-	fmt.Println("  build          Générer le site statique")
-	fmt.Println("  validate       Chercher les erreurs dans les fichiers du site")
-	fmt.Println("  serve          Démarrer le serveur d'administration")
-	fmt.Println("  init           Créer un nouveau site depuis un template")
-	fmt.Println("  create-admin   Créer un compte administrateur")
-	fmt.Println("  snapshot       Enregistrer l'état du site, ou lister les snapshots (snapshot list)")
-	fmt.Println("  restore        Remettre le site, ou un fichier, dans l'état d'un snapshot")
-	fmt.Println("  backup         Copier l'historique du site dans un fichier")
-	fmt.Println("  licenses       Afficher la licence de Bascule et celles de ce qu'il contient")
 }

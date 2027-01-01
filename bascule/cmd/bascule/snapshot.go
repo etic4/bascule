@@ -44,12 +44,11 @@ func cmdSnapshot(args []string, out io.Writer) error {
 	if len(args) > 0 && args[0] == "list" {
 		return cmdSnapshotList(args[1:], out)
 	}
-	fs := flag.NewFlagSet("snapshot", flag.ExitOnError)
-	root := fs.String("root", ".", "racine du projet")
-	name := fs.String("name", "", "nom du snapshot, qui sera alors toujours conservé")
-	fs.Parse(args)
-	if fs.NArg() > 0 {
-		return errors.New("usage : bascule snapshot [--root <dossier>] [--name <nom>]\n         bascule snapshot list [--root <dossier>] [--limit <n>] [--file <chemin>]")
+	fs := newFlags("snapshot")
+	root := rootFlag(fs)
+	name := fs.String("name", "", "`nom` du snapshot, qui ne sera alors jamais effacé")
+	if err := noArguments(fs, parse(fs, args)); err != nil {
+		return err
 	}
 
 	store, err := openHistory(*root)
@@ -70,13 +69,15 @@ func cmdSnapshot(args []string, out io.Writer) error {
 }
 
 func cmdSnapshotList(args []string, out io.Writer) error {
-	fs := flag.NewFlagSet("snapshot list", flag.ExitOnError)
-	root := fs.String("root", ".", "racine du projet")
-	limit := fs.Int("limit", 20, "nombre de snapshots affichés")
-	file := fs.String("file", "", "seulement ceux où ce fichier a changé (ex. content/blog/article.md)")
-	fs.Parse(args)
-	if fs.NArg() > 0 || *limit < 1 {
-		return errors.New("usage : bascule snapshot list [--root <dossier>] [--limit <n>] [--file <chemin>]")
+	fs := newFlags("snapshot list")
+	root := rootFlag(fs)
+	limit := fs.Int("limit", 20, "`nombre` de snapshots affichés ; sans cette option, 20")
+	file := fs.String("file", "", "`chemin` d'un fichier, depuis la racine du site : seulement les snapshots où il a changé")
+	if err := noArguments(fs, parse(fs, args)); err != nil {
+		return err
+	}
+	if *limit < 1 {
+		return usageError(fs, "--limit doit valoir au moins 1")
 	}
 
 	store, err := openHistory(*root)
@@ -107,18 +108,16 @@ func cmdSnapshotList(args []string, out io.Writer) error {
 }
 
 func cmdRestore(args []string, out io.Writer) error {
-	fs := flag.NewFlagSet("restore", flag.ExitOnError)
-	root := fs.String("root", ".", "racine du projet")
-	file := fs.String("file", "", "restaurer seulement ce fichier (ex. content/blog/article.md)")
-	fs.Parse(args)
-	// Options after the number are not parsed: ignoring a --file placed there
-	// would restore the whole site.
-	if fs.NArg() != 1 {
-		return errors.New("usage : bascule restore [--root <dossier>] [--file <chemin>] <n° de snapshot>")
+	fs := newFlags("restore")
+	root := rootFlag(fs)
+	file := fs.String("file", "", "`chemin` du seul fichier à restaurer, depuis la racine du site")
+	arguments := parse(fs, args)
+	if len(arguments) != 1 {
+		return usageError(fs, "un numéro de snapshot est attendu, et un seul")
 	}
-	id, err := strconv.ParseInt(fs.Arg(0), 10, 64)
+	id, err := strconv.ParseInt(arguments[0], 10, 64)
 	if err != nil {
-		return fmt.Errorf("numéro de snapshot invalide : %s", fs.Arg(0))
+		return fmt.Errorf("numéro de snapshot invalide : %s", arguments[0])
 	}
 	fileGiven := false
 	fs.Visit(func(f *flag.Flag) { fileGiven = fileGiven || f.Name == "file" })
@@ -149,11 +148,11 @@ func cmdRestore(args []string, out io.Writer) error {
 }
 
 func cmdBackup(args []string, out io.Writer) error {
-	fs := flag.NewFlagSet("backup", flag.ExitOnError)
-	root := fs.String("root", ".", "racine du projet")
-	fs.Parse(args)
-	if fs.NArg() != 1 {
-		return errors.New("usage : bascule backup [--root <dossier>] <fichier>")
+	fs := newFlags("backup")
+	root := rootFlag(fs)
+	arguments := parse(fs, args)
+	if len(arguments) != 1 {
+		return usageError(fs, "un fichier de destination est attendu, et un seul")
 	}
 
 	store, err := openHistory(*root)
@@ -164,9 +163,9 @@ func cmdBackup(args []string, out io.Writer) error {
 	if _, _, err := store.Create(snapshot.KindAuto, "", ""); err != nil {
 		return err
 	}
-	if err := store.Backup(fs.Arg(0)); err != nil {
+	if err := store.Backup(arguments[0]); err != nil {
 		return err
 	}
-	fmt.Fprintf(out, "Historique copié dans %s.\n", fs.Arg(0))
+	fmt.Fprintf(out, "Historique copié dans %s.\n", arguments[0])
 	return nil
 }

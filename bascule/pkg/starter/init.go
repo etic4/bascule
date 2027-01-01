@@ -18,7 +18,7 @@ func InitProject(template, targetDir string) error {
 	templateDir := "templates/" + template
 	entries, err := fs.ReadDir(templatesFS, templateDir)
 	if err != nil {
-		return fmt.Errorf("template '%s' introuvable (disponibles : minimal, blog, doc)", template)
+		return fmt.Errorf("modèle '%s' introuvable (disponibles : minimal, blog, doc)", template)
 	}
 	if len(entries) == 0 {
 		return fmt.Errorf("template '%s' est vide", template)
@@ -31,7 +31,7 @@ func InitProject(template, targetDir string) error {
 		}
 		dirEntries, _ := os.ReadDir(targetDir)
 		if len(dirEntries) > 0 {
-			return fmt.Errorf("'%s' n'est pas vide", targetDir)
+			return fmt.Errorf("'%s' n'est pas vide : choisissez un dossier vide, ou qui n'existe pas encore", targetDir)
 		}
 	}
 

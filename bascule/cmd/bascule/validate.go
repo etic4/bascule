@@ -1,7 +1,6 @@
 package main
 
 import (
-	"flag"
 	"fmt"
 	"io"
 
@@ -11,9 +10,9 @@ import (
 // cmdValidate prints the problems of a site and returns the exit code: 1 if there
 // is an error, 0 if there are only warnings.
 func cmdValidate(args []string, out io.Writer) int {
-	fs := flag.NewFlagSet("validate", flag.ExitOnError)
-	root := fs.String("root", ".", "racine du projet")
-	fs.Parse(args)
+	fs := newFlags("validate")
+	root := rootFlag(fs)
+	parseOptions(fs, args)
 
 	problems := validate.Site(*root)
 	if len(problems) == 0 {

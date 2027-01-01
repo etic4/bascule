@@ -77,7 +77,7 @@ func TestRestoreRefusesAmbiguousArguments(t *testing.T) {
 	for _, args := range [][]string{
 		{"--root", root},
 		{"--root", root, "abc"},
-		{"--root", root, "1", "--file", "site.toml"}, // --file serait ignoré
+		{"--root", root, "1", "2"},
 		{"--root", root, "--file", "", "1"},
 	} {
 		if err := cmdRestore(args, io.Discard); err == nil {
@@ -86,6 +86,11 @@ func TestRestoreRefusesAmbiguousArguments(t *testing.T) {
 	}
 	if got, _ := os.ReadFile(page); string(got) != "après" {
 		t.Errorf("le site a été modifié : %q", got)
+	}
+	// Une option placée après le numéro compte aussi.
+	run(t, cmdRestore, "--root", root, "1", "--file", "site.toml")
+	if got, _ := os.ReadFile(page); string(got) != "après" {
+		t.Errorf("--file a été ignoré : %q", got)
 	}
 }
 
