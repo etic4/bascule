@@ -3,6 +3,7 @@ package schema
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 
@@ -56,5 +57,17 @@ func TestSchemaOfUnusualSites(t *testing.T) {
 	var defaults map[string]any
 	if _, err := toml.DecodeFile(filepath.Join(root, "bascule.defaults.toml"), &defaults); err != nil {
 		t.Errorf("bascule.defaults.toml est illisible : %v", err)
+	}
+}
+
+// Un texte saisi à leur place effacerait ces valeurs.
+func TestNestedValuesAreHidden(t *testing.T) {
+	for _, field := range extractFieldDefs(map[string]any{
+		"extra": map[string]any{"a": "b"}, "liste": []any{int64(1)}, "liens": []map[string]any{{"a": "b"}},
+		"vide": []any{}, "tags": []any{"a"}, "texte": "x",
+	}) {
+		if want := slices.Contains([]string{"extra", "liste", "liens"}, field.Name); field.Hidden != want {
+			t.Errorf("%s : caché = %v", field.Name, field.Hidden)
+		}
 	}
 }

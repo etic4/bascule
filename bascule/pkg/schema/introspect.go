@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -147,13 +148,26 @@ func inferFieldType(key string, value any) string {
 	return "text"
 }
 
+// isNested tells if a form cannot show a value: a table, or a list of other things
+// than texts.
+func isNested(value any) bool {
+	switch v := value.(type) {
+	case map[string]any, []map[string]any:
+		return true
+	case []any:
+		return slices.ContainsFunc(v, func(item any) bool { _, ok := item.(string); return !ok })
+	}
+	return false
+}
+
 // extractFieldDefs converts a raw map to a sorted slice of FieldDef.
 func extractFieldDefs(rawMap map[string]any) []FieldDef {
 	var fields []FieldDef
 	for k, v := range rawMap {
 		fields = append(fields, FieldDef{
-			Name: k,
-			Type: inferFieldType(k, v),
+			Name:   k,
+			Type:   inferFieldType(k, v),
+			Hidden: isNested(v),
 		})
 	}
 	sort.Slice(fields, func(i, j int) bool {

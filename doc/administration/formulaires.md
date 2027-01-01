@@ -39,6 +39,7 @@ On n'écrit que ce qu'on veut changer. Un champ absent des pages existantes est 
 
 - Le fichier vaut pour toute la section, sous-sections comprises. Il est ignoré dans une sous-section.
 - `default` remplit les nouvelles pages créées dans l'administration. Les anciennes ne changent pas.
+- Un champ qui contient une table, ou une liste d'autre chose que des textes, n'est pas affiché.
 - Le schéma est lu au lancement de `serve` et à chaque publication.
 - `bascule validate` l'applique à toutes les pages. Rendre un champ obligatoire donne donc la liste de celles où il manque : c'est un bon moyen de compléter un site existant.
 - `bascule serve` écrit ce qu'il a déduit dans `bascule.defaults.toml`. Ce fichier est là pour information, et réécrit à chaque fois.
