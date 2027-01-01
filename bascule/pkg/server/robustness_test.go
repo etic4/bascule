@@ -4,6 +4,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -71,6 +72,21 @@ func TestUploadFollowsOutputDir(t *testing.T) {
 	c.call("POST", "/api/medias/a.png/edit", `{"rotate":90,"save_as":"b.png"}`, 200)
 	if c.exists("public") || !c.exists("dist/medias/b-thumb.png") {
 		t.Error("les variantes de l'image retouchée ne sont pas dans dist/")
+	}
+}
+
+// Un fichier envoyé par un éditeur ne doit pas agir dans l'administration.
+func TestUploadedScriptsDoNotRun(t *testing.T) {
+	c := newAPIClient(t)
+	for name, sandboxed := range map[string]bool{"a.svg": true, "a.html": true, "a.XHTML": true, "a.xml": true, "a.pdf": false, "a.png": false} {
+		c.write("medias/"+name, "<svg/>")
+		header := c.get("/medias/"+name, "", 200).Header()
+		if got := strings.Contains(header.Get("Content-Security-Policy"), "sandbox"); got != sandboxed {
+			t.Errorf("%s : isolé = %v", name, got)
+		}
+		if header.Get("X-Content-Type-Options") != "nosniff" {
+			t.Errorf("%s : type deviné par le navigateur", name)
+		}
 	}
 }
 

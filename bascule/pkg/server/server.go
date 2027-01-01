@@ -193,7 +193,7 @@ func (s *Server) NewEcho() *echo.Echo {
 		if info, err := os.Stat(absPath); err == nil && info.IsDir() {
 			group := e.Group("/"+dir, checkEachTime)
 			if dir == "medias" {
-				group.Use(s.serveVariants)
+				group.Use(isolateMedias, s.serveVariants)
 			}
 			group.Static("/", absPath)
 		}
@@ -207,6 +207,21 @@ func (s *Server) NewEcho() *echo.Echo {
 func checkEachTime(next echo.HandlerFunc) echo.HandlerFunc {
 	return func(c echo.Context) error {
 		c.Response().Header().Set("Cache-Control", "no-cache")
+		return next(c)
+	}
+}
+
+// isolateMedias prevents a script in an uploaded file from acting in the admin,
+// with the session of the person who opens it. The images of a page are not
+// affected.
+func isolateMedias(next echo.HandlerFunc) echo.HandlerFunc {
+	return func(c echo.Context) error {
+		header := c.Response().Header()
+		header.Set("X-Content-Type-Options", "nosniff")
+		switch strings.ToLower(filepath.Ext(c.Request().URL.Path)) {
+		case ".svg", ".html", ".htm", ".xhtml", ".xht", ".xml":
+			header.Set("Content-Security-Policy", "sandbox")
+		}
 		return next(c)
 	}
 }
