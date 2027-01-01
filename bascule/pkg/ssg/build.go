@@ -2,6 +2,7 @@ package ssg
 
 import (
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"io"
 	"net/url"
@@ -136,10 +137,17 @@ func Build(root string) error {
 		return fmt.Errorf("mise en place output : %w", err)
 	}
 
-	fmt.Printf("Build terminé : %d sections, %d pages → %s/\n",
-		len(sections), countPages(sections), outputDirName)
+	fmt.Printf("Build terminé : %s, %s → %s/\n",
+		count(len(sections), "section"), count(countPages(sections), "page"), outputDirName)
 
 	return nil
+}
+
+func count(n int, noun string) string {
+	if n > 1 {
+		noun += "s"
+	}
+	return fmt.Sprintf("%d %s", n, noun)
 }
 
 // loadedSite holds everything needed to render the pages of a site.
@@ -260,10 +268,9 @@ func copyFile(src, dst string) error {
 	if err != nil {
 		return err
 	}
-	defer out.Close()
 
 	_, err = io.Copy(out, in)
-	return err
+	return errors.Join(err, out.Close())
 }
 
 // getPaginateBy extracts the paginate_by value from front matter.

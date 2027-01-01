@@ -6,6 +6,7 @@ import (
 	"math"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"unicode/utf8"
@@ -110,7 +111,10 @@ func filterMediaURL(in *pongo2.Value, param *pongo2.Value) (*pongo2.Value, *pong
 
 // filterThumbURL returns the thumbnail URL for a media file.
 func filterThumbURL(in *pongo2.Value, param *pongo2.Value) (*pongo2.Value, *pongo2.Error) {
-	name := in.String()
+	name := strings.TrimPrefix(in.String(), "/medias/")
+	if strings.HasPrefix(name, "/") {
+		return pongo2.AsValue(name), nil // not a media: it has no thumbnail
+	}
 	ext := filepath.Ext(name)
 	base := strings.TrimSuffix(name, ext)
 	// Generated files always have a lowercase extension.
@@ -229,8 +233,17 @@ func pageToContext(p Page) pongo2.Context {
 	return ctx
 }
 
+// IsSharedTemplate tells if a template has its own use, so that it is not the one
+// of a section with the same name.
+func IsSharedTemplate(name string) bool {
+	return slices.Contains([]string{"index.html", "section.html", "page.html", "404.html"}, name)
+}
+
 // resolveTemplate finds the right template with fallback.
 func (ts *TemplateSet) resolveTemplate(primary, fallback string) (*pongo2.Template, error) {
+	if IsSharedTemplate(primary) { // the section has the name of a template with another use
+		return ts.set.FromFile(fallback)
+	}
 	tpl, err := ts.set.FromFile(primary)
 	if err == nil {
 		return tpl, nil

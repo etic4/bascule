@@ -10,7 +10,7 @@
 | `excerpt:n` | début du texte, sans balises, 200 caractères par défaut | `page.content\|excerpt:120` | `Un frein qui…` |
 | `reading_time` | temps de lecture, à 200 mots par minute | `page.content\|reading_time` | `3 min` |
 
-`thumb_url` compose un nom sans vérifier le fichier : il n'existe que pour une image JPEG ou PNG placée directement dans `medias/`.
+`thumb_url` compose un nom sans vérifier le fichier : il n'existe que pour une image JPEG, PNG ou GIF placée directement dans `medias/`. Le nom peut aussi être donné avec son adresse, `/medias/patin.jpg` ; une autre adresse commençant par `/` n'est pas modifiée.
 
 ## Filtres utiles de pongo2
 

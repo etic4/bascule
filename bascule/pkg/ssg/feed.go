@@ -18,6 +18,7 @@ type atomFeed struct {
 	Link    atomLink    `xml:"link"`
 	ID      string      `xml:"id"`
 	Updated string      `xml:"updated"`
+	Author  string      `xml:"author>name"` // required by RFC 4287
 	Entries []atomEntry `xml:"entry"`
 }
 
@@ -32,7 +33,7 @@ type atomEntry struct {
 	ID      string   `xml:"id"`
 	Updated string   `xml:"updated"`
 	Summary string   `xml:"summary,omitempty"`
-	Content atomContent `xml:"content,omitempty"`
+	Content *atomContent `xml:"content,omitempty"`
 }
 
 type atomContent struct {
@@ -50,6 +51,7 @@ func generateFeed(outputDir string, config *SiteConfig, sections []Section) erro
 		Link:    atomLink{Href: absoluteURL(config.BaseURL, "/")},
 		ID:      absoluteURL(config.BaseURL, "/"),
 		Updated: now,
+		Author:  config.Title,
 	}
 
 	// Collect all pages from all sections (flat)
@@ -82,7 +84,7 @@ func generateFeed(outputDir string, config *SiteConfig, sections []Section) erro
 			Updated: updated,
 		}
 		if ps.page.Content != "" {
-			entry.Content = atomContent{
+			entry.Content = &atomContent{
 				Type:  "html",
 				Value: addSubpath(ps.page.Content, config.Subpath()),
 			}

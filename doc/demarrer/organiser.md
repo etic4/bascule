@@ -25,7 +25,7 @@ Quelques règles à connaître avant de dessiner l'arborescence :
 - Un site a au moins une section, en plus de l'accueil.
 - Les noms `admin`, `api`, `css`, `static` et `medias` sont pris.
 - Une page et une sous-section de même nom, dans le même dossier, auraient la même adresse : c'est une erreur.
-- Dans `content/`, seuls comptent les fichiers `.md` et `_schema.toml`. Les images vont dans [`medias/`](../contenu/images.md).
+- Dans `content/`, seuls comptent les fichiers `.md` et `_schema.toml`. Les images vont dans [`medias/`](../contenu/images.md). Les fichiers et dossiers dont le nom commence par un point sont ignorés.
 
 ## Section ou champ ?
 

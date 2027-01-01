@@ -75,7 +75,7 @@ func ListContent(root string) ([]ContentNode, error) {
 
 	sections := []ContentNode{}
 	for _, entry := range entries {
-		if !entry.IsDir() {
+		if !entry.IsDir() || ssg.IsHidden(entry.Name()) {
 			continue
 		}
 		dirName := entry.Name()
@@ -101,7 +101,7 @@ func ListContent(root string) ([]ContentNode, error) {
 		files, _ := os.ReadDir(dirPath)
 		for _, f := range files {
 			fname := f.Name()
-			if fname == "_index.md" || (!f.IsDir() && !strings.HasSuffix(fname, ".md")) {
+			if ssg.IsHidden(fname) || fname == "_index.md" || (!f.IsDir() && !strings.HasSuffix(fname, ".md")) {
 				continue
 			}
 			if f.IsDir() {
@@ -125,7 +125,7 @@ func ListContent(root string) ([]ContentNode, error) {
 				subFiles, _ := os.ReadDir(subDirPath)
 				for _, sf := range subFiles {
 					sfName := sf.Name()
-					if sf.IsDir() || sfName == "_index.md" || !strings.HasSuffix(sfName, ".md") {
+					if sf.IsDir() || ssg.IsHidden(sfName) || sfName == "_index.md" || !strings.HasSuffix(sfName, ".md") {
 						continue
 					}
 					spName := strings.TrimSuffix(sfName, ".md")
@@ -497,7 +497,7 @@ func sortPages(nodes []ContentNode, byDate bool) {
 }
 
 func sortNodes(nodes []ContentNode) {
-	sort.Slice(nodes, func(i, j int) bool {
+	sort.SliceStable(nodes, func(i, j int) bool {
 		return nodes[i].Weight < nodes[j].Weight
 	})
 }

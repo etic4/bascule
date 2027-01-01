@@ -69,7 +69,7 @@ func loadSections(dir string, urlPrefix string, md *extensions.Markdown, content
 
 	var sections []Section
 	for _, entry := range entries {
-		if !entry.IsDir() {
+		if !entry.IsDir() || IsHidden(entry.Name()) {
 			continue
 		}
 		dirName := entry.Name()
@@ -110,6 +110,9 @@ func loadSections(dir string, urlPrefix string, md *extensions.Markdown, content
 		files, _ := os.ReadDir(dirPath)
 		var hasSubDirs bool
 		for _, f := range files {
+			if IsHidden(f.Name()) {
+				continue
+			}
 			if f.IsDir() {
 				hasSubDirs = true
 				continue
@@ -187,7 +190,7 @@ func loadSections(dir string, urlPrefix string, md *extensions.Markdown, content
 	}
 
 	// Sort sections by weight
-	sort.Slice(sections, func(i, j int) bool {
+	sort.SliceStable(sections, func(i, j int) bool {
 		return sections[i].Weight < sections[j].Weight
 	})
 

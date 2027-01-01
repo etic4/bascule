@@ -208,6 +208,9 @@ func (c *checker) scanDir(dir string) {
 		name := entry.Name()
 		rel := path.Join(dir, name)
 		file := path.Join("content", rel)
+		if ssg.IsHidden(name) {
+			continue // files of the system or of an editor
+		}
 		if entry.IsDir() {
 			check := ssg.CheckName
 			if dir == "" {
@@ -239,8 +242,6 @@ func (c *checker) scanDir(dir string) {
 				c.add(Problem{File: file, Message: err.Error(), Fix: "renommer le fichier : son nom est l'adresse de la page"})
 			}
 			c.readContent(rel)
-		case strings.HasPrefix(name, "."):
-			// files of the system or of an editor
 		case strings.EqualFold(path.Ext(name), ".md") || strings.EqualFold(path.Ext(name), ".markdown"):
 			c.add(Problem{File: file, Message: "page ignorée : son extension n'est pas .md", Fix: "renommer le fichier en " + strings.TrimSuffix(name, path.Ext(name)) + ".md"})
 		default:
@@ -281,16 +282,17 @@ func (c *checker) checkTemplates() bool {
 		_, err := os.Stat(filepath.Join(c.root, "templates", name))
 		return err == nil
 	}
+	ownTemplate := func(name string) bool { return !ssg.IsSharedTemplate(name) && exists(name) }
 	need := map[string]string{"index.html": "la page d'accueil"}
 	for _, file := range c.files {
 		dir, section := path.Dir(file.path), path.Base(path.Dir(file.path))
 		if dir == "." {
 			continue
 		}
-		if !exists(section + ".html") {
+		if !ownTemplate(section + ".html") {
 			need["section.html"] = "la section " + dir
 		}
-		if !file.isIndex() && !exists(section+"-page.html") {
+		if !file.isIndex() && !ownTemplate(section+"-page.html") {
 			need["page.html"] = "les pages de la section " + dir
 		}
 	}

@@ -13,17 +13,23 @@ import (
 // ParseFrontMatter separates TOML front matter (between +++) from markdown body.
 // Returns the front matter as a flat map (no [extra] section) and the body.
 func ParseFrontMatter(content string) (map[string]any, string, error) {
+	content = strings.TrimPrefix(content, "\ufeff") // written by some Windows editors
 	trimmed := strings.TrimLeft(content, " \t\n\r")
 	if !strings.HasPrefix(trimmed, "+++") {
 		return make(map[string]any), content, nil
 	}
 	after := trimmed[3:]
-	end := strings.Index(after, "+++")
+	end := closingDelimiter(after)
 	if end < 0 {
 		return nil, "", fmt.Errorf("front matter non terminé (manque le +++ fermant)")
 	}
 	tomlStr := after[:end]
-	body := strings.TrimLeft(after[end+3:], "\n")
+	body := strings.TrimLeft(after[end+3:], " \t")
+	if trimmed := strings.TrimLeft(body, "\r\n"); trimmed != body {
+		body = trimmed
+	} else {
+		body = after[end+3:]
+	}
 
 	var raw map[string]any
 	if _, err := toml.Decode(tomlStr, &raw); err != nil {
@@ -31,6 +37,23 @@ func ParseFrontMatter(content string) (map[string]any, string, error) {
 	}
 	// No [extra] flattening — everything is flat in Bascule
 	return wholeNumbers(raw), body, nil
+}
+
+// closingDelimiter returns the position of the +++ that ends a front matter: the
+// first one that starts a line, since a field can contain one. Without any, it is
+// the first one: the whole front matter may be on a line.
+func closingDelimiter(text string) int {
+	for start := 0; ; {
+		line := strings.IndexByte(text[start:], '\n')
+		if line < 0 {
+			return strings.Index(text, "+++")
+		}
+		start += line + 1
+		rest := strings.TrimLeft(text[start:], " \t")
+		if strings.HasPrefix(rest, "+++") {
+			return len(text) - len(rest)
+		}
+	}
 }
 
 // SerializeFrontMatter produces a markdown file with TOML front matter.

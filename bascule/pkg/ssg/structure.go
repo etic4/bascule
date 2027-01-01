@@ -27,6 +27,10 @@ func IsReservedName(name string) bool {
 	return slices.Contains(ReservedNames, strings.ToLower(name))
 }
 
+// IsHidden tells if an entry of content/ is a file of the system or of an editor,
+// such as .obsidian/ or ._page.md. It is not part of the site.
+func IsHidden(name string) bool { return strings.HasPrefix(name, ".") }
+
 // CheckName rejects names that would not designate a single visible entry
 // directly inside their parent directory.
 func CheckName(name string) error {
@@ -53,7 +57,7 @@ func SectionNames(root string) ([]string, error) {
 	}
 	var names []string
 	for _, entry := range entries {
-		if entry.IsDir() {
+		if entry.IsDir() && !IsHidden(entry.Name()) {
 			names = append(names, entry.Name())
 		}
 	}

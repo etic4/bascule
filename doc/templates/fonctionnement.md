@@ -12,6 +12,8 @@ Rien d'autre. Il n'y a pas de champ `template` à remplir dans une page, et l'or
 
 On commence donc avec `index.html`, `section.html` et `page.html`, et on ajoute un template au nom d'une section quand elle doit être différente. Si une seule page doit l'être, testez un champ dans le template : `{% if page.large %}`.
 
+Une section nommée `index`, `section`, `page` ou `404` ne peut pas avoir de template à son nom, puisque ce fichier a déjà un rôle : elle utilise `section.html`.
+
 Le nom est celui du dossier qui contient la page. Pour `content/manuel/roues/`, c'est `roues.html`.
 
 ## Les données disponibles

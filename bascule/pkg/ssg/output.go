@@ -30,6 +30,15 @@ func newStagedOutput(root, name string) (*stagedOutput, error) {
 	if err != nil {
 		return nil, err
 	}
+	// The published directory can be a link to another one, which is replaced.
+	if target, err := filepath.EvalSymlinks(final); err == nil && target != final {
+		if info, err := os.Lstat(final); err == nil && info.Mode()&fs.ModeSymlink != 0 {
+			if root, err = filepath.EvalSymlinks(root); err != nil {
+				return nil, err
+			}
+			final = target
+		}
+	}
 	if err := checkOutputDir(root, final); err != nil {
 		return nil, err
 	}
