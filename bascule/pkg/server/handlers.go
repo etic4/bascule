@@ -64,10 +64,12 @@ func (s *Server) HandleChangePassword(c echo.Context) error {
 // --- Content handlers ---
 
 type writeFileRequest struct {
-	Path         string         `json:"path"`
-	FrontMatter  map[string]any `json:"front_matter"`
-	Body         string         `json:"body"`
-	ExpectedHash string         `json:"expected_hash"`
+	Path        string         `json:"path"`
+	FrontMatter map[string]any `json:"front_matter"`
+	Body        string         `json:"body"`
+	// Of the file when it was opened, empty if it did not exist. Without it, the
+	// file is written whatever it contains.
+	ExpectedHash *string `json:"expected_hash"`
 }
 
 // HandleWriteFile — POST /api/content/write
@@ -79,14 +81,20 @@ func (s *Server) HandleWriteFile(c echo.Context) error {
 	username, _ := c.Get("username").(string)
 
 	writeFn := func() error {
-		if req.ExpectedHash != "" {
-			return editor.WriteFileChecked(s.ProjectRoot, req.Path, req.ExpectedHash, req.FrontMatter, req.Body)
+		switch {
+		case req.ExpectedHash == nil:
+			return editor.WriteFile(s.ProjectRoot, req.Path, req.FrontMatter, req.Body)
+		case *req.ExpectedHash == "":
+			return editor.WriteNewFile(s.ProjectRoot, req.Path, req.FrontMatter, req.Body)
 		}
-		return editor.WriteFile(s.ProjectRoot, req.Path, req.FrontMatter, req.Body)
+		return editor.WriteFileChecked(s.ProjectRoot, req.Path, *req.ExpectedHash, req.FrontMatter, req.Body)
 	}
 	err := s.mutate(username, writeFn, fmt.Sprintf("Modification %s", req.Path),
 		[]string{filepath.Join("content", req.Path)})
 	if err != nil {
+		if errors.Is(err, fs.ErrNotExist) {
+			return c.JSON(http.StatusNotFound, map[string]string{"error": errPageGone})
+		}
 		if errors.Is(err, editor.ErrConflict) {
 			return c.JSON(http.StatusConflict, map[string]string{"error": err.Error()})
 		}
@@ -120,6 +128,9 @@ func (s *Server) HandleDeleteContent(c echo.Context) error {
 		[]string{filepath.Join("content", path)})
 	if errors.Is(err, ssg.ErrLastSection) {
 		return c.JSON(http.StatusConflict, map[string]string{"error": err.Error()})
+	}
+	if errors.Is(err, fs.ErrNotExist) {
+		return c.JSON(http.StatusNotFound, map[string]string{"error": errPageGone})
 	}
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
@@ -291,6 +302,9 @@ func (s *Server) HandleEditMedia(c echo.Context) error {
 }
 
 // --- Helpers ---
+
+// errPageGone tells that a page was deleted since it was opened.
+const errPageGone = "cette page n'existe plus"
 
 // loadMediaConfig returns the media settings, and the directory where the
 // variants are published.

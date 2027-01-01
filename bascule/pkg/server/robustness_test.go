@@ -30,6 +30,19 @@ func TestServerRefusesUnreadableAccounts(t *testing.T) {
 	}
 }
 
+// Le nom d'une page peut contenir tout ce que permet un fichier.
+func TestDeleteUnusualNames(t *testing.T) {
+	c := newAPIClient(t)
+	for _, name := range []string{"été.md", "a b.md", "c#.md", "100%.md", "quoi?.md", "a+b.md"} {
+		c.write("content/blog/"+name, "x")
+		c.call("DELETE", "/api/content/blog/"+url.PathEscape(name), "", 200)
+		if c.exists("content/blog/" + name) {
+			t.Errorf("%s existe encore", name)
+		}
+	}
+	c.call("DELETE", "/api/content/blog/absente.md", "", 404)
+}
+
 func TestEditUnusualMediaNames(t *testing.T) {
 	c := newAPIClient(t)
 	c.write("medias/été 100%.png", string(pngBytes(t, 20, 10)))
@@ -38,6 +51,13 @@ func TestEditUnusualMediaNames(t *testing.T) {
 	c.call("POST", "/api/medias/"+url.PathEscape("été 100%.png")+"/edit", `{"crop":{"x":0,"y":0,"width":0,"height":0}}`, 400)
 	c.write("medias/note.pdf", "x")
 	c.call("POST", "/api/medias/note.pdf/edit", `{"rotate":90}`, 400)
+}
+
+func TestSavingADeletedPage(t *testing.T) {
+	c := newAPIClient(t)
+	c.call("POST", "/api/content/write", `{"path":"blog/absente.md","front_matter":{},"body":"","expected_hash":"abc"}`, 404)
+	// Le fichier est apparu depuis l'ouverture de la page.
+	c.call("POST", "/api/content/write", `{"path":"blog/article.md","front_matter":{},"body":"","expected_hash":""}`, 409)
 }
 
 // Les images vont dans le dossier publié, et pas toujours dans public/.
@@ -52,4 +72,12 @@ func TestUploadFollowsOutputDir(t *testing.T) {
 	if c.exists("public") || !c.exists("dist/medias/b-thumb.png") {
 		t.Error("les variantes de l'image retouchée ne sont pas dans dist/")
 	}
+}
+
+func TestPagesOutsideThePath(t *testing.T) {
+	c := newAPIClient(t)
+	c.write("content/blog/_schema.toml", "")
+	c.get("/admin/edit?path=blog/_schema.toml", "", 500)
+	c.get("/admin/edit?path=../site.toml", "", 500)
+	c.get("/admin/edit?path=blog/absente.md", "", 404)
 }

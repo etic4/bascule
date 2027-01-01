@@ -234,9 +234,18 @@ func ListContent(root string) ([]ContentNode, error) {
 	return sections, nil
 }
 
+// pagePath is SafePath for a page: the other files, such as _schema.toml, would be
+// damaged if they were written as one.
+func pagePath(root, relPath string) (string, error) {
+	if !strings.HasSuffix(relPath, ".md") {
+		return "", fmt.Errorf("%q n'est pas une page", relPath)
+	}
+	return SafePath(root, relPath)
+}
+
 // ReadFile reads a markdown file and separates front matter from body.
 func ReadFile(root, relPath string) (FileContent, error) {
-	absPath, err := SafePath(root, relPath)
+	absPath, err := pagePath(root, relPath)
 	if err != nil {
 		return FileContent{}, err
 	}
@@ -286,6 +295,19 @@ func WriteFileChecked(root, relPath, expectedHash string, fm map[string]any, bod
 	return WriteFile(root, relPath, fm, body)
 }
 
+// WriteNewFile is WriteFile for a page that did not exist when it was opened.
+// Returns ErrConflict if it now does.
+func WriteNewFile(root, relPath string, fm map[string]any, body string) error {
+	absPath, err := pagePath(root, relPath)
+	if err != nil {
+		return err
+	}
+	if _, err := os.Lstat(absPath); err == nil {
+		return ErrConflict
+	}
+	return WriteFile(root, relPath, fm, body)
+}
+
 func sameJSON(a, b any) bool {
 	x, errX := json.Marshal(a)
 	y, errY := json.Marshal(b)
@@ -294,7 +316,7 @@ func sameJSON(a, b any) bool {
 
 // WriteFile writes a markdown file with front matter and body.
 func WriteFile(root, relPath string, fm map[string]any, body string) error {
-	absPath, err := SafePath(root, relPath)
+	absPath, err := pagePath(root, relPath)
 	if err != nil {
 		return err
 	}
@@ -372,12 +394,15 @@ func CreatePage(root, section, slug, title string, weight int64, defaults map[st
 	if err != nil {
 		return err
 	}
+	if content, err := SafePath(root, "."); err != nil || sectionDir == content {
+		return errors.New("une page doit être dans une section")
+	}
 	if _, err := os.Stat(sectionDir); os.IsNotExist(err) {
 		return fmt.Errorf("section '%s' introuvable", section)
 	}
 	pagePath := filepath.Join(sectionDir, slug+".md")
-	if _, err := os.Stat(pagePath); err == nil {
-		return fmt.Errorf("la page '%s' existe déjà dans '%s'", slug, section)
+	if CheckSlugExists(root, section, slug) {
+		return fmt.Errorf("'%s' existe déjà dans '%s'", slug, section)
 	}
 	fm := map[string]any{}
 	maps.Copy(fm, defaults)
@@ -443,8 +468,8 @@ func CreateSubsection(root, parent, slug, title string, weight int64) error {
 		return fmt.Errorf("section parente '%s' introuvable", parent)
 	}
 	subDir := filepath.Join(parentDir, slug)
-	if _, err := os.Stat(subDir); err == nil {
-		return fmt.Errorf("la sous-section '%s' existe déjà dans '%s'", slug, parent)
+	if CheckSlugExists(root, parent, slug) {
+		return fmt.Errorf("'%s' existe déjà dans '%s'", slug, parent)
 	}
 	if err := os.MkdirAll(subDir, 0755); err != nil {
 		return fmt.Errorf("erreur création dossier : %w", err)
