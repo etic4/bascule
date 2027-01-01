@@ -31,7 +31,7 @@ func TestMediasPage(t *testing.T) {
 	req.Header.Set("Content-Type", form.FormDataContentType())
 	req.AddCookie(sessionCookie(c.token))
 	html := string(c.do(req, 200))
-	contains(t, html, `src="/medias/ma-photo.PNG?v=`, "40&times;20", "notes-&lt;b&gt;.txt")
+	contains(t, html, `src="/medias/ma-photo.PNG?v=`, "40&times;20", "notes-b-.txt")
 	if strings.Contains(html, "<html") {
 		t.Error("la réponse doit être une partie de page")
 	}

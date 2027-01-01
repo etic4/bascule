@@ -16,7 +16,6 @@ import (
 	"github.com/labstack/echo/v4"
 
 	"bascule/pkg/media"
-	"bascule/pkg/ssg"
 )
 
 // mediaItem is a file of the media library.
@@ -78,12 +77,12 @@ func (s *Server) saveMedia(username string, file *multipart.FileHeader) (*media.
 		return nil, err
 	}
 	defer src.Close()
-	config, err := s.loadMediaConfig()
+	config, published, err := s.loadMediaConfig()
 	if err != nil {
 		return nil, err
 	}
 	return s.writeMedia(username, "Upload média", func() (*media.MediaInfo, error) {
-		return media.SaveUpload(s.ProjectRoot, file.Filename, src, config)
+		return media.SaveUpload(s.ProjectRoot, published, file.Filename, src, config)
 	})
 }
 
@@ -128,7 +127,7 @@ func (s *Server) serveVariants(next echo.HandlerFunc) echo.HandlerFunc {
 		if _, err := os.Stat(filepath.Join(media.MediaDir(s.ProjectRoot), name)); err == nil {
 			return next(c)
 		}
-		config, err := ssg.ReadSiteConfig(s.ProjectRoot)
+		config, published, err := s.loadMediaConfig()
 		if err != nil {
 			return err
 		}
@@ -136,8 +135,7 @@ func (s *Server) serveVariants(next echo.HandlerFunc) echo.HandlerFunc {
 		if info, err := os.Stat(filepath.Join(s.ProjectRoot, "site.toml")); err == nil {
 			configTime = info.ModTime()
 		}
-		published := filepath.Join(s.ProjectRoot, config.Build.OutputDir, "medias")
-		file, err := media.Variant(s.ProjectRoot, published, name, configTime, config.MediaConfig())
+		file, err := media.Variant(s.ProjectRoot, published, name, configTime, config)
 		if err != nil {
 			return err
 		}

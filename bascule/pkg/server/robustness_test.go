@@ -1,10 +1,25 @@
 package server
 
 import (
+	"net/url"
 	"os"
 	"path/filepath"
 	"testing"
 )
+
+func (c *apiClient) write(path, text string) {
+	c.t.Helper()
+	full := filepath.Join(c.dir, path)
+	os.MkdirAll(filepath.Dir(full), 0755)
+	if err := os.WriteFile(full, []byte(text), 0644); err != nil {
+		c.t.Fatal(err)
+	}
+}
+
+func (c *apiClient) exists(path string) bool {
+	_, err := os.Stat(filepath.Join(c.dir, path))
+	return err == nil
+}
 
 func TestServerRefusesUnreadableAccounts(t *testing.T) {
 	dir := createTestSite(t)
@@ -12,5 +27,29 @@ func TestServerRefusesUnreadableAccounts(t *testing.T) {
 	os.WriteFile(filepath.Join(dir, ".bascule", "users.json"), []byte("{"), 0600)
 	if _, err := NewServer(dir); err == nil {
 		t.Error("l'administration demanderait de créer un premier compte")
+	}
+}
+
+func TestEditUnusualMediaNames(t *testing.T) {
+	c := newAPIClient(t)
+	c.write("medias/été 100%.png", string(pngBytes(t, 20, 10)))
+	c.call("POST", "/api/medias/"+url.PathEscape("été 100%.png")+"/edit", `{"rotate":90}`, 200)
+	c.call("POST", "/api/medias/absente.png/edit", `{"rotate":90}`, 404)
+	c.call("POST", "/api/medias/"+url.PathEscape("été 100%.png")+"/edit", `{"crop":{"x":0,"y":0,"width":0,"height":0}}`, 400)
+	c.write("medias/note.pdf", "x")
+	c.call("POST", "/api/medias/note.pdf/edit", `{"rotate":90}`, 400)
+}
+
+// Les images vont dans le dossier publié, et pas toujours dans public/.
+func TestUploadFollowsOutputDir(t *testing.T) {
+	c := newAPIClient(t)
+	c.write("site.toml", "title = \"Test\"\n[build]\noutput_dir = \"dist\"\n")
+	c.upload("a.png", pngBytes(t, 400, 300))
+	if c.exists("public") || !c.exists("dist/medias/a-320w.png") {
+		t.Error("les variantes ne sont pas dans dist/")
+	}
+	c.call("POST", "/api/medias/a.png/edit", `{"rotate":90,"save_as":"b.png"}`, 200)
+	if c.exists("public") || !c.exists("dist/medias/b-thumb.png") {
+		t.Error("les variantes de l'image retouchée ne sont pas dans dist/")
 	}
 }

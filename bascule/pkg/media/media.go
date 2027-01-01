@@ -2,17 +2,21 @@
 package media
 
 import (
+	"errors"
 	"fmt"
 	"image"
-	"image/jpeg"
-	"image/png"
 	"io"
 	"os"
+	"path"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
 	"github.com/disintegration/imaging"
+
+	"bascule/pkg/atomicfile"
 )
 
 // Config holds media processing settings from site.toml.
@@ -50,34 +54,19 @@ func MediaDir(root string) string {
 	return filepath.Join(root, "medias")
 }
 
-// ProcessedDir returns the path to the processed medias output directory.
-func ProcessedDir(root string) string {
-	return filepath.Join(root, "public", "medias")
-}
-
-// SaveUpload saves an uploaded file, under a name that is still free, and
-// processes variants.
-func SaveUpload(root string, filename string, reader io.Reader, config Config) (*MediaInfo, error) {
+// SaveUpload saves an uploaded file, under a name that is still free, and writes
+// its variants in outDir.
+func SaveUpload(root, outDir, filename string, reader io.Reader, config Config) (*MediaInfo, error) {
 	mediaDir := MediaDir(root)
 	if err := os.MkdirAll(mediaDir, 0755); err != nil {
 		return nil, fmt.Errorf("création medias/ : %w", err)
 	}
 
-	// Sanitize filename
 	filename = freeName(mediaDir, SanitizeFilename(filename))
 	destPath := filepath.Join(mediaDir, filename)
-
-	// Save original file
-	out, err := os.Create(destPath)
-	if err != nil {
-		return nil, fmt.Errorf("création fichier : %w", err)
-	}
-	defer out.Close()
-
-	if _, err := io.Copy(out, reader); err != nil {
+	if err := atomicfile.Write(destPath, 0644, func(w io.Writer) error { _, err := io.Copy(w, reader); return err }); err != nil {
 		return nil, fmt.Errorf("écriture fichier : %w", err)
 	}
-	out.Close()
 
 	// Reduce original if needed
 	if config.MaxOriginalWidth > 0 {
@@ -86,18 +75,16 @@ func SaveUpload(root string, filename string, reader io.Reader, config Config) (
 		}
 	}
 
-	// Process variants
-	info, err := ProcessImage(root, filename, config)
+	info, err := ProcessImage(root, outDir, filename, config)
 	if err != nil {
 		return nil, fmt.Errorf("traitement image : %w", err)
 	}
-
 	return info, nil
 }
 
-// ProcessImage generates variants and thumbnail for a media file.
-func ProcessImage(root string, filename string, config Config) (*MediaInfo, error) {
-	return processImageTo(ProcessedDir(root), root, filename, config)
+// ProcessImage writes the variants and the thumbnail of a media file in outDir.
+func ProcessImage(root, outDir, filename string, config Config) (*MediaInfo, error) {
+	return processImageTo(outDir, root, filename, config)
 }
 
 func processImageTo(outDir, root, filename string, config Config) (info *MediaInfo, err error) {
@@ -115,9 +102,9 @@ func writeVariants(outDir, root, filename string, config Config) (*MediaInfo, er
 	}
 
 	// Open and decode image
-	img, err := imaging.Open(srcPath)
+	img, err := openImage(srcPath)
 	if err != nil {
-		// Not an image — just copy as-is
+		// Not an image: it has no variants
 		return &MediaInfo{
 			Name: filename,
 			Path: filepath.Join("medias", filename),
@@ -199,6 +186,9 @@ func ListMedias(root string) ([]MediaInfo, error) {
 			continue
 		}
 		name := e.Name()
+		if strings.HasPrefix(name, ".") {
+			continue // .DS_Store, or an upload in progress
+		}
 		info := MediaInfo{
 			Name: name,
 			Path: filepath.Join("medias", name),
@@ -217,20 +207,6 @@ func ListMedias(root string) ([]MediaInfo, error) {
 	})
 
 	return result, nil
-}
-
-// imageSize reads only the header of the file, zero if it is not an image.
-func imageSize(path string) (width, height int) {
-	file, err := os.Open(path)
-	if err != nil {
-		return 0, 0
-	}
-	defer file.Close()
-	config, _, err := image.DecodeConfig(file)
-	if err != nil {
-		return 0, 0
-	}
-	return config.Width, config.Height
 }
 
 // EditRequest describes image editing operations to apply.
@@ -260,19 +236,56 @@ type ResizeDims struct {
 	Height int `json:"height"`
 }
 
+// ErrImpossibleEdit is returned for an edit that would not leave an image.
+var ErrImpossibleEdit = errors.New("retouche impossible")
+
+// maxEditedSide bounds the memory an enlarged image takes.
+const maxEditedSide = 20000
+
+// check refuses what would produce an empty or a huge image.
+func (r EditRequest) check(bounds image.Rectangle) error {
+	size := bounds.Size()
+	if r.Crop != nil {
+		size = image.Rect(r.Crop.X, r.Crop.Y, r.Crop.X+r.Crop.Width, r.Crop.Y+r.Crop.Height).Intersect(bounds).Size()
+		if r.Crop.Width <= 0 || r.Crop.Height <= 0 || size.X <= 0 || size.Y <= 0 {
+			return fmt.Errorf("%w : le cadre ne contient rien", ErrImpossibleEdit)
+		}
+	}
+	if r.Resize != nil {
+		w, h := r.Resize.Width, r.Resize.Height
+		// A missing side follows the other one.
+		if w == 0 {
+			w = h * size.X / size.Y
+		} else if h == 0 {
+			h = w * size.Y / size.X
+		}
+		if r.Resize.Width < 0 || r.Resize.Height < 0 || r.Resize.Width+r.Resize.Height == 0 || w > maxEditedSide || h > maxEditedSide {
+			return fmt.Errorf("%w : taille %d×%d", ErrImpossibleEdit, r.Resize.Width, r.Resize.Height)
+		}
+	}
+	if !slices.Contains([]int{0, 90, 180, 270}, r.Rotate) {
+		return fmt.Errorf("%w : rotation de %d°", ErrImpossibleEdit, r.Rotate)
+	}
+	return nil
+}
+
 // EditImage applies editing operations to an image and saves the result: in place
 // of the image, or in another file whose name is still free.
-func EditImage(root, filename string, req EditRequest, config Config) (*MediaInfo, error) {
+func EditImage(root, outDir, filename string, req EditRequest, config Config) (*MediaInfo, error) {
 	outFilename := filename
 	if req.SaveAs != "" {
-		outFilename = freeName(MediaDir(root), SanitizeFilename(req.SaveAs))
+		name := SanitizeFilename(req.SaveAs)
+		if _, err := imaging.FormatFromFilename(name); err != nil {
+			name += filepath.Ext(filename)
+		}
+		outFilename = freeName(MediaDir(root), name)
 	}
 	if err := inTurn(func() error { return writeEdited(root, filename, outFilename, req, config) }); err != nil {
 		return nil, err
 	}
 
 	// Regenerate variants + thumbnail
-	info, err := ProcessImage(root, outFilename, config)
+	info, err := ProcessImage(root, outDir, outFilename, config)
 	if err != nil {
 		return nil, fmt.Errorf("traitement image éditée : %w", err)
 	}
@@ -280,9 +293,16 @@ func EditImage(root, filename string, req EditRequest, config Config) (*MediaInf
 }
 
 func writeEdited(root, filename, outFilename string, req EditRequest, config Config) error {
-	img, err := imaging.Open(filepath.Join(MediaDir(root), filename))
+	img, err := openImage(filepath.Join(MediaDir(root), filename))
 	if err != nil {
+		if errors.Is(err, image.ErrFormat) {
+			return fmt.Errorf("%w : ce format ne peut pas être modifié", ErrImpossibleEdit)
+		}
 		return fmt.Errorf("ouverture image : %w", err)
+	}
+
+	if err := req.check(img.Bounds()); err != nil {
+		return err
 	}
 
 	// Apply operations in order: crop → resize → rotate → flip → adjustments
@@ -336,12 +356,18 @@ func writeEdited(root, filename, outFilename string, req EditRequest, config Con
 
 // --- Helpers ---
 
-// SanitizeFilename returns the name under which a media is saved.
+// unsafeInNames matches what would break the address of a media, or a Markdown
+// link to it.
+var unsafeInNames = regexp.MustCompile(`[\s\x00-\x1f/?#%"<>|*:]+`)
+
+// SanitizeFilename returns the name under which a media is saved. It is never
+// empty, nor hidden.
 func SanitizeFilename(name string) string {
-	// Remove path separators
-	name = filepath.Base(name)
-	// Replace spaces with dashes
-	name = strings.ReplaceAll(name, " ", "-")
+	name = path.Base(strings.ReplaceAll(name, `\`, "/")) // Windows sends whole paths
+	name = strings.TrimLeft(unsafeInNames.ReplaceAllString(name, "-"), ".-")
+	if name == "" {
+		return "fichier"
+	}
 	return name
 }
 
@@ -363,7 +389,7 @@ func reduceOriginal(path string, maxWidth int, quality int) error {
 }
 
 func shrink(path string, maxWidth int, quality int) error {
-	img, err := imaging.Open(path)
+	img, err := openImage(path)
 	if err != nil {
 		return nil // Not an image, skip
 	}
@@ -375,21 +401,15 @@ func shrink(path string, maxWidth int, quality int) error {
 	return saveImage(resized, path, ext, quality)
 }
 
+// saveImage writes an image in the format of its extension, JPEG if it has none.
 func saveImage(img image.Image, path string, ext string, quality int) error {
-	f, err := os.Create(path)
+	format, err := imaging.FormatFromExtension(ext)
 	if err != nil {
-		return err
+		format = imaging.JPEG
 	}
-	defer f.Close()
-
-	switch ext {
-	case ".jpg", ".jpeg":
-		return jpeg.Encode(f, img, &jpeg.Options{Quality: quality})
-	case ".png":
-		return png.Encode(f, img)
-	default:
-		return jpeg.Encode(f, img, &jpeg.Options{Quality: quality})
-	}
+	return atomicfile.Write(path, 0644, func(w io.Writer) error {
+		return imaging.Encode(w, img, format, imaging.JPEGQuality(quality))
+	})
 }
 
 func copyOriginal(src, dst string) error {
@@ -403,8 +423,7 @@ func copyOriginal(src, dst string) error {
 	if err != nil {
 		return err
 	}
-	defer out.Close()
 
 	_, err = io.Copy(out, in)
-	return err
+	return errors.Join(err, out.Close())
 }

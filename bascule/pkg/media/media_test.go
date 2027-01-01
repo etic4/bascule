@@ -55,7 +55,7 @@ func TestSaveUpload(t *testing.T) {
 	defer f.Close()
 
 	config := DefaultConfig()
-	info, err := SaveUpload(dir, "test.jpg", f, config)
+	info, err := SaveUpload(dir, filepath.Join(dir, "public", "medias"), "test.jpg", f, config)
 	if err != nil {
 		t.Fatalf("SaveUpload: %v", err)
 	}
@@ -93,7 +93,7 @@ func TestProcessImage(t *testing.T) {
 	createTestImage(t, imgPath, 2000, 1500, "jpeg")
 
 	config := DefaultConfig()
-	info, err := ProcessImage(dir, "photo.jpg", config)
+	info, err := ProcessImage(dir, filepath.Join(dir, "public", "medias"), "photo.jpg", config)
 	if err != nil {
 		t.Fatalf("ProcessImage: %v", err)
 	}
@@ -117,7 +117,7 @@ func TestProcessImagePNG(t *testing.T) {
 	createTestImage(t, imgPath, 800, 600, "png")
 
 	config := DefaultConfig()
-	info, err := ProcessImage(dir, "logo.png", config)
+	info, err := ProcessImage(dir, filepath.Join(dir, "public", "medias"), "logo.png", config)
 	if err != nil {
 		t.Fatalf("ProcessImage PNG: %v", err)
 	}
@@ -148,7 +148,7 @@ func TestReduceOriginal(t *testing.T) {
 	config := DefaultConfig()
 	config.MaxOriginalWidth = 2000
 
-	info, err := SaveUpload(dir, "big.jpg", f, config)
+	info, err := SaveUpload(dir, filepath.Join(dir, "public", "medias"), "big.jpg", f, config)
 	if err != nil {
 		t.Fatalf("SaveUpload: %v", err)
 	}

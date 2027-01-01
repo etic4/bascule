@@ -3,6 +3,7 @@ package server
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -267,15 +268,21 @@ func (s *Server) HandleEditMedia(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "requête invalide"})
 	}
 
-	mediaConfig, err := s.loadMediaConfig()
+	mediaConfig, published, err := s.loadMediaConfig()
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
 
 	username, _ := c.Get("username").(string)
 	info, err := s.writeMedia(username, "Édition média", func() (*media.MediaInfo, error) {
-		return media.EditImage(s.ProjectRoot, filename, req, mediaConfig)
+		return media.EditImage(s.ProjectRoot, published, filename, req, mediaConfig)
 	})
+	if errors.Is(err, media.ErrImpossibleEdit) {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": err.Error()})
+	}
+	if errors.Is(err, fs.ErrNotExist) {
+		return c.JSON(http.StatusNotFound, map[string]string{"error": "fichier introuvable"})
+	}
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
@@ -285,13 +292,18 @@ func (s *Server) HandleEditMedia(c echo.Context) error {
 
 // --- Helpers ---
 
-// loadMediaConfig reads the site config and returns a media.Config.
-func (s *Server) loadMediaConfig() (media.Config, error) {
-	config, err := ssg.ReadSiteConfig(s.ProjectRoot)
+// loadMediaConfig returns the media settings, and the directory where the
+// variants are published.
+func (s *Server) loadMediaConfig() (config media.Config, published string, err error) {
+	site, err := ssg.ReadSiteConfig(s.ProjectRoot)
 	if err != nil {
-		return media.Config{}, err
+		return media.Config{}, "", err
 	}
-	return config.MediaConfig(), nil
+	// The variants must not be written over the sources.
+	if err := ssg.CheckOutputDir(s.ProjectRoot, site); err != nil {
+		return media.Config{}, "", err
+	}
+	return site.MediaConfig(), filepath.Join(s.ProjectRoot, site.Build.OutputDir, "medias"), nil
 }
 
 // mutate runs a write operation on the site files, one at a time, records it

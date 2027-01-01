@@ -3,7 +3,6 @@ package media
 import (
 	"bytes"
 	"fmt"
-	"image"
 	"os"
 	"path/filepath"
 	"slices"
@@ -23,7 +22,7 @@ func BuildVariants(root, outDir, publishedDir string, configTime time.Time, conf
 	}
 	for _, entry := range entries {
 		name := entry.Name()
-		if entry.IsDir() {
+		if entry.IsDir() || strings.HasPrefix(name, ".") {
 			continue
 		}
 		reused, err := reuseVariants(filepath.Join(MediaDir(root), name), outDir, publishedDir, configTime, config)
@@ -55,12 +54,12 @@ func reuseVariants(srcPath, outDir, publishedDir string, configTime time.Time, c
 	if !bytes.Equal(source, published) {
 		return false, nil
 	}
-	dims, _, err := image.DecodeConfig(bytes.NewReader(source))
-	if err != nil {
+	width, _ := readSize(bytes.NewReader(source))
+	if width == 0 {
 		return false, nil // Not an image
 	}
 
-	names := variantNames(name, dims.Width, config)
+	names := variantNames(name, width, config)
 	for _, variant := range names {
 		info, err := os.Stat(filepath.Join(publishedDir, variant))
 		if err != nil || !info.ModTime().After(configTime) {

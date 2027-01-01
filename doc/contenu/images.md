@@ -34,7 +34,7 @@ Dans un champ, on écrit le nom seul : le filtre `media_url` ajoute `/medias/`.
 
 ## Ce que Bascule fabrique
 
-Au build, chaque image JPEG ou PNG posée directement dans `medias/` donne des copies plus petites :
+Au build, chaque image JPEG, PNG ou GIF posée directement dans `medias/` donne des copies plus petites :
 
 | Fichier | Contenu |
 |---------|---------|
@@ -42,7 +42,7 @@ Au build, chaque image JPEG ou PNG posée directement dans `medias/` donne des c
 | `patin-320w.jpg`, `patin-640w.jpg`, `patin-1024w.jpg` | réductions, seulement si l'original est plus large |
 | `patin-thumb.jpg` | miniature carrée de 150 pixels, recadrée au centre |
 
-Les tailles se règlent dans [`site.toml`](../reference/site-toml.md). Ces copies n'existent que dans `public/` : `medias/` ne contient que vos originaux.
+Les tailles se règlent dans [`site.toml`](../reference/site-toml.md). Une photo prise avec un téléphone tourné est redressée dans ses copies, et celles d'un GIF animé ne gardent que la première image. Ces copies n'existent que dans `public/` : `medias/` ne contient que vos originaux.
 
 Une image dans un sous-dossier de `medias/`, ou d'un autre format (SVG, WebP, AVIF), est copiée sans réduction ni miniature.
 
