@@ -180,6 +180,36 @@ label = "Auteur"
     expect(file).not.toContain('auteur');
   });
 
+  test('changer le tri et la pagination d\'une section qui n\'en a pas', async ({ page }) => {
+    writeSiteFile('content/articles/_index.md', '+++\ntitle = "Articles"\nweight = 10\n+++\n');
+    await publishSite();
+    await page.goto('/admin/edit?path=articles/_index.md');
+    const settings = page.locator('.btn-preferences');
+    const dialog = page.locator('#settings-dialog');
+    const perList = dialog.locator('[data-field="paginate_by"]');
+    const apply = dialog.getByRole('button', { name: 'Enregistrer' });
+    await settings.click();
+    await expect(perList).toHaveValue('');
+    await perList.fill('0');
+    await apply.click();
+    await expect(perList).toBeFocused(); // au moins 1
+    await perList.fill('5');
+    await dialog.locator('[data-field="sort_by"]').selectOption({ label: 'De la plus récente à la plus ancienne' });
+    await apply.click();
+    await save(page);
+    let file = readSiteFile('content/articles/_index.md');
+    expect(file).toContain('sort_by = "date"');
+    expect(file).toMatch(/^paginate_by = 5$/m);
+
+    await settings.click();
+    await perList.fill('');
+    await dialog.locator('[data-field="sort_by"]').selectOption('');
+    await apply.click();
+    await save(page);
+    file = readSiteFile('content/articles/_index.md');
+    expect(file).not.toMatch(/sort_by|paginate_by/);
+  });
+
   test('choisir le tri d\'une nouvelle section, depuis n\'importe quelle page', async ({ page }) => {
     await page.goto('/admin/');
     await waitForSidebar(page);

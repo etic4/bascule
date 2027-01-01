@@ -57,6 +57,8 @@ export function setupFields({ get, set }) {
  */
 export function bindFields(box) {
   let changes = {};
+  // Vide, un champ obligatoire manque, et un nombre qui a un minimum n'est pas écrit : 0 serait faux.
+  const canBeMissing = (field) => field.required || !!field.min;
   const tagFields = [...box.querySelectorAll('[data-tags]')].map((element) => {
     const { tags: name } = element.dataset;
     const show = setupTags(element, (tags) => { changes[name] = tags; });
@@ -69,7 +71,7 @@ export function bindFields(box) {
       const value = changes[field.dataset.field];
       if (field.type === 'date' || field.dataset.date) showDate(field, value);
       else if (field.type === 'checkbox') field.checked = !!value;
-      else field.value = value ?? (field.type === 'number' && !field.required ? 0 : '');
+      else field.value = value ?? (field.type === 'number' && !canBeMissing(field) ? 0 : '');
     }
     for (const showTags of tagFields) showTags();
   }
@@ -78,14 +80,14 @@ export function bindFields(box) {
     for (const input of box.querySelectorAll('[data-required]')) {
       input.required = !changes[input.closest('[data-tags]').dataset.tags]?.length;
     }
-    return [...box.querySelectorAll('[required]')].every((field) => field.reportValidity());
+    return [...box.querySelectorAll('[required], [min]')].every((field) => field.reportValidity());
   }
 
   box.addEventListener('input', ({ target: field }) => {
     const name = field.dataset.field;
     if (!name) return;
     if (field.type === 'checkbox') changes[name] = field.checked;
-    else if (!field.value && field.required) delete changes[name];
+    else if (!field.value && canBeMissing(field)) delete changes[name];
     else if (field.type === 'number') changes[name] = parseFloat(field.value) || 0;
     else if (field.tagName === 'SELECT' && !field.value) delete changes[name];
     else changes[name] = field.value;

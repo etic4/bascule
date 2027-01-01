@@ -99,20 +99,16 @@ func (f editForm) Images() []schema.FieldDef {
 }
 
 func (s *Server) editForm(file string, frontMatter map[string]any) editForm {
+	site := s.siteSchema()
+	section, name := path.Split(file)
 	var fields []schema.FieldDef
-	if site := s.siteSchema(); site != nil {
-		section, _, _ := strings.Cut(file, "/")
-		fields = site.Sections[section].PageFields
-		if path.Base(file) == "_index.md" {
-			fields = site.Sections[section].SectionFields
-		}
-	}
-	if len(fields) == 0 { // home page, or section created since the last publication
-		var form editForm
-		if frontMatter["sort_by"] != nil {
-			form.Fields = []schema.FieldDef{{Name: "sort_by", Type: "text"}}
-		}
-		return form
+	switch {
+	case section == "": // the home page has no list to sort
+	case name == "_index.md":
+		fields = site.SectionFields(section)
+	case site != nil:
+		top, _, _ := strings.Cut(file, "/")
+		fields = site.Sections[top].PageFields
 	}
 
 	var form editForm

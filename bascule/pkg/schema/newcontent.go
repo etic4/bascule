@@ -38,6 +38,25 @@ func (s *SiteSchema) NewPageFields(section string) []FieldDef {
 	return newFields(fields, known)
 }
 
+// SectionFields returns the fields of an existing section, with those that Bascule
+// reads itself. Their type does not depend on the values found in the site.
+func (s *SiteSchema) SectionFields(section string) []FieldDef {
+	var fields []FieldDef
+	if s != nil {
+		name, _, _ := strings.Cut(section, "/")
+		fields = slices.Clone(s.Sections[name].SectionFields)
+	}
+	for _, known := range knownSectionFields {
+		i := slices.IndexFunc(fields, func(field FieldDef) bool { return field.Name == known.Name })
+		if i < 0 {
+			fields = append(fields, known)
+		} else {
+			fields[i] = known
+		}
+	}
+	return fields
+}
+
 // NewSectionFields is NewPageFields for a section. It has no schema of its own yet:
 // its fields are those of the other sections.
 func (s *SiteSchema) NewSectionFields() []FieldDef {

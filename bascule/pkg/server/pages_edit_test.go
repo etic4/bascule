@@ -59,7 +59,7 @@ func TestEditForm(t *testing.T) {
 	if again := c.srv.editForm("blog/autre.md", nil).Fields[0].Options; len(again) != 1 || again[0].Value != "blog/article" {
 		t.Errorf("le schéma ne doit pas être modifié : %+v", again)
 	}
-	if form := c.srv.editForm("blog/_index.md", nil); form.HasDraft || len(form.Fields) != 1 || form.Fields[0].Name != "sort_by" {
+	if form := c.srv.editForm("blog/_index.md", nil); form.HasDraft || len(form.Fields) != 2 || form.Fields[0].Name != "sort_by" || form.Fields[0].Type != "select" {
 		t.Errorf("champs de la section : %+v", form)
 	}
 	if images := (editForm{Fields: []schema.FieldDef{{Name: "date", Type: "date"}, {Name: "photo", Type: "image"}}}).Images(); len(images) != 1 || images[0].Name != "photo" {
@@ -68,7 +68,7 @@ func TestEditForm(t *testing.T) {
 	if form := c.srv.editForm("_index.md", nil); len(form.Fields) != 0 {
 		t.Errorf("champs de l'accueil : %+v", form)
 	}
-	if form := c.srv.editForm("neuve/_index.md", map[string]any{"sort_by": "date"}); len(form.Fields) != 1 {
+	if form := c.srv.editForm("neuve/_index.md", nil); len(form.Fields) != 2 {
 		t.Errorf("champs d'une nouvelle section : %+v", form)
 	}
 }

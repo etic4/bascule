@@ -36,7 +36,7 @@ test.describe('Front Matter — Formulaire', () => {
     await page.locator('.frontmatter-form .btn-preferences').click();
     const dialog = page.locator('.dialog:visible');
     await expect(dialog).toBeVisible();
-    await expect(dialog.locator('label:has-text("Tri") input[type="text"]')).toBeVisible();
+    await expect(dialog.locator('label:has-text("Tri") select')).toHaveValue('weight');
   });
 
   test('modifier le titre active le dirty flag', async ({ page }) => {
@@ -64,10 +64,7 @@ test.describe('Front Matter — Formulaire', () => {
     // Ouvrir la modale, modifier sort_by, sauvegarder la modale
     await page.locator('.frontmatter-form .btn-preferences').click();
     const dialog = page.locator('.dialog:visible');
-    const sortByInput = dialog.locator('label:has-text("Tri") input[type="text"]');
-    await sortByInput.click();
-    await sortByInput.press('Control+a');
-    await sortByInput.type('date');
+    await dialog.locator('label:has-text("Tri") select').selectOption('date');
     await dialog.locator('.btn-primary').click();
     await expect(page.locator('.dialog-overlay:visible')).toHaveCount(0);
 

@@ -34,6 +34,20 @@ func TestNewPageFields(t *testing.T) {
 	}
 }
 
+func TestSectionFields(t *testing.T) {
+	site := &SiteSchema{Sections: map[string]SectionSchema{"a": {SectionFields: []FieldDef{{Name: "title"}, {Name: "sort_by", Type: "text"}, {Name: "resume"}}}}}
+	got := site.SectionFields("a/sous")
+	if !slices.Equal(names(got), []string{"title", "sort_by", "resume", "paginate_by"}) || got[1].Type != "select" {
+		t.Errorf("%+v", got)
+	}
+	if site.Sections["a"].SectionFields[1].Type != "text" {
+		t.Error("le schéma du site a été modifié")
+	}
+	if got := (*SiteSchema)(nil).SectionFields("neuve"); !slices.Equal(names(got), []string{"sort_by", "paginate_by"}) {
+		t.Errorf("%+v", got)
+	}
+}
+
 func TestNewSectionFields(t *testing.T) {
 	site := &SiteSchema{Sections: map[string]SectionSchema{
 		"a": {SectionFields: []FieldDef{{Name: "title"}, {Name: "sort_by", Type: "text"}, {Name: "resume", Type: "text"}}},

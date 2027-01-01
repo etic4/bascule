@@ -39,6 +39,7 @@ On n'écrit que ce qu'on veut changer. Un champ absent des pages existantes est 
 
 - Le fichier vaut pour toute la section, sous-sections comprises. Il est ignoré dans une sous-section.
 - À la création d'une page, les champs obligatoires et ceux qui ont un `default` sont affichés ; les autres sont proposés sous « Ajouter un champ ». Les pages existantes ne changent pas.
+- Les « Paramètres » d'une section proposent toujours son tri et le nombre de pages par liste.
 - À la création d'une section, les champs proposés sont le tri, la pagination et ceux des autres sections de premier niveau.
 - Un champ qui contient une table, ou une liste d'autre chose que des textes, n'est pas affiché.
 - Le schéma est lu au lancement de `serve` et à chaque publication.
