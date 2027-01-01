@@ -194,7 +194,7 @@ bascule snapshot list --file content/journal/freins.md
 <pre><code class="language-bash">bascule restore --file content/journal/freins.md 12
 bascule restore 12
 </code></pre>
-<p><code>12</code> est le numéro du snapshot. Les options se placent avant lui. La première commande remet un fichier, la seconde tout le site : les fichiers ajoutés depuis sont alors supprimés.</p>
+<p><code>12</code> est le numéro du snapshot. La première commande remet un fichier, la seconde tout le site : les fichiers ajoutés depuis sont alors supprimés.</p>
 <p>L'état d'avant est enregistré d'abord, donc une restauration s'annule de la même façon. Il faut ensuite publier pour que le site public change.</p>
 <p>On peut lancer ces commandes pendant que le serveur tourne. Évitez de restaurer pendant que quelqu'un écrit : une page enregistrée au même instant serait écrasée.</p>
 <h2 id="combien-de-temps">Combien de temps</h2>

@@ -209,7 +209,7 @@ un accueil, deux sections, quatre templates c…">
 </tbody>
 </table>
 <p>Ce ne sont pas des thèmes, au sens de Hugo ou de Zola : <code>init</code> copie les fichiers, et le lien avec l'exemple s'arrête là. Vous modifiez <code>templates/</code> et <code>css/</code> directement, et une nouvelle version de Bascule n'y touchera pas.</p>
-<p><code>init</code> refuse un dossier qui n'est pas vide.</p>
+<p><code>init</code> crée le dossier, ou accepte un dossier existant s'il est vide. Il refuse tous les autres, même s'ils ne contiennent qu'un fichier caché ou un <code>.git/</code> : lancez <code>git init</code> après.</p>
 <p>Pour adapter un exemple, dans l'ordre : <code>site.toml</code>, puis le contenu de <code>content/</code>, puis les couleurs en tête de <code>css/style.css</code>, puis les templates. Supprimez les sections inutiles avec le template qui porte leur nom.</p>
 <h2 id="partir-de-zero">Partir de zéro</h2>
 <p>Il faut au minimum <code>site.toml</code>, <code>content/</code> avec une section, <code>templates/index.html</code> et <code>templates/section.html</code>, plus <code>templates/page.html</code> dès qu'il y a une page. Le <a href="/bascule/tutoriel/">tutoriel</a> construit un site ainsi.</p>

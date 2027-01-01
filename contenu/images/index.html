@@ -190,7 +190,7 @@ Dans un texte
 </code></pre>
 <p>Dans un champ, on écrit le nom seul : le filtre <code>media_url</code> ajoute <code>/medias/</code>.</p>
 <h2 id="ce-que-bascule-fabrique">Ce que Bascule fabrique</h2>
-<p>Au build, chaque image JPEG ou PNG posée directement dans <code>medias/</code> donne des copies plus petites :</p>
+<p>Au build, chaque image JPEG, PNG ou GIF posée directement dans <code>medias/</code> donne des copies plus petites :</p>
 <table>
 <thead>
 <tr>
@@ -213,7 +213,7 @@ Dans un texte
 </tr>
 </tbody>
 </table>
-<p>Les tailles se règlent dans <a href="/bascule/reference/site-toml/"><code>site.toml</code></a>. Ces copies n'existent que dans <code>public/</code> : <code>medias/</code> ne contient que vos originaux.</p>
+<p>Les tailles se règlent dans <a href="/bascule/reference/site-toml/"><code>site.toml</code></a>. Une photo prise avec un téléphone tourné est redressée dans ses copies, et celles d'un GIF animé ne gardent que la première image. Ces copies n'existent que dans <code>public/</code> : <code>medias/</code> ne contient que vos originaux.</p>
 <p>Une image dans un sous-dossier de <code>medias/</code>, ou d'un autre format (SVG, WebP, AVIF), est copiée sans réduction ni miniature.</p>
 <p>Le filtre <code>thumb_url</code> donne l'adresse de la miniature :</p>
 <pre><code class="language-html">&lt;img src=&quot;{{ p.image|thumb_url }}&quot; alt=&quot;&quot;&gt;

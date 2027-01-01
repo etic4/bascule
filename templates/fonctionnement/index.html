@@ -213,6 +213,7 @@ une page de la section journ…">
 </table>
 <p>Rien d'autre. Il n'y a pas de champ <code>template</code> à remplir dans une page, et l'ordre de recherche de Hugo, qui compte une douzaine d'étapes, tient ici en deux.</p>
 <p>On commence donc avec <code>index.html</code>, <code>section.html</code> et <code>page.html</code>, et on ajoute un template au nom d'une section quand elle doit être différente. Si une seule page doit l'être, testez un champ dans le template : <code>{% if page.large %}</code>.</p>
+<p>Une section nommée <code>index</code>, <code>section</code>, <code>page</code> ou <code>404</code> ne peut pas avoir de template à son nom, puisque ce fichier a déjà un rôle : elle utilise <code>section.html</code>.</p>
 <p>Le nom est celui du dossier qui contient la page. Pour <code>content/manuel/roues/</code>, c'est <code>roues.html</code>.</p>
 <h2 id="les-donnees-disponibles">Les données disponibles</h2>
 <table>

@@ -7,7 +7,7 @@
     <title>Commandes — Bascule</title>
     <meta name="description" content="bascule &lt;commande&gt; [options] [argument]
 
-Les options se placent avant l&#39;argument. Toutes les commandes sauf init et help acceptent --root &lt;dossier&gt;, la racine d…">
+Dans les formes ci-dessous, ce qui est entre crochets est facultatif, et ce qui est entre &lt; et &gt; est à remplacer. Les o…">
     <link rel="stylesheet" href="/bascule/css/style.css">
 </head>
 <body>
@@ -175,46 +175,204 @@ Les options se placent avant l&#39;argument. Toutes les commandes sauf init et h
 
     <pre><code>bascule &lt;commande&gt; [options] [argument]
 </code></pre>
-<p>Les options se placent avant l'argument. Toutes les commandes sauf <code>init</code> et <code>help</code> acceptent <code>--root &lt;dossier&gt;</code>, la racine du site, qui est par défaut le dossier courant. En cas d'échec, le code de sortie est 1.</p>
-<h2 id="init"><code>init</code></h2>
-<pre><code>bascule init [--template minimal|blog|doc] &lt;dossier&gt;
+<p>Dans les formes ci-dessous, ce qui est entre crochets est facultatif, et ce qui est entre <code>&lt;</code> et <code>&gt;</code> est à remplacer. Les options se placent avant ou après l'argument.</p>
+<p>Les commandes agissent sur le site du dossier courant. <code>--root &lt;dossier&gt;</code> en désigne un autre : toutes l'acceptent, sauf <code>init</code>, <code>licenses</code> et <code>help</code>.</p>
+<p>En cas d'échec, le code de sortie est 1.</p>
+<h2 id="help"><code>help</code></h2>
+<pre><code>bascule help [&lt;commande&gt;]
 </code></pre>
-<p>Crée un site d'exemple. Le dossier doit être vide ou ne pas exister. Exemple par défaut : <code>minimal</code>.</p>
+<p>Affiche la liste des commandes, ou les options et des exemples pour l'une d'elles. <code>bascule &lt;commande&gt; --help</code> fait de même.</p>
+<pre><code class="language-bash">bascule help
+bascule help init
+bascule help snapshot list
+</code></pre>
+<h2 id="init"><code>init</code></h2>
+<pre><code>bascule init [--template &lt;nom&gt;] &lt;dossier&gt;
+</code></pre>
+<p>Crée un site à partir d'un modèle. Le dossier est créé s'il n'existe pas. S'il existe, il doit être vide, fichiers cachés compris.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Rôle</th>
+<th>Par défaut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--template &lt;nom&gt;</code></td>
+<td>le modèle : <code>minimal</code>, <code>blog</code> ou <code>doc</code>, décrits dans <a href="/bascule/demarrer/point-de-depart/">Choisir un point de départ</a></td>
+<td><code>minimal</code></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-bash"># Un site minimal, dans mon-site/
+bascule init mon-site
+
+# Un blog, dans mon-blog/
+bascule init --template blog mon-blog
+
+# Une documentation, dans le dossier courant s'il est vide
+bascule init --template doc .
+</code></pre>
 <h2 id="build"><code>build</code></h2>
 <pre><code>bascule build [--root &lt;dossier&gt;]
 </code></pre>
-<p>Affiche les problèmes du site, puis le construit dans <code>public/</code>. Les problèmes n'arrêtent pas la construction, sauf ceux qui empêchent d'écrire une page.</p>
+<p>Affiche les problèmes du site, puis le construit dans <code>public/</code>. Les problèmes n'arrêtent pas la construction, sauf ceux qui empêchent d'écrire une page. Le site déjà construit n'est remplacé que si tout a réussi.</p>
+<pre><code class="language-bash"># Le site du dossier courant
+bascule build
+
+# Un site qui est ailleurs
+bascule build --root mon-site
+
+# Seulement s'il n'y a pas d'erreur
+bascule validate &amp;&amp; bascule build
+</code></pre>
 <h2 id="validate"><code>validate</code></h2>
 <pre><code>bascule validate [--root &lt;dossier&gt;]
 </code></pre>
-<p>Cherche les erreurs sans rien écrire. Code 1 s'il y a au moins une erreur, 0 s'il n'y a que des avertissements.</p>
-<h2 id="serve"><code>serve</code></h2>
-<pre><code>bascule serve [--root &lt;dossier&gt;] [--port 8090] [--ui &lt;dossier&gt;]
+<p>Cherche les erreurs sans rien écrire, et affiche pour chacune la correction à faire. Code 1 s'il y a au moins une erreur, 0 s'il n'y a que des avertissements.</p>
+<pre><code class="language-bash">bascule validate
+bascule validate --root mon-site
 </code></pre>
-<p>Lance l'administration sur <code>localhost</code>, et les snapshots automatiques. <code>--ui</code> relit les pages de l'administration depuis un dossier : cette option sert à développer Bascule lui-même.</p>
+<h2 id="serve"><code>serve</code></h2>
+<pre><code>bascule serve [--root &lt;dossier&gt;] [--port &lt;numéro&gt;] [--ui &lt;dossier&gt;]
+</code></pre>
+<p>Lance l'administration sur <code>localhost</code>, et les snapshots automatiques. Ctrl+C l'arrête. Le site publié n'est pas affiché.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Rôle</th>
+<th>Par défaut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--port &lt;numéro&gt;</code></td>
+<td>le port</td>
+<td><code>8090</code></td>
+</tr>
+<tr>
+<td><code>--ui &lt;dossier&gt;</code></td>
+<td>relit les pages de l'administration dans ce dossier, pour développer Bascule lui-même</td>
+<td>celles de l'exécutable</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-bash"># Le site du dossier courant, sur http://localhost:8090
+bascule serve
+
+# Un deuxième site en même temps, sur un autre port
+bascule serve --root autre-site --port 8091
+</code></pre>
 <h2 id="create-admin"><code>create-admin</code></h2>
 <pre><code>bascule create-admin [--root &lt;dossier&gt;]
 </code></pre>
-<p>Demande un nom et un mot de passe, puis crée un administrateur. Si le serveur tourne, redémarrez-le ensuite.</p>
+<p>Demande un nom et un mot de passe, visible pendant la saisie, puis crée un administrateur. Si le serveur tourne, redémarrez-le ensuite.</p>
+<pre><code class="language-bash">bascule create-admin
+bascule create-admin --root mon-site
+</code></pre>
 <h2 id="snapshot"><code>snapshot</code></h2>
 <pre><code>bascule snapshot [--root &lt;dossier&gt;] [--name &lt;nom&gt;]
-bascule snapshot list [--root &lt;dossier&gt;] [--limit 20] [--file &lt;chemin&gt;]
 </code></pre>
-<p>La première forme enregistre l'état du site, s'il a changé ou si un nom est donné. La seconde liste les snapshots, éventuellement ceux où un fichier a changé. Le chemin part de la racine du site : <code>content/journal/freins.md</code>.</p>
+<p>Enregistre l'état du site, s'il a changé ou si un nom est donné.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Rôle</th>
+<th>Par défaut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--name &lt;nom&gt;</code></td>
+<td>nomme le snapshot, qui n'est alors jamais effacé</td>
+<td>sans nom</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-bash">bascule snapshot
+bascule snapshot --name &quot;avant refonte&quot;
+</code></pre>
+<h2 id="snapshot-list"><code>snapshot list</code></h2>
+<pre><code>bascule snapshot list [--root &lt;dossier&gt;] [--limit &lt;nombre&gt;] [--file &lt;chemin&gt;]
+</code></pre>
+<p>Liste les snapshots, du plus récent au plus ancien, avec le numéro à donner à <code>restore</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Rôle</th>
+<th>Par défaut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--limit &lt;nombre&gt;</code></td>
+<td>nombre de snapshots affichés</td>
+<td><code>20</code></td>
+</tr>
+<tr>
+<td><code>--file &lt;chemin&gt;</code></td>
+<td>seulement ceux où ce fichier a changé ; le chemin part de la racine du site</td>
+<td>tous</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-bash"># Les 5 derniers
+bascule snapshot list --limit 5
+
+# Les versions d'une page
+bascule snapshot list --file content/journal/freins.md
+</code></pre>
 <h2 id="restore"><code>restore</code></h2>
 <pre><code>bascule restore [--root &lt;dossier&gt;] [--file &lt;chemin&gt;] &lt;numéro&gt;
 </code></pre>
-<p>Remet un fichier, ou tout le site, dans l'état d'un snapshot. L'état actuel est enregistré avant.</p>
+<p>Remet tout le site, ou un fichier, dans l'état d'un snapshot. Pour tout le site, les fichiers ajoutés depuis sont supprimés. L'état actuel est enregistré avant. <code>public/</code> ne change pas : lancez <code>build</code> ensuite.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Rôle</th>
+<th>Par défaut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--file &lt;chemin&gt;</code></td>
+<td>ne restaure que ce fichier ; le chemin part de la racine du site</td>
+<td>tout le site</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-bash"># Une seule page, comme dans le snapshot 12
+bascule restore --file content/journal/freins.md 12
+
+# Tout le site, puis sa reconstruction
+bascule restore 12
+bascule build
+</code></pre>
 <h2 id="backup"><code>backup</code></h2>
 <pre><code>bascule backup [--root &lt;dossier&gt;] &lt;fichier&gt;
 </code></pre>
-<p>Copie l'historique dans un fichier, qui ne doit pas exister. Fonctionne pendant que le serveur tourne.</p>
+<p>Prend un snapshot si quelque chose a changé, puis copie l'historique dans un fichier, qui ne doit pas exister. Fonctionne pendant que le serveur tourne. Les comptes n'y sont pas : voir <a href="/bascule/maintenance/sauvegarder/">Sauvegarder</a>.</p>
+<pre><code class="language-bash">bascule backup ../sauvegarde.db
+
+# Avec la date dans le nom
+bascule backup --root mon-site mon-site-$(date +%F).db
+</code></pre>
 <h2 id="licenses"><code>licenses</code></h2>
+<pre><code>bascule licenses
+</code></pre>
 <p>Affiche la licence de Bascule, puis celles des logiciels que contient l'exécutable.</p>
-<h2 id="help"><code>help</code></h2>
-<p>Affiche la liste des commandes.</p>
+<pre><code class="language-bash">bascule licenses | less
+</code></pre>
 <h2 id="variable-denvironnement">Variable d'environnement</h2>
 <p><code>BASCULE_LOGIN_RATE_LIMIT</code> : nombre d'essais de connexion par minute et par adresse, 5 par défaut.</p>
+<pre><code class="language-bash">BASCULE_LOGIN_RATE_LIMIT=10 bascule serve
+</code></pre>
 
 </article>
 
