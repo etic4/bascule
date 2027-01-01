@@ -46,7 +46,7 @@
 <dialog class="dialog-overlay" id="content-dialog">
   <div class="dialog">
     <h2></h2>
-    <form autocomplete="off">
+    <form autocomplete="off" novalidate>
       <input type="hidden" name="type">
       <input type="hidden" name="parent">
       <div class="form-group">
@@ -61,6 +61,7 @@
         <input id="content-slug" type="text" name="slug" placeholder="{{t "slug_placeholder"}}">
         <div class="form-error" id="content-slug-error" data-exists="{{t "slug_exists"}}" hidden></div>
       </div>
+      <div id="new-fields"></div>
       <div class="form-error" id="content-error" data-required="{{t "title_required"}}" hidden></div>
       <div class="dialog-actions">
         <button type="button" class="btn" data-close>{{t "cancel"}}</button>
@@ -69,6 +70,65 @@
     </form>
   </div>
 </dialog>
+{{- end}}
+
+{{/* A field of the front matter (page-fields.js) */}}
+{{define "field" -}}
+{{$label := .Label}}{{if not $label}}{{$label = fieldName .Name}}{{end}}
+{{if .Required}}{{$label = print $label " *"}}{{end}}
+<div class="form-group">
+  {{if eq .Type "tags"}}
+  <label for="field-{{.Name}}">{{$label}}</label>
+  <div class="tags-field" data-tags="{{.Name}}">
+    <div class="tags-chips">
+      <template><span class="tag-chip"><button type="button" class="tag-remove">&times;</button></span></template>
+      <input type="text" class="tag-input" id="field-{{.Name}}" placeholder="{{t "tags_placeholder"}}" autocomplete="off"{{if .Required}} data-required{{end}}>
+    </div>
+    <ul class="tags-suggestions" hidden>
+      {{range .Options}}<li data-tag="{{.Value}}"><button type="button">{{.Label}}</button></li>{{end}}
+    </ul>
+  </div>
+  {{else}}
+  <label>
+    {{$label}}
+    {{if eq .Type "boolean"}}
+    <input type="checkbox" data-field="{{.Name}}">
+    {{else if eq .Type "number"}}
+    <input type="number"{{if and (ne .Name "weight") (ne .Name "paginate_by")}} step="any"{{end}}{{if eq .Name "paginate_by"}} min="1"{{end}} data-field="{{.Name}}"{{if .Required}} required{{end}}>
+    {{else if eq .Type "select"}}
+    <select data-field="{{.Name}}"{{if .Required}} required{{end}}>
+      <option value="">—</option>
+      {{range .Options}}<option value="{{.Value}}">{{if eq $.Name "sort_by"}}{{t (print "sort_by_" .Value)}}{{else}}{{.Label}}{{end}}</option>{{end}}
+    </select>
+    {{else if eq .Type "date"}}
+    <input type="date" data-field="{{.Name}}"{{if .Required}} required{{end}}>
+    {{else}}
+    <input type="text" data-field="{{.Name}}" placeholder="{{.Placeholder}}"{{if .Required}} required{{end}}>
+    {{end}}
+  </label>
+  {{if eq .Type "image"}}<button type="button" class="btn" data-pick="{{.Name}}">{{icon "image" 16}} {{t "callout_choose_image"}}</button>{{end}}
+  {{end}}
+  {{with .Help}}<p class="form-help">{{.}}</p>{{end}}
+</div>
+{{- end}}
+
+{{/* Fields of the page or section to create, asked by content.js */}}
+{{define "new-fields" -}}
+{{range .Fields}}
+<div class="new-field" data-new="{{.Name}}"{{if not .Shown}} hidden{{end}}>
+  {{template "field" .FieldDef}}
+  {{if not .Fixed}}<button type="button" class="new-field-remove" data-remove-field="{{.Name}}" title="{{t "field_remove"}}" aria-label="{{t "field_remove"}}">&times;</button>{{end}}
+</div>
+{{end}}
+{{if .HasChoices}}
+<div class="new-field-choices" role="group" aria-label="{{t "field_add"}}">
+  <span>{{t "field_add"}}</span>
+  {{range .Fields}}{{if not .Fixed}}
+  <button type="button" class="btn btn-small" data-add-field="{{.Name}}"{{if .Shown}} hidden{{end}}>+ {{or .Label (fieldName .Name)}}</button>
+  {{end}}{{end}}
+</div>
+{{end}}
+<script type="application/json">{{.Values}}</script>
 {{- end}}
 
 {{/* Opened by image-editor.js. With an argument, it can also change how the image

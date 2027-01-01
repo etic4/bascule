@@ -1,7 +1,8 @@
 // content.js — Modifier le contenu depuis la barre latérale : créer, réordonner.
 // Le serveur répond par l'arbre à jour.
 import { setError } from './forms.js';
-import { send } from './http.js';
+import { request, send } from './http.js';
+import { bindFields } from './page-fields.js';
 import { slugify } from './slugify.js';
 
 const sidebar = document.querySelector('.sidebar');
@@ -25,12 +26,62 @@ const error = document.getElementById('content-error');
 const submit = form.querySelector('[type="submit"]');
 let slugTyped = false; // sinon, il suit le titre
 let checkTimer;
+const fieldsBox = document.getElementById('new-fields');
+let fieldsLoaded;
+let controls; // des champs affichés, null s'ils n'ont pas pu être lus
 
 function openDialog(newType, section, heading) {
   type.value = newType;
   parent.value = section;
   dialog.querySelector('h2').textContent = heading;
   dialog.showModal();
+  fieldsLoaded = loadFields();
+}
+
+/**
+ * Champs proposés pour ce contenu. Un champ ajouté doit être rempli, ou retiré.
+ * Sans réponse du serveur, la page est créée avec les valeurs par défaut.
+ */
+async function loadFields() {
+  const box = document.createElement('div');
+  fieldsBox.replaceChildren(box);
+  controls = null;
+  const query = new URLSearchParams({ type: type.value, parent: parent.value });
+  const response = await request(`/admin/content/fields?${query}`).catch(() => null);
+  const html = await response?.text();
+  if (!html || !box.isConnected) return; // dialogue fermé entre-temps
+  box.innerHTML = html;
+  for (const element of box.querySelectorAll('[id], [for]')) { // déjà pris dans « Paramètres »
+    if (element.id) element.id = `new-${element.id}`;
+    if (element.htmlFor) element.htmlFor = `new-${element.htmlFor}`;
+  }
+  controls = bindFields(box);
+  const find = (attribute, name) => box.querySelector(`[${attribute}="${CSS.escape(name)}"]`);
+  const require = (field, required) => {
+    for (const input of field.querySelectorAll('[data-field]:not([type="checkbox"])')) input.required = required;
+    for (const input of field.querySelectorAll('.tag-input')) {
+      input.toggleAttribute('data-required', required);
+      input.required = false; // selon les tags, à la vérification
+    }
+  };
+  for (const field of box.querySelectorAll('.new-field:not([hidden])')) require(field, true);
+  controls.show(JSON.parse(box.querySelector('script').textContent));
+
+  box.addEventListener('click', (e) => {
+    const { addField, removeField } = e.target.closest('[data-add-field], [data-remove-field]')?.dataset ?? {};
+    const name = addField ?? removeField;
+    if (!name) return;
+    const field = find('data-new', name);
+    const values = { ...controls.values() };
+    delete values[name];
+    const input = field.querySelector('[data-field], .tag-input');
+    if (addField && input.type === 'checkbox') values[name] = true;
+    field.hidden = !addField;
+    find('data-add-field', name).hidden = !!addField;
+    require(field, !!addField);
+    controls.show(values);
+    (addField ? input : find('data-add-field', name)).focus();
+  });
 }
 
 document.getElementById('add-menu').addEventListener('click', (e) => {
@@ -81,7 +132,11 @@ form.addEventListener('submit', async (e) => {
   setError(error, '');
   try {
     if (!title.value.trim()) return setError(error, error.dataset.required);
-    await change('/admin/content', new FormData(form));
+    await fieldsLoaded;
+    if (controls && !controls.check()) return;
+    const data = new FormData(form);
+    if (controls) data.append('fields', JSON.stringify(controls.values()));
+    await change('/admin/content', data);
     dialog.close();
     if (document.querySelector('.dashboard')) location.reload(); // il compte les pages
   } catch (e) {
@@ -94,6 +149,7 @@ form.addEventListener('submit', async (e) => {
 dialog.addEventListener('close', () => {
   clearTimeout(checkTimer);
   form.reset();
+  fieldsBox.replaceChildren();
   slugTyped = false;
   setSlugError('');
   setError(error, '');

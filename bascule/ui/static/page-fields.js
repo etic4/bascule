@@ -21,56 +21,18 @@ export function setupFields({ get, set }) {
 
   // Rien ne change dans la page avant « Enregistrer ».
   const dialog = document.getElementById('settings-dialog');
-  let changes;
-  const tagFields = [...dialog.querySelectorAll('[data-tags]')].map((box) => {
-    const { tags: name } = box.dataset;
-    const show = setupTags(box, (tags) => { changes[name] = tags; });
-    return () => show(changes[name] ?? []);
-  });
+  const controls = bindFields(dialog);
 
   function open() {
-    changes = { ...get() };
-    for (const field of dialog.querySelectorAll('[data-field]')) {
-      const value = changes[field.dataset.field];
-      if (field.type === 'date' || field.dataset.date) showDate(field, value);
-      else if (field.type === 'checkbox') field.checked = !!value;
-      else field.value = value ?? (field.type === 'number' && !field.required ? 0 : '');
-    }
-    for (const show of tagFields) show();
+    controls.show(get());
     dialog.showModal();
   }
   document.querySelector('.btn-preferences')?.addEventListener('click', open);
 
-  /** Vrai si rien ne manque dans le dialogue ; sinon, le navigateur montre le champ. */
-  function checkDialog() {
-    for (const input of dialog.querySelectorAll('[data-required]')) {
-      input.required = !changes[input.closest('[data-tags]').dataset.tags]?.length;
-    }
-    return [...dialog.querySelectorAll('[required]')].every((field) => field.reportValidity());
-  }
-
-  dialog.addEventListener('input', ({ target: field }) => {
-    const name = field.dataset.field;
-    if (!name) return;
-    if (field.type === 'checkbox') changes[name] = field.checked;
-    else if (!field.value && field.required) delete changes[name];
-    else if (field.type === 'number') changes[name] = parseFloat(field.value) || 0;
-    else if (field.tagName === 'SELECT' && !field.value) delete changes[name];
-    else changes[name] = field.value;
-  });
-
-  dialog.addEventListener('click', async (e) => {
-    const name = e.target.closest('[data-pick]')?.dataset.pick;
-    const image = name && await pickName();
-    if (!image) return;
-    changes[name] = image;
-    dialog.querySelector(`[data-field="${CSS.escape(name)}"]`).value = changes[name];
-  });
-
   dialog.querySelector('[data-save]').addEventListener('click', () => {
-    if (!checkDialog()) return;
+    if (!controls.check()) return;
     dialog.close();
-    set(changes);
+    set(controls.values());
     showImages();
   });
 
@@ -82,10 +44,62 @@ export function setupFields({ get, set }) {
     });
     if (missing) {
       open();
-      checkDialog();
+      controls.check();
     }
     return !missing;
   };
+}
+
+/**
+ * Relie les champs affichés dans `box` (template « field ») à un front matter.
+ * `show` y met des valeurs, `values` rend celles saisies, `check` dit si rien ne
+ * manque ; sinon, le navigateur montre le champ.
+ */
+export function bindFields(box) {
+  let changes = {};
+  const tagFields = [...box.querySelectorAll('[data-tags]')].map((element) => {
+    const { tags: name } = element.dataset;
+    const show = setupTags(element, (tags) => { changes[name] = tags; });
+    return () => show(changes[name] ?? []);
+  });
+
+  function show(values) {
+    changes = { ...values };
+    for (const field of box.querySelectorAll('[data-field]')) {
+      const value = changes[field.dataset.field];
+      if (field.type === 'date' || field.dataset.date) showDate(field, value);
+      else if (field.type === 'checkbox') field.checked = !!value;
+      else field.value = value ?? (field.type === 'number' && !field.required ? 0 : '');
+    }
+    for (const showTags of tagFields) showTags();
+  }
+
+  function check() {
+    for (const input of box.querySelectorAll('[data-required]')) {
+      input.required = !changes[input.closest('[data-tags]').dataset.tags]?.length;
+    }
+    return [...box.querySelectorAll('[required]')].every((field) => field.reportValidity());
+  }
+
+  box.addEventListener('input', ({ target: field }) => {
+    const name = field.dataset.field;
+    if (!name) return;
+    if (field.type === 'checkbox') changes[name] = field.checked;
+    else if (!field.value && field.required) delete changes[name];
+    else if (field.type === 'number') changes[name] = parseFloat(field.value) || 0;
+    else if (field.tagName === 'SELECT' && !field.value) delete changes[name];
+    else changes[name] = field.value;
+  });
+
+  box.addEventListener('click', async (e) => {
+    const name = e.target.closest('[data-pick]')?.dataset.pick;
+    const image = name && await pickName();
+    if (!image) return;
+    changes[name] = image;
+    box.querySelector(`[data-field="${CSS.escape(name)}"]`).value = image;
+  });
+
+  return { show, check, values: () => changes };
 }
 
 /** Nom d'un média choisi dans la galerie, tel qu'il s'écrit dans un champ. */
@@ -197,8 +211,10 @@ function setupTags(box, onChange) {
   input.addEventListener('blur', close);
   input.addEventListener('input', filter);
   input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && input.value.trim()) add(input.value.trim());
-    else if (e.key === 'Backspace' && !input.value && tags.length) change(tags.slice(0, -1));
+    if (e.key === 'Enter') {
+      e.preventDefault(); // n'envoie pas le formulaire
+      if (input.value.trim()) add(input.value.trim());
+    } else if (e.key === 'Backspace' && !input.value && tags.length) change(tags.slice(0, -1));
   });
 
   suggestions.addEventListener('mousedown', (e) => {

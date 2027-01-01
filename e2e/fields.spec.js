@@ -1,5 +1,5 @@
 // fields.spec.js — Champs particuliers : tags, contenu lié, champs inconnus
-import { test, expect, resetContent, loginViaUI, openContent, clickSection, clickPage, writeSiteFile, readSiteFile, publishSite, save } from './helpers.js';
+import { test, expect, addContent, waitForSidebar, resetContent, loginViaUI, openContent, clickSection, clickPage, writeSiteFile, readSiteFile, publishSite, save } from './helpers.js';
 import { makePng } from './png.js';
 
 const FILE = 'content/articles/premier-article.md';
@@ -132,6 +132,65 @@ Contenu du premier article.
     await expect(box.getByRole('button', { name: 'Ajouter une image' })).toBeFocused();
     await save(page);
     expect(readSiteFile(FILE)).not.toContain('photo =');
+  });
+
+  test('choisir les champs d\'une nouvelle page', async ({ page }) => {
+    writeSiteFile('content/articles/_schema.toml', `[fields.lieu]
+required = true
+[fields.niveau]
+type = "select"
+default = "facile"
+options = [{ value = "facile", label = "Facile" }, { value = "dur", label = "Difficile" }]
+[fields.auteur]
+label = "Auteur"
+`);
+    await publishSite();
+    await addContent(page, 'Articles', 'Nouvelle page');
+    const dialog = page.locator('#content-dialog');
+    const field = (name) => dialog.locator(`[data-new="${name}"]`);
+    await expect(field('niveau').locator('select')).toHaveValue('facile');
+    await expect(field('auteur')).toBeHidden();
+    await dialog.locator('#content-title').fill('Choisie');
+
+    // Un champ obligatoire, ou ajouté, doit être rempli.
+    await dialog.getByRole('button', { name: 'Créer' }).click();
+    await expect(field('lieu').locator('input')).toBeFocused();
+    await field('lieu').locator('input').fill('Lyon');
+    await dialog.getByRole('button', { name: '+ Auteur' }).click();
+    await expect(field('auteur').locator('input')).toBeFocused();
+    await dialog.getByRole('button', { name: 'Créer' }).click();
+    await expect(dialog).toBeVisible();
+    await field('auteur').getByRole('button', { name: 'Retirer ce champ' }).click();
+    await expect(field('auteur')).toBeHidden();
+
+    await field('niveau').locator('select').selectOption({ label: 'Difficile' });
+    await dialog.getByRole('button', { name: '+ Tags' }).click();
+    await page.keyboard.type('fleurs');
+    await page.keyboard.press('Enter');
+    await expect(dialog.locator('.tag-chip')).toHaveCount(1);
+    await dialog.getByRole('button', { name: '+ Ne pas publier' }).click();
+    await expect(field('draft').locator('input')).toBeChecked();
+    await dialog.getByRole('button', { name: 'Créer' }).click();
+    await expect(dialog).toBeHidden();
+    const file = readSiteFile('content/articles/choisie.md');
+    expect(file).toContain('lieu = "Lyon"');
+    expect(file).toContain('niveau = "dur"');
+    expect(file).toContain('draft = true');
+    expect(file).toMatch(/tags = \[\s*"fleurs"\s*\]/);
+    expect(file).not.toContain('auteur');
+  });
+
+  test('choisir le tri d\'une nouvelle section, depuis n\'importe quelle page', async ({ page }) => {
+    await page.goto('/admin/');
+    await waitForSidebar(page);
+    await page.locator('.sidebar-new-section').click();
+    const dialog = page.locator('#content-dialog');
+    await dialog.locator('#content-title').fill('Carnet');
+    await dialog.getByRole('button', { name: '+ Tri' }).click();
+    await dialog.locator('[data-field="sort_by"]').selectOption({ label: 'De la plus récente à la plus ancienne' });
+    await dialog.getByRole('button', { name: 'Créer' }).click();
+    await expect(dialog).toBeHidden();
+    expect(readSiteFile('content/carnet/_index.md')).toContain('sort_by = "date"');
   });
 
   test('un champ obligatoire vide empêche d\'enregistrer', async ({ page }) => {

@@ -353,8 +353,8 @@ func Reorder(root string, paths []string) error {
 	return nil
 }
 
-// CreateSection creates a new section (directory + _index.md).
-func CreateSection(root, slug, title string, weight int64) error {
+// CreateSection creates a new section (directory + _index.md), with its other fields.
+func CreateSection(root, slug, title string, weight int64, fields map[string]any) error {
 	if err := ssg.CheckSectionName(slug); err != nil {
 		return err
 	}
@@ -373,10 +373,9 @@ func CreateSection(root, slug, title string, weight int64) error {
 	if err := os.MkdirAll(sectionDir, 0755); err != nil {
 		return fmt.Errorf("erreur création dossier : %w", err)
 	}
-	fm := map[string]any{
-		"title":  title,
-		"weight": weight,
-	}
+	fm := map[string]any{}
+	maps.Copy(fm, fields)
+	fm["title"], fm["weight"] = title, weight
 	content, err := ssg.SerializeFrontMatter(fm, "")
 	if err != nil {
 		return err
@@ -384,9 +383,8 @@ func CreateSection(root, slug, title string, weight int64) error {
 	return os.WriteFile(filepath.Join(sectionDir, "_index.md"), []byte(content), 0644)
 }
 
-// CreatePage creates a new page in a section, with the default values of its
-// other fields.
-func CreatePage(root, section, slug, title string, weight int64, defaults map[string]any) error {
+// CreatePage creates a new page in a section, with its other fields.
+func CreatePage(root, section, slug, title string, weight int64, fields map[string]any) error {
 	if err := ssg.CheckName(slug); err != nil {
 		return err
 	}
@@ -405,11 +403,11 @@ func CreatePage(root, section, slug, title string, weight int64, defaults map[st
 		return fmt.Errorf("'%s' existe déjà dans '%s'", slug, section)
 	}
 	fm := map[string]any{}
-	maps.Copy(fm, defaults)
+	maps.Copy(fm, fields)
 	fm["title"], fm["weight"] = title, weight
 	// Without a date, the page would be the last of a section sorted by date.
 	if fm["date"] != nil {
-		// a default value decides
+		// this value decides
 	} else if data, err := os.ReadFile(filepath.Join(sectionDir, "_index.md")); err == nil {
 		if index, _, _ := ssg.ParseFrontMatter(string(data)); ssg.SortsByDate(index) {
 			fm["date"] = time.Now().Format(time.DateOnly)
@@ -456,7 +454,7 @@ func DeleteContent(root, relPath string) error {
 }
 
 // CreateSubsection creates a new subsection (directory + _index.md) inside a parent section.
-func CreateSubsection(root, parent, slug, title string, weight int64) error {
+func CreateSubsection(root, parent, slug, title string, weight int64, fields map[string]any) error {
 	if err := ssg.CheckSectionName(slug); err != nil {
 		return err
 	}
@@ -474,10 +472,9 @@ func CreateSubsection(root, parent, slug, title string, weight int64) error {
 	if err := os.MkdirAll(subDir, 0755); err != nil {
 		return fmt.Errorf("erreur création dossier : %w", err)
 	}
-	fm := map[string]any{
-		"title":  title,
-		"weight": weight,
-	}
+	fm := map[string]any{}
+	maps.Copy(fm, fields)
+	fm["title"], fm["weight"] = title, weight
 	content, err := ssg.SerializeFrontMatter(fm, "")
 	if err != nil {
 		return err

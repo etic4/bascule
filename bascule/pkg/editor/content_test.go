@@ -102,7 +102,7 @@ func TestWriteFile(t *testing.T) {
 
 func TestCreateSection(t *testing.T) {
 	dir := setupTestContent(t)
-	err := CreateSection(dir, "events", "Événements", 50)
+	err := CreateSection(dir, "events", "Événements", 50, nil)
 	if err != nil {
 		t.Fatalf("CreateSection: %v", err)
 	}
@@ -116,7 +116,7 @@ func TestCreateSection(t *testing.T) {
 	}
 
 	// Duplicate should fail
-	err = CreateSection(dir, "events", "Events", 51)
+	err = CreateSection(dir, "events", "Events", 51, nil)
 	if err == nil {
 		t.Error("duplicate section should fail")
 	}
@@ -147,13 +147,13 @@ func TestCreatePage(t *testing.T) {
 func TestCreateSectionReservedSlug(t *testing.T) {
 	dir := setupTestContent(t)
 	for _, slug := range ssg.ReservedNames {
-		err := CreateSection(dir, slug, "Test", 1)
+		err := CreateSection(dir, slug, "Test", 1, nil)
 		if err == nil {
 			t.Errorf("CreateSection(%q) should fail for reserved slug", slug)
 		}
 	}
 	// Also test case-insensitive
-	err := CreateSection(dir, "Admin", "Test", 1)
+	err := CreateSection(dir, "Admin", "Test", 1, nil)
 	if err == nil {
 		t.Error("CreateSection(\"Admin\") should fail (case-insensitive)")
 	}
@@ -213,7 +213,7 @@ func TestListContentWithSubsections(t *testing.T) {
 
 func TestCreateSubsection(t *testing.T) {
 	dir := setupTestContent(t)
-	err := CreateSubsection(dir, "blog", "actualites", "Actualités", 5)
+	err := CreateSubsection(dir, "blog", "actualites", "Actualités", 5, nil)
 	if err != nil {
 		t.Fatalf("CreateSubsection: %v", err)
 	}
@@ -227,19 +227,19 @@ func TestCreateSubsection(t *testing.T) {
 	}
 
 	// Duplicate should fail
-	err = CreateSubsection(dir, "blog", "actualites", "Actualités 2", 6)
+	err = CreateSubsection(dir, "blog", "actualites", "Actualités 2", 6, nil)
 	if err == nil {
 		t.Error("duplicate subsection should fail")
 	}
 
 	// Missing parent should fail
-	err = CreateSubsection(dir, "inexistant", "sub", "Sub", 1)
+	err = CreateSubsection(dir, "inexistant", "sub", "Sub", 1, nil)
 	if err == nil {
 		t.Error("missing parent section should fail")
 	}
 
 	// Reserved slug should fail
-	err = CreateSubsection(dir, "blog", "admin", "Admin", 1)
+	err = CreateSubsection(dir, "blog", "admin", "Admin", 1, nil)
 	if err == nil {
 		t.Error("reserved slug should fail for subsection")
 	}
@@ -259,7 +259,7 @@ func TestCheckSlugExists(t *testing.T) {
 	}
 
 	// Create subsection and check
-	CreateSubsection(dir, "blog", "actualites", "Actualités", 5)
+	CreateSubsection(dir, "blog", "actualites", "Actualités", 5, nil)
 	if !CheckSlugExists(dir, "blog", "actualites") {
 		t.Error("actualites subsection should exist in blog")
 	}
@@ -445,7 +445,7 @@ func TestLastSectionIsKept(t *testing.T) {
 			t.Errorf("DeleteContent(%q): %v", path, err)
 		}
 	}
-	if err := CreateSubsection(dir, names[0], "sous", "Sous", 10); err != nil {
+	if err := CreateSubsection(dir, names[0], "sous", "Sous", 10, nil); err != nil {
 		t.Fatal(err)
 	}
 	if err := DeleteContent(dir, names[0]+"/sous/"); err != nil {
@@ -460,13 +460,13 @@ func TestCreateSectionMenuLimit(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "site.toml"), []byte(site), 0644); err != nil {
 		t.Fatal(err)
 	}
-	if err := CreateSection(dir, "derniere", "Dernière", 1); err != nil {
+	if err := CreateSection(dir, "derniere", "Dernière", 1, nil); err != nil {
 		t.Fatal(err)
 	}
-	if err := CreateSection(dir, "de-trop", "De trop", 1); !errors.Is(err, ssg.ErrMenuFull) {
+	if err := CreateSection(dir, "de-trop", "De trop", 1, nil); !errors.Is(err, ssg.ErrMenuFull) {
 		t.Errorf("CreateSection: %v", err)
 	}
-	if err := CreateSubsection(dir, "derniere", "sous", "Sous", 1); err != nil {
+	if err := CreateSubsection(dir, "derniere", "sous", "Sous", 1, nil); err != nil {
 		t.Errorf("a subsection is not in the main menu: %v", err)
 	}
 }

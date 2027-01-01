@@ -13,7 +13,7 @@ test.describe('Médias', () => {
   test('envoyer des fichiers, chercher, prévisualiser, supprimer', async ({ page }) => {
     await openAdminPage(page, 'Médias');
     await expect(page.locator('.medias-empty')).toHaveText('Aucun média');
-    await page.locator('input[type="file"]').setInputFiles([
+    await page.locator('#medias input[type="file"]').setInputFiles([
       { name: 'Été à la mer.png', mimeType: 'image/png', buffer: makePng(120, 80) },
       { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('bonjour') },
     ]);

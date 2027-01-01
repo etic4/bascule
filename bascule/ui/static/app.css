@@ -771,6 +771,62 @@ body {
   gap: 6px;
 }
 
+/* Fields chosen when a page or a section is created */
+#content-dialog .dialog {
+  width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+#content-dialog .dialog-actions {
+  position: sticky;
+  bottom: -24px; /* over the padding of the dialog */
+  margin-bottom: -24px;
+  padding-bottom: 24px;
+  background: var(--bg-card);
+}
+
+.new-field {
+  position: relative;
+}
+
+.new-field-remove {
+  position: absolute;
+  top: -4px;
+  right: 0;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-secondary);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.new-field-remove:hover,
+.new-field-remove:focus-visible {
+  outline: none;
+  background: var(--bg-hover);
+  color: var(--destructive);
+}
+
+.new-field-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.new-field-choices span {
+  flex-basis: 100%;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-secondary);
+}
+
 /* Images of the page that are not in its text */
 .page-images {
   display: flex;

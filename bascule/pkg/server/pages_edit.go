@@ -133,23 +133,6 @@ func (s *Server) editForm(file string, frontMatter map[string]any) editForm {
 	return form
 }
 
-// pageDefaults returns the values that _schema.toml gives to the new pages of a
-// section.
-func (s *Server) pageDefaults(section string) map[string]any {
-	site := s.siteSchema()
-	if site == nil {
-		return nil
-	}
-	values := map[string]any{}
-	name, _, _ := strings.Cut(section, "/")
-	for _, field := range site.Sections[name].PageFields {
-		if field.Default != nil && field.Default != any(false) { // a missing boolean is already false
-			values[field.Name] = field.Default
-		}
-	}
-	return values
-}
-
 // contentSource — GET /admin/edit/source?of=blog/article
 // Returns the page whose text is displayed by those that name it in "content_source".
 func (s *Server) contentSource(c echo.Context) error {

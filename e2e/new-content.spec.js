@@ -43,7 +43,7 @@ test.describe('Création de contenu — Menu contextuel et dialogue', () => {
 
   test('le dialogue n\'a pas de sélecteur de section', async ({ page }) => {
     await addContent(page, 'Articles', 'Nouvelle page');
-    await expect(page.locator('.dialog:visible select')).toHaveCount(0);
+    await expect(page.locator('.dialog:visible select:visible')).toHaveCount(0);
   });
 
   test('le titre est le premier champ du dialogue', async ({ page }) => {

@@ -69,7 +69,7 @@ func TestReorder(t *testing.T) {
 
 func TestCreateRefusesTakenAddresses(t *testing.T) {
 	root := setupTestContent(t)
-	if err := CreateSubsection(root, "blog", "guide", "Guide", 10); err != nil {
+	if err := CreateSubsection(root, "blog", "guide", "Guide", 10, nil); err != nil {
 		t.Fatal(err)
 	}
 	if err := CreatePage(root, "blog", "guide", "Guide", 10, nil); err == nil {
@@ -78,7 +78,7 @@ func TestCreateRefusesTakenAddresses(t *testing.T) {
 	if err := CreatePage(root, "blog", "note", "Note", 10, nil); err != nil {
 		t.Fatal(err)
 	}
-	if err := CreateSubsection(root, "blog", "note", "Note", 10); err == nil {
+	if err := CreateSubsection(root, "blog", "note", "Note", 10, nil); err == nil {
 		t.Error("une sous-section et une page auraient la même adresse")
 	}
 	if err := CreatePage(root, "", "perdue", "Perdue", 10, nil); err == nil {

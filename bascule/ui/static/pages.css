@@ -231,7 +231,7 @@ dialog.dialog-overlay::backdrop {
 }
 
 /* ---- Boutons d'envoi : inactifs tant que le formulaire est incomplet, ou pendant l'envoi ---- */
-form:invalid .btn[type="submit"],
+form:not([novalidate]):invalid .btn[type="submit"],
 form[data-sent] .btn[type="submit"] {
   color: var(--text-tertiary);
   border-color: var(--border);

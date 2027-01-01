@@ -14,6 +14,8 @@ Le `+` à côté d'une section propose une nouvelle page ou une nouvelle sous-se
 
 On donne un titre, et l'éditeur en tire le « slug », c'est-à-dire la fin de l'adresse. Vérifiez-le : on ne peut plus le changer depuis l'administration.
 
+La fenêtre montre ensuite les champs obligatoires, et ceux qui ont une valeur par défaut. Les autres champs possibles sont sous « Ajouter un champ » : un clic ajoute le champ, la croix le retire. Un champ ajouté doit être rempli. Quand les valeurs sont fixées par le site, comme le tri d'une section ou une difficulté, on choisit dans une liste. Rien n'est définitif : les champs d'une page se changent ensuite avec la roue dentée.
+
 ## Écrire
 
 La barre d'outils, regroupée en menus quand la place manque, donne les titres, le gras, les listes, l'alignement, les citations, les liens et les images. Deux boutons demandent une explication :
