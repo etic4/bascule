@@ -6,7 +6,7 @@ Il vise les petits sites aux templates écrits sur mesure, dont le contenu est t
 
 ## Essayer
 
-[Téléchargez l'exécutable](https://github.com/etic4/bascule/releases/latest) de votre système, ou compilez-le avec `make build` (Go 1.25 ou plus récent) : voir [Installer](doc/premiers-pas/installer.md).
+[Téléchargez l'exécutable](https://github.com/etic4/bascule/releases/latest) pour Linux, ou compilez-le avec `make build` (Go 1.25 ou plus récent) : voir [Installer](doc/premiers-pas/installer.md).
 
 ```bash
 bascule init mon-site

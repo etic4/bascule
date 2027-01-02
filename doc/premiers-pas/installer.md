@@ -1,20 +1,17 @@
 # Installer
 
-Bascule est un seul fichier exécutable, qui n'a besoin de rien d'autre.
+Bascule est un seul fichier exécutable, pour Linux, qui n'a besoin de rien d'autre.
 
 ## Télécharger
 
-La [dernière version](https://github.com/etic4/bascule/releases/latest) existe pour plusieurs systèmes :
+La [dernière version](https://github.com/etic4/bascule/releases/latest) existe pour deux types de processeurs :
 
-| Système | Fichier |
-|---------|---------|
-| Linux, processeur Intel ou AMD | `bascule-linux-amd64` |
-| Linux, processeur ARM 64 bits | `bascule-linux-arm64` |
-| macOS, puce Apple | `bascule-darwin-arm64` |
-| macOS, processeur Intel | `bascule-darwin-amd64` |
-| Windows | `bascule-windows-amd64.exe` |
+| Processeur | Fichier |
+|------------|---------|
+| Intel ou AMD, 64 bits | `bascule-linux-amd64` |
+| ARM, 64 bits | `bascule-linux-arm64` |
 
-Seules les versions Linux pour Intel et AMD ont été essayées. Sous Linux ou macOS, rangez le fichier dans un dossier de votre `PATH`, sous le nom `bascule` :
+Seule la version pour Intel et AMD a été essayée. Rangez le fichier dans un dossier de votre `PATH`, sous le nom `bascule` :
 
 ```bash
 mkdir -p ~/.local/bin
