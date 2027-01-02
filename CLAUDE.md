@@ -35,7 +35,3 @@ Un site s'édite aussi à la main. Les règles que suit son contenu (structure, 
 
 - **Version :** `make executables`, puis `gh release create vX.Y.Z --target main build/telechargements/*`, une fois `main` poussé.
 - **Site de la documentation :** la branche `pages`, dans le worktree `../bascule-pages`, ne contient que le résultat : `make site`, `rsync -a --delete --exclude=/.git build/site/public/ ../bascule-pages/`, commit et push. Si le dépôt change d'adresse, corriger `site/site.toml`, `site/templates/base.html`, `sourceURL` dans `bascule/ui/ui.go`, `deploiement/installer.sh` et les liens de la documentation.
-
-## Feuille de route
-
-1. Retirer la migration depuis margo (`pkg/migrate`, ses appels dans `cmd/bascule` et `doc/maintenance/mettre-a-jour.md`). Pas avant février 2027 : `www-nllp` et `www-MdC` sont sous bascule depuis le 2 janvier, et les anciens dossiers margo servent encore de secours.

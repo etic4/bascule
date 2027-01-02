@@ -18,7 +18,6 @@ import (
 
 	"bascule/licenses"
 	"bascule/pkg/auth"
-	"bascule/pkg/migrate"
 	"bascule/pkg/server"
 	"bascule/pkg/ssg"
 	"bascule/pkg/starter"
@@ -121,9 +120,6 @@ func cmdServe(ctx context.Context, args []string, out io.Writer) error {
 	}
 	defer listener.Close()
 
-	if err := migrate.FromMargo(*root); err != nil {
-		return err
-	}
 	srv, err := server.NewServer(*root)
 	if err != nil {
 		return err
@@ -206,9 +202,6 @@ func cmdCreateAdmin(args []string, in io.Reader, out io.Writer) error {
 		return errors.New("nom d'utilisateur et mot de passe requis")
 	}
 
-	if err := migrate.FromMargo(*root); err != nil {
-		return err
-	}
 	store := auth.NewUserStore(*root)
 	if err := store.Load(); err != nil {
 		return err

@@ -20,7 +20,7 @@ bascule serve --root mon-site    # administration sur http://localhost:8090
 - [Tutoriel](doc/tutoriel/README.md) : un site à partir d'un dossier vide
 - [Sommaire complet](doc/README.md) : du démarrage d'un projet à sa maintenance, puis la référence
 
-L'installation sur un serveur est décrite dans [doc/mise-en-ligne/serveur.md](doc/mise-en-ligne/serveur.md), le script qui la prépare dans [deploiement/README.md](deploiement/README.md), et le passage de Margo à Bascule dans [doc/maintenance/mettre-a-jour.md](doc/maintenance/mettre-a-jour.md).
+L'installation sur un serveur est décrite dans [doc/mise-en-ligne/serveur.md](doc/mise-en-ligne/serveur.md), et le script qui la prépare dans [deploiement/README.md](deploiement/README.md).
 
 ## Développer
 

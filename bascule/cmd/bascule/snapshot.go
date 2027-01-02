@@ -10,7 +10,6 @@ import (
 	"strconv"
 	"text/tabwriter"
 
-	"bascule/pkg/migrate"
 	"bascule/pkg/snapshot"
 )
 
@@ -32,9 +31,6 @@ func exitOnError(err error) {
 // openHistory opens the history of a site. The site itself may be missing: a
 // backup can be restored in an empty directory.
 func openHistory(root string) (*snapshot.Store, error) {
-	if err := migrate.FromMargo(root); err != nil {
-		return nil, err
-	}
 	_, siteErr := os.Stat(filepath.Join(root, "site.toml"))
 	_, dbErr := os.Stat(filepath.Join(root, ".bascule", "snapshots.db"))
 	if siteErr != nil && dbErr != nil {
