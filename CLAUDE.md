@@ -1,6 +1,6 @@
 # Bascule
 
-Générateur de sites statiques avec interface d'administration, en un seul binaire Go. Issu du projet `margo` (`~/dev/PROJETS/margocms`).
+Générateur de sites statiques avec interface d'administration, en un seul binaire Go.
 
 ## Règles
 
