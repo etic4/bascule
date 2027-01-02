@@ -5,13 +5,11 @@ build:
 	cd bascule && CGO_ENABLED=0 go build -o bascule ./cmd/bascule
 
 # Fichiers à joindre à une version sur GitHub, dans build/telechargements/
-SYSTEMES = linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64
 executables:
 	rm -rf build/telechargements && mkdir -p build/telechargements
-	cd bascule && for s in $(SYSTEMES); do \
-		os=$${s%/*}; arch=$${s#*/}; ext=; [ $$os != windows ] || ext=.exe; \
-		CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch go build -trimpath -ldflags="-s -w" \
-			-o ../build/telechargements/bascule-$$os-$$arch$$ext ./cmd/bascule || exit 1; \
+	cd bascule && for arch in amd64 arm64; do \
+		CGO_ENABLED=0 GOOS=linux GOARCH=$$arch go build -trimpath -ldflags="-s -w" \
+			-o ../build/telechargements/bascule-linux-$$arch ./cmd/bascule || exit 1; \
 	done
 	cp deploiement/installer.sh build/telechargements/
 	cd build/telechargements && sha256sum * > SHA256SUMS
