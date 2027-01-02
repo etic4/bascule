@@ -31,7 +31,11 @@ Un site s'édite aussi à la main. Les règles que suit son contenu (structure, 
 - Peu de dépendances : `go build` suffit, sans Node ni npm. Pages en `html/template`, scripts en modules natifs du navigateur, ProseMirror figé dans le dépôt, Echo.
 - Formulaires : POST, redirection, GET. Les messages passent par une clé dans l'adresse (`?ok=`), jamais par du texte.
 
+## Publication
+
+- **Version :** `make executables`, puis `gh release create vX.Y.Z --target main build/telechargements/*`, une fois `main` poussé.
+- **Site de la documentation :** la branche `pages`, dans le worktree `../bascule-pages`, ne contient que le résultat : `make site`, `rsync -a --delete --exclude=/.git build/site/public/ ../bascule-pages/`, commit et push. Si le dépôt change d'adresse, corriger `site/site.toml`, `site/templates/base.html`, `sourceURL` dans `bascule/ui/ui.go`, `deploiement/installer.sh` et les liens de la documentation.
+
 ## Feuille de route
 
-1. Publier Bascule et le site de sa documentation sur GitHub, dans un seul dépôt : voir `how-to-release.md`.
-2. Migrer les sites `www-nllp` et `www-MdC`, encore sous margo.
+1. Migrer les sites `www-nllp` et `www-MdC`, encore sous margo.
