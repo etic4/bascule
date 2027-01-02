@@ -5,14 +5,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Installer — Bascule</title>
-    <meta name="description" content="Bascule est un seul fichier exécutable, qui n&#39;a besoin de rien d&#39;autre.
+    <meta name="description" content="Bascule est un seul fichier exécutable, pour Linux, qui n&#39;a besoin de rien d&#39;autre.
 Télécharger
-La dernière version existe pour plusieurs systèmes :
+La dernière version existe pour deux types de processeurs :
 
-Système
-Fichier
-
-…">
+P…">
     <link rel="stylesheet" href="/bascule/css/style.css">
 </head>
 <body>
@@ -178,40 +175,28 @@ Fichier
 <article>
     <h1>Installer</h1>
 
-    <p>Bascule est un seul fichier exécutable, qui n'a besoin de rien d'autre.</p>
+    <p>Bascule est un seul fichier exécutable, pour Linux, qui n'a besoin de rien d'autre.</p>
 <h2 id="telecharger">Télécharger</h2>
-<p>La <a href="https://github.com/etic4/bascule/releases/latest" target="_blank" rel="noopener">dernière version</a> existe pour plusieurs systèmes :</p>
+<p>La <a href="https://github.com/etic4/bascule/releases/latest" target="_blank" rel="noopener">dernière version</a> existe pour deux types de processeurs :</p>
 <table>
 <thead>
 <tr>
-<th>Système</th>
+<th>Processeur</th>
 <th>Fichier</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Linux, processeur Intel ou AMD</td>
+<td>Intel ou AMD, 64 bits</td>
 <td><code>bascule-linux-amd64</code></td>
 </tr>
 <tr>
-<td>Linux, processeur ARM 64 bits</td>
+<td>ARM, 64 bits</td>
 <td><code>bascule-linux-arm64</code></td>
-</tr>
-<tr>
-<td>macOS, puce Apple</td>
-<td><code>bascule-darwin-arm64</code></td>
-</tr>
-<tr>
-<td>macOS, processeur Intel</td>
-<td><code>bascule-darwin-amd64</code></td>
-</tr>
-<tr>
-<td>Windows</td>
-<td><code>bascule-windows-amd64.exe</code></td>
 </tr>
 </tbody>
 </table>
-<p>Seules les versions Linux pour Intel et AMD ont été essayées. Sous Linux ou macOS, rangez le fichier dans un dossier de votre <code>PATH</code>, sous le nom <code>bascule</code> :</p>
+<p>Seule la version pour Intel et AMD a été essayée. Rangez le fichier dans un dossier de votre <code>PATH</code>, sous le nom <code>bascule</code> :</p>
 <pre><code class="language-bash">mkdir -p ~/.local/bin
 curl -fL -o ~/.local/bin/bascule https://github.com/etic4/bascule/releases/latest/download/bascule-linux-amd64
 chmod +x ~/.local/bin/bascule
