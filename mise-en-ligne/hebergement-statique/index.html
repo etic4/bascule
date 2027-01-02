@@ -188,7 +188,7 @@ rsync -av --delete public/ moi@serveur:/var/www/atelier/
 }
 </code></pre>
 <h2 id="chez-un-hebergeur-de-sites-statiques">Chez un hébergeur de sites statiques</h2>
-<p>Netlify, Cloudflare Pages, GitLab Pages et les autres savent construire le site à chaque <code>git push</code>. Bascule n'y est pas installé d'avance : il faut que l'exécutable soit disponible pendant la construction, compilé dans une étape précédente ou téléchargé depuis un endroit à vous. La commande est ensuite <code>bascule validate &amp;&amp; bascule build</code>, et le dossier à publier, <code>public</code>.</p>
+<p>Netlify, Cloudflare Pages, GitLab Pages et les autres savent construire le site à chaque <code>git push</code>. Bascule n'y est pas installé d'avance : il faut que l'exécutable soit disponible pendant la construction, <a href="/bascule/premiers-pas/installer/#telecharger">téléchargé</a> ou compilé dans une étape précédente. La commande est ensuite <code>bascule validate &amp;&amp; bascule build</code>, et le dossier à publier, <code>public</code>.</p>
 <p>Un exemple pour GitLab Pages, où le dépôt du site contient l'exécutable dans <code>outils/</code> :</p>
 <pre><code class="language-yaml">pages:
   image: debian:stable-slim

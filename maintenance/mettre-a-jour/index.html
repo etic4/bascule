@@ -189,9 +189,7 @@ sudo systemctl start bascule-atelier
 sudo -u atelier bascule build --root /srv/atelier/site
 </code></pre>
 <p>Le site public reste en ligne pendant l'arrêt. Les personnes connectées à l'administration devront se reconnecter. Gardez l'ancien exécutable le temps de vérifier.</p>
-<p>Pour un serveur installé avec le <a href="/bascule/mise-en-ligne/serveur/">script</a>, une commande compile la version du dépôt, l'envoie et redémarre les sites en marche. Si l'un d'eux ne démarre pas, l'ancienne version est remise en place ; sinon, elle est gardée sous le nom <code>bascule.precedent</code> :</p>
-<pre><code class="language-bash">deploiement/installer.sh --serveur root@serveur --mise-a-jour
-</code></pre>
+<p>Pour un serveur installé avec le <a href="/bascule/mise-en-ligne/serveur/#avec-le-script-dinstallation">script</a>, <code>bash installer.sh --mise-a-jour</code> télécharge la dernière version et affiche la commande qui redémarre les sites.</p>
 <h2 id="passer-de-margo-a-bascule">Passer de Margo à Bascule</h2>
 <p>Margo est l'ancien nom de Bascule. Un site Margo est repris au premier lancement, sans conversion :</p>
 <ol>

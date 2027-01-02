@@ -248,11 +248,11 @@ sudo systemctl reload caddy
 </ul>
 <p>Il reste à mettre en place une <a href="/bascule/maintenance/sauvegarder/">sauvegarde</a> : l'historique est sur le même disque que le site.</p>
 <h2 id="avec-le-script-dinstallation">Avec le script d'installation</h2>
-<p>Le <a href="https://github.com/etic4/bascule" target="_blank" rel="noopener">dépôt de Bascule</a> contient <code>deploiement/installer.sh</code>, qui fait cette installation depuis votre machine. Il demande Go, et un accès SSH au serveur en root ou avec <code>sudo</code> sans mot de passe :</p>
-<pre><code class="language-bash">deploiement/installer.sh --serveur root@serveur --domaine atelier-du-pignon.example --site mon-site --installer-caddy
+<p>Un script prépare cette installation sur le serveur, sans <code>sudo</code>, puis affiche les commandes qui restent à lancer pour le service et pour Caddy :</p>
+<pre><code class="language-bash">curl -fLO https://github.com/etic4/bascule/releases/latest/download/installer.sh
+bash installer.sh --domaine atelier-du-pignon.example
 </code></pre>
-<p>Le site <code>atelier-du-pignon</code> a alors son utilisateur <code>bascule-atelier-du-pignon</code>, son dossier <code>/srv/bascule/atelier-du-pignon</code> et son service <code>bascule@atelier-du-pignon</code> ; <code>--nom</code> choisit un nom plus court. Un site déjà installé n'est jamais écrasé, et <code>--help</code> liste les options.</p>
-<p>Le script publie à la racine du domaine : <code>output_dir</code> doit rester <code>public</code>, et <code>base_url</code> ne doit pas avoir de sous-dossier. Il a été essayé sur Debian 13.</p>
+<p>Il range les fichiers autrement que ci-dessus : le site est dans le dossier personnel du compte qui le lance. Son <a href="https://github.com/etic4/bascule/blob/main/deploiement/README.md" target="_blank" rel="noopener">mode d'emploi</a> décrit l'installation, les mises à jour et la désinstallation.</p>
 <h2 id="plusieurs-sites">Plusieurs sites</h2>
 <p>Un processus par site, chacun avec son utilisateur, son service et son port. Ils peuvent partager l'exécutable.</p>
 <h2 id="sans-rendre-ladministration-publique">Sans rendre l'administration publique</h2>
