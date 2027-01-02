@@ -38,4 +38,4 @@ Un site s'édite aussi à la main. Les règles que suit son contenu (structure, 
 
 ## Feuille de route
 
-1. Migrer les sites `www-nllp` et `www-MdC`, encore sous margo.
+1. Retirer la migration depuis margo (`pkg/migrate`, ses appels dans `cmd/bascule` et `doc/maintenance/mettre-a-jour.md`). Pas avant février 2027 : `www-nllp` et `www-MdC` sont sous bascule depuis le 2 janvier, et les anciens dossiers margo servent encore de secours.
