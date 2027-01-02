@@ -23,7 +23,7 @@ atelier-du-pignon.example {
 
 ## Chez un hébergeur de sites statiques
 
-Netlify, Cloudflare Pages, GitLab Pages et les autres savent construire le site à chaque `git push`. Bascule n'y est pas installé d'avance : il faut que l'exécutable soit disponible pendant la construction, compilé dans une étape précédente ou téléchargé depuis un endroit à vous. La commande est ensuite `bascule validate && bascule build`, et le dossier à publier, `public`.
+Netlify, Cloudflare Pages, GitLab Pages et les autres savent construire le site à chaque `git push`. Bascule n'y est pas installé d'avance : il faut que l'exécutable soit disponible pendant la construction, [téléchargé](../premiers-pas/installer.md#télécharger) ou compilé dans une étape précédente. La commande est ensuite `bascule validate && bascule build`, et le dossier à publier, `public`.
 
 Un exemple pour GitLab Pages, où le dépôt du site contient l'exécutable dans `outils/` :
 

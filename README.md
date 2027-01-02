@@ -6,13 +6,12 @@ Il vise les petits sites aux templates écrits sur mesure, dont le contenu est t
 
 ## Essayer
 
-Il faut Go 1.25 ou plus récent.
+[Téléchargez l'exécutable](https://github.com/etic4/bascule/releases/latest) de votre système, ou compilez-le avec `make build` (Go 1.25 ou plus récent) : voir [Installer](doc/premiers-pas/installer.md).
 
 ```bash
-make build
-bascule/bascule init mon-site
-bascule/bascule build --root mon-site    # construit mon-site/public/
-bascule/bascule serve --root mon-site    # administration sur http://localhost:8090
+bascule init mon-site
+bascule build --root mon-site    # construit mon-site/public/
+bascule serve --root mon-site    # administration sur http://localhost:8090
 ```
 
 ## Documentation
@@ -31,8 +30,8 @@ L'installation sur un serveur est décrite dans [doc/mise-en-ligne/serveur.md](d
 | `bascule/ui/` | pages de l'administration, embarquées dans l'exécutable |
 | `e2e/` | parcours dans le navigateur, avec Playwright |
 | `tools/vendor/` | fabrication de la copie de ProseMirror gardée dans le dépôt |
-| `deploiement/` | script d'installation sur un serveur |
 | `doc/` | documentation |
+| `deploiement/` | script d'installation sur un serveur |
 | `site/` | habillage du site de la documentation, construit par `make site` |
 
 ```bash
