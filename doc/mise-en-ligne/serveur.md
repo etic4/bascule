@@ -109,15 +109,14 @@ Il reste à mettre en place une [sauvegarde](../maintenance/sauvegarder.md) : l'
 
 ## Avec le script d'installation
 
-Le [dépôt de Bascule](https://github.com/etic4/bascule) contient `deploiement/installer.sh`, qui fait cette installation depuis votre machine. Il demande Go, et un accès SSH au serveur en root ou avec `sudo` sans mot de passe :
+Un script prépare cette installation sur le serveur, sans `sudo`, puis affiche les commandes qui restent à lancer pour le service et pour Caddy :
 
 ```bash
-deploiement/installer.sh --serveur root@serveur --domaine atelier-du-pignon.example --site mon-site --installer-caddy
+curl -fLO https://github.com/etic4/bascule/releases/latest/download/installer.sh
+bash installer.sh --domaine atelier-du-pignon.example
 ```
 
-Le site `atelier-du-pignon` a alors son utilisateur `bascule-atelier-du-pignon`, son dossier `/srv/bascule/atelier-du-pignon` et son service `bascule@atelier-du-pignon` ; `--nom` choisit un nom plus court. Un site déjà installé n'est jamais écrasé, et `--help` liste les options.
-
-Le script publie à la racine du domaine : `output_dir` doit rester `public`, et `base_url` ne doit pas avoir de sous-dossier. Il a été essayé sur Debian 13.
+Il range les fichiers autrement que ci-dessus : le site est dans le dossier personnel du compte qui le lance. Son [mode d'emploi](https://github.com/etic4/bascule/blob/main/deploiement/README.md) décrit l'installation, les mises à jour et la désinstallation.
 
 ## Plusieurs sites
 
