@@ -190,20 +190,6 @@ sudo -u atelier bascule build --root /srv/atelier/site
 </code></pre>
 <p>Le site public reste en ligne pendant l'arrêt. Les personnes connectées à l'administration devront se reconnecter. Gardez l'ancien exécutable le temps de vérifier.</p>
 <p>Pour un serveur installé avec le <a href="/bascule/mise-en-ligne/serveur/#avec-le-script-dinstallation">script</a>, <code>bash installer.sh --mise-a-jour</code> télécharge la dernière version et affiche la commande qui redémarre les sites.</p>
-<h2 id="passer-de-margo-a-bascule">Passer de Margo à Bascule</h2>
-<p>Margo est l'ancien nom de Bascule. Un site Margo est repris au premier lancement, sans conversion :</p>
-<ol>
-<li>arrêtez le service <code>margo</code>, car les deux ne doivent pas tourner ensemble ;</li>
-<li>copiez tout le dossier du site, y compris <code>.margo/</code> ;</li>
-<li>installez <code>bascule</code> et changez <code>ExecStart</code> dans le service ;</li>
-<li>démarrez-le. <code>.margo/</code> devient <code>.bascule/</code>, et les comptes sont conservés.</li>
-</ol>
-<p>Si cette reprise échoue, Bascule affiche l'erreur et s'arrête. Pour revenir à Margo, renommez <code>.bascule/</code> en <code>.margo/</code>.</p>
-<p>Deux différences comptent :</p>
-<ul>
-<li><strong>Bascule n'utilise plus Git.</strong> Margo tirait, enregistrait et poussait les modifications ; ces envois cessent. Avant de changer, vérifiez que tout est poussé, puis mettez en place une <a href="/bascule/maintenance/sauvegarder/">sauvegarde</a>. Le dossier <code>.git</code> est laissé tel quel.</li>
-<li><strong>L'aperçu n'a plus d'adresse à lui.</strong> Si votre serveur web a une règle pour <code>/_preview/</code>, retirez-la.</li>
-</ul>
 
 </article>
 
